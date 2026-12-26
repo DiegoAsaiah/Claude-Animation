@@ -86,14 +86,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const CAN=[
 ["faceX","Virar","corpo","Cabeça",-1,1,"p"],["faceY","Abaixar / erguer","corpo","Cabeça",-.6,1,"p"],["roll","Inclinar","corpo","Cabeça",-.6,.6,"p"],["nod","Acenar","corpo","Cabeça",-.6,1,"p"],
 ["slouch","Curvar","corpo","Tronco",-.3,1.2,"p"],["bodyX","Para o lado","corpo","Tronco",-.5,.5,"p"],["shrug","Ombros","corpo","Tronco",-1,1.5,"p"],["troncoY","Girar","corpo","Tronco",-.8,.8,"rot"],["troncoX","Frente / trás","corpo","Tronco",-.5,.5,"rot"],
-["mR.x","Mão: lado","corpo","Braço direito",-.8,.8,"mao"],["mR.y","Mão: altura","corpo","Braço direito",0,1.8,"mao"],["mR.z","Mão: frente","corpo","Braço direito",-.5,.9,"mao"],["poloR","Cotovelo (abrir)","corpo","Braço direito",-1.5,2,"polo"],["maoRx","Dobrar punho","corpo","Braço direito",-1.5,1.5,"rot"],["maoRz","Girar punho","corpo","Braço direito",-1.5,1.5,"rot"],["gripR","Fechar mão","corpo","Braço direito",0,1,"grip"],
-["mL.x","Mão: lado","corpo","Braço esquerdo",-.8,.8,"mao"],["mL.y","Mão: altura","corpo","Braço esquerdo",0,1.8,"mao"],["mL.z","Mão: frente","corpo","Braço esquerdo",-.5,.9,"mao"],["poloL","Cotovelo (abrir)","corpo","Braço esquerdo",-2,1.5,"polo"],["maoLx","Dobrar punho","corpo","Braço esquerdo",-1.5,1.5,"rot"],["maoLz","Girar punho","corpo","Braço esquerdo",-1.5,1.5,"rot"],["gripL","Fechar mão","corpo","Braço esquerdo",0,1,"grip"],
+["mR.x","Mão: lado","corpo","Braço direito",-.8,.8,"mao"],["mR.y","Mão: altura","corpo","Braço direito",0,1.8,"mao"],["mR.z","Mão: frente","corpo","Braço direito",-.5,.9,"mao"],["poloR","Cotovelo (abrir)","corpo","Braço direito",-1.5,2,"polo"],["maoRx","Dobrar punho","corpo","Braço direito",-3.2,3.2,"rot"],["maoRz","Girar punho","corpo","Braço direito",-3.2,3.2,"rot"],["gripR","Fechar mão","corpo","Braço direito",0,1,"grip"],
+["mL.x","Mão: lado","corpo","Braço esquerdo",-.8,.8,"mao"],["mL.y","Mão: altura","corpo","Braço esquerdo",0,1.8,"mao"],["mL.z","Mão: frente","corpo","Braço esquerdo",-.5,.9,"mao"],["poloL","Cotovelo (abrir)","corpo","Braço esquerdo",-2,1.5,"polo"],["maoLx","Dobrar punho","corpo","Braço esquerdo",-3.2,3.2,"rot"],["maoLz","Girar punho","corpo","Braço esquerdo",-3.2,3.2,"rot"],["gripL","Fechar mão","corpo","Braço esquerdo",0,1,"grip"],
 ["agacha","Dobrar joelhos","corpo","Pernas",0,1,"p"],["senta","Sentar no chão","corpo","Pernas",0,1,"p"],
 ["mCurve","Sorriso","rosto","Boca",-1,1,"p"],["mTorto","Sorriso torto","rosto","Boca",-1,1,"p"],["mOpen","Abrir boca","rosto","Boca",0,1,"p"],["mO","Boca em O","rosto","Boca",0,1,"p"],["mLarg","Largura","rosto","Boca",.6,1.4,"p"],
 ["eyeOpen","Abrir olhos","rosto","Pálpebras",0,1.2,"p"],["palp","Fechar um olho","rosto","Pálpebras",0,1,"p"],["pupEsc","Tamanho da pupila","rosto","Pálpebras",.5,1.3,"p"],
 ["ol.x","Olhar: lado","rosto","Olhar (para onde)",-2.5,2.5,"olhar"],["ol.y","Olhar: altura","rosto","Olhar (para onde)",0,2.5,"olhar"],["ol.z","Olhar: frente","rosto","Olhar (para onde)",-3.5,3,"olhar"]];
 const OBJ={copo:"Copo",celular:"Celular",torrada:"Torrada",notebook:"Notebook",despertador:"Despertador",cadeira:"Cadeira"};const DONO=new Map(); // objeto 3D → chave em OBJS
-const OBJS={};function canObj(k,o){CAN.push([k+".x","Lado","objetos",OBJ[k],-1.8,1.8,"obj"],[k+".y","Altura","objetos",OBJ[k],0,2.2,"obj"],[k+".z","Frente","objetos",OBJ[k],-3.4,2,"obj"],[k+".ry","Girar","objetos",OBJ[k],-3.15,3.15,"obj"],[k+".rx","Tombar","objetos",OBJ[k],-3.15,3.15,"obj"],[k+".rz","Inclinar","objetos",OBJ[k],-3.15,3.15,"obj"]);}
+const OBJS={};function canObj(k,o){CAN.push([k+".x","Lado","objetos",OBJ[k],-1.8,1.8,"obj"],[k+".y","Altura","objetos",OBJ[k],0,2.2,"obj"],[k+".z","Frente","objetos",OBJ[k],-3.4,2,"obj"],[k+".ry","Girar","objetos",OBJ[k],-12.6,12.6,"obj"],[k+".rx","Tombar","objetos",OBJ[k],-12.6,12.6,"obj"],[k+".rz","Inclinar","objetos",OBJ[k],-12.6,12.6,"obj"]);}
 for(const k in OBJ)canObj(k);
 // dedos: d{R|L}{0..3} (4 dedos) e d{R|L}4 (polegar); .c = dobrar (as 3 falanges juntas), .a = abrir de lado
 const NDED=(L,i)=>(i===4?"Polegar":["Mínimo","Anelar","Médio","Indicador"][L==="mR"?i:3-i])+(L==="mR"?" direito":" esquerdo");
@@ -415,7 +415,7 @@ function lista(){const ks=[...chaves].sort((a,b)=>a.t-b.t);
 function marcas(){$("nch").textContent=chaves.length;
  const tr=chaves.map(k=>{let f=k.fim??DUR;for(const c in k.v){const n=chaves.filter(o=>o.t>k.t&&c in o.v).map(o=>o.t);if(n.length)f=Math.min(f,Math.max(...n.filter(x=>x<=f).concat([k.t])));}return`<u style="left:${(k.t/DUR*100).toFixed(2)}%;width:${(Math.max(0,f-k.t)/DUR*100).toFixed(2)}%"></u>`;});
  $("marcas").innerHTML=tr.join("")+chaves.map(k=>`<i style="left:${(+k.t/DUR*100).toFixed(2)}%"></i>`).join("");}
-let salvos={};
+let salvos={},carregou=0;
 async function salva(){marcas();if(aba==="chaves")lista();desenha(tAt);if(!db){$("estado").textContent+=" (sem banco aqui: fica só nesta aba)";return;}
  try{const ids=new Set(chaves.map(k=>k.id));
   for(const id in salvos)if(!ids.has(id))await db.doc("edicoes/"+id).delete();
@@ -449,7 +449,7 @@ const tela=document.querySelector(".tela");new ResizeObserver(()=>{fr.style.tran
 window.__ed={get sel(){return sel},nomeSel:()=>nomeDe(sel),nomeDe,candidatos,px,get chaves(){return chaves},gravar,camE,acha,atual:()=>atual,gzDe,pivo,eixos,scr,CAN,OBJ,OBJS,muda,vivo:()=>vivo,zera(){vivo={};desenha(tAt);},vai:t=>desenha(t)};
 const espera=setInterval(()=>{try{const w=fr.contentWindow;if(w&&w.pronto&&w.renderAt&&w.dbg&&w.__cena){W=w;TH=w.__cena.THREE;achaObjs();gancho();pronto=true;$("esp").hidden=true;$("expr").innerHTML="<b style='align-self:center'>Rosto:</b>"+PRE.rosto.map((p,i)=>`<button class="s" data-ex="${i}">${esc(p[0])}</button>`).join("");clearInterval(espera);painel();marcas();desenha(0);}}catch(e){console.error(e);}},300);
 if(self.claude&&claude.use)claude.use("db").then(d=>{if(!d)return;db=d;
- db.collection("edicoes").onSnapshot(s=>{salvos={};const n=s.docs.map(x=>{const d=x.data();const k={id:x.id,t:+d.t||0,ease:d.ease||"suave",v:d.v||{}};if(d.fim!=null)k.fim=+d.fim;salvos[x.id]=JSON.stringify(k);return k;});chaves=n;marcas();if(aba==="chaves")lista();if(!tocando)desenha(tAt);if(!s.metadata||!s.metadata.fromCache)ok("Carregado do banco ✓ ("+n.length+" chaves)");},e=>{erro("Não deu para carregar as chaves: "+(e&&e.message||e));});}).catch(()=>{});
+ db.collection("edicoes").onSnapshot(s=>{salvos={};const n=s.docs.map(x=>{const d=x.data();const k={id:x.id,t:+d.t||0,ease:d.ease||"suave",v:JSON.parse(JSON.stringify(d.v||{}))};/* data() vem congelado: sem cópia, mexer de novo numa chave que já existe era ignorado */if(d.fim!=null)k.fim=+d.fim;salvos[x.id]=JSON.stringify(k);return k;});chaves=n;marcas();if(aba==="chaves")lista();if(!tocando)desenha(tAt);if((!s.metadata||!s.metadata.fromCache)&&!carregou){carregou=1;ok("Carregado do banco ✓ ("+n.length+" chaves)");}},e=>{erro("Não deu para carregar as chaves: "+(e&&e.message||e));});}).catch(()=>{});
 }
 </script>
 </body>

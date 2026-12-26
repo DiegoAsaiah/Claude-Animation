@@ -1,3 +1,25 @@
+# REVISÃO · sono · rodada 6 (edições do Asaiah no Estúdio de edição, sem som)
+
+**Veredito rodada 6: APROVADO fora de 19–35 s; 19–35 s PENDENTE (ele está reanimando o copo agora).** Detectores antes/depois: provas/r6_detectores.txt.
+
+## Rodada 6 (26/12, edicoes.json = banco de 22:17 + correções; banco atualizado com ifVersion)
+Antes: colisão 16 achados (0 sem edição), velocidade 9 (3 aceitos). Depois: velocidade só os 3 aceitos (7,00–7,77 · 55,10–55,77 · 57,33–58,00) + 22,43 (trecho do copo, pendente); colisão 7, todos explicados ou no trecho pendente.
+1. **5,3–10,9 · grave · objeto** — corpo inteiro dentro do colchão (13,7 cm). Causa: ids dos objetos mudaram +1 depois dos dentes (e25ea04); a chave dele "Lençol" (s1451) virou o Colchão subindo 45 cm; "Mesa" (s1445) virou a Luminária (pulo de 2,2 m no loop). Correção: ids das chaves antigas trocados (s1451→s1452, s1445→s1446) no json e no banco (0 s e 5,58 s). Prova: provas/r6_1_antes|depois (6,0–6,6 s). **Conferido: depois = lençol azul por cima da cama, corpo deitado em cima.** Pendente: chave 19,93 ainda tem s1445 no banco (ele mexeu nela durante a revisão).
+2. **6,67 · leve · cotovelo E** parada brusca 39 m/s². Chave 6,20 → 6,05. provas/r6_2_*. Conferido: mesma pose, 0 achado.
+3. **9,23 · média · braço E (espreguiçar)** 2,53 m/s, cotovelo travando. Chave 8,56 → 8,35 e mão para frente 10 cm no braço erguido (mL.z 0,12→0,22 em 9,80/9,87). provas/r6_3_* (15 fps). Conferido: braço sobe igual, sem tranco.
+4. **17,53 · leve · cotovelo D** 2,58 m/s. mR.z 17,45: 0,034→0 e 17,63: −0,139→−0,10. provas/r6_4_*. Conferido.
+5. **5,27–7,20 · média · mão/canela D** dentro do lençol/colchão (até 5,4 cm). mR.z +8 cm em 5,58 e 7,17 (corpo deitado: z = para cima); canR.x 5,03: 0,086→0. provas/r6_8_* (6,4–7,2). Conferido: mão apoiada, não flutua.
+6. **55,47–56,0 · leve · mãos** D dentro do lençol, E dentro do peito. antR.x 55,08: 0,77→0,55; mL.z 55,80: 0,11→0,14. provas/r6_7_*. Conferido: mãos no peito iguais.
+7. **64,30 · média · loop** pose pulava (5,1 m/s): a chave de 0 s não existia no fim. Chave nova 63,90 = cópia da de 0 s. provas/r6_9_* (63,6–64,3). Conferido: o último quadro casa com o primeiro.
+## Explicados (sem correção)
+- 25,6–26,9 "mão no celular" folga 20 cm: ele trocou a ação (dedo na têmpora no "freio do cérebro"); a regra de contato é da ação antiga.
+- 64,33 mesa: quadro depois do fim do vídeo (o contato é medido pelo tempo sem volta); igual ao quadro 0, coberto pelo contato dos braços na mesa.
+## Pendente (trecho que ele está reanimando, 19–35 s)
+- 19,0–19,2 erra o copo (mão a 3,2 cm a menos dos 5 cm); 22,53–35 mão dentro do copo 2,6–3,7 cm; 22,43 mão com tranco. Correções testadas (copo 2,7 cm para longe da palma; mão −4 cm) zeram tudo, mas NÃO aplicadas porque ele mudou essas chaves durante a revisão.
+- Polegar: o eixo de "Dobrar" mudou (a9e9325); chaves antigas não convertidas. Muda à vista em 19,3 · 20,1 · 22,45 (provas/r6_polegar_19-22.png); quase nada em 10,8 · 23,0 · 55,5 (r6_polegar_outros.png).
+
+---
+
 # REVISÃO · sono · rodada 5 (cena.html, sem som)
 
 **Veredito rodada 5: APROVADO para o Estúdio (imagem; som ainda não revisado)** — nenhum achado aberto. 13 **corrigido com prova**.

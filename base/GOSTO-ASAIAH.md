@@ -64,6 +64,13 @@ Tempo global = tempo da página revisao/. Inícios: Gancho 0 · P1 12 · P2 52 �
 - Boca aberta: interior vermelho escuro com fileira fina de dentes brancos em cima (faixa ~15% da altura da abertura, segue o lábio de cima, escala com a abertura, nunca aparece de boca fechada). Vale para fala, sorriso, bocejo e sorriso irônico. Feito em base/personagem-3d.js (bocaAb branca + bocaIn vermelha; cores opcionais C.dentes e C.bocaInt).
 Regra (Asaiah, 26/12/2026): TODA mudança que ele faz no Estúdio de edição é lida pelo Claude e vira lição aqui, para as próximas animações já saírem assim. Fluxo: ler a coleção `edicoes` do estúdio (db_list) → comparar com a animação original → anotar abaixo o detalhe (parte, o que mudou, em que tipo de cena e por quê) → aplicar na cena com prova de antes e depois e revisor → nas próximas animações o animador já faz igual.
 - Digitar no notebook: braços na direção do teclado, palma da mão PARA BAIXO, e a animação de teclar (mãos subindo/descendo, dedos) continua por cima da correção. (26/12)
+- Acordar (cama, plano aberto): ele deita o Tito de COSTAS em cima do lençol, mãos cruzadas no peito e pernas soltas; ao acordar, um braço empurra o colchão e as pernas giram para fora antes de sentar. Regra: pessoa deitada fica EM CIMA da roupa de cama (nunca dentro), e sentar começa com apoio de mão. (26/12)
+- Espreguiçar (sentado na cama): braço esquerdo sobe bem alto, esticado e um pouco à frente, punho girado; dedos se abrem. Regra: espreguiçar = braço todo esticado acima da cabeça ≥1 s, nunca meio levantado. (26/12)
+- Pegar o copo (close na mesa): ele refaz a pegada chave a chave — dedos abertos ao chegar, polegar por fora, copo vai junto com a mão e fica na mão depois. Regra: objeto pego anda com a mão; dedos abrem antes do contato e fecham só no contato. (26/12)
+- Fala sobre o cérebro (close): ele trocou "mexer no celular" por dedo indicador na têmpora. Regra: gesto ilustra a palavra falada (cérebro → dedo na cabeça) em vez de ação genérica. (26/12)
+- Cair na cama exausto: mãos vão para o peito enquanto tomba. Regra: queda de cansaço termina em pose de descanso, não braços largados. (26/12)
+- Chamada final (close): mão direita fechada que bate de leve várias vezes (chaves a cada ~0,1 s). Regra: final com gesto ritmado acompanhando a fala. (26/12)
+- Loop: a pose do último quadro tem que ser igual à do primeiro (ele não percebe sozinho; o animador garante com chave no fim). (26/12)
 - Mão: ele vira a palma (pronação/supinação) conforme a ação; nunca deixar a palma numa direção neutra que não combina com o que a mão faz. (26/12)
 
 ## Estilo visual

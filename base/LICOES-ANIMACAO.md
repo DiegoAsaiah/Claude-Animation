@@ -107,6 +107,8 @@ Modelo pronto: revisao/index.html + revisao/montar.sh (copiar e trocar as tabela
 - **Diário:** db `diario` {p0001…}: uma frase por evento (≤120 caracteres, sem detalhe técnico), poucas notificações. Agentes escrevem em revisao/diario-pendente.txt; só o Claude principal grava.
 - **Publicação do estúdio:** artifact privado do claude.ai com banco (capability db, leitura view / escrita owner). Antes de atualizar: `bash revisao/montar.sh` (copia cenas, áudio, base, three.js para revisao/, que é gitignored) → publish_files em modo patch, caminhos relativos a revisao/, com base_version. Dizer "atualizei", nunca "publiquei". Mandar o mesmo link sempre.
 
+**Dois estúdios (pedido do Asaiah, 26/12):** (1) Estúdio de visualização = este (assistir, notas, sons); (2) Estúdio de edição = ele anima (poses, mão arrastável com IK, expressões e presets, objetos, linha do tempo com chaves e falas; salva no db e a cena lê). O de edição é criado depois do vídeo passar pelo revisor (1º: short sono).
+
 **Como criar num projeto novo (passo a passo)**
 1. Copiar revisao/index.html e montar.sh; trocar caminhos `animacoes/<projeto>/` e as tabelas; `existe` = true só nas partes prontas.
 2. Parte nova: iframe novo; atualizar VIDEOS, CEN, ARQ, NOME, FIM, existe, os laços com nº de partes (`k<N`, `i>N-1`, lista de HEAD), TRILHAS, FALAS; incluir a cena e dependências no montar.sh.

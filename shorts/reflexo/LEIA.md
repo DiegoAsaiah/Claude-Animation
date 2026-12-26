@@ -12,6 +12,11 @@ Short de 30 s: o reflexo de Tito se atrasa 1 s, depois se adianta 1 s, acena soz
 - checa-velocidade: só "some de repente" de peças paradas do cenário (bancada, pia, copo, tapete) saindo pela borda do quadro com a câmera andando devagar nos planos; nada liga/desliga. Os trancos da mão esq. (5,6 s e 8,1 s) foram resolvidos trocando o modo da mão só com a mão no alto (6,2–7,6 s).
 - O reflexo fica invisível fora do espelho, então os detectores só medem o Tito real; o reflexo usa a mesma tabela com t deslocado.
 
+## Expressividade (26/12)
+- Camada expressiva em `estado()` ("CAMADA EXPRESSIVA"): sobrancelhas 1,7x, uma sobrancelha só no "Ué?" e no "Tá… atrasado?", encolhe→salta p/ trás com squash nos sustos (3,5–5,5 · 10,1–11,3 · 19,6–21), pupila menor, boca O, careta larga, ombros de medo e boca tremida (12,8–14,6 e "...Bom dia?"), desconfiança com olhos a 55%. Reflexo: sorriso malicioso torto (12,3–13,45), aceno com sorriso largo, "Bom dia!" exagerado. Tempos das falas e som intactos.
+- Detectores depois disso: colisão 0; velocidade só os "some de repente" do cenário (explicados acima).
+- Atenção: o cabelo 'fios' cobre parte das sobrancelhas nos closes; se o Asaiah achar fraco, descer as sobrancelhas no personagem.
+
 ## Pendente
 - Revisão do Asaiah no Estúdio. O vídeo final não foi exportado (só com a frase exata).
 

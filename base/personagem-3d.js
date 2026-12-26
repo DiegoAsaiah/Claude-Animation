@@ -441,17 +441,19 @@ export function criaPersonagem3D(atuacao, opts = {}) {
   const bocaAb = malha(esf(1, 20, 14), M.boca, cabeca, { ol: 0 });
   const bocaLinha = new THREE.MeshBasicMaterial({ color: NE ? NE.batom : C.contorno });
   if (NE) M.boca.color.set('#7a1f30');
-  function boca(curv, ab) {
+  // opcionais em P: mLarg (largura, 1 = padrão), mTorto (-1..1: um canto sobe, sorriso torto), mTreme (0..1: lábio tremendo), mO (0..1: boca aberta redonda "O")
+  function boca(curv, ab, P = {}, t = 0) {
     if (bocaM) { cabeca.remove(bocaM); bocaM.geometry.dispose(); }
-    const pts = [];
+    const pts = [], lg = P.mLarg ?? 1, tor = P.mTorto || 0, tr = P.mTreme || 0;
     for (let i = 0; i <= 12; i++) {
-      const u = i / 6 - 1, x = u * .042, y = -.085 - curv * .022 * (1 - u * u) + curv * .006;
+      const u = i / 6 - 1, x = u * .042 * lg, y = -.085 - curv * .022 * (1 - u * u) + curv * .006 + tor * .012 * u * Math.abs(u) + tr * .004 * Math.sin(u * 9 + t * 40);
       pts.push(new THREE.Vector3(x, y, Math.sqrt(HR * HR - x * x - y * y) + .002));
     }
     bocaM = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .0055, 6, false), bocaLinha);
     bocaM.visible = ab < .12; cabeca.add(bocaM);
     const y = -.09, z = Math.sqrt(HR * HR - y * y);
-    bocaAb.visible = ab >= .12; bocaAb.position.set(0, y, z - .006); bocaAb.scale.set(.022 + ab * .008, .008 + ab * .03, .012);
+    bocaAb.visible = ab >= .12; bocaAb.position.set(0, y, z - .006); const mo = P.mO || 0; bocaAb.scale.set((.022 + ab * .008) * lg * (1 - .3 * mo), (.008 + ab * .03) * (1 + .25 * mo) * (1 + tr * .15 * Math.sin(t * 37)), .012);
+    bocaAb.rotation.z = -tor * .25;
   }
 
   // capuz (vai para a cabeça)
@@ -539,6 +541,7 @@ export function criaPersonagem3D(atuacao, opts = {}) {
     tronco.rotation.x = P.slouch * .13 + P.shrug * .03;
     tronco.rotation.z = -P.roll * .15;
     const br = 1 + P.breathe; torso.scale.set(br, 1 + P.breathe * .5, .72 * br);
+    { const q = P.squash || 0; corpo.scale.set(1 + q * .5, 1 - q, 1 + q * .5); } // P.squash (opcional, -.1..+.1): achata (+) ou estica (-) o corpo inteiro (take de susto)
     const sh = P.shrug * .035;
     // cabeça
     cabecaPiv.position.y = .55 + sh * .5 - P.slouch * .02 + P.breathe * .25; // a cabeça sobe junto com o peito
@@ -584,13 +587,15 @@ export function criaPersonagem3D(atuacao, opts = {}) {
       const nrm = new THREE.Vector3(px / (ax * ax), py / (ay * ay), pz / (az * az)).normalize();
       o.pup.position.set(px, py, pz).addScaledVector(nrm, .0012);
       o.pup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nrm);
-      o.pup.visible = ab > .2;
+      o.pup.visible = ab > .2; o.pup.scale.setScalar(P.pupEsc ?? 1); // P.pupEsc (opcional): tamanho da pupila (susto < 1)
       const s = o.s;
       const sk = NE ? NE.sobK : 1; // Neide: sobrancelhas bem mais expressivas
-      o.sob.position.y = .074 + (P.browUp * .02 - P.browDet * .008) * sk + (1 - ab) * -.01 + (NE ? .006 : 0);
-      o.sob.rotation.z = (-s * P.browSad * .38 + s * P.browDet * .32) * (NE ? sk * .8 : 1) + (NE ? s * (P.browArco || 0) * .3 : 0);
+      // opcionais: P.browK (força das sobrancelhas, 1 = padrão), P.browUpL/R (sobe uma só), P.browArcoK (arco também fora da Neide)
+      const bk = P.browK ?? 1, bU = (s < 0 ? P.browUpL : P.browUpR) || 0;
+      o.sob.position.y = .074 + ((P.browUp * .02 - P.browDet * .008) * sk + bU * .02) * bk + (1 - ab) * -.01 + (NE ? .006 : 0);
+      o.sob.rotation.z = (-s * P.browSad * .38 + s * P.browDet * .32) * (NE ? sk * .8 : 1) * bk + (NE ? s * (P.browArco || 0) * .3 : s * (P.browArco || 0) * .3 * (P.browArcoK || 0)) - s * bU * .25;
     }
-    boca(P.mCurve, P.mOpen);
+    boca(P.mCurve, P.mOpen, P, t);
     if (TEO) {
       const pw = P.poder || 0;
       for (const o of olhos) { o.anel.material.opacity = 1; o.anel.scale.setScalar(.6 + .4 * pw); }

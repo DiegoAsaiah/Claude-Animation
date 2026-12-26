@@ -154,7 +154,7 @@ function estado(t) {
     if (t > 7.2) { P.browDet = tk(t, [[7.2, 0], [7.4, .35]]); P.faceX = tk(t, [[7.2, 0], [7.5, -.08]]); } }
   // batida 4: careta rápida (com antecipação) e volta séria
   if (t >= 8.1 && t < 9.5) { const c = tk(t, [[8.2, 0], [8.45, 1], [8.9, 1], [9.15, 0]]);
-    P.mOpen = .45 * c; P.mCurve = -.8 * c; P.browDet = .9 * c; P.eyeOpenL = 1 - .65 * c; P.roll = .15 * c * Math.sin((t - 8.2) * 9); P.faceX = .12 * c * Math.sin((t - 8.2) * 11); P.slouch = tk(t, [[8.1, 0], [8.2, -.08], [8.4, .1], [9.15, 0]]); }
+    P.mOpen = .45 * c; P.mCurve = -.8 * c; P.browDet = .9 * c; P.eyeOpenL = 1 - .5 * c; P.roll = .15 * c * Math.sin((t - 8.2) * 9); P.faceX = .12 * c * Math.sin((t - 8.2) * 11); P.slouch = tk(t, [[8.1, 0], [8.2, -.08], [8.4, .1], [9.15, 0]]); }
   if (t >= 9.5 && t < 10.2) { P.browDet = .25; P.mCurve = -.05; }
   if (t >= 10.2 && t < 11.3) { P.eyeOpen = tk(t, [[10.2, 1], [10.4, 1.35], [10.9, 1.3], [11.2, 1.0]]); P.browUp = tk(t, [[10.2, .2], [10.4, 1], [10.9, 1], [11.2, .3]]); P.slouch = tk(t, [[10.2, 0], [10.4, -.15], [11.2, 0]]); P.mCurve = -.2; P.semPiscar = true; }
   // batida 5: piscadinha
@@ -181,6 +181,38 @@ function estado(t) {
     if (t > 23.2) { P.browSad = tk(t, [[23.2, 0], [23.5, .4]]); P.mCurve = -.1; } }
   // batida 9: encara o espelho
   if (t >= 24.6 && t < 28.6) { P.eyeOpen = 1.1; P.browUp = tk(t, [[24.6, .8], [25.4, .3]]); P.browDet = tk(t, [[24.6, 0], [25.4, .3], [27.6, .3], [28.4, 0]]); P.mCurve = -.1; }
+  // ===== CAMADA EXPRESSIVA (cartoon): reforça cada batida sem mudar os tempos. Envelopes tk() suaves; todo número aqui é somado/multiplicado à pose acima.
+  P.browK = 1.7; P.browArcoK = 1; // sobrancelhas fortes no Tito todo
+  P.faceX += .02 * Math.sin(t * .9) + .008 * Math.sin(t * 2.3); P.roll += .012 * Math.sin(t * 1.3 + 1); // micro-movimento quando parado
+  // b1 "...Ué?": cabeça inclina de curiosidade, uma sobrancelha sobe, boquinha em O
+  if (t >= .9 && t < 2.9) { const u = tk(t, [[.95, 0], [1.4, 1], [2.3, 1], [2.85, 0]]); P.roll += .12 * u; P.browUpR = .9 * u; P.browDet += .3 * u; P.mO = .7 * u; P.mLarg = 1 - .25 * u; }
+  // b2 dúvida (olha a escova: sobrancelhas juntas) → espanto: encolhe (antecipação) e salta p/ trás, pupila pequena, boca O
+  if (t >= 2.6 && t < 3.75) { const u = tk(t, [[2.7, 0], [3.0, 1], [3.5, 1], [3.75, 0]]); P.browDet += .6 * u; P.mTorto = -.4 * u; P.roll -= .1 * u; }
+  if (t >= 3.5 && t < 5.5) { const an = tk(t, [[3.45, 0], [3.75, 1], [4.0, 0]]), sa = tk(t, [[3.75, 0], [4.2, 1], [4.9, .8], [5.45, 0]]);
+    P.squash = .07 * an - .05 * tk(t, [[3.8, 0], [4.0, 1], [4.3, 0]]); P.shrug = .9 * an + .8 * sa; pos.z += .06 * sa - .015 * an;
+    P.pupEsc = 1 - .4 * sa; P.mO = .9 * sa; P.mOpen = Math.max(P.mOpen, .35 * sa); P.mLarg = 1 - .3 * sa; P.browUp += .3 * sa; P.eyeOpen += .1 * sa; }
+  // b3 "Tá… atrasado?": UMA sobrancelha levantada, cabeça de lado, boca torta de dúvida
+  if (t >= 5.9 && t < 8.3) { const u = tk(t, [[6.0, 0], [6.4, 1], [7.9, 1], [8.25, 0]]); P.browUpL = 1.1 * u; P.browUp -= .3 * u; P.browDet += .25 * u; P.roll += .14 * u; P.mTorto = .45 * u; }
+  // b4 careta GRANDE e exagerada (encolhe antes, estica na careta)
+  if (t >= 8.1 && t < 9.4) { const c = tk(t, [[8.2, 0], [8.45, 1], [8.9, 1], [9.15, 0]]); P.mLarg = 1 + .7 * c; P.mOpen = .75 * c; P.mTorto = .6 * c * Math.sin((t - 8.2) * 7); P.browDet += .4 * c; P.browUpR = .9 * c;
+    P.squash = -.05 * c + .05 * tk(t, [[8.1, 0], [8.2, 1], [8.35, 0]]); P.shrug = .8 * c; }
+  // reação à careta do reflexo (10,2–11,2): espanto curto
+  if (t >= 10.1 && t < 11.3) { const u = tk(t, [[10.2, 0], [10.4, 1], [10.9, 1], [11.2, 0]]); P.pupEsc = 1 - .35 * u; P.mO = .8 * u; P.mOpen = Math.max(P.mOpen, .25 * u); P.shrug = .9 * u; P.squash = .05 * tk(t, [[10.15, 0], [10.25, 1], [10.45, 0]]); pos.z += .03 * u; }
+  // b5 piscadinha de malandro (sorriso torto)
+  if (t >= 11.3 && t < 12.7) { const u = tk(t, [[11.3, 0], [11.45, 1], [12.2, 1], [12.6, 0]]); P.mTorto = .7 * u; P.mLarg = 1 + .2 * u; P.roll += .1 * u; P.browUpR = .6 * u; }
+  // congela de medo: ombros sobem, pupila pequena, boca tremendo
+  if (t >= 12.8 && t < 14.6) { const u = tk(t, [[12.8, 0], [13.05, 1], [14.2, 1], [14.55, 0]]); P.shrug = 1.4 * u; P.pupEsc = 1 - .35 * u; P.mTreme = .9 * u; P.mCurve -= .25 * u; P.mOpen = Math.max(P.mOpen, .16 * u); P.browSad += .5 * u;
+    P.squash = .04 * tk(t, [[12.8, 0], [12.95, 1], [13.2, .3]]); }
+  // b6 desconfiado: olhos semicerrados (~55%), sobrancelhas bem juntas, boca torta para baixo, cabeça de lado
+  if (t >= 14.6 && t < 18.0) { const l = tk(t, [[14.6, 0], [15.4, 1], [17.6, 1], [18.0, 0]]); P.eyeOpen = Math.max(.55, P.eyeOpen); P.browDet += .5 * l; P.mTorto = -.5 * l; P.mLarg = 1 - .2 * l; P.mCurve -= .2 * l; P.roll -= .1 * l; }
+  // b7 reação ao aceno: encolhe e pula, pupila mínima, boca O, ombros no alto
+  if (t >= 19.7 && t < 21.0) { const an = tk(t, [[19.6, 0], [19.9, 1], [20.15, 0]]), u = tk(t, [[19.9, 0], [20.3, 1], [20.8, .8], [21.0, .4]]);
+    P.squash = .07 * an - .05 * tk(t, [[19.95, 0], [20.15, 1], [20.45, 0]]); P.shrug = .9 * an + .9 * u; P.pupEsc = 1 - .45 * u; P.mO = .9 * u; P.mOpen = Math.max(P.mOpen, .35 * u); P.browUp += .3 * u; }
+  // b8 aponta assustado, depois "...Bom dia?" com boca tremida e ombros encolhidos
+  if (t >= 21.8 && t < 24.7) { const u = tk(t, [[21.8, 0], [22.2, 1], [24.2, 1], [24.65, 0]]), m = tk(t, [[23.0, 0], [23.3, 1], [24.2, 1], [24.6, 0]]);
+    P.pupEsc = 1 - .3 * u; P.shrug = .6 * u + .6 * m; P.mTreme = 1.0 * m; P.browSad += .5 * m; P.roll += .08 * m; P.mLarg = 1 - .2 * m; }
+  // b9 encarando: respiração mais funda
+  if (t >= 24.6 && t < 28.6) { P.breathe = .02 * Math.sin((t - 24.6) * 2.4); P.browDet += .2; }
   P.mOpen = Math.max(P.mOpen, boca(t, 'tito'));
   // escova (mão direita): boca → queixo → baixo → boca
   let esc;
@@ -196,11 +228,13 @@ function estado(t) {
 // reflexo: mesmo estado com o tempo deslocado; 19,0–21,6 ele fica e acena
 function estadoR(t) {
   if (t < AP.fica0) { const S = estado(wrap(t - 1)); S.ta = wrap(t - 1);
-    if (t >= 12.3 && t < 13.5) { const s = tk(t, [[12.3, 0], [12.5, 1], [13.1, 1], [13.45, 0]]); S.P.mCurve = Math.max(S.P.mCurve, .95 * s); S.P.browArco = .7 * s; S.P.roll = -.1 * s; S.P.faceX = .06 * s; } // sorrisinho próprio
+    if (t >= 12.3 && t < 13.5) { const s = tk(t, [[12.3, 0], [12.5, 1], [13.1, 1], [13.45, 0]]); S.P.mCurve = Math.max(S.P.mCurve, 1.25 * s); S.P.browArco = 1.0 * s; S.P.roll = -.14 * s; S.P.faceX = .06 * s;
+      S.P.mTorto = .85 * s; S.P.mLarg = 1 + .4 * s; S.P.browDet = .45 * s; S.P.eyeOpen = 1 - .25 * s; S.P.pupEsc = 1 - .2 * s; S.P.mTreme = 0; S.P.shrug = 0; } // sorriso malicioso próprio (sinistro-cômico)
     if (t > 18.9) S.P.semPiscar = true;
     return S; }
   if (t >= AP.fica1) { const S = estado(wrap(t + 1)); S.ta = wrap(t + 1); if (t < AP.fica1 + .15) S.P.semPiscar = true;
-    if (t < 24.3) { S.P.mOpen = boca(t, 'reflexo'); } // "Bom dia!" na voz do reflexo
+    if (t < 24.3) { const u = tk(t, [[22.0, 0], [22.3, 1], [23.3, 1], [23.8, 0]]); S.P.mOpen = boca(t, 'reflexo', 1.3);
+      const v = 1 - u; S.P.mCurve = S.P.mCurve * v + .9 * u; S.P.mLarg = 1 + .4 * u; S.P.mTreme = (S.P.mTreme || 0) * v; S.P.browUp = S.P.browUp * v + .9 * u; S.P.browSad *= v; S.P.browDet *= v; S.P.browArco = .8 * u; S.P.pupEsc = (S.P.pupEsc ?? 1) * v + .85 * u; S.P.shrug *= v; S.P.roll -= .1 * u; S.P.eyeOpen = S.P.eyeOpen * v + 1.15 * u; } // "Bom dia!" animado demais
     return S; }
   // fica: base = Tito parado em pé (t=18,0), braço esquerdo acena e depois aponta, sorriso calmo
   const S = estado(18.0), P = S.P, fim = estado(wrap(AP.fica1 + 1)).P; S.ta = t; P.semPiscar = t < 19.1 || t > 21.45;
@@ -209,6 +243,8 @@ function estadoR(t) {
   const b = sm((t - 20.6) / .9), mix = (a, k) => a + ((fim[k] ?? 0) - a) * b;
   P.mCurve = mix(tk(t, [[19.0, 0], [19.4, .6]]), 'mCurve'); P.browArco = mix(tk(t, [[19.0, 0], [19.4, .5]]), 'browArco'); P.browDet = mix(P.browDet || 0, 'browDet');
   P.eyeOpen = mix(1.0, 'eyeOpen'); P.browUp = mix(.2, 'browUp'); P.roll = mix(tk(t, [[19.0, 0], [19.5, -.08]]), 'roll'); P.faceY = mix(0, 'faceY'); P.slouch = mix(0, 'slouch'); P.mOpen = 0;
+  { const u = tk(t, [[19.0, 0], [19.4, 1], [20.6, 1], [21.4, 0]]); P.mCurve = Math.max(P.mCurve, 1.15 * u); P.mLarg = 1 + .4 * u; P.mTorto = .45 * u; P.browArco = Math.max(P.browArco, .9 * u); P.browDet = .35 * u;
+    P.eyeOpen = Math.max(.6, P.eyeOpen - .2 * u); P.roll -= .06 * u; P.squash = 0; P.shrug = mix(0, 'shrug'); P.pupEsc = mix(1, 'pupEsc'); P.mO = mix(0, 'mO'); P.mTreme = mix(0, 'mTreme'); P.browUpL = mix(0, 'browUpL'); P.browUpR = mix(0, 'browUpR'); } // aceno com sorriso largo e torto
   return S; }
 
 // ======================================================================= APLICA (põe o estado num dos Titos)

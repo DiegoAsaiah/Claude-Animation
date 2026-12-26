@@ -175,8 +175,8 @@ const OLHOS = []; tito.grupo.traverse(o => { if (o.isMesh && Math.abs(o.scale.x 
 let palpLado = 0; // 0..1: fecha o olho do lado do canto alto até .6
 function palpebra() { if (!palpLado) return; for (const o of OLHOS) if (o.parent.position.x < 0) o.scale.y *= 1 - .4 * palpLado; }
 // olheiras (crescem com o cansaço) e fios rebeldes (cabelo bagunçando) — presos na cabeça
-const olheiraM = new THREE.MeshBasicMaterial({ color: '#3a1c2c', transparent: true, opacity: 0, depthWrite: false });
-const olheiras = [-1, 1].map(s => { const n = V(s * .064, -.064, 0); n.z = Math.sqrt(.19 * .19 - n.x * n.x - n.y * n.y); const m = new THREE.Mesh(new THREE.CircleGeometry(.03, 20), olheiraM);
+const olheiraM = new THREE.MeshBasicMaterial({ color: '#3a2418', transparent: true, opacity: 0, depthWrite: false });
+const olheiras = [-1, 1].map(s => { const n = V(s * .068, -.057, 0); n.z = Math.sqrt(.19 * .19 - n.x * n.x - n.y * n.y); const m = new THREE.Mesh(new THREE.CircleGeometry(.03, 20), olheiraM);
   m.position.copy(n.clone().normalize().multiplyScalar(.1915)); m.quaternion.setFromUnitVectors(V(0, 0, 1), n.clone().normalize()); m.scale.set(1.3, .5, 1); tito.cabeca.add(m); return m; });
 const rebeldes = new THREE.Group(); tito.cabeca.add(rebeldes);
 { const fm = toon('#5a3a20'); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + .3, el = .55 + .25 * Math.sin(i * 2.7); const d = V(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el) - .25).normalize();
@@ -345,7 +345,7 @@ function aplica(S, t) {
   if (t > 35.3 && t < 39.0) { const pj = poseMao(V(0, 0, 0), V(0, 1, 0), V(-1, 0, 0), V(0, 0, 1)); const m = tito.maos.dir, q0 = m.getWorldQuaternion(new THREE.Quaternion()); ajustaMao(m, q0.slerp(pj.q, tk(t, [[35.2, 0], [36.0, 1], [38.4, 1], [39.2, 0]]))); } // punho de lado, polegar para cima
   if (t > 35.7 && t < 38.6) { const b = braco(1); b.pol.rotation.x = .2; b.pol.rotation.z = .15; b.pol.userData.segs.forEach(j => j.rotation.x = 0); }
   // cansaço: olheiras e cabelo
-  olheiraM.opacity = 0; // olheiras removidas: o Asaiah viu como roxo no rosto (26/12) olheiras.forEach(m => m.scale.set(1.2 + .5 * S.f, .42 + .3 * S.f, 1));
+  olheiraM.opacity = .05 + .2 * S.f; olheiras.forEach(m => m.scale.set(1.3 + .2 * S.f, .26 + .12 * S.f, 1)); // olheiras bem embaixo do olho e disfarçadas (Asaiah, 26/12)
   rebeldes.visible = S.f > .05; rebeldes.children.forEach((pv, i) => { const L = (.015 + .075 * S.f) * pv.userData.k; pv.children[0].scale.y = L; pv.children[0].position.y = L / 2; pv.rotation.z = .02 * Math.sin(t * 1.7 + i); });
 }
 

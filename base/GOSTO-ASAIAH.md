@@ -131,3 +131,4 @@ Fonte completa: branch claude/ecstatic-albattani-iyohiv, base/APRENDIZADOS.md.
 - O canal Recorte em Cena é um **canal dark** pessoal: ele produz, mas não aparece nem usa a própria voz (vozes da biblioteca).
 - **Não tem ligação com a Um Sucesso Digital** (lá ele é gestor de tráfego). Nunca misturar os dois nem sugerir vender pela agência.
 - Bochechas (blush) em pele escura viram 'bolas roxas': Tito sem blush (bochecha: false), 26/12.
+- Olheiras: só bem embaixo do olho e disfarçadas (cor de pele escura, opacidade baixa), nunca manchas roxas no rosto.

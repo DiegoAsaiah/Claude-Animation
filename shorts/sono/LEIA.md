@@ -3,7 +3,7 @@
 Animação pronta para o revisor-asaiah (sem som mixado, sem vídeo exportado).
 Rodar: abrir `shorts/sono/cena.html` no player (`?t=` para pular). Tempos em TEMPOS.md.
 
-## Detectores (vídeo inteiro, rodada 2 de correções, 26/12 — mesmos números da rodada 1)
+## Detectores (vídeo inteiro, rodada 4 de correções — achado 11 sem sobrancelha extra, 26/12 — mesmos números das rodadas 1 e 2)
 - checa-colisao (15 fps, tol 2 cm): **0 achados**.
 
 ```

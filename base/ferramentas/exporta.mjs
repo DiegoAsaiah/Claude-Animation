@@ -23,7 +23,7 @@ if(cmd==='worker'){
  const {chromium}=createRequire(import.meta.url)('playwright');
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const p=await b.newPage({viewport:{width:W,height:H}});p.on('pageerror',e=>console.log('ERRO:',e.message));
- await p.route('http://local/**',r=>{const f=path.join(root,decodeURIComponent(new URL(r.request().url()).pathname));const ext=f.split('.').pop();r.fulfill({path:f,contentType:({js:'text/javascript',mjs:'text/javascript',woff2:'font/woff2',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',css:'text/css'})[ext]||'text/html'})});
+ await p.route('http://local/**',r=>{const f=path.join(root,decodeURIComponent(new URL(r.request().url()).pathname));const ext=f.split('.').pop();if(!fs.existsSync(f))return r.fulfill({status:404,body:""});r.fulfill({path:f,contentType:({js:'text/javascript',mjs:'text/javascript',woff2:'font/woff2',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',css:'text/css'})[ext]||'text/html'})});
  const dur=FIM[parte]-CEN[parte][1];
  await p.goto(`http://local/animacoes/telecinese/${ARQ[parte]}.html?w=${W}&h=${H}&dur=${dur}`);await p.waitForFunction('window.pronto',null,{timeout:300000});
  await p.evaluate(()=>{const d=document.createElement('div');d.id='__rew';d.textContent='◀◀ REW';d.style.cssText='position:fixed;right:18px;top:15px;font:600 33px system-ui,sans-serif;color:#fff;text-shadow:0 0 9px #000;display:none;z-index:99999';document.body.appendChild(d);});

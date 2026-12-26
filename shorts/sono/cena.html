@@ -439,5 +439,7 @@ window.__cena = { THREE, cena, camera: cam, renderer: r, personagens: { tito }, 
 window.dbg = { r, cena, cam, tito, estado, C, PL, objetos: { copo, celular: cel, torrada, notebook: nb, despertador: desp, cadeira: cadG } };
 // BLENDER: blender/edicoes_blender.json (ler_animacao.py; vazio = sem edições), aplica o que o Asaiah animou no Blender por cima da animação original. Sem arquivo = cena igual.
 try { const rb = await fetch('blender/edicoes_blender.json'); if (rb.ok) { const { ponteBlender } = await import('/base/ferramentas/blender/ponte.js'); window.__blender = ponteBlender(window.__cena, await rb.json()); } } catch (e) { }
+// EDIÇÕES do Estúdio: edicoes.json (chaves da coleção `edicoes`), aplicadas igual ao editor (edicao/aplicar.js). Sem arquivo, vazio ou ?semEdicao=1 = cena igual.
+try { if (!new URLSearchParams(location.search).has('semEdicao')) { const re = await fetch('edicoes.json'); if (re.ok) { const ks = await re.json(); if (Array.isArray(ks) && ks.length) { const { instala } = await import('./edicao/aplicar.js'); window.__edicoes = instala(window, ks); } } } } catch (e) { console.log('edicoes: ' + e.message); }
 window.renderAt(0); window.pronto = true;
 </script></body></html>

@@ -41,3 +41,6 @@ Ressalva: a comparação com álcool é de DESEMPENHO, não de álcool no sangue
 
 ## Fluxo
 plano aprovado → vozes (Gemini Achird; cortes e transcrição conferidos) → cena (detectores zerados) → revisor-asaiah com PROVAS de antes e depois → Estúdio → notas → correção com prova.
+
+## Depois do Estúdio (pedido do Asaiah, 26/12)
+Quando o vídeo chegar para ele (depois do revisor), criar o 2º estúdio: **Estúdio de edição** (ele anima: poses do corpo, mão arrastável com IK, expressões e presets, objetos, linha do tempo com chaves e falas; salva no db e a cena lê). Ficam 2 estúdios: visualização (o atual, com notas) e edição.

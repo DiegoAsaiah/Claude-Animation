@@ -120,3 +120,9 @@ Os arquivos N_antes não batem todos com o número do achado: 5_antes é o micro
 - Boca fechada: quadros 8,0, 18,5, 40 e 50 s idênticos pixel a pixel antes/depois (diferença = nenhuma). Diferenças só na região da boca nos quadros de boca aberta.
 - Observação pequena: alguns pixels serrilhados na borda inferior da boca larga (encontro com a pele), invisível no tamanho do vídeo.
 - base/personagem-3d.js = shorts/sono/edicao/base/personagem-3d.js (cmp idêntico).
+
+## 26/12 — "2 bolas roxas no rosto do Tito" (revisor)
+- Origem: as 2 manchas de bochecha (blush) do personagem-3d.js (CircleGeometry .032, cor '#c76a50', opacidade .35). Sobre a pele escura, com a luz da noite, ficavam roxas. Não é ajudante do editor: aparecem na cena e no export.
+- Correção: nova opção `bochecha: false` no personagem-3d.js (sem blush); Tito do Sono usa `bochecha: false` em cena.html e edicao/cena.html. Outros personagens não mudam. Cópia idêntica em edicao/base/.
+- Nomes: as bochechas não tinham nome e ficam dentro do grupo do Tito, que o Estúdio não indexa como objeto; chaves das edições inalteradas.
+- Prova: provas/bolas_antes_depois.png (t=9, 13, 26 s). Diferença de pixels só dentro da área das bochechas; fora dela, idêntico. APROVADO.

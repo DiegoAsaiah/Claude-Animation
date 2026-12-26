@@ -59,3 +59,9 @@ Sumiram: 8,77 (arranque dos cotovelos no espreguiçar), 10,9 (braços voltando r
 - Close JOIA: sorriso torto (mTorto -1, mCurve .3) + sobrancelha do mesmo lado sobe 36,4–36,9; sobrancelhas desenhadas por cima da franja só nesse close.
 - b9: corte para CAMA3 em 53,0; CAMA3 p (1,6 1,5 -1,4), alvo (,35 ,85 -2,5), f 78: cabeça inteira, rosto 3/4.
 - Detectores depois: colisão 0; velocidade os mesmos 3 explicados (7,00 · 55,10 · 57,33).
+
+## Som (26/12) — prévia, nada escolhido
+- 3 opções de música, despertador, microssono e torrada em `som/opcoes/` (README com fonte/licença/duração). Todos gerados por `som/fonte/sintese.py` (numpy, obra própria, sem samples, sem ElevenLabs).
+- Apoio em `som/efeitos/` (sem escolha): molas_sentar (6,45 e 56,7), teclado (11), copo_pega (19,9), celular_vibra (22,8), celular_desliza (26,1), tranco (31,2), cadeira (49,4), passos (50,6), molas_queda (54,8), ambiente.
+- Prévia `som/mix_previa.wav` (opção 1 de cada; `mix.py`): voz -17,0 LUFS (pico -1,4), música -29,5 LUFS (12,5 dB abaixo), some no apagão 30,1–31,25. Mix: -19,2 LUFS integrado, true peak -1,5 dBTP, LRA 13,8 (loudnorm/ebur128). O mix fica abaixo de -17 porque a medida inclui os trechos sem fala.
+- Falta: bocejo (precisa voz; não gerado) e plim da torradeira separado (está dentro da torrada). Sem vídeo exportado.

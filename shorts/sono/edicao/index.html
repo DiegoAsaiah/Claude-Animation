@@ -13,13 +13,20 @@ body{margin:0;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink)
 h1{font:900 30px/1.05 "Nunito",sans-serif;margin:0}h2{margin:0 0 6px;font-size:19px}h3{margin:12px 0 4px;font-size:16px}
 main{height:100vh;margin:0 auto;padding:8px;display:grid;gap:10px;grid-template-columns:auto minmax(320px,1fr);max-width:1400px}
 main>section{min-height:0;display:flex;flex-direction:column}main>.card{overflow:hidden}#painel{flex:1;overflow:auto;min-height:0}
-@media(max-width:800px){body{height:auto;overflow:auto}main{height:auto;grid-template-columns:minmax(0,1fr)}}
+#gaveta{display:none}
+@media(max-width:800px){body{height:100dvh;overflow:hidden}main{height:100dvh;padding:4px 4px 52px;gap:4px;grid-template-columns:minmax(0,1fr)}
+ main>section:first-child{overflow:hidden}.tela{height:auto;width:auto;max-width:100%;flex:1 1 0;min-height:0;margin:0 auto}
+ .lt{margin-top:2px}.lt input{height:32px}section>.ctl{flex-wrap:nowrap;overflow-x:auto;gap:4px;margin-top:2px}section>.ctl label,section>.ctl #irpara,section>.ctl #irpara+span{display:none}
+ section>.ctl button{min-height:36px;white-space:nowrap;padding:0 8px;font-size:14px}
+ main>.card{position:fixed;left:0;right:0;bottom:0;z-index:5;max-height:70dvh;display:flex;flex-direction:column;border-radius:14px 14px 0 0;padding:6px 10px 10px;transform:translateY(calc(100% - 48px));transition:transform .25s}
+ main>.card.aberta{transform:none}#gaveta{display:block;width:100%;min-height:36px;margin-bottom:6px}main>.card .ctl{overflow-x:auto;flex-wrap:nowrap}main>.card .ctl>*{flex:none;white-space:nowrap}section>.ctl>*{flex:none}#arrasto #dica{font-size:11px;padding:4px 8px}#tempo{font-size:13px}}
 #giz{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}#giz [data-g]{pointer-events:stroke;stroke-width:5;fill:none;cursor:grab}#giz circle[data-g]{pointer-events:all}#giz [data-g]:hover,#giz .vai{stroke-width:9;filter:drop-shadow(0 0 3px #fff)}
 .fixa{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.fixa button{min-height:36px;font-size:14px;padding:0 10px}
 .tela{position:relative;aspect-ratio:9/16;height:calc(100vh - 150px);width:auto;margin:0 auto;background:#000;border-radius:14px;overflow:hidden;border:4px solid #000}
 iframe{position:absolute;left:0;top:0;width:540px;height:960px;border:0;pointer-events:none;transform-origin:0 0}
 #arrasto{position:absolute;inset:0;touch-action:none;cursor:pointer}
 #dica{position:absolute;left:8px;right:8px;top:8px;background:#000b;color:#fff;font-size:13px;font-weight:700;padding:6px 10px;border-radius:10px;pointer-events:none}
+#tip{position:absolute;z-index:3;background:#ffd23f;color:#000;font-size:13px;font-weight:800;padding:3px 8px;border-radius:8px;border:2px solid #000;pointer-events:none;white-space:nowrap}
 #aviso{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--ac);color:#fff;font-weight:800;padding:6px 12px;border-radius:10px;border:2px solid #000;pointer-events:none}#aviso[hidden]{display:none}
 .esp[hidden]{display:none}.esp{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;background:#000a}
 .ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
@@ -46,7 +53,7 @@ li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px soli
 <body>
 <main>
 <section>
-<div class="tela"><iframe id="cena" src="cena.html?w=540&h=960" title="Cena 3D"></iframe><div id="arrasto"><svg id="giz"></svg><div id="dica">Clique numa parte do Tito ou num objeto e arraste (livre), ou use as setas e anéis. Solte = chave gravada.</div><div id="aviso" hidden></div></div><div class="esp" id="esp">Carregando a cena…</div></div>
+<div class="tela"><iframe id="cena" src="cena.html?w=540&h=960" title="Cena 3D"></iframe><div id="arrasto"><svg id="giz"></svg><div id="dica">Clique numa parte e arraste (Alt+clique = peça de trás). Roda = zoom · direito segurado = mover câmera · meio = girar ângulo.</div><div id="aviso" hidden></div><div id="tip" hidden></div></div><div class="esp" id="esp">Carregando a cena…</div></div>
 <div class="lt"><div id="marcas" aria-hidden="true"></div><input type="range" id="barra" min="0" max="64.3" step="0.01" value="0" aria-label="Linha do tempo"></div>
 <div class="ctl">
 <button id="play">▶ Tocar</button><button class="s" id="qv" aria-label="Quadro anterior">◀ quadro</button><button class="s" id="qa" aria-label="Próximo quadro">quadro ▶</button>
@@ -54,6 +61,7 @@ li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px soli
 <label for="irpara">Ir para</label><input id="irpara" type="number" step="0.1" min="0" max="64.3" style="width:6em;font:16px Nunito;min-height:44px;border:3px solid #000;border-radius:12px;padding:0 8px"> <span>s</span><button class="s" id="mudo">Som: ligado</button></div>
 </section>
 <section class="card">
+<button class="s" id="gaveta" aria-expanded="false">▲ Painel de edição</button>
 <h2 style="font-size:16px">Edição · 24 h sem dormir</h2><div class="fixa" id="expr"></div>
 <div class="abas" role="tablist">
 <button class="on" data-aba="corpo">Corpo</button><button class="s" data-aba="rosto">Rosto</button><button class="s" data-aba="objetos">Objetos</button><button class="s" data-aba="chaves">Chaves (<span id="nch">0</span>)</button>
@@ -160,9 +168,9 @@ function gancho(){
    o.updateMatrixWorld(true);}
   if(camE.on)poeCam();
  }};}
-// ===== câmera livre do editor (não muda o vídeo): roda = zoom, botão do meio/direito no vazio = girar, Shift+meio = deslocar, pinça/2 dedos no toque
+// ===== câmera livre do editor (não muda o vídeo): roda = zoom, botão direito segurado = deslocar (lados/cima/baixo), botão do meio ou Alt+esquerdo no vazio = girar o ângulo, pinça/2 dedos no toque
 const camE={on:false,alvo:null,d:2,az:0,el:0};
-function camIni(){if(camE.on)return;const D=W.dbg,c=D.cam;camE.alvo=D.tito.tronco.getWorldPosition(new TH.Vector3());const o=c.position.clone().sub(camE.alvo);
+function camIni(){if(camE.on)return;const D=W.dbg,c=D.cam;const tr=D.tito.tronco.getWorldPosition(new TH.Vector3()),dv=c.getWorldDirection(new TH.Vector3());camE.alvo=c.position.clone().addScaledVector(dv,Math.max(.5,tr.clone().sub(c.position).dot(dv)));const o=c.position.clone().sub(camE.alvo); // alvo no eixo de visão: ligar a câmera livre não muda o enquadramento
  camE.d=o.length();camE.az=Math.atan2(o.x,o.z);camE.el=Math.asin(o.y/camE.d);camE.on=true;$("camvid").classList.add("on");}
 function poeCam(){const c=W.dbg.cam,{alvo,d,az,el}=camE;c.position.set(alvo.x+d*Math.cos(el)*Math.sin(az),alvo.y+d*Math.sin(el),alvo.z+d*Math.cos(el)*Math.cos(az));c.lookAt(alvo);c.updateMatrixWorld(true);}
 function camGira(dx,dy){camIni();camE.az-=dx*.008;camE.el=Math.max(-1.4,Math.min(1.4,camE.el+dy*.008));desenha(tAt);}
@@ -213,28 +221,53 @@ $("painel").addEventListener("change",e=>{const s=e.target.dataset.ease;if(!s)re
 // ===== manipulação direta: clicar numa parte e arrastar (pointer events: mouse, toque, caneta)
 function marcaArr(){document.querySelectorAll("[data-arr]").forEach(b=>b.className=b.dataset.arr===arr?"on":"s");}
 function maoW(l){const T=W.dbg.tito;return ((l||arr)==="mR"?T.maos.dir:T.maos.esq).getWorldPosition(new TH.Vector3());}
-let sel=null,tint=[],caixa=null,ptr=null;const ar=$("arrasto");
+let ultClk=null,sel=null,tint=[],caixa=null,ptr=null;const ar=$("arrasto");
 const NOMEP={cabeca:"Cabeça",tronco:"Tronco",braco:"Braço",antebraco:"Antebraço",mao:"Mão",coxa:"Coxa",perna:"Perna",boca:"Boca",olho:"Olho"};
 function ndc(e){const r=ar.getBoundingClientRect();return new TH.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);}
 function sobe(o,alvo){for(;o;o=o.parent)if(o===alvo)return true;return false;}
-function acha(e){const D=W.dbg,T=D.tito,rc=new TH.Raycaster();rc.setFromCamera(ndc(e),D.cam);
- const alvos=[T.grupo,...Object.values(OBJS)];
- const hs=rc.intersectObjects(alvos,true).filter(h=>h.object.visible&&h.object.isMesh);
- for(const h of hs){const m=h.object;
-  const ro=raizDe(m);if(ro&&!sobe(m,T.grupo)){const k=DONO.get(ro);return{k:"obj",o:k,nome:OBJ[k],raiz:ro,p:h.point};}
-  if(!sobe(m,T.grupo))continue;
+function visDe(o){for(;o;o=o.parent)if(!o.visible)return false;return true;}
+// só conta superfície que aparece: malha visível (ela e todos os pais), material visível, não contorno (BackSide), não quase transparente, não sombra
+function solido(h){const m=h.object;if(!m.isMesh||!visDe(m))return false;const ms=Array.isArray(m.material)?m.material:[m.material];const mt=ms[(h.face&&h.face.materialIndex)||0]||ms[0];
+ if(!mt||mt.visible===false||mt.colorWrite===false||mt.isShadowMaterial||mt.side===1)return false;if(mt.transparent&&mt.opacity<.15)return false;return true;}
+function classifica(h){const T=W.dbg.tito,m=h.object;
+  const ro=raizDe(m);if(ro&&!sobe(m,T.grupo)){const k=DONO.get(ro);return{k:"obj",o:k,nome:OBJ[k],raiz:ro,p:h.point,dist:h.distance};}
+  if(!sobe(m,T.grupo))return null;
+  const r=classTito(h);if(r)r.dist=h.distance;return r;}
+function classTito(h){const T=W.dbg.tito,m=h.object;
   if(sobe(m,T.cabeca)){const l=T.cabeca.worldToLocal(h.point.clone());
    if(l.z>0&&l.y<-.04&&Math.abs(l.x)<.09)return{k:"boca",raiz:T.cabeca,p:h.point};
    if(l.z>0&&Math.abs(l.y-.012)<.065&&Math.abs(l.x)>.02&&Math.abs(l.x)<.13)return{k:"olho",raiz:T.cabeca,p:h.point};
    return{k:"cabeca",raiz:T.cabeca,p:h.point};}
   for(const b of T.bracos){const l=b.s>0?"mR":"mL";
-   const di=[...b.dedos,b.pol].findIndex(d=>sobe(m,d));if(di>=0)return{k:"dedo",l,i:di,d:"d"+l[1]+di,nome:NDED(l,di),raiz:[b.dedos,b.pol].flat()[di],p:h.point};
+   const di=[...b.dedos,b.pol].findIndex(d=>sobe(m,d));if(di>=0)return dedoSel(b,l,di,h.point);
    if(sobe(m,b.mao))return{k:"mao",l,raiz:b.mao,p:h.point};
    if([b.ant,b.punho,b.cot].some(x=>sobe(m,x)))return{k:"antebraco",l,raiz:[b.ant,b.punho,b.cot],p:h.point};
    if([b.sup,b.ombro].some(x=>sobe(m,x)))return{k:"braco",l,raiz:[b.sup,b.ombro],p:h.point};}
   if(sobe(m,T.tronco))return{k:"tronco",raiz:T.tronco,p:h.point};
   const pl=T.grupo.worldToLocal(h.point.clone());return{k:pl.y>.3?"coxa":"perna",raiz:m,p:h.point,pl};}
- return null;}
+function dedoSel(b,l,di,p){return{k:"dedo",l,i:di,d:"d"+l[1]+di,nome:NDED(l,di),raiz:[b.dedos,b.pol].flat()[di],p};}
+const chaveSel=s=>s.k+"|"+(s.o||"")+"|"+(s.l||"")+"|"+(s.i??"");
+const NBR={mao:"Mão",braco:"Braço",antebraco:"Antebraço"};
+function nomeDe(s){if(!s)return"";if(s.nome)return s.nome;if(NBR[s.k])return NBR[s.k]+(s.k==="mao"?(s.l==="mR"?" direita":" esquerda"):(s.l==="mR"?" direito":" esquerdo"));return NOMEP[s.k]||s.k;}
+// px na tela de um ponto do mundo
+function px(v){const r=ar.getBoundingClientRect(),q=v.clone().project(W.dbg.cam);return[(q.x+1)/2*r.width+r.left,(1-q.y)/2*r.height+r.top,q.z];}
+function dSeg(p,a,b){const vx=b[0]-a[0],vy=b[1]-a[1],L=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*vx+(p[1]-a[1])*vy)/L));return Math.hypot(p[0]-a[0]-t*vx,p[1]-a[1]-t*vy);}
+// dedo com área de clique maior (raio em px) só com a mão/dedo do mesmo lado já selecionado ou com zoom (mão grande na tela)
+function dedoPerto(e,prim){const T=W.dbg.tito,c=[e.clientX,e.clientY];let best=null;
+ for(const b of T.bracos){const l=b.s>0?"mR":"mL";if(!visDe(b.mao))continue;const hw=b.mao.getWorldPosition(new TH.Vector3()),a=px(hw),a2=px(hw.clone().add(new TH.Vector3(0,.08,0)));
+  const zoom=Math.hypot(a[0]-a2[0],a[1]-a2[1])>45,ativo=sel&&(sel.k==="mao"||sel.k==="dedo")&&sel.l===l;if(!zoom&&!ativo)continue;const R=zoom?12:8;
+  [...b.dedos,b.pol].forEach((d,i)=>{const pts=[d,...d.userData.segs].map(j=>j.getWorldPosition(new TH.Vector3()));const ult=d.userData.segs[d.userData.segs.length-1]||d;
+   pts.push(new TH.Box3().setFromObject(ult).getCenter(new TH.Vector3()));const sp=pts.map(px);let m=1e9;for(let k=1;k<sp.length;k++)m=Math.min(m,dSeg(c,sp[k-1],sp[k]));
+   const dist=W.dbg.cam.position.distanceTo(pts[1]||pts[0]);if(m<R&&(!best||m<best.m)&&(!prim||dist<prim.dist+.06))best={m,s:Object.assign(dedoSel(b,l,i,pts[1]||pts[0]),{dist})};});}
+ return best&&best.s;}
+// lista de peças sob o cursor, da mais próxima para a de trás (null na frente = parede/chão mais perto)
+function candidatos(e){const D=W.dbg,rc=new TH.Raycaster();rc.setFromCamera(ndc(e),D.cam);
+ const hs=rc.intersectObjects(D.cena.children,true).filter(solido);const out=[],vis=new Set();let bloq=false;
+ hs.forEach((h,n)=>{const s=classifica(h);if(!s){if(n===0)bloq=true;return;}const k=chaveSel(s);if(!vis.has(k)){vis.add(k);out.push(s);}});
+ if(bloq)out.unshift(null);
+ const prim=out[0];if(!prim||prim.k==="obj"||!["dedo","mao","cabeca","boca","olho"].includes(prim.k)){const d=dedoPerto(e,prim);if(d){const k=chaveSel(d),i=out.findIndex(x=>x&&chaveSel(x)===k);if(i>=0)out.splice(i,1);out.unshift(d);}}
+ return out;}
+function acha(e){return candidatos(e)[0]||null;}
 function destaca(s){for(const[m,mat]of tint)m.material=mat;tint=[];if(caixa){caixa.parent&&caixa.parent.remove(caixa);caixa=null;}
  if(!s)return;const ms=[];(Array.isArray(s.raiz)?s.raiz:[s.raiz]).forEach(r=>r.traverse(o=>{if(o.isMesh&&o.material&&!o.material.side)ms.push(o);}));
  if(s.k==="obj"){caixa=new TH.BoxHelper(s.raiz,0xffd23f);W.dbg.cena.add(caixa);return;}
@@ -245,36 +278,40 @@ function escolhe(s){const lado=s&&s.l==="mR"?"Braço direito":"Braço esquerdo";
  if(s)aba=s.k==="obj"?"objetos":(s.k==="boca"||s.k==="olho")?"rosto":"corpo";document.querySelectorAll("[data-aba]").forEach(x=>x.className=x.dataset.aba===aba?"on":"s");painel();
  const b=$("original");b.disabled=!s;b.title=s?"Tira as edições de "+(filtro||[]).join(" · ")+" neste trecho":"Selecione uma parte";}
 function dica(txt){$("dica").textContent=txt;}
-const DICA0="Clique numa parte do Tito ou num objeto e arraste. Shift = outro eixo. Solte = chave gravada.";
+const DICA0="Clique numa parte e arraste (Alt+clique = peça de trás). Roda = zoom · direito segurado = mover câmera · meio = girar ângulo.";
 function rotulo(s){if(!s)return DICA0;const lado=s.l?(s.l==="mR"?" direito(a)":" esquerdo(a)"):"";
  return {cabeca:"Cabeça: ↔ virar, ↕ abaixar/erguer; Shift: ↔ inclinar, ↕ acenar",tronco:"Tronco: ↔ girar, ↕ curvar; Shift: ↔ para o lado, ↕ ombros",
  braco:"Braço"+lado+": a mão segue o mouse; Shift = frente/trás",antebraco:"Antebraço"+lado+": a mão segue o mouse; Shift: ↔ abrir cotovelo",
  mao:"Mão"+lado+": segue o mouse; Shift: ↔ girar punho, ↕ dobrar punho",dedo:(s.nome||"")+": ↕ dobrar (as 3 falanges juntas), ↔ abrir de lado; anel vermelho dobra, azul abre",coxa:"Coxa: ↕ sentar no chão",perna:"Perna: ↕ dobrar joelhos",
- boca:"Boca: ↑ sorriso, ↓ abrir, ↔ torto",olho:"Olho: arraste = para onde olha; roda do mouse = abrir/fechar",obj:(s.nome||"")+": arraste = mover no chão/mesa; Shift = altura; Alt ou botão direito = girar"}[s.k];}
+ boca:"Boca: ↑ sorriso, ↓ abrir, ↔ torto",olho:"Olho: arraste = para onde olha; roda do mouse = abrir/fechar",obj:(s.nome||"")+": arraste = mover no chão/mesa; Shift = altura; Alt+arrastar ou anéis = girar"}[s.k];}
 const cl=(c,v)=>Math.max(CM[c][4],Math.min(CM[c][5],v));
 function ini(c){return c in vivo?vivo[c]:(atual[c]??0);}
 ar.addEventListener("contextmenu",e=>e.preventDefault());ar.addEventListener("mousedown",e=>{if(e.button===1)e.preventDefault();});
 const toques=new Map();let gesto=null;
 ar.addEventListener("pointerdown",e=>{if(!pronto)return;if(tocando)pausa();e.preventDefault();
  if(e.pointerType==="touch"){toques.set(e.pointerId,[e.clientX,e.clientY]);if(toques.size===2){ptr=null;vivo={};desenha(tAt);const[a,b]=[...toques.values()];gesto={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};return;}}
- if(e.button===1||(e.button===2&&!(acha(e)||{}).o)){ar.setPointerCapture(e.pointerId);ptr={id:e.pointerId,cam:true,pan:e.button===1&&e.shiftKey,x:e.clientX,y:e.clientY};return;}
+ if(e.button===1||e.button===2){ar.setPointerCapture(e.pointerId);escondeTip();ptr={id:e.pointerId,cam:true,pan:e.button===2,x:e.clientX,y:e.clientY};return;} // direito = deslocar, meio = girar o ângulo
  if(arr){ptr={id:e.pointerId,maoBotao:true};ar.setPointerCapture(e.pointerId);moveMao(e,arr);return;}
  const gz=e.target.closest&&e.target.closest("[data-g]");
  if(gz&&sel){ar.setPointerCapture(e.pointerId);const v0={};for(const c of CAN)v0[c[0]]=ini(c[0]);const r=ar.getBoundingClientRect();gz.classList.add("vai");ptr={id:e.pointerId,gz:gz.dataset.g,geo:$("giz")._geo,x0:e.clientX-r.left,y0:e.clientY-r.top,v0,mexeu:false};return;}
- const s=acha(e);sel=s;destaca(s);dica(rotulo(s));gizmo();if(!s){ptr=null;escolhe(null);$("giz").innerHTML="";return;}
+ const lista=candidatos(e);if(e.altKey&&!lista.some(x=>x)){ar.setPointerCapture(e.pointerId);ptr={id:e.pointerId,cam:true,pan:false,x:e.clientX,y:e.clientY};return;} // Alt+esquerdo no vazio = girar o ângulo
+ let ix=0;const chs=lista.map(x=>x?chaveSel(x):"-"),cur=sel?chs.indexOf(chaveSel(sel)):-1;
+ if(lista.length>1){if(e.altKey)ix=cur>=0?(cur+1)%lista.length:1;else if(ultClk&&cur>=0&&cur===ultClk.i&&!ultClk.mexeu&&Math.hypot(e.clientX-ultClk.x,e.clientY-ultClk.y)<5&&ultClk.ch.join()===chs.join())ix=(cur+1)%lista.length;}
+ ultClk={x:e.clientX,y:e.clientY,i:ix,ch:chs,mexeu:false};escondeTip();
+ const s=lista[ix]||null;sel=s;destaca(s);dica(rotulo(s));gizmo();if(!s){ptr=null;escolhe(null);$("giz").innerHTML="";return;}
  escolhe(s);
  ar.setPointerCapture(e.pointerId);
  const v0={};for(const c of CAN)v0[c[0]]=ini(c[0]);
- ptr={id:e.pointerId,x:e.clientX,y:e.clientY,v0,mexeu:false,gira:e.altKey||e.button===2};
+ ptr={id:e.pointerId,x:e.clientX,y:e.clientY,v0,mexeu:false,gira:false};
  if(s.k==="obj"){const o=OBJS[s.o];ptr.pl=new TH.Plane(new TH.Vector3(0,1,0),-o.getWorldPosition(new TH.Vector3()).y);const rc=new TH.Raycaster();rc.setFromCamera(ndc(e),W.dbg.cam);ptr.p0=new TH.Vector3();if(!rc.ray.intersectPlane(ptr.pl,ptr.p0))ptr.p0=null;}});
 ar.addEventListener("pointermove",e=>{
  if(toques.has(e.pointerId)){toques.set(e.pointerId,[e.clientX,e.clientY]);if(gesto&&toques.size===2){const[a,b]=[...toques.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
   camZoom(gesto.d/Math.max(1,d));camGira(m[0]-gesto.m[0],m[1]-gesto.m[1]);gesto={d,m};return;}}
- if(!ptr||ptr.id!==e.pointerId)return;
- if(ptr.cam){const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;ptr.x=e.clientX;ptr.y=e.clientY;if(ptr.pan||e.shiftKey)camDesloca(dx,dy);else camGira(dx,dy);return;}
+ if(!ptr){if(e.pointerType==="mouse")tipPede(e);return;}if(ptr.id!==e.pointerId)return;
+ if(ptr.cam){const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;ptr.x=e.clientX;ptr.y=e.clientY;if(ptr.pan)camDesloca(dx,dy);else camGira(dx,dy);return;}
  if(ptr.maoBotao){moveMao(e,arr);return;}if(ptr.gz){gzMove(e);return;}
  const s=sel,r=ar.getBoundingClientRect(),dx=(e.clientX-ptr.x)/r.width,dy=(e.clientY-ptr.y)/r.height,v0=ptr.v0,sh=e.shiftKey,o={};
- if(Math.abs(dx)+Math.abs(dy)>.004)ptr.mexeu=true;if(!ptr.mexeu)return;
+ if(Math.abs(dx)+Math.abs(dy)>.004){ptr.mexeu=true;if(ultClk)ultClk.mexeu=true;}if(!ptr.mexeu)return;
  const g=(c,d,k)=>{o[c]=cl(c,v0[c]+d*k);};
  switch(s.k){
  case"cabeca":if(sh){g("roll",dx,1.5);g("nod",dy,2);}else{g("faceX",dx,2.5);g("faceY",dy,2);}break;
@@ -292,16 +329,20 @@ ar.addEventListener("pointermove",e=>{
   break;}}
  muda(o);if(caixa)caixa.update();});
 function solta(e){toques.delete(e.pointerId);if(toques.size<2)gesto=null;if(!ptr||ptr.id!==e.pointerId)return;if(ptr.cam){ptr=null;return;}const m=ptr.mexeu||ptr.maoBotao;ptr=null;if(m&&Object.keys(vivo).length)gravar(true);}
-ar.addEventListener("pointerup",solta);ar.addEventListener("pointercancel",solta);
+let tipE=null;function tipPede(e){const q=!tipE;tipE={clientX:e.clientX,clientY:e.clientY,target:e.target};if(q)requestAnimationFrame(()=>{const ev=tipE;tipE=null;if(!pronto||ptr)return;const t=$("tip");
+ if(ev.target.closest&&ev.target.closest("[data-g]")){escondeTip();return;}const l=candidatos(ev),s=l[0];if(!s&&l.length<2){escondeTip();return;}const r=ar.getBoundingClientRect();
+ t.textContent=(s?nomeDe(s):"(nada)")+(l.length>1?"  ·  Alt+clique: "+(nomeDe(l[1])||"atrás"):"");t.style.left=Math.min(ev.clientX-r.left+14,r.width-170)+"px";t.style.top=(ev.clientY-r.top+16)+"px";t.hidden=false;});}
+function escondeTip(){$("tip").hidden=true;}
+ar.addEventListener("pointerleave",escondeTip);ar.addEventListener("pointerup",solta);ar.addEventListener("pointercancel",solta);
 let rodaT=null;
 ar.addEventListener("wheel",e=>{if(!pronto)return;e.preventDefault();const s=sel&&sel.k==="olho"?acha(e):null;if(!s||s.k!=="olho"){camZoom(Math.exp(e.deltaY*.0012));return;}if(tocando)pausa();
  if(!sel||sel.k!=="olho"){sel=s;destaca(s);dica(rotulo(s));}
  muda({eyeOpen:cl("eyeOpen",ini("eyeOpen")-Math.sign(e.deltaY)*.06)});clearTimeout(rodaT);rodaT=setTimeout(()=>gravar(true),500);},{passive:false});
 // ===== gizmo tipo Blender (SVG por cima da cena): setas X/Y/Z movem, anéis giram. Cada seta/anel mexe num canal só.
 const GZ={ // [canal, fator] por eixo; fator: seta = canal por unidade do mundo; anel = canal por radiano
- cabeca:{r:{x:["faceY",-1],y:["faceX",1],z:["roll",-1]}},
+ cabeca:{r:{x:["faceY",-1],y:["faceX",-1],z:["roll",-1]}},
  tronco:{a:{x:["bodyX",1],y:["shrug",4]},r:{x:["slouch",1],y:["troncoY",1],z:["troncoX",1]}},
- mao:L=>({a:{x:[L+".x",1],y:[L+".y",1],z:[L+".z",1]},r:{x:[L==="mR"?"maoRx":"maoLx",1],y:[L==="mR"?"poloR":"poloL",1],z:[L==="mR"?"maoRz":"maoLz",1]}}),
+ mao:L=>({a:{x:[L+".x",1],y:[L+".y",1],z:[L+".z",1]},r:{x:[L==="mR"?"maoRx":"maoLx",-1],y:[L==="mR"?"poloR":"poloL",1],z:[L==="mR"?"maoRz":"maoLz",1]}}),
  coxa:{r:{x:["senta",-1]}},perna:{r:{x:["agacha",-1]}},
  boca:{a:{x:["mTorto",10],y:["mCurve",10]},r:{z:["mOpen",1]}},
  olho:{a:{x:["ol.x",8],y:["ol.y",8],z:["ol.z",8]},r:{x:["eyeOpen",1]}},
@@ -318,18 +359,24 @@ const COR={x:"#ff3b3b",y:"#3bd13b",z:"#3b8bff"};
 function gizmo(){const sv=$("giz");if(!sel||!pronto){sv.innerHTML="";return;}const g=gzDe(sel);if(!g){sv.innerHTML="";return;}
  const c=pivo(sel),E=eixos(sel),[cx,cy]=scr(c),R=55,dist=c.distanceTo(W.dbg.cam.position);
  const u=.05,rt=new TH.Vector3(1,0,0).applyQuaternion(W.dbg.cam.quaternion),q2=scr(c.clone().addScaledVector(rt,u)),ppu=Math.hypot(q2[0]-cx,q2[1]-cy)/u||300;
- let h="";const geo={c:[cx,cy],ppu,ax:{}};
- for(const e of["x","y","z"])if(g.r&&g.r[e]){const a=E[e],b=Math.abs(a.y)<.9?new TH.Vector3(0,1,0):new TH.Vector3(1,0,0),p1=a.clone().cross(b).normalize(),p2=a.clone().cross(p1).normalize(),pts=[];
+ let h="";const geo={c:[cx,cy],ppu,ax:{},rg:{},cw:c.clone(),Rw:R/ppu};
+ for(const e of["x","y","z"])if(g.r&&g.r[e]){const a=E[e],b=Math.abs(a.y)<.9?new TH.Vector3(0,1,0):new TH.Vector3(1,0,0),p1=a.clone().cross(b).normalize(),p2=a.clone().cross(p1).normalize(),pts=[];geo.rg[e]={a,p1,p2};
   for(let i=0;i<=40;i++){const t=i/40*Math.PI*2;pts.push(scr(c.clone().addScaledVector(p1,Math.cos(t)*R/ppu).addScaledVector(p2,Math.sin(t)*R/ppu)).map(v=>v.toFixed(1)).join(","));}
   h+=`<polyline data-g="r:${e}" points="${pts.join(" ")}" stroke="${COR[e]}" />`;}
- for(const e of["x","y","z"])if(g.a&&g.a[e]){const [x2,y2]=scr(c.clone().addScaledVector(E[e],R*1.5/ppu));geo.ax[e]=[x2-cx,y2-cy];
+ const bw=$("arrasto").clientWidth,bh=$("arrasto").clientHeight;
+ for(const e of["x","y","z"])if(g.a&&g.a[e]){let wl=R*1.5/ppu,[x2,y2]=scr(c.clone().addScaledVector(E[e],wl));
+  for(let k=0;k<6&&(x2<10||y2<34||x2>bw-10||y2>bh-10);k++){wl*=.7;[x2,y2]=scr(c.clone().addScaledVector(E[e],wl));} // seta nunca sai da tela
+  geo.ax[e]=[x2-cx,y2-cy];geo.al=geo.al||{};geo.al[e]=wl;
   h+=`<line data-g="a:${e}" x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="${COR[e]}"/><circle data-g="a:${e}" cx="${x2}" cy="${y2}" r="7" fill="${COR[e]}" stroke="${COR[e]}"/>`;}
  h+=`<circle cx="${cx}" cy="${cy}" r="5" fill="#fff" stroke="#000" style="pointer-events:none"/>`;sv.innerHTML=h;sv._geo=geo;}
 function gzMove(e){const r=ar.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,G=ptr.geo,[tp,ax]=ptr.gz.split(":"),[c,f]=gzDe(sel)[tp][ax],o={};
  if(tp==="a"){const d=G.ax[ax];if(!d)return;const L=Math.hypot(...d)||1;
-  const un=((x-ptr.x0)*d[0]+(y-ptr.y0)*d[1])/L/L*(1.5*55/G.ppu);o[c]=cl(c,ptr.v0[c]+un*f);}
+  const un=((x-ptr.x0)*d[0]+(y-ptr.y0)*d[1])/L/L*G.al[ax];o[c]=cl(c,ptr.v0[c]+un*f);}
  else{const a0=Math.atan2(-(ptr.y0-G.c[1]),ptr.x0-G.c[0]),a1=Math.atan2(-(y-G.c[1]),x-G.c[0]);let da=a1-a0;da=Math.atan2(Math.sin(da),Math.cos(da));
-  const E=eixos(sel)[ax],tc=W.dbg.cam.position.clone().sub(pivo(sel)),sg=E.dot(tc)>=0?1:-1;o[c]=cl(c,ptr.v0[c]+da*sg*f);}
+  // anel: o ponto agarrado anda na tangente do anel; giro (regra da mão direita no eixo) = arrasto projetado na tangente da tela / px por radiano
+  const rg=G.rg[ax];if(!rg)return;if(!ptr.ts){let bt=0,bd=1e9;for(let i=0;i<72;i++){const t=i/72*Math.PI*2,q=scr(G.cw.clone().addScaledVector(rg.p1,Math.cos(t)*G.Rw).addScaledVector(rg.p2,Math.sin(t)*G.Rw)),d=Math.hypot(q[0]-ptr.x0,q[1]-ptr.y0);if(d<bd){bd=d;bt=t;}}
+   const pw=t=>scr(G.cw.clone().addScaledVector(rg.p1,Math.cos(t)*G.Rw).addScaledVector(rg.p2,Math.sin(t)*G.Rw)),q0=pw(bt-.05),q1=pw(bt+.05);ptr.ts=[(q1[0]-q0[0])/.1,(q1[1]-q0[1])/.1];}
+  const ts=ptr.ts,L2=Math.max(ts[0]*ts[0]+ts[1]*ts[1],Math.pow(55*.35,2));da=((x-ptr.x0)*ts[0]+(y-ptr.y0)*ts[1])/L2;o[c]=cl(c,ptr.v0[c]+da*f);}
  ptr.mexeu=true;muda(o);}
 function moveMao(e,l){const cam=W.dbg.cam,rc=new TH.Raycaster();rc.setFromCamera(ndc(e),cam);const h=maoW(l),dir=cam.getWorldDirection(new TH.Vector3()),pl=new TH.Plane().setFromNormalAndCoplanarPoint(dir,h),pt=new TH.Vector3();
  if(ptr)ptr.mexeu=true;if(!rc.ray.intersectPlane(pl,pt))return;const q=W.dbg.tito.grupo.worldToLocal(pt);muda({[l+".x"]:cl(l+".x",q.x),[l+".y"]:cl(l+".y",q.y),[l+".z"]:cl(l+".z",q.z)});}
@@ -397,8 +444,9 @@ $("irpara").onchange=e=>{if(tocando)pausa();vai(+e.target.value||0);};
 $("mudo").onclick=()=>{if(!gn)return;const m=gn.gain.value>0;gn.gain.value=m?0:1;$("mudo").textContent="Som: "+(m?"desligado":"ligado");};
 addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==="y"||(e.key.toLowerCase()==="z"&&e.shiftKey))){e.preventDefault();refazer();return;}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();desfazer();return;}if(e.key==="Escape"){sel=null;destaca(null);dica(DICA0);escolhe(null);$("giz").innerHTML="";}if(e.code==="Space"){e.preventDefault();$("play").click();}if(e.key===","){$("qv").click();}if(e.key==="."){$("qa").click();}});
 document.querySelector(".abas").onclick=e=>{const b=e.target.closest("[data-aba]");if(!b)return;aba=b.dataset.aba;document.querySelectorAll("[data-aba]").forEach(x=>x.className=x===b?"on":"s");if(aba!=="corpo"){arr=null;marcaArr();}painel();};
+$("gaveta").onclick=()=>{const c=$("gaveta").parentElement,a=c.classList.toggle("aberta");$("gaveta").setAttribute("aria-expanded",a);$("gaveta").textContent=(a?"▼ Fechar painel":"▲ Painel de edição");};
 const tela=document.querySelector(".tela");new ResizeObserver(()=>{fr.style.transform="scale("+(tela.clientWidth/540)+")";}).observe(tela);
-window.__ed={get sel(){return sel},get chaves(){return chaves},gravar,camE,acha,atual:()=>atual,gzDe,pivo,eixos,scr,CAN,OBJ,OBJS,muda,vivo:()=>vivo,zera(){vivo={};desenha(tAt);},vai:t=>desenha(t)};
+window.__ed={get sel(){return sel},nomeSel:()=>nomeDe(sel),nomeDe,candidatos,px,get chaves(){return chaves},gravar,camE,acha,atual:()=>atual,gzDe,pivo,eixos,scr,CAN,OBJ,OBJS,muda,vivo:()=>vivo,zera(){vivo={};desenha(tAt);},vai:t=>desenha(t)};
 const espera=setInterval(()=>{try{const w=fr.contentWindow;if(w&&w.pronto&&w.renderAt&&w.dbg&&w.__cena){W=w;TH=w.__cena.THREE;achaObjs();gancho();pronto=true;$("esp").hidden=true;$("expr").innerHTML="<b style='align-self:center'>Rosto:</b>"+PRE.rosto.map((p,i)=>`<button class="s" data-ex="${i}">${esc(p[0])}</button>`).join("");clearInterval(espera);painel();marcas();desenha(0);}}catch(e){console.error(e);}},300);
 if(self.claude&&claude.use)claude.use("db").then(d=>{if(!d)return;db=d;
  db.collection("edicoes").onSnapshot(s=>{salvos={};const n=s.docs.map(x=>{const d=x.data();const k={id:x.id,t:+d.t||0,ease:d.ease||"suave",v:d.v||{}};if(d.fim!=null)k.fim=+d.fim;salvos[x.id]=JSON.stringify(k);return k;});chaves=n;marcas();if(aba==="chaves")lista();if(!tocando)desenha(tAt);if(!s.metadata||!s.metadata.fromCache)ok("Carregado do banco ✓ ("+n.length+" chaves)");},e=>{erro("Não deu para carregar as chaves: "+(e&&e.message||e));});}).catch(()=>{});

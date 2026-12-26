@@ -107,6 +107,8 @@ Modelo pronto: revisao/index.html + revisao/montar.sh (copiar e trocar as tabela
 - **Diário:** db `diario` {p0001…}: uma frase por evento (≤120 caracteres, sem detalhe técnico), poucas notificações. Agentes escrevem em revisao/diario-pendente.txt; só o Claude principal grava.
 - **Publicação do estúdio:** artifact privado do claude.ai com banco (capability db, leitura view / escrita owner). Antes de atualizar: `bash revisao/montar.sh` (copia cenas, áudio, base, three.js para revisao/, que é gitignored) → publish_files em modo patch, caminhos relativos a revisao/, com base_version. Dizer "atualizei", nunca "publiquei". Mandar o mesmo link sempre.
 
+**Dois estúdios (pedido do Asaiah, 26/12):** (1) Estúdio de visualização = este (assistir, notas, sons); (2) Estúdio de edição = ele anima (poses, mão arrastável com IK, expressões e presets, objetos, linha do tempo com chaves e falas; salva no db e a cena lê). O de edição é criado depois do vídeo passar pelo revisor (1º: short sono).
+
 **Como criar num projeto novo (passo a passo)**
 1. Copiar revisao/index.html e montar.sh; trocar caminhos `animacoes/<projeto>/` e as tabelas; `existe` = true só nas partes prontas.
 2. Parte nova: iframe novo; atualizar VIDEOS, CEN, ARQ, NOME, FIM, existe, os laços com nº de partes (`k<N`, `i>N-1`, lista de HEAD), TRILHAS, FALAS; incluir a cena e dependências no montar.sh.
@@ -229,4 +231,3 @@ Modelo pronto: revisao/index.html + revisao/montar.sh (copiar e trocar as tabela
 - O detector não troca o olho: roupa, cabelo, mão invertida e rosto ainda se conferem em quadros.
 - Correção da parte 8 (25/12): troca de pose, de caminho ou de alvo do olhar dentro de `if`/`?:` sem chaves é a causa nº 1 dos saltos do checa-velocidade. Sempre interpole (chaves bt, Bezier com sm, pesos sm). Rodapé contínuo no vão de porta vira atravessamento de canela.
 - Correção da parte 7 (25/12): (1) câmera que anda exige `cortes`+`soCortes:true` no gancho, senão o checa-velocidade acusa centenas de cortes falsos; (2) objeto que o personagem tem que atravessar (carro, porta) precisa ser oco de verdade; (3) mistura de vários alvos de mão: lerp em sequência, não média; (4) quando a mão troca de "dono" (porta → resgate, resgate → descanso), a mistura parte de onde a mão está.
-- Expressão cartoon (26/12, short Reflexo): personagem-3d.js aceita opcionais `P.browK` (força das sobrancelhas), `P.browUpL/R` (uma só), `P.browArcoK`, `P.pupEsc` (pupila menor no susto), `P.mLarg`, `P.mTorto` (sorriso torto), `P.mTreme` (boca de medo), `P.mO` (boca O) e `P.squash` (take de susto); padrões = comportamento antigo. Monte como camada somada por batida (envelopes tk) sem mexer nos tempos; susto = encolhe ≥0,3 s antes e salta em ≥0,4 s (menos que isso o detector acusa cabeça/cotovelo rápidos).

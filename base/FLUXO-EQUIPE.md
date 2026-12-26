@@ -1,5 +1,7 @@
 # Fluxo de trabalho com subagentes (pedido do Asaiah)
 
+> Atual (26/12): sem especialistas. revisor-asaiah volta e exige prova de antes e depois de TODA correção (ver CLAUDE.md "REVISOR COM PROVA" e .claude/agents/revisor-asaiah.md).
+
 ## Fluxo de animação com especialistas (OBRIGATÓRIO, desde 24/12)
 1. **Plano** (`PLANO_PARTEn.md`) com no máximo 4 escolhas para o Asaiah; revisão aprova o plano.
 2. **Animador**: segue o skill `.claude/skills/animar-cena/SKILL.md` (folha de tempos, durações mínimas, easing, bloquear → checar → polir) e só entrega com `checa-colisao` e `checa-velocidade` zerados (ou cada linha explicada). Gancho `window.__cena` na cena.

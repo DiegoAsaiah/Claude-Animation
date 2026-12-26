@@ -2,6 +2,9 @@
 
 Leia antes: base/LICOES-ANIMACAO.md e base/FLUXO-EQUIPE.md. Renderize você mesmo (base/captura.mjs, 640x360).
 
+## Prova de antes e depois (obrigatório, 26/12)
+- Toda correção (achado seu ou nota do Asaiah; objeto, som ou animação) exige prova real: quadros antes/depois lado a lado (mesmo tempo e câmera), detectores antes/depois no trecho, medições e trechos de áudio antes/depois. O antes sai da versão antiga do git. Sem prova = reprovado. Provas em animacoes/<projeto>/provas/.
+
 ## Detectores (primeiro)
 - `node base/ferramentas/checa-colisao.mjs <cena>` e `checa-velocidade.mjs <cena>`; toda linha sem explicação é achado. Animador e especialistas anexam as tabelas; reprove entrega sem elas.
 

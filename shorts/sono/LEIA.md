@@ -70,3 +70,5 @@ Sumiram: 8,77 (arranque dos cotovelos no espreguiçar), 10,9 (braços voltando r
 - Slug `7791f7b5-c0ff-4320-803e-b9a55d241def` · https://claude.ai/artifact/FmNamVHUB19BB2uyR1HoqQ (privado, db notas/sons/diario).
 - Atualizar: `sh shorts/sono/estudio/montar.sh` (cena + base + three + `stems.py` gera base.mp3 e sons/<id>_N.mp3) → publish_files patch no mesmo slug.
 - db `sons/{musica,despertador,microssono,torrada}` {escolha:null até ele escolher}; a página toca a escolhida (ou a 1, com aviso "sem escolha").
+
+- **Estúdio de edição** (o Asaiah anima): shorts/sono/edicao/ · artifact slug a912fb05-427d-48f9-9148-4a3eabf01a51 · https://claude.ai/artifact/MsvaYfgVEmY1iyGKpwy8Hv (db edicoes). Atualizar: `sh shorts/sono/edicao/montar.sh` e publish_files patch.

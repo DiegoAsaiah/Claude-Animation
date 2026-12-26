@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Edição · E se você ficasse 24 h sem dormir?</title>
+<meta name="claude:search" content="Estúdio de edição de um short animado em 3D: a cena toca com a voz e você ajusta o personagem com controles deslizantes (cabeça, tronco, braços, mãos, pernas, boca, pálpebras, olhar), arrasta a mão, move os objetos e grava chaves de animação na linha do tempo. Parecido com a linha do tempo de um programa de animação, só que simples.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6d6,#16120a);--ink:light-dark(#1a1508,#fff3cf);--card:light-dark(#ffffff,#241d10);--ac:#e8202a;--am:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Nunito",system-ui,sans-serif;overflow-x:clip}
+h1{font:900 30px/1.05 "Nunito",sans-serif;margin:0}h2{margin:0 0 6px;font-size:19px}h3{margin:12px 0 4px;font-size:16px}
+main{max-width:1240px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,380px) minmax(0,1fr)}
+@media(max-width:800px){main{grid-template-columns:minmax(0,1fr)}}
+.tela{position:relative;aspect-ratio:9/16;width:min(100%,calc(68vh*9/16));margin:0 auto;background:#000;border-radius:14px;overflow:hidden;border:4px solid #000}
+iframe{position:absolute;left:0;top:0;width:540px;height:960px;border:0;pointer-events:none;transform-origin:0 0}
+#arrasto{position:absolute;inset:0;touch-action:none;display:none;cursor:grab}#arrasto.on{display:block}
+#ponto{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:3px solid var(--am);border-radius:50%;box-shadow:0 0 0 2px #000;pointer-events:none}
+.esp[hidden]{display:none}.esp{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;background:#000a}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+button,select{font:800 16px "Nunito",sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:3px solid #000;background:var(--am);color:#000;cursor:pointer}
+button.r{background:var(--ac);color:#fff}button.s,select{background:var(--card);color:var(--ink)}button.on{background:var(--ac);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--ac);height:36px;margin:0}
+.lt{position:relative;margin-top:8px}.lt input{height:44px}
+#marcas{position:relative;height:14px}#marcas i{position:absolute;top:0;width:4px;height:14px;margin-left:-2px;background:var(--ac);border-radius:2px}
+.t{font-variant-numeric:tabular-nums;font-weight:800}
+.card{background:var(--card);border:3px solid #000;border-radius:14px;padding:14px}
+.abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.4em;gap:8px;align-items:center}
+.row span{font-size:15px}.row b{font-variant-numeric:tabular-nums;font-size:14px;text-align:end}.row.vivo span{color:var(--ac);font-weight:800}
+.grid{display:grid;gap:2px}
+ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #0003;padding-bottom:8px}li span{flex:1;min-width:8em;font-size:14px}
+.p{opacity:.78;font-size:14px;margin:4px 0}.aviso{color:var(--ac);font-weight:800}
+.chave{position:sticky;bottom:0;background:var(--card);padding-top:8px;border-top:2px solid #0002;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;800;900&display=swap">
+</head>
+<body>
+<main>
+<section>
+<h1>Edição · 24 h sem dormir</h1>
+<p class="p">Pause no ponto, mexa nos controles e grave uma chave. A cena original só muda onde você tem chave.</p>
+<div class="tela"><iframe id="cena" src="cena.html?w=540&h=960" title="Cena 3D"></iframe><div id="arrasto"><div id="ponto"></div></div><div class="esp" id="esp">Carregando a cena…</div></div>
+<div class="lt"><div id="marcas" aria-hidden="true"></div><input type="range" id="barra" min="0" max="64.3" step="0.01" value="0" aria-label="Linha do tempo"></div>
+<div class="ctl">
+<button id="play">▶ Tocar</button><button class="s" id="qv" aria-label="Quadro anterior">◀ quadro</button><button class="s" id="qa" aria-label="Próximo quadro">quadro ▶</button>
+<span class="t" id="tempo">0,00 s</span>
+</div>
+<div class="ctl"><label for="irpara">Ir para</label><input id="irpara" type="number" step="0.1" min="0" max="64.3" style="width:6em;font:16px Nunito;min-height:44px;border:3px solid #000;border-radius:12px;padding:0 8px"> <span>s</span><button class="s" id="mudo">Som: ligado</button></div>
+</section>
+<section class="card">
+<div class="abas" role="tablist">
+<button class="on" data-aba="corpo">Corpo</button><button class="s" data-aba="rosto">Rosto</button><button class="s" data-aba="objetos">Objetos</button><button class="s" data-aba="chaves">Chaves (<span id="nch">0</span>)</button>
+</div>
+<div id="painel"></div>
+<div class="chave">
+<div class="ctl"><button class="r" id="grava">Gravar chave em <span id="tch">0,00</span> s</button>
+<label for="ease">Movimento</label><select id="ease"><option value="suave">suave</option><option value="linear">linear</option><option value="entra">começa devagar</option><option value="sai">termina devagar</option><option value="segura">pula (sem transição)</option></select></div>
+<div class="ctl"><button class="s" id="limpa">Descartar mexidas</button><button class="s" id="desfaz">↶ Desfazer</button><button class="s" id="original">Voltar ao original</button></div>
+<p class="p" id="estado">Os controles em vermelho são o que você mexeu e ainda não gravou.</p>
+<div id="conf" hidden class="ctl"><span class="aviso">Apagar TODAS as chaves?</span><button class="r" id="confSim">Sim, apagar</button><button class="s" id="confNao">Não</button></div>
+</div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),DUR=64.3,QD=1/30,MIX=.4,fr=$("cena");
+const fmt=(t,d=2)=>t.toFixed(d).replace(".",",");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// ===== CANAIS: [id, nome, aba, grupo, min, max, tipo]
+// tipos: p = parâmetro do personagem; polo = cotovelo; grip = fechar mão; rot = giro somado ao osso; mao = posição da mão (IK, relativa ao corpo); olhar = alvo do olhar; obj = objeto
+const CAN=[
+["faceX","Virar","corpo","Cabeça",-1,1,"p"],["faceY","Abaixar / erguer","corpo","Cabeça",-.6,1,"p"],["roll","Inclinar","corpo","Cabeça",-.6,.6,"p"],["nod","Acenar","corpo","Cabeça",-.6,1,"p"],
+["slouch","Curvar","corpo","Tronco",-.3,1.2,"p"],["bodyX","Para o lado","corpo","Tronco",-.5,.5,"p"],["shrug","Ombros","corpo","Tronco",-1,1.5,"p"],["troncoY","Girar","corpo","Tronco",-.8,.8,"rot"],["troncoX","Frente / trás","corpo","Tronco",-.5,.5,"rot"],
+["mR.x","Mão: lado","corpo","Braço direito",-.8,.8,"mao"],["mR.y","Mão: altura","corpo","Braço direito",0,1.8,"mao"],["mR.z","Mão: frente","corpo","Braço direito",-.5,.9,"mao"],["poloR","Cotovelo (abrir)","corpo","Braço direito",-1.5,2,"polo"],["maoRx","Dobrar punho","corpo","Braço direito",-1.5,1.5,"rot"],["maoRz","Girar punho","corpo","Braço direito",-1.5,1.5,"rot"],["gripR","Fechar mão","corpo","Braço direito",0,1,"grip"],
+["mL.x","Mão: lado","corpo","Braço esquerdo",-.8,.8,"mao"],["mL.y","Mão: altura","corpo","Braço esquerdo",0,1.8,"mao"],["mL.z","Mão: frente","corpo","Braço esquerdo",-.5,.9,"mao"],["poloL","Cotovelo (abrir)","corpo","Braço esquerdo",-2,1.5,"polo"],["maoLx","Dobrar punho","corpo","Braço esquerdo",-1.5,1.5,"rot"],["maoLz","Girar punho","corpo","Braço esquerdo",-1.5,1.5,"rot"],["gripL","Fechar mão","corpo","Braço esquerdo",0,1,"grip"],
+["agacha","Dobrar joelhos","corpo","Pernas",0,1,"p"],["senta","Sentar no chão","corpo","Pernas",0,1,"p"],
+["mCurve","Sorriso","rosto","Boca",-1,1,"p"],["mTorto","Sorriso torto","rosto","Boca",-1,1,"p"],["mOpen","Abrir boca","rosto","Boca",0,1,"p"],["mO","Boca em O","rosto","Boca",0,1,"p"],["mLarg","Largura","rosto","Boca",.6,1.4,"p"],
+["eyeOpen","Abrir olhos","rosto","Pálpebras",0,1.2,"p"],["palp","Fechar um olho","rosto","Pálpebras",0,1,"p"],["pupEsc","Tamanho da pupila","rosto","Pálpebras",.5,1.3,"p"],
+["ol.x","Olhar: lado","rosto","Olhar (para onde)",-2.5,2.5,"olhar"],["ol.y","Olhar: altura","rosto","Olhar (para onde)",0,2.5,"olhar"],["ol.z","Olhar: frente","rosto","Olhar (para onde)",-3.5,3,"olhar"]];
+const OBJ={copo:"Copo",celular:"Celular",torrada:"Torrada",notebook:"Notebook",despertador:"Despertador",cadeira:"Cadeira"};
+for(const k in OBJ)CAN.push([k+".x","Lado","objetos",OBJ[k],-1.8,1.8,"obj"],[k+".y","Altura","objetos",OBJ[k],0,2.2,"obj"],[k+".z","Frente","objetos",OBJ[k],-3.4,2,"obj"],[k+".ry","Girar","objetos",OBJ[k],-3.15,3.15,"obj"],[k+".rx","Tombar","objetos",OBJ[k],-3.15,3.15,"obj"]);
+const CM=Object.fromEntries(CAN.map(c=>[c[0],c]));
+const PRE={corpo:[
+ ["Braços para cima",{"mR.x":.28,"mR.y":1.55,"mR.z":.12,"mL.x":-.28,"mL.y":1.55,"mL.z":.12}],
+ ["Joinha",{"mR.x":.25,"mR.y":1.2,"mR.z":.4,"gripR":1,"mCurve":.5}],
+ ["Mãos no rosto",{"mR.x":.1,"mR.y":1.12,"mR.z":.28,"mL.x":-.1,"mL.y":1.12,"mL.z":.28}],
+ ["Apontar para frente",{"mR.x":.3,"mR.y":1.0,"mR.z":.6}],
+ ["Desanimado",{"slouch":1,"faceY":.4,"shrug":-.6}],
+ ["Ereto, peito aberto",{"slouch":-.2,"shrug":.3,"faceY":-.1}]],
+ rosto:[
+ ["Feliz",{"mCurve":.9,"mOpen":.15,"mTorto":0,"eyeOpen":1,"palp":0}],
+ ["Cansado",{"eyeOpen":.42,"mCurve":-.3,"mOpen":0,"palp":0}],
+ ["Irônico",{"mTorto":-1,"mCurve":.4,"palp":1,"roll":.15}],
+ ["Susto",{"eyeOpen":1.2,"mO":.9,"mOpen":.4,"pupEsc":.7,"mCurve":0}],
+ ["Neutro",{"mCurve":0,"mTorto":0,"mOpen":0,"mO":0,"eyeOpen":1,"palp":0,"mLarg":1}]]};
+// ===== estado
+let pronto=false,W=null,TH=null,tAt=0,tocando=false,base=0,t0=0,aba="corpo";
+let chaves=[],vivo={},atual={},desf=[],db=null,arr=null;
+const EAS={linear:u=>u,suave:u=>u*u*(3-2*u),entra:u=>u*u,sai:u=>1-(1-u)*(1-u),segura:u=>u<1?0:1};
+const ez=(e,u)=>(EAS[e]||EAS.suave)(Math.max(0,Math.min(1,u)));
+function valor(c,t,o){ // valor editado do canal c no tempo t (null = sem edição: vale a cena original)
+ if(c in vivo)return vivo[c];
+ const ks=chaves.filter(k=>k.v&&c in k.v).sort((a,b)=>a.t-b.t);if(!ks.length)return null;
+ const a=ks[0],z=ks[ks.length-1];
+ if(t<a.t-MIX||t>z.t+MIX)return null;
+ if(t<a.t)return o+(a.v[c]-o)*ez(a.ease,(t-(a.t-MIX))/MIX);
+ if(t>z.t)return z.v[c]+(o-z.v[c])*ez(z.ease,(t-z.t)/MIX);
+ for(let i=0;i<ks.length-1;i++){const p=ks[i],n=ks[i+1];if(t<=n.t)return p.v[c]+(n.v[c]-p.v[c])*ez(n.ease,(t-p.t)/Math.max(1e-3,n.t-p.t));}
+ return z.v[c];}
+const tipo=c=>CM[c][6];
+// ===== gancho na cena (window.__edicao): antes() mexe no estado; depois() mexe nos ossos e objetos
+function gancho(){
+ const D=W.dbg,T=D.tito,THREE=TH,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ const rotOsso={troncoY:[()=>T.tronco,"y"],troncoX:[()=>T.tronco,"x"],maoRx:[()=>T.maos.dir,"x"],maoRz:[()=>T.maos.dir,"z"],maoLx:[()=>T.maos.esq,"x"],maoLz:[()=>T.maos.esq,"z"]};
+ function rots(t){for(const c in rotOsso){const v=valor(c,t,0);atual[c]=v??0;if(v!=null){const[o,e]=rotOsso[c];o().rotation[e]+=v;}}}
+ W.__edicao={
+ antes(S,t){const P=S.P;S.olhar=S.olhar.clone();
+  for(const[c,,,,,,ti]of CAN){
+   if(ti==="p"){const o=P[c]!=null?+P[c]:(c==="eyeOpen"||c==="mLarg"||c==="pupEsc"?1:0);const v=valor(c,t,o);atual[c]=v??o;if(v!=null)P[c]=v;}
+   else if(ti==="polo"){const s=c==="poloR"?1:-1,pv=P[c],o=pv?pv.x:s;const v=valor(c,t,o);atual[c]=v??o;if(v!=null)P[c]=V(v,-.5,-.1);}
+   else if(ti==="grip"){const m=c==="gripR"?"modeR":"modeL",o=P[m]==="grip"?1:0;const v=valor(c,t,o);atual[c]=v??o;if(v!=null)P[m]=v>.5?"grip":undefined;}
+   else if(ti==="olhar"){const e=c.slice(3),o=S.olhar[e];const v=valor(c,t,o);atual[c]=v??o;if(v!=null)S.olhar[e]=v;}}},
+ depois(S,t){const g=T.grupo;let re=false;
+  for(const[ld,m,ar]of[["mR",T.maos.dir,"armR"],["mL",T.maos.esq,"armL"]]){
+   const loc=g.worldToLocal(m.getWorldPosition(V(0,0,0)));let mx=false;
+   for(const e of["x","y","z"]){const c=ld+"."+e,v=valor(c,t,loc[e]);atual[c]=v??loc[e];if(v!=null){loc[e]=v;mx=true;}}
+   if(mx){S.P[ar]=[[0,g.localToWorld(loc.clone())]];re=true;}}
+  if(re){T.anima(t);if(W.__palp)W.__palp();}
+  rots(t);
+  for(const k in OBJ){const o=D.objetos[k];if(!o)continue;
+   for(const e of["x","y","z","ry","rx"]){const c=k+"."+e,pr=e[0]==="r"?o.rotation:o.position,ax=e[0]==="r"?e[1]:e,orig=pr[ax];const v=valor(c,t,orig);atual[c]=v??orig;if(v!=null)pr[ax]=v;}
+   o.updateMatrixWorld(true);}
+  // a pálpebra de um lado (palp) a cena aplica depois; olhos já ficam certos
+ }};}
+// ===== desenho
+function desenha(t){tAt=t;try{if(pronto)W.renderAt(Math.min(t,DUR-.001));}catch(e){console.error(e);}
+ $("barra").value=t;$("tempo").textContent=fmt(t)+" / "+fmt(DUR,1)+" s";$("tch").textContent=fmt(t);if(!tocando)mostra();posPonto();}
+function painel(){
+ if(aba==="chaves"){lista();return;}
+ const gs=[...new Set(CAN.filter(c=>c[2]===aba).map(c=>c[3]))];
+ let h="";
+ if(PRE[aba])h+=`<h3>Prontos (clique e depois grave a chave)</h3><div class="ctl">${PRE[aba].map((p,i)=>`<button class="s" data-pre="${i}">${esc(p[0])}</button>`).join("")}</div>`;
+ if(aba==="corpo")h+=`<div class="ctl"><button class="s" data-arr="mR">✋ Arrastar mão direita</button><button class="s" data-arr="mL">✋ Arrastar mão esquerda</button></div><p class="p">Com "Arrastar" ligado, puxe a bolinha amarela na tela.</p>`;
+ if(aba==="rosto")h+=`<div class="ctl"><button class="s" id="olhacam">Olhar para a câmera</button></div>`;
+ h+=gs.map(g=>`<h3>${esc(g)}</h3><div class="grid">${CAN.filter(c=>c[3]===g&&c[2]===aba).map(c=>`<label class="row" id="r_${c[0].replace(".","_")}"><span>${esc(c[1])}</span><input type="range" min="${c[4]}" max="${c[5]}" step="0.01" data-c="${c[0]}" aria-label="${esc(g+": "+c[1])}"><b></b></label>`).join("")}</div>`).join("");
+ $("painel").innerHTML=h;mostra();marcaArr();}
+function mostra(){document.querySelectorAll("#painel input[data-c]").forEach(i=>{const c=i.dataset.c,v=atual[c];if(v!=null&&document.activeElement!==i)i.value=v;
+ const r=i.closest(".row");r.classList.toggle("vivo",c in vivo);r.querySelector("b").textContent=v!=null?(+v).toFixed(2):"";});}
+function muda(o){if(tocando)pausa();Object.assign(vivo,o);desenha(tAt);}
+$("painel").addEventListener("input",e=>{const c=e.target.dataset.c;if(!c)return;muda({[c]:+e.target.value});});
+$("painel").addEventListener("click",e=>{const p=e.target.closest("[data-pre]"),a=e.target.closest("[data-arr]"),d=e.target.closest("[data-del]"),j=e.target.closest("[data-t]");
+ if(p)muda(PRE[aba][+p.dataset.pre][1]);
+ if(a){arr=arr===a.dataset.arr?null:a.dataset.arr;marcaArr();posPonto();}
+ if(e.target.id==="olhacam"&&W){const c=W.dbg.cam.position;muda({"ol.x":c.x,"ol.y":c.y,"ol.z":c.z});}
+ if(d){guarda();chaves=chaves.filter(k=>k.id!==d.dataset.del);salva();}
+ if(j)vai(+j.dataset.t);});
+$("painel").addEventListener("change",e=>{const s=e.target.dataset.ease;if(!s)return;guarda();const k=chaves.find(x=>x.id===s);if(k){k.ease=e.target.value;salva();}});
+// ===== arrastar a mão (no plano da tela, passando pela mão)
+function marcaArr(){$("arrasto").classList.toggle("on",!!arr&&pronto);document.querySelectorAll("[data-arr]").forEach(b=>b.className=b.dataset.arr===arr?"on":"s");}
+function maoW(){const T=W.dbg.tito;return (arr==="mR"?T.maos.dir:T.maos.esq).getWorldPosition(new TH.Vector3());}
+function posPonto(){if(!arr||!pronto)return;const p=maoW().project(W.dbg.cam);$("ponto").style.left=((p.x+1)/2*100)+"%";$("ponto").style.top=((1-p.y)/2*100)+"%";}
+let puxa=false;const ar=$("arrasto");
+ar.addEventListener("pointerdown",e=>{puxa=true;ar.setPointerCapture(e.pointerId);move(e);});
+ar.addEventListener("pointermove",e=>{if(puxa)move(e);});
+ar.addEventListener("pointerup",()=>{puxa=false;});
+function move(e){const r=ar.getBoundingClientRect(),cam=W.dbg.cam,n=new TH.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
+ const rc=new TH.Raycaster();rc.setFromCamera(n,cam);const h=maoW(),dir=cam.getWorldDirection(new TH.Vector3()),pl=new TH.Plane().setFromNormalAndCoplanarPoint(dir,h),pt=new TH.Vector3();
+ if(!rc.ray.intersectPlane(pl,pt))return;const l=W.dbg.tito.grupo.worldToLocal(pt);muda({[arr+".x"]:l.x,[arr+".y"]:l.y,[arr+".z"]:l.z});}
+// ===== chaves
+function guarda(){desf.push(JSON.stringify(chaves));if(desf.length>60)desf.shift();}
+$("grava").onclick=()=>{const ks=Object.keys(vivo);if(!ks.length){$("estado").textContent="Mexa em algum controle antes de gravar.";return;}
+ guarda();const t=Math.round(tAt*100)/100;let k=chaves.find(x=>Math.abs(x.t-t)<.02);
+ if(!k){k={id:"k"+Date.now(),t,ease:$("ease").value,v:{}};chaves.push(k);}
+ for(const c of ks){if(tipo(c)==="mao"||tipo(c)==="olhar"){const b=c.split(".")[0];for(const e of["x","y","z"])k.v[b+"."+e]=+(b+"."+e in vivo?vivo[b+"."+e]:atual[b+"."+e]).toFixed(4);}
+  else if(tipo(c)==="obj"){const b=c.split(".")[0];for(const e of["x","y","z","ry","rx"])k.v[b+"."+e]=+(b+"."+e in vivo?vivo[b+"."+e]:atual[b+"."+e]).toFixed(4);}
+  else k.v[c]=+vivo[c].toFixed(4);}
+ k.ease=$("ease").value;vivo={};salva();$("estado").textContent="Chave gravada em "+fmt(t)+" s.";};
+$("limpa").onclick=()=>{vivo={};desenha(tAt);$("estado").textContent="Mexidas descartadas.";};
+$("desfaz").onclick=()=>{if(vivo&&Object.keys(vivo).length){vivo={};desenha(tAt);return;}const s=desf.pop();if(s==null){$("estado").textContent="Nada para desfazer.";return;}chaves=JSON.parse(s);salva();$("estado").textContent="Desfeito.";};
+$("original").onclick=()=>{$("conf").hidden=false;};$("confNao").onclick=()=>{$("conf").hidden=true;};
+$("confSim").onclick=()=>{$("conf").hidden=true;guarda();chaves=[];vivo={};salva();$("estado").textContent="Voltou à cena original (dá para desfazer).";};
+const nomeC=c=>{const m=CM[c];return m?m[3]+": "+m[1]:c;};
+function lista(){const ks=[...chaves].sort((a,b)=>a.t-b.t);
+ $("painel").innerHTML=ks.length?`<ul>${ks.map(k=>{const ns=[...new Set(Object.keys(k.v).map(c=>tipo(c)==="mao"||tipo(c)==="olhar"||tipo(c)==="obj"?CM[c][3]:nomeC(c)))];
+  return `<li><button class="s" data-t="${+k.t}">${fmt(+k.t)} s</button><span>${esc(ns.join(" · "))}</span><select data-ease="${esc(k.id)}" aria-label="Movimento">${Object.keys(EAS).map(e=>`<option value="${e}"${e===k.ease?" selected":""}>${{suave:"suave",linear:"linear",entra:"começa devagar",sai:"termina devagar",segura:"pula"}[e]}</option>`).join("")}</select><button class="s" data-del="${esc(k.id)}">Apagar</button></li>`;}).join("")}</ul>`:`<p class="p">Nenhuma chave ainda. Pause, mexa em algo e grave.</p>`;}
+function marcas(){$("nch").textContent=chaves.length;$("marcas").innerHTML=chaves.map(k=>`<i style="left:${(+k.t/DUR*100).toFixed(2)}%"></i>`).join("");}
+let salvos={};
+async function salva(){marcas();if(aba==="chaves")lista();desenha(tAt);if(!db){$("estado").textContent+=" (sem banco aqui: fica só nesta aba)";return;}
+ try{const ids=new Set(chaves.map(k=>k.id));
+  for(const id in salvos)if(!ids.has(id))await db.doc("edicoes/"+id).delete();
+  for(const k of chaves){const j=JSON.stringify(k);if(salvos[k.id]!==j)await db.doc("edicoes/"+k.id).set({t:k.t,ease:k.ease,v:k.v});}}
+ catch(_){$("estado").textContent="Não deu para salvar. Tente de novo.";}}
+// ===== tempo e som
+let AC=null,gn=null,bufs={},fontes=[],on=false,pos=0,st=0;
+try{AC=new(window.AudioContext||window.webkitAudioContext)();gn=AC.createGain();gn.connect(AC.destination);}catch(e){}
+const FX=[["base.mp3",0],["sons/musica_1.mp3",0],["sons/despertador_1.mp3",5.3],["sons/microssono_1.mp3",30.2],["sons/torrada_1.mp3",40.0]];
+function carga(n){if(bufs[n]||!AC)return Promise.resolve(bufs[n]);return fetch(n).then(r=>r.arrayBuffer()).then(x=>new Promise((ok,no)=>AC.decodeAudioData(x,ok,no))).then(b=>bufs[n]=b).catch(()=>null);}
+FX.forEach(f=>carga(f[0]));
+function desl(){fontes.forEach(f=>{try{f.stop()}catch(e){}});fontes=[];}
+function liga(p){desl();if(!AC)return;const ag=AC.currentTime+.03;FX.forEach(([n,a])=>{const b=bufs[n];if(!b)return;const off=p-a;if(off>=b.duration)return;const f=AC.createBufferSource();f.buffer=b;f.connect(gn);f.start(ag+Math.max(0,-off),Math.max(0,off));fontes.push(f);});}
+function agora(){return tocando?Math.min(DUR,base+(performance.now()-t0)/1000):tAt;}
+function vai(t){t=Math.max(0,Math.min(DUR,t));if(Object.keys(vivo).length&&Math.abs(t-tAt)>1e-3){vivo={};$("estado").textContent="Mexidas não gravadas foram descartadas (mudou o tempo).";}
+ if(tocando){base=t;t0=performance.now();liga(t);}desenha(t);}
+function pausa(){tAt=agora();tocando=false;desl();$("play").textContent="▶ Tocar";desenha(tAt);}
+$("play").onclick=()=>{if(tocando){pausa();return;}vivo={};if(tAt>=DUR-.02)tAt=0;tocando=true;base=tAt;t0=performance.now();try{AC&&AC.resume()}catch(e){}liga(tAt);$("play").textContent="⏸ Pausar";};
+function quadro(){if(tocando){let t=agora();if(t>=DUR-.01){pausa();}else desenha(t);}requestAnimationFrame(quadro);}requestAnimationFrame(quadro);
+$("barra").oninput=e=>{if(tocando)pausa();vai(+e.target.value);};
+$("qv").onclick=()=>{if(tocando)pausa();vai(Math.round(tAt/QD-1)*QD);};$("qa").onclick=()=>{if(tocando)pausa();vai(Math.round(tAt/QD+1)*QD);};
+$("irpara").onchange=e=>{if(tocando)pausa();vai(+e.target.value||0);};
+$("mudo").onclick=()=>{if(!gn)return;const m=gn.gain.value>0;gn.gain.value=m?0:1;$("mudo").textContent="Som: "+(m?"desligado":"ligado");};
+addEventListener("keydown",e=>{if(e.target.closest("input,select,textarea"))return;if(e.code==="Space"){e.preventDefault();$("play").click();}if(e.key===","){$("qv").click();}if(e.key==="."){$("qa").click();}});
+document.querySelector(".abas").onclick=e=>{const b=e.target.closest("[data-aba]");if(!b)return;aba=b.dataset.aba;document.querySelectorAll("[data-aba]").forEach(x=>x.className=x===b?"on":"s");if(aba!=="corpo"){arr=null;marcaArr();}painel();};
+const tela=document.querySelector(".tela");new ResizeObserver(()=>{fr.style.transform="scale("+(tela.clientWidth/540)+")";posPonto();}).observe(tela);
+const espera=setInterval(()=>{try{const w=fr.contentWindow;if(w&&w.pronto&&w.renderAt&&w.dbg&&w.__cena){W=w;TH=w.__cena.THREE;gancho();pronto=true;$("esp").hidden=true;clearInterval(espera);painel();marcas();desenha(0);}}catch(e){console.error(e);}},300);
+window.__ed={get chaves(){return chaves},get vivo(){return vivo},get atual(){return atual},vai,muda};
+if(self.claude&&claude.use)claude.use("db").then(d=>{if(!d)return;db=d;
+ db.collection("edicoes").onSnapshot(s=>{salvos={};const n=s.docs.map(x=>{const d=x.data();const k={id:x.id,t:+d.t||0,ease:d.ease||"suave",v:d.v||{}};salvos[x.id]=JSON.stringify(k);return k;});chaves=n;marcas();if(aba==="chaves")lista();if(!tocando)desenha(tAt);},()=>{$("estado").textContent="Não deu para carregar as chaves.";});}).catch(()=>{});
+}
+</script>
+</body>
+</html>

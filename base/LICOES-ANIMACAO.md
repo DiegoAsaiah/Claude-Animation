@@ -114,6 +114,12 @@ Modelo pronto: revisao/index.html + revisao/montar.sh (copiar e trocar as tabela
 4. Criar o artifact com db (notas, sons, diario) na primeira vez; depois sempre patch no mesmo slug.
 5. Toda melhoria do estúdio volta para este modelo (revisao/ no main) e para esta seção.
 
+**Estúdio de edição (2º estúdio; o Asaiah anima sozinho)** — modelo: shorts/sono/edicao/ (index.html + montar.sh).
+- A cena ganha só um gancho de leitura: em renderAt, `window.__edicao?.antes(S,t)` antes de aplica() e `.depois(S,t)` depois; e `dbg.objetos`. Sem edições = cena idêntica.
+- Canais: parâmetros do personagem (cabeça faceX/faceY/roll/nod, tronco slouch/bodyX/shrug + giro somado no osso, boca mCurve/mTorto/mOpen/mO/mLarg, pálpebras eyeOpen/palp/pupEsc, pernas agacha/senta), mão = alvo do IK no espaço do corpo (re-anima), cotovelo = polo, fechar mão = grip, olhar = alvo, objetos = posição e giro. Presets de pose e expressão; arrastar a mão na tela (plano da câmera pela mão).
+- Chave: grava os canais mexidos no tempo atual com easing (suave, linear, começa/termina devagar, pula). Entre chaves interpola; fora delas mistura 0,4 s com a cena original e depois some (só sobrepõe onde há chave).
+- db `edicoes` {t, ease, v:{canal:valor}}; desfazer (pilha), voltar ao original (apaga todas, com confirmação). montar.sh copia cena, base, three e som do estúdio de visualização (cópias gitignored).
+
 **Exportação final** (só com "pode exportar"): `node base/ferramentas/exporta.mjs quadros|audio|monta` lê CEN/ARQ/FIM/FALAS/TRILHAS do index.html, renderiza JPG em blocos de 450 quadros com 4 processos (retoma se cair; ~4 h para 14,5 min em 4 núcleos), recria o REW, mixa a −14 LUFS com limitador a −4 dBFS (o AAC sobe o pico ~3 dB). `CORTE=` corta o fim (fade 0,3 s). MP4 > 100 MB fica fora do git. Para ele assistir: cópia CRF 26 (<500 MB). Para o Buffer: cópia 2-pass ~740k (<100 MB).
 
 ## 9. Vozes

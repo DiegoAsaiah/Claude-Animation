@@ -92,7 +92,7 @@ const CAN=[
 ["mCurve","Sorriso","rosto","Boca",-1,1,"p"],["mTorto","Sorriso torto","rosto","Boca",-1,1,"p"],["mOpen","Abrir boca","rosto","Boca",0,1,"p"],["mO","Boca em O","rosto","Boca",0,1,"p"],["mLarg","Largura","rosto","Boca",.6,1.4,"p"],
 ["eyeOpen","Abrir olhos","rosto","Pálpebras",0,1.2,"p"],["palp","Fechar um olho","rosto","Pálpebras",0,1,"p"],["pupEsc","Tamanho da pupila","rosto","Pálpebras",.5,1.3,"p"],
 ["ol.x","Olhar: lado","rosto","Olhar (para onde)",-2.5,2.5,"olhar"],["ol.y","Olhar: altura","rosto","Olhar (para onde)",0,2.5,"olhar"],["ol.z","Olhar: frente","rosto","Olhar (para onde)",-3.5,3,"olhar"]];
-const SEGN={bra:["Ombro (braço)",-2.2,2.2],ant:["Cotovelo (antebraço)",-2.2,2.2],cox:["Quadril (coxa)",-1.4,1.4],can:["Joelho (perna)",-1.4,1.4],pe:["Tornozelo (pé)",-1,1]},EIXN={x:"frente/trás",y:"girar",z:"de lado"};
+const SEGN={bra:["Ombro (braço)",-2.2,2.2],ant:["Cotovelo (antebraço)",-2.2,2.2],cox:["Quadril (coxa)",-1.4,1.4],can:["Joelho (perna)",-2.6,2.6],pe:["Tornozelo (pé)",-1,1]},EIXN={x:"frente/trás",y:"girar",z:"de lado"};
 for(const sg in SEGN)for(const ld of["R","L"])for(const e of["x","y","z"])CAN.push([sg+ld+"."+e,SEGN[sg][0]+": "+EIXN[e],"corpo",sg==="bra"||sg==="ant"?(ld==="R"?"Braço direito":"Braço esquerdo"):(ld==="R"?"Perna direita":"Perna esquerda"),SEGN[sg][1],SEGN[sg][2],"seg"]);
 CAN.push(["quad.x","Quadril: lado","corpo","Quadril",-.5,.5,"ik"],["quad.y","Quadril: altura (sentar/agachar)","corpo","Quadril",-.6,.3,"ik"],["quad.z","Quadril: frente/trás","corpo","Quadril",-.5,.5,"ik"],["quad.ry","Quadril: girar","corpo","Quadril",-1.6,1.6,"ik"]);
 for(const ld of["R","L"])for(const[e,n]of[["x","lado"],["y","altura"],["z","frente"]])CAN.push(["p"+ld+"."+e,"Pé: "+n+" (arrastar)","corpo",ld==="R"?"Perna direita":"Perna esquerda",-.7,.7,"ik"]);
@@ -149,11 +149,11 @@ function gancho(){
  const D=W.dbg,T=D.tito,THREE=TH,V=(x,y,z)=>new THREE.Vector3(x,y,z);
  const rotOsso={};
  function segs(t){const q=new THREE.Quaternion(),eu=new THREE.Euler();
-  const gira=(sg,ld,objs,P)=>{const v=["x","y","z"].map(e=>{const c=sg+ld+"."+e,x=valor(c,t,0);atual[c]=x??0;return x||0;});if(!v[0]&&!v[1]&&!v[2])return;
-   q.setFromEuler(eu.set(v[0],v[1],v[2]));for(const o of objs){o.position.sub(P).applyQuaternion(q).add(P);o.quaternion.premultiply(q);}};
+  const gira=(sg,ld,objs,P,pre)=>{const v=["x","y","z"].map(e=>{const c=sg+ld+"."+e,x=valor(c,t,0);atual[c]=x??0;return x||0;});if(!v[0]&&!v[1]&&!v[2])return null;
+   q.setFromEuler(eu.set(v[0],v[1],v[2]));if(pre)q.premultiply(pre).multiply(pre.clone().invert()); /* joelho dobra no plano da coxa já girada (perna aberta de lado continua dobrando) */for(const o of objs){o.position.sub(P).applyQuaternion(q).add(P);o.quaternion.premultiply(q);}return q.clone();};
   for(const b of T.bracos){const ld=b.s>0?"R":"L";gira("bra",ld,[b.sup,b.cot,b.ant,b.punho,b.mao],b.ombro.position.clone());gira("ant",ld,[b.ant,b.punho,b.mao],b.cot.position.clone());}
   for(const L of T.pernas||[]){const ld=L.s>0?"R":"L",H=L.coxa.position.clone().multiplyScalar(2).sub(L.joelho.position);
-   gira("cox",ld,[L.coxa,L.joelho,L.canela,L.pe],H);gira("can",ld,[L.canela,L.pe],L.joelho.position.clone());gira("pe",ld,[L.pe],L.pe.position.clone());}}
+   const qc=gira("cox",ld,[L.coxa,L.joelho,L.canela,L.pe],H);gira("can",ld,[L.canela,L.pe],L.joelho.position.clone(),qc);gira("pe",ld,[L.pe],L.pe.position.clone());}}
  // tronco: gira inteiro no pivô do quadril, nos eixos do corpo (não soma no Euler da pose: cada eixo é sempre o mesmo na tela)
  function tronco(t){const v=["troncoX","troncoY","troncoZ"].map(c=>{const x=valor(c,t,0);atual[c]=x??0;return x||0;});if(!v[0]&&!v[1]&&!v[2])return;
   const q=new THREE.Quaternion().setFromAxisAngle(V(0,1,0),v[1]).multiply(new THREE.Quaternion().setFromAxisAngle(V(1,0,0),v[0])).multiply(new THREE.Quaternion().setFromAxisAngle(V(0,0,1),v[2]));T.tronco.quaternion.premultiply(q);T.tronco.updateMatrixWorld(true);}

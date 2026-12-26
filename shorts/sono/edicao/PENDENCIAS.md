@@ -24,7 +24,10 @@
 - [x] Teste do tronco/cadeira: ponto de teste corrigido (tronco sem braços; cadeira em 25 s, onde aparece)
 - [x] Grava sozinho ao soltar: confirmado (solta → gravar(true)); giro segue o arrasto na tangente do anel nos dois sentidos (auditoria 106 alças × 2 sentidos passa)
 
+- [x] Perna dobrada de lado: coxa abre até 80° e gira ±80°, joelho até 150° dobrando no plano da coxa já girada (nada desfaz; comprimento 0,260 m fixo); deitado com joelho de lado ou levantado (provas/perna_de_lado.png)
+
 ## Ficou aberto (próximas entregas, uma por vez)
+- [ ] Pé no colchão: hoje não há trava contra atravessar ao levantar o joelho deitado (na prova não atravessa); teste completo não rodado depois desta entrega
 - [ ] Seleção do dedo: com a regra da palma, clicar no indicador em 23 s sem a mão selecionada dá a MÃO (teste 12/13). Decidir: dedo só depois da mão selecionada (como no zoom) ou palma menor
 - [ ] Arrasto livre seguir a tela (direita/esquerda/cima/baixo pela câmera atual: eixo = vista × arrasto), teste em 4 direções × 3 câmeras
 - [ ] Fechar a mão contínuo 0–100% (hoje "grip" é 0/1 na cena), % na tela, dedo a dedo sobre essa base

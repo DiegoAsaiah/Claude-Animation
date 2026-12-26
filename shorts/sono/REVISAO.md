@@ -1,4 +1,15 @@
-# REVISÃO · sono · rodada 4 (cena.html, sem som)
+# REVISÃO · sono · rodada 5 (cena.html, sem som)
+
+**Veredito rodada 5: APROVADO para o Estúdio (imagem; som ainda não revisado)** — nenhum achado aberto. 13 **corrigido com prova**.
+
+## Rodada 5
+13. Pálpebra (36,4–38,65): **corrigido com prova** — provas/palp_antes_depois.jpg aberta: 730a2df | HEAD quebrado (olho esquerdo aberto) | corrigido (olho meio fechado igual ao aprovado). Aceito.
+- Ganchos do editor e do Blender (ef9ae7c..39ad744) não mudam nada visível: renderizei 730a2df e HEAD (39ad744) com base/captura.mjs a 1 q/s, 540×960, vídeo inteiro (64 quadros, 0–63 s): **0 pixel diferente em todos os 64**.
+- checa-colisao no vídeo INTEIRO (0–64,30 s a 15 fps), nas duas versões: **0 achado** em ambas. Não há trava: window.DUR=64,3 é lido e o gancho do Blender (fetch sem arquivo) não atrapalha; com os parâmetros padrão o detector cobre 0–64,30. O "5 s" do animador não se reproduz; provável que tenha passado fim=5 ou lido errado a linha "0 achado(s) em 11 s" (tempo de execução, não trecho). Detector sem bug encontrado. Dica: conferir sempre a 1ª linha "0–64.30 s".
+- checa-velocidade nas duas versões: idênticos, os 3 já aceitos (7,00–7,77 cabeça 2,40 · 55,10–55,77 3 juntas 4,00 · 57,33–58,00 cabeça 2,14 m/s).
+
+---
+# Rodada 4 (histórico) (cena.html, sem som)
 
 **Veredito rodada 4: APROVADO para o Estúdio (imagem; som ainda não revisado)** — nenhum achado aberto. 11 **corrigido com prova**.
 Detectores rodados por mim no vídeo inteiro: checa-colisao 0 · checa-velocidade 3 (7,00–7,77 · 55,10–55,77 · 57,33–58,00, os mesmos já aceitos). Folha 1 q/s (provas/r4_folha_1qps.jpg): nada quebrou, nenhum plano com sobrancelha. Loop último x quadro 0 (provas/r4_loop.jpg): diferença média 0,25/255 (ok).
@@ -59,7 +70,7 @@ Quadros próprios: 1 fps em 64 s, closes 1280 px (18 tempos), folha 15 fps em 7,
 7. **32,5 (b6) · média · olhos** — saída do microssono com pupilas de tamanhos/alturas diferentes e rosto meio atrás do cartão; olhar "em volta sem saber" pouco legível. Correção: olhos juntos no mesmo alvo, olhar esquerda→direita ≥1 s com rosto livre. · Prova: provas/7_antes · status: **corrigido, aguardando revisor** · prova depois: provas/5_lado (32,5 s: o arquivo 5_antes é o do microssono) e 7_folha_depois (15 fps 32,4–33,6: esquerda→direita)
 8. **5–7 e 56–57 (b2/b10) · leve · corpo/cenário** — Tito deitado atravessado na cama com as pernas para fora (dúvida do animador): estranho, ninguém dorme assim. Correção: deitado ao comprido, cabeça no travesseiro; ao acordar gira as pernas para fora e senta. · Prova: provas/8_antes (6,5 s) · status: **corrigido, aguardando revisor** · prova depois: provas/8_lado (6,5 s) e 8_folha_depois (15 fps 6,8–7,6, gira as pernas e senta); espreguiçar: b2_espreguica_folha_depois (15 fps 9,0–9,8)
 9. **55,3–55,8 (b9) · leve · movimento** — a explicação diz "cair de costas", mas a folha mostra ele tombando de BRUÇOS, pequeno e longe; 4,55 m/s em ~0,5 s. Como queda de exausto passa, mas é ação pequena em plano aberto. Correção: aproximar câmera ou insert do rosto afundando no travesseiro; corrigir a explicação. · Prova: provas/9_antes (folha 15 fps) · status: **corrigido, aguardando revisor** · prova depois: provas/9_lado (folha 15 fps 55,2–56,0, antes em cima, depois embaixo) e 7_lado (55,9 s: o arquivo 7_antes é o da queda vista de longe)
-13. **36,4–38,65 (close do joinha) · grave · rosto · 13 · pálpebra desligada por comentário (regressão do gancho)** — no commit ef9ae7c (gancho do Estúdio de edição; mantido em 75f315c) a linha `palpLado = S.P.palp || 0; palpebra();` foi colada depois do `// edição do Asaiah...` e virou comentário: o olho meio fechado da ironia (aprovado r4) sumiu. Única linha engolida na cena (conferido o diff 730a2df..HEAD). Correção: quebra de linha, nada mais. Prova: 37,5 s 730a2df×HEAD = 1728 px diferentes, 730a2df×corrigido = 0; 2, 18,5, 33, 50, 60 s = 0 nas três (gancho com JSON vazio não muda nada). provas/palp_antes_depois.jpg (730a2df | HEAD quebrado | corrigido). Detectores: colisão 0 achados; velocidade só os 3 já conhecidos (7,4 · 55,5 · 57,7). **Status: corrigido, aguardando revisor.**
+13. **36,4–38,65 (close do joinha) · grave · rosto · 13 · pálpebra desligada por comentário (regressão do gancho)** — no commit ef9ae7c (gancho do Estúdio de edição; mantido em 75f315c) a linha `palpLado = S.P.palp || 0; palpebra();` foi colada depois do `// edição do Asaiah...` e virou comentário: o olho meio fechado da ironia (aprovado r4) sumiu. Única linha engolida na cena (conferido o diff 730a2df..HEAD). Correção: quebra de linha, nada mais. Prova: 37,5 s 730a2df×HEAD = 1728 px diferentes, 730a2df×corrigido = 0; 2, 18,5, 33, 50, 60 s = 0 nas três (gancho com JSON vazio não muda nada). provas/palp_antes_depois.jpg (730a2df | HEAD quebrado | corrigido). Detectores: colisão 0 achados; velocidade só os 3 já conhecidos (7,4 · 55,5 · 57,7). **Status: corrigido com prova** (conferido r5).
 
 ## Dúvidas do animador (respostas)
 - 7,30 e 57,50 (sentar): folha a 15 fps lisa, com easing — **explicação aceita**.

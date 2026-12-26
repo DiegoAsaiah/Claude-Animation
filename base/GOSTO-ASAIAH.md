@@ -22,6 +22,7 @@ Tempo global = tempo da página revisao/. Inícios: Gancho 0 · P1 12 · P2 52 �
 - POV com braço tapando o quadro · manga ocupando 1/3 na diagonal, tigela cortada flutuando e mão de luva branca (P9 rev. 2) · celular embaixo no quadro, sem manga na frente da tela, tigela inteira apoiada na mesa, mão com tom de pele.
 - Elemento da tela final dentro dos espaços do YouTube · luminária no círculo de inscrever-se e cortina no retângulo do vídeo (P9 rev. 2) · conferir sempre com `?guias=1` no começo e no fim do empurrão da câmera.
 - Prop que muda entre partes · celular de capa azul e tela clara (P9) · mesmo modelo e tela da parte anterior.
+- Short rápido demais · Reflexo com 10 batidas em 30 s, "mal dá pra entender, e olha que eu sei o roteiro" (26/12) · ~5 s por batida com troca de situação (causa ≥1 s → olha ≥1 s → reação 1,5 s → consequência); 10 batidas ≈ 50 s; câmera calma. Revisão não viu: o plano foi feito pela meta de 30 s, não pelo tempo de leitura de cada batida.
 - Chamada para comentar só escrita · cartão "COMENTA: SIM ou NÃO" no Reflexo (26/12) · o personagem FALA a chamada olhando para a câmera, com legenda de fala. Revisão não viu: a regra antiga só pedia o texto.
 - Texto que responde à pergunta errada · "COMENTA: SIM ou NÃO" antes da pergunta do Caio (P9) · cartão e pergunta entram juntos.
 - Tela final sem o lugar prometido · fundo sem luminária/janela e bloco rosa cortado (P9) · enquadrar luminária e janela, escurecer, tirar objeto cortado.

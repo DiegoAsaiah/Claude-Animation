@@ -30,6 +30,7 @@ Atenção: a maioria dos números vem de blogs de ferramentas, não do YouTube/T
 | Interrupção visual | corte, zoom ou mudança inesperada logo no início |
 
 ## 3. Segurando até o fim (meio)
+- **Regra do canal (Asaiah, 26/12):** "algo novo a cada 2–3 s" NÃO quer dizer ação curta. Cada batida de história precisa de ~5 s para ser entendida; a duração sai do número de batidas (10 batidas ≈ 50 s), nunca de uma meta fixa como "30 s".
 - **Regra "MAS / ENTÃO"** (criadores de South Park): cada cena liga à anterior por "mas" ou "então", nunca por "e depois". Causa e consequência = tensão subindo.
 - **Laço aberto:** manter sempre uma pergunta sem resposta; só fechar no fim. Pergunta nova antes de fechar a antiga.
 - **Relógio correndo** (cronômetro, prazo) = motivo para não sair.

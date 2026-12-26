@@ -1,0 +1,31 @@
+# Estúdio de edição (o Asaiah anima no navegador)
+Pedido do Asaiah (26/12/2026): todo vídeo novo ganha os 2 estúdios — visualização e EDIÇÃO — com tudo o que está aqui, e o resultado tem que ser igual ao do Sono. Implementação de referência: `shorts/sono/edicao/` (index.html, montar.sh, aplicar.js, teste-completo.mjs, PENDENCIAS.md, AUDITORIA.md, provas/). Para um vídeo novo: copiar essa pasta, apontar para a cena nova, rodar montar.sh e o teste completo, criar o artifact (coleção `edicoes`: read view, write owner) e mandar o link.
+
+## Fluxo
+1. Cena aprovada pelo revisor → estúdio de visualização (sons em 3 opções) → estúdio de edição.
+2. O Asaiah mexe; tudo grava sozinho ao soltar o mouse (coleção `edicoes`, uma chave por tempo).
+3. Exportação: baixar `edicoes` (db_list, sem `_resumo`) → `edicoes.json` → cena.html aplica via `edicao/aplicar.js` (cópia da lógica do editor; se o editor mudar, copiar de novo). Sem arquivo = cena idêntica (provar 0 px).
+4. Rodar checa-colisao e checa-velocidade no vídeo INTEIRO com as edições; corrigir com ajuste mínimo nas chaves dele (nunca apagar), espelhar no banco, prova antes/depois e revisor. Só exportar com "pode exportar".
+5. TODA edição dele vira lição em `GOSTO-ASAIAH.md` → "Como ele anima" (ler `edicoes/_resumo` e os campos `porque`).
+6. Esperar ele dizer que terminou de animar antes de revisar/corrigir as edições.
+
+## O que o editor TEM que ter (tudo pedido por ele)
+- Clicar direto em qualquer parte do Tito (dedo, mão, cabeça, olho, boca, perna, pé) e em qualquer objeto; Alt+clique pega o de trás; clique na palma = mão.
+- Arrasto livre segurando o mouse, seguindo a direção da tela; partes nunca desgrudam (puxar a mão pode puxar a cadeia); NADA muda de tamanho.
+- Ao clicar e segurar a peça NÃO pula: parte da pose da tela; clicar e soltar parado = nada muda.
+- Gizmo tipo Blender: setas X/Y/Z + anéis, também para objetos; setas em modo Local (seguem a peça; tecla L ou botão alterna Global); tamanho constante na tela; tecla H esconde/mostra os raios.
+- Todos os segmentos livres em 3 eixos; perna: coxa (frente/trás, abrir de lado até ~80°, girar), joelho só curva até 150°, canela arrastável, pé só gira se selecionado; perna dobrada de lado; deitado a perna nunca fica toda reta. Punho: dobrar (vertical), desviar (horizontal) e virar a palma — 3 controles diferentes, nos 2 sentidos. Polegar dobra PARA DENTRO da palma. "Fechar a mão" contínuo 0–100%.
+- Rotação do tronco pelo quadril sem bugs.
+- Camada ADITIVA por padrão ("Somar à animação"): só muda o que ele mexeu, a animação pronta continua (ex.: teclar). Opção "Substituir (pose fixa)".
+- Edição vale até a próxima chave do mesmo canal ou o fim do trecho, NUNCA atravessa corte de cena (cada cena começa zerada).
+- Nada gira sozinho: pose recalculada do zero todo quadro (original + desvio, nunca +=); câmera/zoom nunca mexem na pose; arrasto termina em pointerup/cancel/blur.
+- Multisseleção: Ctrl/Shift+clique soma QUALQUER coisa (partes e objetos; ex.: mão + copo) e tudo mexe junto; Esc limpa; uma chave e um Ctrl+Z para o grupo.
+- Ctrl+C / Ctrl+V de pose: cola a pose FINAL (inclusive giro da mão e punho), mão+copo juntos, entre takes.
+- Linha do tempo: só chaves das peças selecionadas; clicar seleciona chave, Ctrl/Shift várias, Del apaga, arrastar muda o tempo (encaixa no quadro, Shift livre, não cruza corte).
+- Setas do teclado SEMPRE mexem o tempo: ←/→ quadro, Shift 1 s, ↑/↓ chave.
+- Ctrl+Z / Ctrl+Y (150 passos); "Voltar ao original" só para o selecionado; zoom, girar câmera, botão direito = deslocar.
+- Painel sem rolagem, expressões prontas sempre visíveis; campo opcional "por quê?"; botão "Resumo das minhas mudanças" (janela com ✕, Voltar, Minimizar, Esc).
+- Edições salvas sobrevivem a recarregar (dados do banco vêm congelados: copiar antes de editar).
+
+## Antes de entregar
+Rodar `teste-completo.mjs` (todas as ferramentas, seleção, parado não gira, câmera não mexe, comprimento fixo, aditivo, sem pulo, multisseleção com objeto, colar pose, chaves, teclado) e mandar a tabela. Uma correção por vez: corrige, atualiza o artifact, commit+push e avisa o Asaiah com como testar.

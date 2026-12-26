@@ -34,5 +34,11 @@
   "texto": "E se o seu reflexo...",
   "arquivo": "shorts/reflexo/voz/f10_ese.wav",
   "duracao": 1.64
+ },
+ {
+  "id": "f9_chamada",
+  "texto": "Você teria coragem de olhar no espelho? Comenta: sim ou não!",
+  "arquivo": "shorts/reflexo/voz/f9_chamada.wav",
+  "duracao": 3.73
  }
 ]

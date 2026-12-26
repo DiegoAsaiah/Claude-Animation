@@ -1,12 +1,12 @@
 # Mix do short Reflexo (30 s, loop). Rodar da raiz: python3 shorts/reflexo/som/fonte/mix.py (depois de sintese.py e da voz)
 # ===== TABELA DE TEMPOS (s) — ajustar aqui quando a animação travar =====
 MUSICA='opcoes/musica_1.wav'   # escolhida: pizzicato "na ponta dos pés" (mistério cômico, a mais leve sob a fala)
-VOZ={'f1_ue':1.45,'f3_atrasado':6.25,'f6_imitando':16.5,'f8_reflexo_bomdia':22.3,'f8_bomdia':23.3,'f10_ese':28.25}  # = FALAS da cena.html
+VOZ={'f1_ue':1.45,'f3_atrasado':6.25,'f6_imitando':16.5,'f8_reflexo_bomdia':22.3,'f8_bomdia':23.3,'f9_chamada':24.25,'f10_ese':28.25}  # = FALAS da cena.html
 FX=[  # (arquivo, tempo, ganho dB, duração máx ou None)
  ('escova',0.0,-9,2.4),('plim',3.2,-12,None),('whoosh',5.2,-10,None),('comico',9.0,-8,None),
  ('grave',11.8,-6,None),('coracao',14.6,-6,None),('rangido',18.6,-10,None),('sino_invertido',19.9,-10,None),
  ('gota',7.0,-16,None),('gota',16.9,-16,None),('escova',27.6,-9,2.4)]
-MUSICA_GANHO=[(0,-18),(11.6,-18),(12.0,-24),(17.5,-24),(18.0,-18),(24.0,-18),(25.0,-24),(30.0,-24)]  # desce na chamada
+MUSICA_GANHO=[(0,-18),(11.6,-18),(12.0,-24),(17.5,-24),(18.0,-18),(23.9,-18),(24.25,-27),(27.9,-27),(28.3,-24),(30.0,-24)]  # bem baixa sob a chamada falada
 AMBIENTE=-24
 # =========================================================================
 import numpy as np, subprocess, re, os, tempfile

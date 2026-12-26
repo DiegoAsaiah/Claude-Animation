@@ -14,8 +14,8 @@ Ligações MAS/ENTÃO em cada batida. Algo novo a cada 2–3 s.
 | 6 | 14,5–17,5 | Ele chega o rosto perto do espelho, desconfiado; o reflexo chega junto, atrasado | "Você tá… me imitando?" | coração baixo |
 | 7 | 17,5–21,0 | ENTÃO ele dá um passo para trás e sai do quadro do espelho... o reflexo FICA, acena | — | rangido da porta do armário |
 | 8 | 21,0–24,0 | Tito volta assustado, aponta (dedo reto); reflexo agora repete tudo 1 s ANTES dele: levanta a mão antes, a boca mexe antes | (reflexo, um tom acima) "Bom dia!" — Tito, 1 s depois: "...Bom dia?" | sino invertido |
-| 9 | 24,0–27,5 | CHAMADA: "VOCÊ TERIA CORAGEM DE OLHAR NO ESPELHO? COMENTA: SIM ou NÃO" sobre o Tito encarando o espelho; some em 27,3 | — | música desce |
-| 10 | 27,5–30,0 | Reflexo pega a escova e volta a escovar; Tito para — mesmo enquadramento do quadro 0 → corte seco = loop | (voz) "E se o seu reflexo…" → emenda no início | escova raspando (= início) |
+| 9 | 24,25–28,0 | CHAMADA FALADA (sem cartão): Tito dá meio passo para trás, vira 3/4 para a câmera (plano C_PUBLICO), olha o público, desconfiado e engraçado; acena a cabeça no "sim", balança no "não"; volta ao espelho 27,95–28,55 | (Tito) "Você teria coragem de olhar no espelho? Comenta: sim ou não!" (voz/f9_chamada.wav, 3,73 s) — legenda de fala | música bem baixa (-27 dB) |
+| 10 | 28,0–30,0 | Reflexo pega a escova e volta a escovar; Tito para — mesmo enquadramento do quadro 0 → corte seco = loop | (voz) "E se o seu reflexo…" → emenda no início | escova raspando (= início) |
 
 Regras a cumprir: legenda nas falas (palavra falada em amarelo); boca mexe em toda fala; olhos dos dois Titos sempre no outro/no espelho; mão segurando a escova com palma no cabo e polegar por cima (base/pegada.js); nada atravessa a pia; pálpebra ≥ 50%; cada reação 0,8–1,5 s.
 Reflexo: render espelhado real (câmera espelho), mesmo Tito, mesma roupa; diferença só no TEMPO (atuacao(t−1) e depois atuacao(t+1)), mais o sorrisinho da batida 5.

@@ -1,0 +1,417 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#000;overflow:hidden}
+canvas{display:block}
+#tit{position:fixed;left:0;right:0;top:16.5%;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;opacity:0;z-index:5;
+ text-shadow:0 0 .14em rgba(0,0,0,.85),0 .07em 0 #000,.06em .06em 0 #000,-.06em .06em 0 #000,0 .1em .18em rgba(0,0,0,.6)}
+#tit .a{font-size:6.4vw;letter-spacing:.06em;-webkit-text-stroke:.09em #000;paint-order:stroke fill}
+#tit .b{font-size:11.6vw;line-height:1.04;margin-top:.8vw;color:#ffe14a;-webkit-text-stroke:.085em #000;paint-order:stroke fill}
+#leg{position:fixed;left:3%;right:3%;top:68%;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;z-index:5;font-size:8.6vw;line-height:1.1;
+ -webkit-text-stroke:.16em #000;paint-order:stroke fill;text-shadow:0 .08em 0 #000,0 0 .12em rgba(0,0,0,.7);transform-origin:50% 50%}
+#leg .on{color:#ffd84a}
+#rel{position:fixed;left:4%;top:4.5%;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;z-index:6;background:rgba(10,12,20,.82);border:.55vw solid #000;border-radius:3.5vw;padding:1.4vw 3vw 1.8vw;box-shadow:0 .9vw 0 #000}
+#rel .h{font-size:10vw;line-height:1;letter-spacing:.02em;color:#ffe14a;-webkit-text-stroke:.06em #000;paint-order:stroke fill}
+#rel .x{font-size:4.2vw;line-height:1.15;margin-top:.6vw}
+#card{position:fixed;left:6%;right:6%;top:26%;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;z-index:6;opacity:0;
+ background:#e3262e;border:.6vw solid #000;border-radius:4vw;padding:2vw 2.4vw 2.4vw;box-shadow:0 1.1vw 0 #000;-webkit-text-stroke:.07em #000;paint-order:stroke fill;text-shadow:0 .06em 0 #000;transform-origin:50% 50%}
+#card .n{font-size:10vw;line-height:1.05;color:#ffe14a}#card .t{font-size:5.4vw;line-height:1.15}
+</style>
+<script type="importmap">{"imports":{"three":"/base/node_modules/three/build/three.module.js"}}</script></head><body>
+<div id="tit"><div class="a">E SE VOCÊ</div><div class="b">FICASSE 24 H<br>SEM DORMIR?</div></div>
+<div id="rel"><div class="h">03:00</div><div class="x">acordado há 20 h</div></div>
+<div id="card"></div>
+<div id="leg"></div>
+<script type="module">
+// SHORT "E se você ficasse 24 h sem dormir?" (ver PLANO.md e TEMPOS.md). Mesmo Tito do Reflexo (roupa, cabelo 'fios', voz Achird).
+// Loop: o último quadro (DUR) = quadro 0 (cozinha escura, 3h, Tito cochilando na mesa).
+import * as THREE from 'three';
+import { criaPersonagem3D, tk } from '/base/personagem-3d.js';
+import { poseMao, ajustaMao, fechaDedos } from '/base/pegada.js';
+
+// ===== FALAS [início s, duração s, quem, texto] — durações = voz/falas.json; inícios = TEMPOS.md
+const FALAS = [
+  [0.35, 2.81, 'tito', '...ficasse vinte e quatro horas sem dormir?'],
+  [8.45, 1.91, 'tito', 'Sete da manhã. Tudo normal.'],
+  [12.6, 2.17, 'tito', 'Seis horas acordado. De boa.'],
+  [17.7, 4.03, 'tito', 'Dezessete horas... e o cérebro já tá como se eu tivesse bebido.'],
+  [25.1, 3.05, 'tito', 'Tudo me irrita. O freio do cérebro enfraquece.'],
+  [32.0, 2.17, 'tito', 'Eu apaguei... e nem percebi.'],
+  [36.0, .99, 'tito', 'Eu tô ótimo!'],
+  [42.0, 4.09, 'tito', 'Vinte e quatro horas: reflexo até cinquenta por cento mais lento.'],
+  [47.7, 1.55, 'tito', 'A cura é uma só.'],
+  [58.3, 4.17, 'tito', 'Você já ficou vinte e quatro horas sem dormir? Comenta: sim ou não!'],
+  [63.0, .83, 'tito', 'E se você...']];
+const DUR = 64.3; window.DUR = DUR;
+// batidas: [início, relógio, legenda do relógio, cansaço 0..1, luz]
+const BAT = [
+  [0, '03:00', 'acordado há 20 h', .72, 'noite'],
+  [5.0, '07:00', 'acordado há 0 h', 0, 'manha'],
+  [11.0, '13:00', 'acordado há 6 h', .12, 'dia'],
+  [16.0, '00:00', 'acordado há 17 h', .45, 'noite'],
+  [22.5, '01:00', 'acordado há 18 h', .55, 'noite'],
+  [29.0, '03:00', 'acordado há 20 h', .72, 'noite'],
+  [35.0, '05:00', 'acordado há 22 h', .86, 'madruga'],
+  [39.5, '07:00', 'acordado há 24 h', 1, 'manha'],
+  [47.0, '07:00', 'acordado há 24 h', 1, 'manha'],
+  [56.0, '15:00', 'dormiu 8 h', 0, 'tarde'],
+  [62.8, '03:00', 'acordado há 20 h', .72, 'noite']];
+const batDe = t => { let k = 0; for (let i = 0; i < BAT.length; i++) if (t >= BAT[i][0]) k = i; return k; };
+// cartões dos números (entram junto da fala, ≥1,2 s)
+const CARDS = [
+  [19.9, 22.3, '≈ 0,05%', 'como quem bebeu<br>(17 h acordado)'],
+  [26.6, 28.8, 'FREIO FRACO', 'o cérebro irrita<br>mais fácil'],
+  [32.3, 34.7, 'MICROSSONO', 'o cérebro desliga<br>sem você perceber'],
+  [37.0, 39.3, 'ELE NÃO ESTÁ', 'quem não dorme não<br>percebe que piorou'],
+  [42.9, 44.6, '≈ 0,10%', 'desempenho de quem<br>bebeu (24 h)'],
+  [44.6, 46.6, 'ATÉ 50%', 'reflexo mais lento']];
+
+const fq = w => 2 * Math.PI * Math.max(1, Math.round(w * DUR / (2 * Math.PI))) / DUR; // fecha o ciclo em DUR (loop sem salto)
+const os = (T, w, f = 0) => Math.sin(fq(w) * T + f);
+const q = new URLSearchParams(location.search), W = +q.get('w') || 540, H = +q.get('h') || 960;
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.appendChild(r.domElement);
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#1b1a24');
+const hemi = new THREE.HemisphereLight('#fff4e0', '#8a7a66', 1.3); cena.add(hemi);
+const sol = new THREE.DirectionalLight('#ffe2a8', 1.6); sol.position.set(-1.5, 3.5, 2.2); cena.add(sol);
+const lamp = new THREE.PointLight('#ffd08a', 0, 5, 1.4); lamp.position.set(0, 2.25, -.1); cena.add(lamp);
+const tela = new THREE.PointLight('#9cc8ff', 0, 1.6, 1.5); tela.position.set(0, 1.0, -.3); cena.add(tela);
+const cam = new THREE.PerspectiveCamera(45, W / H, .05, 60);
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const gm = new THREE.DataTexture(new Uint8Array([125, 195, 255]), 3, 1, THREE.RedFormat); gm.needsUpdate = true;
+const toon = (c, o = {}) => new THREE.MeshToonMaterial({ color: c, gradientMap: gm, ...o });
+const preto = new THREE.MeshBasicMaterial({ color: '#0d0d10', side: THREE.BackSide });
+function obj(geo, cor, pai = cena, ol = .012) { const m = new THREE.Mesh(geo, typeof cor === 'string' ? toon(cor) : cor); pai.add(m);
+  if (ol) { const o = new THREE.Mesh(geo, preto); o.scale.setScalar(1 + ol / .1); m.add(o); } return m; }
+const canvasTex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+const plano = (w, h, mat, x, y, z, ry = 0, rx = 0, pai = cena) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), typeof mat === 'string' ? toon(mat) : mat); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); pai.add(m); return m; };
+const caixa = (w, h, d, cor, x, y, z, ol = .008, pai = cena) => { const m = obj(new THREE.BoxGeometry(w, h, d), cor, pai, ol); m.position.set(x, y, z); return m; };
+const sm = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+const wrap = t => ((t % DUR) + DUR) % DUR;
+const IGN = []; // planos finos/transparentes (céu, luz) que não são sólidos
+
+// ======================================================================= APARTAMENTO
+// Cozinha: chão x[-1.8,1.8] z[-1.2,2.6]; parede do fundo z=-1.2 com janela (x -.45) e porta do quarto (x .25–.95).
+// Quarto atrás: x[-1.0,2.0] z[-3.4,-1.2]; cama ao longo de x (x[-.9,1.0], z[-3.2,-2.3], colchão no topo .5); criado-mudo com despertador.
+const piso = azul => { const t = canvasTex(128, 128, g => { g.fillStyle = azul[0]; g.fillRect(0, 0, 128, 128); g.fillStyle = azul[1]; g.fillRect(0, 0, 64, 64); g.fillRect(64, 64, 64, 64); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+{ const tp = piso(['#d9c9a8', '#cdb994']); tp.repeat.set(6, 6); plano(3.6, 3.8, new THREE.MeshToonMaterial({ gradientMap: gm, map: tp }), 0, 0, .7, 0, -Math.PI / 2);
+  const tq = piso(['#a8845e', '#9c7853']); tq.repeat.set(5, 4); plano(3.0, 2.2, new THREE.MeshToonMaterial({ gradientMap: gm, map: tq }), .5, .001, -2.3, 0, -Math.PI / 2); }
+const PAREDE = '#e8dcc4', PAREDE_Q = '#b9c8e0';
+// parede do fundo da cozinha (com vão da janela e da porta): pedaços
+caixa(1.05, 2.6, .1, PAREDE, -1.275, 1.3, -1.2, 0);          // x -1.8..-.75
+caixa(1.0, .95, .1, PAREDE, -.25, .475, -1.2, 0);             // abaixo da janela (x -.75..-.25 → até a porta)
+caixa(.5, .95, .1, PAREDE, -.5, 2.125, -1.2, 0);              // acima da janela
+caixa(.5, .25, .1, PAREDE, 0, 1.3, -1.2, 0).scale.set(1, 1, 1); // entre janela e porta (x -.25..+.25), meio
+caixa(.5, 1.65, .1, PAREDE, 0, 1.775, -1.2, 0);               // x -.25..+.25 de .95 para cima
+caixa(.7, .6, .1, PAREDE, .6, 2.3, -1.2, 0);                  // acima da porta
+caixa(.85, 2.6, .1, PAREDE, 1.375, 1.3, -1.2, 0);             // x .95..1.8
+plano(3.8, 2.6, PAREDE, -1.8, 1.3, .7, Math.PI / 2); plano(3.8, 2.6, PAREDE, 1.8, 1.3, .7, -Math.PI / 2);
+caixa(2.05, .1, .02, '#c9b590', -.775, .05, -1.14, 0); caixa(.85, .1, .02, '#c9b590', 1.375, .05, -1.14, 0); // rodapé (sem o vão da porta)
+// batentes da porta e da janela
+for (const [w, h, x, y] of [[.06, 2.0, .25, 1.0], [.06, 2.0, .95, 1.0], [.76, .06, .6, 2.0]]) caixa(w, h, .14, '#fbf7ee', x, y, -1.2, .005);
+for (const [w, h, x, y] of [[.05, .66, -.75, 1.27], [.05, .66, -.25, 1.27], [.55, .05, -.5, 1.6], [.55, .06, -.5, .95]]) caixa(w, h, .14, '#fbf7ee', x, y, -1.2, .005);
+caixa(.5, .03, .1, '#fbf7ee', -.5, 1.27, -1.16, .003); // travessa da janela
+// céu da janela (cor muda com a hora)
+const ceuM = new THREE.MeshBasicMaterial({ color: '#0b1430' }); const ceu = plano(1.2, 1.0, ceuM, -.5, 1.3, -1.45); IGN.push(ceu);
+const astro = new THREE.Mesh(new THREE.CircleGeometry(.06, 20), new THREE.MeshBasicMaterial({ color: '#f4f1d8' })); astro.position.set(-.38, 1.45, -1.43); cena.add(astro); IGN.push(astro);
+const predios = new THREE.Group(); cena.add(predios);
+for (const [x, h] of [[-.85, .3], [-.68, .42], [-.52, .22], [-.36, .36], [-.2, .28]]) { const m = plano(.15, h, new THREE.MeshBasicMaterial({ color: '#1a2140' }), x, .95 + h / 2, -1.42, 0, 0, predios); IGN.push(m); }
+// geladeira (esquerda)
+{ const g = caixa(.62, 1.75, .62, '#f4f6f8', -1.35, .875, -.82); caixa(.62, .02, .02, '#c8ced4', -1.35, 1.2, -.505, 0); caixa(.03, .32, .03, '#b8c0c8', -1.1, 1.42, -.49, .003); caixa(.03, .22, .03, '#b8c0c8', -1.1, .95, -.49, .003);
+  caixa(.09, .09, .01, '#ff7a4a', -1.45, 1.5, -.505, .003); caixa(.07, .1, .01, '#5ac8fa', -1.3, 1.38, -.505, .003); }
+// bancada com pia (fundo à esquerda, abaixo da janela)
+caixa(1.0, .88, .5, '#7a9bb8', -.75, .44, -.9); caixa(1.04, .05, .54, '#f2efe8', -.75, .905, -.9);
+caixa(.3, .3, .04, '#f2efe8', -.98, 1.5, -1.13, .004); // prateleira com potes
+for (const [x, c] of [[-1.07, '#e85a4a'], [-.98, '#ffd24a'], [-.89, '#6bc47a']]) obj(new THREE.CylinderGeometry(.03, .03, .09, 12), c, cena, .004).position.set(x, 1.565, -1.1);
+// luminária do teto
+{ obj(new THREE.CylinderGeometry(.005, .005, .3, 6), '#333', cena, 0).position.set(0, 2.45, -.1); const cu = obj(new THREE.ConeGeometry(.16, .14, 20, 1, true), '#f2c14a', cena, .004); cu.position.set(0, 2.28, -.1);
+  const lb = new THREE.Mesh(new THREE.SphereGeometry(.045, 12, 8), new THREE.MeshBasicMaterial({ color: '#fff2c8' })); lb.position.set(0, 2.22, -.1); cena.add(lb); window._lb = lb; }
+// mesa, cadeira
+const MESA_Y = .75;
+const tampo = caixa(1.0, .04, .7, '#c98d5a', 0, MESA_Y - .02, .1); for (const [x, z] of [[-.46, -.21], [.46, -.21], [-.46, .41], [.46, .41]]) caixa(.04, MESA_Y - .04, .04, '#a8703f', x, (MESA_Y - .04) / 2, z, .005);
+const cadG = new THREE.Group(); cadG.position.set(0, 0, -.53); cena.add(cadG); // cadeira (empurrada para trás quando ele levanta)
+const assento = caixa(.44, .04, .42, '#d8603c', 0, .28, 0, .006, cadG);
+caixa(.44, .5, .03, '#d8603c', 0, .57, -.23, .006, cadG); for (const [x, z] of [[-.2, .2], [.2, .2], [-.2, -.19], [.2, -.19]]) caixa(.03, .26, .03, '#a8402a', x, .13, z, .004, cadG);
+// notebook (tela virada para o Tito; costas para a câmera)
+const nb = new THREE.Group(); nb.position.set(-.02, MESA_Y, -.04); cena.add(nb);
+caixa(.3, .018, .23, '#9aa3ad', 0, .009, 0, .004, nb); caixa(.28, .002, .1, '#3a3f46', 0, .019, -.02, 0, nb);
+const tampa = new THREE.Group(); tampa.position.set(0, .018, .115); tampa.rotation.x = .28; nb.add(tampa);
+caixa(.3, .23, .012, '#9aa3ad', 0, .115, 0, .004, tampa);
+const telaM = new THREE.MeshBasicMaterial({ color: '#cfe4ff' }); const telaNb = plano(.27, .2, telaM, 0, .115, -.0065, Math.PI, 0, tampa);
+// copo d'água (b4)
+const COPO = V(.36, MESA_Y + .055, -.03); const copo = obj(new THREE.CylinderGeometry(.034, .029, .11, 16), new THREE.MeshToonMaterial({ color: '#bfe6ff', gradientMap: gm, transparent: true, opacity: .85 }), cena, .005); copo.position.copy(COPO);
+{ const ag = new THREE.Mesh(new THREE.CylinderGeometry(.03, .027, .07, 16), toon('#5fb6f0')); ag.position.y = -.015; copo.add(ag); }
+// celular (b5): deitado, tela para cima
+const CEL0 = V(-.3, MESA_Y + .006, -.02); const cel = new THREE.Group(); cel.position.copy(CEL0); cena.add(cel);
+const celCorpo = caixa(.075, .011, .15, '#2b2f38', 0, 0, 0, .004, cel);
+const celTelaM = new THREE.MeshBasicMaterial({ color: '#15171c' }); const celTela = plano(.066, .138, celTelaM, 0, .0062, 0, 0, -Math.PI / 2, cel);
+const notif = plano(.058, .03, new THREE.MeshBasicMaterial({ map: canvasTex(116, 60, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 116, 60); g.fillStyle = '#25d366'; g.fillRect(4, 8, 22, 22); g.fillStyle = '#222'; g.font = 'bold 13px Arial'; g.fillText('Grupo da', 30, 20); g.fillText('família', 30, 35); g.fillStyle = '#e3262e'; g.font = 'bold 15px Arial'; g.fillText('99+', 30, 53); }) }), 0, .0068, -.03, 0, -Math.PI / 2, cel);
+// torradeira (b8) e torrada
+notif.userData.semColisao = celTela.userData.semColisao = true; // adesivos da tela: o sólido do celular é celCorpo
+const TOR = V(.33, MESA_Y, .22);
+{ const tg = caixa(.2, .16, .12, '#c9d2d8', TOR.x, TOR.y + .08, TOR.z, .006); caixa(.15, .005, .02, '#2a2a2a', TOR.x, TOR.y + .161, TOR.z, 0); caixa(.03, .05, .02, '#333', TOR.x + .1, TOR.y + .11, TOR.z, .003); }
+const torrada = new THREE.Group(); cena.add(torrada); { caixa(.11, .11, .014, '#e0a656', 0, 0, 0, .004, torrada); caixa(.09, .09, .016, '#f3d08c', 0, 0, 0, 0, torrada); }
+// QUARTO (atrás da parede do fundo)
+plano(3.0, 2.6, PAREDE_Q, .5, 1.3, -3.4); plano(2.2, 2.6, PAREDE_Q, -1.0, 1.3, -2.3, Math.PI / 2); plano(2.2, 2.6, PAREDE_Q, 2.0, 1.3, -2.3, -Math.PI / 2);
+const camaY = .5;
+caixa(1.9, .25, .9, '#8a5a3a', .05, .125, -2.75); const colchao = caixa(1.86, .18, .86, '#f4f1ea', .05, .34, -2.75, .006);
+const lencol = caixa(1.2, .03, .88, '#6aa8e8', .4, .435, -2.75, .004);
+caixa(.06, .75, .9, '#8a5a3a', -.93, .375, -2.75); const trav = obj(new THREE.SphereGeometry(.2, 16, 10), '#ffffff', cena, .006); trav.scale.set(.8, .35, 1.6); trav.position.set(-.68, .48, -2.75);
+caixa(.4, .5, .38, '#b07a4a', 1.3, .25, -3.05); // criado-mudo
+const desp = new THREE.Group(); desp.position.set(1.3, .5, -3.05); cena.add(desp);
+{ const c = obj(new THREE.CylinderGeometry(.065, .065, .045, 20), '#e8402e', desp, .004); c.rotation.x = Math.PI / 2; c.rotation.z = 0; c.position.y = .075; c.rotation.set(Math.PI / 2, 0, 0); c.lookAt(V(2.2, .6, -1.3)); c.rotateX(Math.PI / 2);
+  for (const s of [-1, 1]) obj(new THREE.SphereGeometry(.022, 10, 8), '#ffd24a', desp, .003).position.set(s * .04, .14, 0);
+  const f = new THREE.Mesh(new THREE.CircleGeometry(.05, 20), new THREE.MeshBasicMaterial({ color: '#fff8e8' })); f.position.set(.02, .075, .03); f.lookAt(V(1.5, .58, -1.3)); desp.add(f); f.position.set(0, .075, 0); f.translateZ(.024); }
+caixa(.5, .8, .03, '#ffd9a0', 1.3, 1.5, -3.38, .004); // quadro na parede do quarto
+// porta do quarto aberta toda (encostada na parede do quarto)
+{ const fo = new THREE.Group(); fo.position.set(.27, 0, -1.27); fo.rotation.y = Math.PI / 2 - .05; cena.add(fo); caixa(.68, 1.95, .04, '#c98d5a', .34, .975, -.025, .006, fo); obj(new THREE.SphereGeometry(.025, 10, 8), '#e8c040', fo, .003).position.set(.62, .95, -.07); }
+
+// ======================================================================= TITO (mesmo do Reflexo)
+const PELE = '#8d5a3b';
+const COR = { cabeloTipo: 'cachos', cabeloFundo: '#2b1a0e', pele: PELE, cabelo: '#7a4f2e', moletom: '#d8603c', moletomEsc: '#a8402a', calca: '#3a4a72', tenis: '#f2f2f2', sola: '#c2453c', bochecha: '#c76a50', toon: true, contorno: '#0d0d10', pupila: '#120c08', boca: '#2a100a' };
+const BASE = { bodyX: 0, slouch: 0, shrug: 0, roll: 0, breathe: 0, faceY: 0, faceX: 0, nod: 0, eyeOpen: 1, pupX: 0, pupY: 0, mCurve: 0, mOpen: 0, browUp: 0, browArco: 0, browDet: 0, browSad: 0,
+  armL: [[0, 'rest']], armR: [[0, 'rest']], hood: 0, agacha: 0, senta: 0, passo: 0, passoAmp: 0, poder: 0, vapor: -1, gota: -1, gotaCai: -1 };
+let G = { ...BASE };
+const tito = criaPersonagem3D(() => G, { estilo: 'stick', cabelo: 'fios', cores: COR, semente: 5, camPos: () => cam.position.clone(), dedos: 1.3 }); cena.add(tito.grupo);
+// olheiras (crescem com o cansaço) e fios rebeldes (cabelo bagunçando) — presos na cabeça
+const olheiraM = new THREE.MeshBasicMaterial({ color: '#3a1c2c', transparent: true, opacity: 0, depthWrite: false });
+const olheiras = [-1, 1].map(s => { const n = V(s * .064, -.064, 0); n.z = Math.sqrt(.19 * .19 - n.x * n.x - n.y * n.y); const m = new THREE.Mesh(new THREE.CircleGeometry(.03, 20), olheiraM);
+  m.position.copy(n.clone().normalize().multiplyScalar(.1915)); m.quaternion.setFromUnitVectors(V(0, 0, 1), n.clone().normalize()); m.scale.set(1.3, .5, 1); tito.cabeca.add(m); return m; });
+const rebeldes = new THREE.Group(); tito.cabeca.add(rebeldes);
+{ const fm = toon('#5a3a20'); for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + .3, el = .55 + .25 * Math.sin(i * 2.7); const d = V(Math.cos(a) * Math.cos(el), Math.sin(el), Math.sin(a) * Math.cos(el) - .25).normalize();
+    const piv = new THREE.Group(); piv.position.copy(d.clone().multiplyScalar(.2)); piv.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().add(V(Math.sin(i * 5.1) * .5, .3, 0)).normalize()); rebeldes.add(piv);
+    const f = new THREE.Mesh(new THREE.CylinderGeometry(.0025, .004, 1, 5), fm); f.position.y = .5; piv.add(f); piv.userData.k = .7 + .3 * Math.sin(i * 3.3); } }
+const braco = s => tito.bracos.find(b => b.s === s);
+
+// ======================================================================= ATUAÇÃO
+// Folha de tempos (quem · ação · olha · antecipação · ação · contato · volta)
+//  b1 0–5 sentado; cabeça cai 1,7–2,5 e volta num tranco curto 2,7–3,0 (antecip. 2,55); fala 0,35
+//  b2 5–11 deitado atravessado na cama; despertador 5,3–7,0; abre olhos 6,0; olha despertador 6,1–6,9; senta 7,0–8,2; espreguiça 8,3–9,6 (antecip. 8,3–8,55); sorri; fala 8,45
+//  b3 11–16 digitando rápido; olha a câmera 13,9–15,4 confiante; fala 12,6
+//  b4 16–22.5 olha o copo 16,3; mão vai 16,8–17,6 (lenta) e fecha no AR ao lado (17,6–18,3, ~8 cm de folga MEDIDA); olha a mão 17,9–19,0; corrige 19,3–19,9; contato 19,9–22,3; fala 17,7
+//  b5 22.5–29 celular vibra 22,8–24,0; olha 23,1; reação 23,6; bufa 24,2–25,0; mão esq. vai 25,2–25,8, contato 25,8–26,1, empurra 26,1–26,6, solta 26,6–27,0; volta 27,0–27,5; fala 25,1
+//  b6 29–35 pálpebras caem 29,3–30,6; cabeça tomba 30,2–31,1; tranco 31,25–31,45 (antecip. 31,1); olha em volta 31,6–33,2; fala 32,0
+//  b7 35–39.5 joinha: mão dir. sobe 35,3–35,9, segura até 38,4, desce 38,4–39,0; sorriso torto; olha a câmera; fala 36,0
+//  b8 39.5–47 torrada pula 40,0 (sobe 40,0–40,3, voa e cai no chão 40,3–40,95); Tito olha 41,3–41,8 (tarde); mão vai 41,7–42,4 ao vazio; olha o chão devagar 42,6–43,6; fala 42,0
+//  b9 47–55 olha a cama pela porta 47,2–47,7; fala 47,7; vira na cadeira e levanta 49,4–50,6; anda até a cama 50,6–53,1; vira 53,1–53,8; senta 53,8–54,6; cai para trás 54,7–55,3 (sono)
+//  b10 55–62 dorme; acorda 55,8; senta 56,0–57,1; olha a câmera 57,0–57,5 (3/4); fala 57,3; "sim" 60,5 acena; "não" 60,9 balança
+//  b11 62–63,5 cozinha escura = quadro 0; fala 62,2
+const SENT = V(0, -.15, -.5); // grupo sentado na cadeira
+const CAD = { y: .24, z: .3, k: 1 };
+const RL = V(-.27, MESA_Y + .045, -.17), RR = V(.25, MESA_Y + .045, -.17); // mãos apoiadas na mesa
+const KL = V(-.08, MESA_Y + .055, -.09), KR = V(.06, MESA_Y + .055, -.09); // teclado
+const ERRO = V(.265, MESA_Y + .045, -.035); // onde a mão fecha no ar (b4)
+const BED = { hip: V(.6, .58, -2.38), hipD: V(.6, .66, -2.46), pe: V(.6, .09, -2.18) };
+const fala = (t, a, b, k = 1) => t > a && t < b ? (.12 + .3 * Math.abs(Math.sin((t - a) * 13)) * (.6 + .4 * Math.sin((t - a) * 5.3))) * k : 0;
+const boca = t => Math.max(0, ...FALAS.map(([a, d]) => fala(t, a, a + d)));
+const quatYX = (y, x) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, 0, 'YXZ'));
+// torrada: sobe da torradeira, voa e cai deitada no chão
+function torradaEm(t) { const a = V(TOR.x, TOR.y + .1, TOR.z), b = V(TOR.x, TOR.y + .2, TOR.z), c = V(.72, .008, .62);
+  if (t < 40.0 || t >= 62.8) return { p: a, rx: 0, rz: 0 }; if (t < 40.3) return { p: a.clone().lerp(b, sm((t - 40) / .3)), rx: 0, rz: 0 };
+  const u = Math.min(1, (t - 40.3) / .65); const p = b.clone().lerp(c, u); p.y = b.y + (c.y - b.y) * u * u - .5 * Math.sin(Math.PI * u) * -.0 + .35 * u * (1 - u) * 1.2; p.y = Math.max(.008, p.y);
+  return { p, rx: -Math.PI / 2 * u, rz: 1.2 * u }; }
+function estado(T) {
+  const t = wrap(T), P = { ...BASE, breathe: .012 * os(T, 2.2) }; const bk = batDe(t), f = BAT[bk][3];
+  let hipW = null, pos = SENT.clone(), yaw = 0, pitch = 0, olhar = V(0, 1.0, 2.2), mira = null; P.cadeira = { ...CAD };
+  P.armL = [[0, RL]]; P.armR = [[0, RR]];
+  // cansaço progressivo (pálpebra ≥ .58 fora de piscada; postura cai; sobrancelha triste)
+  P.eyeOpen = 1 - .42 * f; P.slouch = .45 * f; P.browSad = .45 * f; P.shrug = -.3 * f; P.mCurve = -.15 * f;
+  // ----- b1 / b11 (mesma pose: loop) — cochila na mesa olhando o notebook
+  const cochilo = tt => { P.semPiscar = false; olhar = V(0, .88, .05);
+    const cai = tk(tt, [[1.7, 0], [2.5, 1], [2.55, 1.06], [2.75, .1], [3.0, 0]]); P.faceY = .5 * cai; P.eyeOpen = Math.max(.58, P.eyeOpen - .5 * cai);
+    if (cai > .2) { P.eyeOpen = .58 - .5 * Math.min(1, cai); P.semPiscar = true; } // ação intencional: cochilo (como o b6)
+    const tr = tk(tt, [[2.7, 0], [2.85, 1], [3.3, 0]]); P.eyeOpen += .5 * tr; P.browUp = .8 * tr; P.shrug += .6 * tr; };
+  if (bk === 0) cochilo(t);
+  if (bk === 10) cochilo(0); // b11: pose do quadro 0 (antes do cochilo do b1)
+  // ----- b2 cama: deitado → senta → espreguiça
+  if (bk === 1 || bk === 9) {
+    const t0 = bk === 1 ? 5.0 : 56.0, s = t - t0; // os dois acordares usam os mesmos tempos relativos (b2: s=0..6; b10: acorda e fala)
+    const sobe = bk === 1 ? tk(s, [[1.8, 0], [3.4, 1]]) : tk(s, [[1.0, 0], [2.6, 1]]);
+    pitch = -Math.PI / 2 * (1 - sobe); const hip = BED.hipD.clone().lerp(BED.hip, sobe); yaw = 0;
+    pos = hip.clone().sub(V(0, .6, 0).applyQuaternion(quatYX(yaw, pitch))); hipW = hip;
+    P.cadeira = { k: 1, y: 0, z: 0, pe: true }; // calculado em aplica() para o pé ficar no chão
+    P.slouch = .1 * sobe; P.shrug = 0; P.armL = [[0, 'rest']]; P.armR = [[0, 'rest']]; P.poloL = V(-1, -.5, -.1); P.poloR = V(1, -.5, -.1); // cotovelo sempre para fora (sem virar o IK no meio)
+    const acorda = bk === 1 ? 1.0 : .8;
+    P.eyeOpen = tk(s, [[acorda, .0], [acorda + .2, .0], [acorda + .5, bk === 1 ? 1.15 : 1.05]]); P.semPiscar = s < acorda + .6;
+    olhar = V(.6, 1.6, -2.5);
+    if (bk === 1) { const d = tk(s, [[1.1, 0], [1.6, 1], [1.9, 1], [2.3, 0]]); olhar = olhar.clone().lerp(V(1.3, .58, -3.05), d); P.faceX = .5 * d; P.browUp = .9 * d; P.mO = .7 * d;
+      // espreguiça (antecipação: encolhe 3,3–3,55; braços sobem 3,55–4,2; segura; descem 4,6–5,2)
+      const UPL = V(.34, 1.43, -2.43), UPR = V(.86, 1.43, -2.43), ANL = V(.38, .95, -2.28), ANR = V(.82, .95, -2.28);
+      P.armL = [[t0 + 3.5, 'rest'], [t0 + 3.9, ANL], [t0 + 4.6, UPL], [t0 + 4.9, UPL], [t0 + 5.5, ANL], [t0 + 6.0, 'rest']]; P.armR = [[t0 + 3.5, 'rest'], [t0 + 3.9, ANR], [t0 + 4.6, UPR], [t0 + 4.9, UPR], [t0 + 5.5, ANR], [t0 + 6.0, 'rest']];
+      const es = tk(s, [[3.5, 0], [4.45, 1], [4.85, 1], [5.5, 0]]); P.faceY -= .3 * es; P.mO = Math.max(P.mO || 0, .8 * es); P.mOpen = .25 * es; P.eyeOpen = Math.max(.1, P.eyeOpen - .9 * es);
+      P.squash = .04 * tk(s, [[3.5, 0], [3.8, 1], [4.05, 0]]) - .04 * es;
+      const so = tk(s, [[5.4, 0], [5.8, 1]]); P.mCurve = .9 * so; P.browArco = .6 * so; P.browArcoK = 1; olhar = olhar.clone().lerp(cam.position.clone(), tk(s, [[5.3, 0], [5.8, 1]])); }
+    else { // b10: acorda descansado, 3/4 para a câmera, fala a chamada; "sim" acena, "não" balança
+      const c = tk(s, [[2.0, 0], [2.5, 1]]); olhar = olhar.clone().lerp(cam.position.clone(), c); P.faceX = .25 * c;
+      P.browUpL = 1.0 * tk(s, [[2.4, 0], [2.8, 1], [5.4, 1], [5.7, 0]]); P.mTorto = .45 * c; P.mCurve = .2 * c;
+      P.nod = .7 * tk(s, [[5.65, 0], [5.82, 1], [5.98, 0], [6.08, .6], [6.18, 0]]);
+      P.faceX += .35 * tk(s, [[6.15, 0], [6.25, 1], [6.6, 1], [6.72, 0]]) * Math.sin((s - 6.15) * 16);
+      P.mCurve += .6 * tk(s, [[6.6, 0], [6.9, 1]]); P.browK = 1.6; }
+  }
+  // ----- b3 trabalha no notebook, rápido e confiante
+  if (bk === 2) { const dg = t < 14.0 || t > 15.4 ? 1 : 0;
+    P.armL = [[0, KL.clone().add(V(0, .012 * Math.max(0, Math.sin(t * 22)), 0))]]; P.armR = [[0, KR.clone().add(V(0, .012 * Math.max(0, Math.sin(t * 22 + 1.7)), 0))]];
+    P.armL = [[11.0, KL], [11.4, KL.clone().add(V(0, .012 * Math.max(0, Math.sin(t * 22)) * dg, 0))]]; P.armR = [[11.0, KR], [11.4, KR.clone().add(V(0, .012 * Math.max(0, Math.sin(t * 22 + 1.7)) * dg, 0))]];
+    olhar = V(0, .9, .07); const c = tk(t, [[13.9, 0], [14.4, 1], [15.0, 1], [15.5, 0]]); olhar.lerp(cam.position.clone(), c);
+    P.mCurve = .35 + .4 * c; P.browArco = .5 * c; P.browArcoK = 1; P.roll = .08 * c; P.faceX = .1 * c; P.eyeOpen = 1.05; }
+  // ----- b4 copo: mão atrasada erra o copo, olha a mão, corrige e segura
+  if (bk === 3) { olhar = COPO.clone(); mira = 'copo';
+    const ar = ERRO.clone(), agarra = 'COPO';
+    P.armR = [[16.8, RR], [17.6, ar], [19.3, ar], [19.9, agarra]];
+    const om = tk(t, [[17.9, 0], [18.3, 1], [19.0, 1], [19.3, 0]]); olhar = COPO.clone().lerp(ar, om);
+    P.browDet = .5 * om; P.browUpR = .9 * om; P.mO = .4 * om; P.faceY = .1 + .1 * om;
+    const cam1 = tk(t, [[20.2, 0], [20.7, 1]]); olhar.lerp(cam.position.clone(), cam1); P.faceY *= 1 - cam1; P.mTorto = .4 * cam1; P.browUpL = .8 * cam1; }
+  // ----- b5 celular: vibra, olha, irrita, bufa, empurra o celular para longe
+  if (bk === 4) { const ol = tk(t, [[23.1, 0], [23.5, 1], [26.9, 1], [27.4, 0]]); olhar = V(0, 1, 2.2).lerp(CEL0, ol); P.faceY = .15 * ol; P.faceX = -.15 * ol;
+    const ir = tk(t, [[23.6, 0], [24.0, 1]]); P.browDet = 1.0 * ir; P.mCurve = -.6 * ir; P.eyeOpen = Math.max(.58, P.eyeOpen - .05);
+    const bu = tk(t, [[24.2, 0], [24.5, 1], [24.8, 1], [25.0, 0]]); P.mO = .9 * bu; P.mLarg = 1 - .3 * bu; P.shrug = P.shrug + 1.2 * tk(t, [[24.0, 0], [24.3, 1], [24.8, -.2], [25.1, 0]]); P.squash = .04 * bu;
+    P.armL = [[25.2, RL], [25.8, 'CEL'], [27.0, 'CEL'], [27.8, RL]]; mira = 'cel';
+    const cm = tk(t, [[27.6, 0], [28.0, 1]]); olhar.lerp(cam.position.clone(), cm); P.browDet = 1.0 * ir * (1 - .4 * cm); }
+  // ----- b6 microssono
+  if (bk === 5) { olhar = V(0, .9, .07);
+    const cai = tk(t, [[29.3, 0], [30.6, 1]]); P.eyeOpen = Math.max(.58, P.eyeOpen) * (1 - .9 * cai); P.semPiscar = true; // MICROSSONO: pálpebras abaixo de 50% de propósito
+    const tomba = tk(t, [[30.2, 0], [31.1, 1], [31.25, 1.08], [31.45, -.15], [31.9, 0]]); P.faceY = .75 * tomba; P.roll = .25 * tomba;
+    const tr = tk(t, [[31.25, 0], [31.45, 1], [32.4, 1], [33.0, .4]]); if (t > 31.25) { P.eyeOpen = .55 + .75 * tr; P.semPiscar = t < 32.6; } P.pupEsc = 1 - .4 * tr; P.browUp = 1.0 * tr; P.shrug += 1.1 * tk(t, [[31.25, 0], [31.45, 1], [32.2, .4]]); P.mO = .6 * tk(t, [[31.3, 0], [31.5, 1], [31.9, 0]]);
+    P.squash = -.04 * tk(t, [[31.25, 0], [31.4, 1], [31.6, 0]]);
+    const vira = tk(t, [[31.6, 0], [32.1, -1], [32.6, -1], [33.1, 1], [33.5, 1], [33.9, 0]]); P.faceX = .45 * vira; if (t > 31.6) olhar = V(1.4 * vira, 1.15, .3);
+    if (t > 33.9) olhar = V(0, 1, 2.2); P.browSad += .4 * tk(t, [[33.0, 0], [33.4, 1]]); }
+  // ----- b7 joinha + sorriso torto
+  if (bk === 6) { const J = V(.2, 1.02, -.24); P.armR = [[35.3, RR], [35.9, J], [38.4, J], [39.0, RR]]; P.modeR = t > 35.7 && t < 38.6 ? 'grip' : undefined; mira = 'joia';
+    const u = tk(t, [[35.4, 0], [35.9, 1], [38.4, 1], [38.9, 0]]); P.mCurve = .9 * u; P.mTorto = .6 * u; P.mLarg = 1 + .3 * u; P.browArco = .5 * u; P.browArcoK = 1; P.roll = .12 * u; P.eyeOpen = Math.max(.6, P.eyeOpen);
+    P.slouch = .45 * f * (1 - .5 * u); }
+  // ----- b8 torrada: reage tarde
+  if (bk === 7) { const tb = torradaEm(t); olhar = V(0, .9, .07);
+    const ol = tk(t, [[41.3, 0], [41.8, 1]]); olhar.lerp(V(TOR.x, TOR.y + .2, TOR.z), ol); P.faceX = .3 * ol; P.faceY = .05;
+    const VAZIO = V(.27, .93, -.06); P.armR = [[41.7, RR], [42.0, V(.22, .9, -.12)], [42.4, VAZIO], [43.4, VAZIO], [44.15, V(.25, .86, -.12)], [44.85, RR]];
+    const chao = tk(t, [[42.6, 0], [43.6, 1]]); olhar.lerp(V(.72, .02, .62), chao); P.faceY += .35 * chao; P.faceX = .3 * ol + .1 * chao;
+    const cam1 = tk(t, [[44.6, 0], [45.1, 1]]); olhar.lerp(cam.position.clone(), cam1); P.faceY *= 1 - cam1; P.faceX *= 1 - cam1;
+    P.browSad += .4 * chao; P.mO = .35 * tk(t, [[42.0, 0], [42.3, 1], [43.6, 1], [44.0, 0]]) * 0; }
+  // ----- b9 olha a cama, levanta, anda, senta na cama e cai para trás
+  if (bk === 8) {
+    const ol = tk(t, [[47.2, 0], [47.7, 1]]); olhar = V(0, 1, 2.2).lerp(V(.6, .7, -2.6), ol); P.faceX = .35 * ol; P.browSad = .3; P.mCurve = tk(t, [[48.3, 0], [48.8, .3]]);
+    // levanta (vira na cadeira para a direita e sobe) 49,4–50,6
+    P.armL = [[48.8, RL], [49.2, RL.clone().add(V(-.05, .1, -.14))], [49.6, 'JL'], [50.4, 'JL'], [50.9, 'rest']]; P.armR = [[48.8, RR], [49.2, RR.clone().add(V(.05, .1, -.14))], [49.6, 'JR'], [50.4, 'JR'], [50.9, 'rest']];
+    const lv = tk(t, [[49.4, 0], [50.6, 1]]); const vt = tk(t, [[49.4, 0], [50.0, 1]]);
+    // caminho até a cama (passos): pontos e tempos
+    const PATH = [[51.1, V(0, 0, -.43)], [51.6, V(.42, 0, -.43)], [52.0, V(.6, 0, -.85)], [52.6, V(.6, 0, -1.6)], [53.1, V(.6, 0, -2.05)]];
+    if (t < 51.1) { const lv2 = tk(t, [[49.6, 0], [50.6, 1]]); // levanta: o corpo vai para a frente/para cima e as pernas empurram a cadeira para trás
+      pos = SENT.clone().lerp(V(0, 0, -.43), lv2); P.cadeira = { y: CAD.y, z: CAD.z - .08 * lv2, k: 1 - lv2 }; P.slouch = .45 * f + .35 * Math.sin(Math.PI * lv2); yaw = tk(t, [[50.6, 0], [51.1, .9]]); }
+    else if (t < 53.1) { let k = 0; while (k < PATH.length - 2 && t > PATH[k + 1][0]) k++; const [a, A] = PATH[k], [b, B] = PATH[k + 1]; const u = (t - a) / (b - a);
+      const ue = k === 0 ? u * u * .5 + u * .5 : k === PATH.length - 2 ? 1 - (1 - u) * (1 - u) * .5 - (1 - u) * .5 : u; pos = A.clone().lerp(B, Math.min(1, ue));
+      const dir = B.clone().sub(A); const yv = Math.atan2(dir.x, dir.z); yaw = tk(t, [[51.1, .9], [51.35, Math.PI / 2], [51.8, 2.6], [52.15, Math.PI]]); P.cadeira = null;
+      P.armL = [[51.1, 'rest'], [51.35, 'bolso'], [51.95, 'bolso'], [52.3, 'rest']]; P.passo = (t - 51.1) * 7; P.passoAmp = .7 * tk(t, [[51.1, 0], [51.3, 1], [52.8, 1], [53.1, 0]]); P.slouch = .5; olhar = pos.clone().add(V(0, 1.1, -1)); P.faceX = 0; }
+    else { const vr = tk(t, [[53.2, 0], [54.2, 1]]); yaw = Math.PI + (Math.PI) * vr; // vira de frente (meia-volta)
+      const se = tk(t, [[54.2, 0], [55.0, 1]]), cai = tk(t, [[55.15, 0], [56.0, 1]]); const an = tk(t, [[54.95, 0], [55.15, 1], [55.35, 0]]); // antecipação: inclina para a frente antes de cair
+      const hip = V(.6, .6, -2.05).lerp(BED.hip, se).lerp(BED.hipD, cai); pitch = -Math.PI / 2 * cai;
+      pos = hip.clone().sub(V(0, .6, 0).applyQuaternion(quatYX(yaw, pitch))); hipW = hip;
+      P.cadeira = { k: se, y: 0, z: 0, pe: true }; P.passo = (t - 53.1) * 6; P.passoAmp = .35 * tk(t, [[53.2, 0], [53.4, 1], [54.0, 1], [54.2, 0]]) * (1 - se);
+      olhar = V(.6, 1.6, -2.4); P.eyeOpen = Math.max(0, .58 - .58 * tk(t, [[55.2, 0], [55.9, 1]])); P.semPiscar = t > 55.2; P.mO = .5 * tk(t, [[55.2, 0], [55.4, 1], [55.9, 0]]); P.slouch = (.5 - .2 * se) * (1 - cai) + .5 * an; }
+  }
+  if (bk === 9 && t < 56.8) { P.eyeOpen = 0; P.semPiscar = true; }
+  // descanso: dorme de boca levemente aberta, respira fundo
+  P.mOpen = Math.max(P.mOpen, boca(T));
+  return { pos, yaw, pitch, P, olhar, mira, f, hipW };
+}
+
+// ======================================================================= APLICA
+function aplica(S, t) {
+  const g = tito.grupo; g.position.copy(S.pos); g.quaternion.copy(quatYX(S.yaw, S.pitch)); g.updateMatrixWorld(true);
+  const P = S.P;
+  if (P.cadeira && P.cadeira.pe) { const dz = Math.min(1, -S.pitch / (Math.PI / 2)); const a = g.worldToLocal(S.hipW.clone().add(V(0, -.27 - .05 * dz, .26 + .14 * dz))); P.cadeira = { y: a.y, z: a.z, k: P.cadeira.k }; } // pé fica no chão ao sentar/deitar na cama
+  // alvos especiais: COPO (pegada medida) e CEL (mão espalmada sobre o celular)
+  let pegaCopo = null, pegaCel = null;
+  const resolve = lista => lista.map(([k, p]) => {
+    if (p === 'COPO') { pegaCopo = pegaCopo || poseMao(copo.position.clone().add(V(0, .005, 0)), V(0, 1, 0), V(.55, 0, .85), V(.85, -.1, -.5), V(0, -.045, .06)); return [k, pegaCopo.punho]; }
+    if (p === 'CEL') { pegaCel = pegaCel || poseMao(cel.position.clone(), V(0, 0, 1), V(0, -1, 0), V(.3, 0, 1), V(0, -.045, .024)); return [k, pegaCel.punho]; }
+    if (p === 'JL' || p === 'JR') return [k, g.localToWorld(V(p === 'JL' ? -.17 : .17, .68, .06))]; // mão no joelho (segue o corpo)
+    return [k, p]; });
+  // celular: vibra 22,8–24,0; empurrado 26,1–26,6 (só depois do contato 25,8–26,1)
+  const vib = t > 22.8 && t < 24.0 ? .003 * Math.sin(t * 160) : 0; const emp = sm((t - 26.1) / .5) * (t > 26 && t < 29 ? 1 : 0);
+  cel.position.copy(CEL0).add(V(vib - .12 * emp, 0, .1 * emp)); cel.rotation.y = .5 * emp; cel.updateMatrixWorld(true);
+  const acesa = t > 22.8 && t < 28.8; celTelaM.color.set(acesa ? '#e9f3ff' : '#15171c'); notif.visible = acesa;
+  P.armL = resolve(P.armL); P.armR = resolve(P.armR);
+  if (pegaCel) { const k = P.armL; P.armL = k; }
+  P.modeR = P.modeR || (t > 19.85 && t < 22.5 ? 'grip' : undefined);
+  P.olhar = S.olhar;
+  G = P; tito.anima(t);
+  tito.grupo.traverse(o => { if (o.isMesh) o.userData.semColisao = true; });
+  // mão no copo (b4) depois do contato: gira o punho e fecha os dedos no copo
+  if (t > 19.8 && t < 22.5) { const pg = poseMao(copo.position.clone().add(V(0, .005, 0)), V(0, 1, 0), V(.55, 0, .85), V(.85, -.1, -.5), V(0, -.045, .06)); const kk = sm((t - 19.8) / .15);
+    const m = tito.maos.dir, q0 = m.getWorldQuaternion(new THREE.Quaternion()); ajustaMao(m, q0.slerp(pg.q, kk)); if (t > 19.9) fechaDedos(m, copo, [.034, .055, .034]); }
+  if (t > 25.3 && t < 27.3) { const pg = poseMao(cel.position.clone(), V(0, 0, 1), V(0, -1, 0), V(.3, 0, 1), V(0, -.045, .024)); const m = tito.maos.esq, q0 = m.getWorldQuaternion(new THREE.Quaternion());
+    ajustaMao(m, q0.slerp(pg.q, tk(t, [[25.3, 0], [25.8, 1], [27.0, 1], [27.3, 0]]))); }
+  // joinha (b7): polegar esticado para cima
+  if (t > 35.7 && t < 38.6) { const b = braco(1); b.pol.rotation.x = .2; b.pol.rotation.z = .15; b.pol.userData.segs.forEach(j => j.rotation.x = 0); }
+  // cansaço: olheiras e cabelo
+  olheiraM.opacity = .12 + .62 * S.f; olheiras.forEach(m => m.scale.set(1.2 + .5 * S.f, .42 + .3 * S.f, 1));
+  rebeldes.visible = S.f > .05; rebeldes.children.forEach((pv, i) => { const L = (.015 + .075 * S.f) * pv.userData.k; pv.children[0].scale.y = L; pv.children[0].position.y = L / 2; pv.rotation.z = .02 * Math.sin(t * 1.7 + i); });
+}
+
+// ======================================================================= LUZ E CÂMERA
+const LUZ = {
+  noite: { bg: '#141522', ceu: '#0b1430', astro: '#f4f1d8', ay: 1.45, hemi: .28, sol: .04, lamp: 1.1, tela: 1.6, tl: '#cfe4ff', pre: '#1a2140' },
+  madruga: { bg: '#1c1a2a', ceu: '#2a2f5c', astro: '#e8e4d0', ay: 1.35, hemi: .42, sol: .1, lamp: 1.1, tela: 1.4, tl: '#cfe4ff', pre: '#232a50' },
+  manha: { bg: '#f3d9b8', ceu: '#ffb07a', astro: '#fff1a0', ay: 1.05, hemi: 1.2, sol: 1.4, lamp: 0, tela: .3, tl: '#cfe4ff', pre: '#7a5a6a' },
+  dia: { bg: '#e8f0ff', ceu: '#8fd0ff', astro: '#fff8c8', ay: 1.52, hemi: 1.4, sol: 1.8, lamp: 0, tela: .2, tl: '#ffffff', pre: '#a8b8c8' },
+  tarde: { bg: '#f3e0c0', ceu: '#9fd0f0', astro: '#fff1b0', ay: 1.4, hemi: 1.3, sol: 1.6, lamp: 0, tela: 0, tl: '#cfe4ff', pre: '#9aa8b8' } };
+function luz(nome) { const L = LUZ[nome]; cena.background.set(L.bg); ceuM.color.set(L.ceu); astro.material.color.set(L.astro); astro.position.y = L.ay; hemi.intensity = L.hemi; sol.intensity = L.sol; lamp.intensity = L.lamp; tela.intensity = L.tela;
+  telaM.color.set(L.tl); predios.children.forEach(m => m.material.color.set(L.pre)); window._lb.visible = L.lamp > 0; }
+// planos (parados): COZ = cozinha aberta (quadro 0), CLOSE = rosto, MAO = insert do copo, LADO = notebook de lado, CAMA = quarto
+const C = {
+  COZ: { p: V(.32, 1.42, 2.05), a: V(.12, 1.0, -.6), f: 50 },
+  CLOSE: { p: V(.12, 1.45, .85), a: V(0, 1.02, -.5), f: 46 },
+  MAO: { p: V(.7, 1.2, -.1), a: V(.25, .8, -.04), f: 38 },
+  LADO: { p: V(1.15, 1.25, .45), a: V(0, .98, -.35), f: 40 },
+  TOR: { p: V(.15, 1.25, 1.65), a: V(.3, .7, -.1), f: 50 },
+  CAMA: { p: V(1.85, 1.7, -1.3), a: V(.45, .62, -2.6), f: 60 },
+  CAMA2: { p: V(1.8, 1.4, -1.3), a: V(.6, .92, -2.45), f: 50 } };
+const PL = [ // [início, plano] — no máximo 1 corte dentro de cada batida
+  [0, 'COZ'],                 // b1 gancho
+  [5.0, 'CAMA'],              // b2 despertador
+  [11.0, 'LADO'],             // b3 notebook
+  [16.0, 'CLOSE'], [17.4, 'MAO'],   // b4 olha o copo → insert da mão (≥1,5 s)
+  [22.5, 'COZ'], [24.0, 'CLOSE'],   // b5 celular → reação
+  [29.0, 'CLOSE'],            // b6 microssono (mesmo plano do fim do b5: sem corte)
+  [35.0, 'COZ'],              // b7 joinha
+  [39.5, 'TOR'],              // b8 torrada
+  [47.0, 'COZ'],              // b9 olha a cama, vai e cai
+  [56.0, 'CAMA2'],            // b10 acorda e fala
+  [62.8, 'COZ']];             // b11 = quadro 0
+const CORTES = PL.slice(1).filter((p, i) => PL[i][1] !== p[1]).map(p => p[0]);
+const tit = document.getElementById('tit'), relH = document.querySelector('#rel .h'), relX = document.querySelector('#rel .x'), card = document.getElementById('card');
+
+// ---- legendas (até 4 palavras; palavra falada em amarelo) ----
+const LEG = []; for (const [a, d, , txt] of FALAS) { const ws = txt.split(' '), n = ws.map(w => w.replace(/[^\p{L}\p{N}]/gu, '').length + 1), tot = n.reduce((x, y) => x + y, 0);
+  const nb = Math.ceil(ws.length / 4), por = Math.ceil(ws.length / nb); let acc = 0; const pal = ws.map((w, i) => { const p = { w, a: a + d * acc / tot }; acc += n[i]; p.f = a + d * acc / tot; return p; });
+  for (let i = 0; i < ws.length; i += por) { const bl = pal.slice(i, i + por); LEG.push({ a: bl[0].a, f: bl[bl.length - 1].f, pal: bl }); } }
+const leg = document.getElementById('leg'); let legChave = '', cardChave = '', relChave = '';
+function legenda(t) { const b = LEG.find((b, i) => t >= b.a && t < Math.min(DUR - .25, LEG[i + 1] && LEG[i + 1].a - b.f < .35 ? LEG[i + 1].a : b.f + .25));
+  if (!b) { if (legChave) { leg.innerHTML = ''; legChave = ''; } return; }
+  let k = b.pal.findIndex(p => t < p.f); if (k < 0) k = b.pal.length - 1; const ch = b.a + ':' + k;
+  if (ch !== legChave) { leg.innerHTML = b.pal.map((p, i) => i === k ? `<span class="on">${p.w}</span>` : p.w).join(' '); legChave = ch; }
+  const u = Math.min(1, (t - b.a) / .18); leg.style.transform = `translateY(${(-1.2 * Math.sin(u * Math.PI)).toFixed(2)}vw) scale(${(.9 + .1 * sm(u) + .04 * Math.sin(u * Math.PI)).toFixed(3)})`; }
+function cartao(t) { const c = CARDS.find(c => t >= c[0] && t < c[1]); if (!c) { card.style.opacity = 0; return; }
+  const ch = c[2]; if (ch !== cardChave) { card.innerHTML = `<div class="n">${c[2]}</div><div class="t">${c[3]}</div>`; cardChave = ch; }
+  const u = sm((t - c[0]) / .2), v = sm((c[1] - t) / .2); card.style.opacity = Math.min(u, v).toFixed(3); card.style.transform = `scale(${(.85 + .15 * u + .05 * Math.sin(Math.min(1, (t - c[0]) / .3) * Math.PI)).toFixed(3)})`; }
+
+window.renderAt = T => {
+  const t = wrap(T); const bk = batDe(t); luz(BAT[bk][4]);
+  let pl = PL[0]; for (const p of PL) if (t >= p[0]) pl = p; const c = C[pl[1]];
+  cam.position.copy(c.p); cam.fov = c.f; cam.updateProjectionMatrix(); cam.lookAt(c.a); cam.updateMatrixWorld(true);
+  cadG.position.z = -.53 - .25 * tk(t, [[49.6, 0], [50.6, 1]]) * (t < 62.8 ? 1 : 0); // ele empurra a cadeira ao levantar (49,6–50,6); volta no plano do loop
+  const tb = torradaEm(t); torrada.position.copy(tb.p); torrada.rotation.set(tb.rx, 0, tb.rz); 
+  const sh = (t > 5.3 && t < 7.0) ? Math.sin(t * 90) * .06 : 0; desp.rotation.z = sh; desp.position.y = .5 + Math.abs(sh) * .05;
+  const S = estado(t); aplica(S, t);
+  const ti = tk(t, [[0, 1], [3.6, 1], [4.1, 0]]); tit.style.opacity = t < 4.1 ? ti.toFixed(3) : sm((t - (DUR - .25)) / .2).toFixed(3); // título volta no fim: último quadro = quadro 0
+  const rc = BAT[bk][1] + BAT[bk][2]; if (rc !== relChave) { relH.textContent = BAT[bk][1]; relX.textContent = BAT[bk][2]; relChave = rc; }
+  legenda(t); cartao(t);
+  r.render(cena, cam);
+};
+window.__cena = { THREE, cena, camera: cam, renderer: r, personagens: { tito }, cortes: CORTES, soCortes: true,
+  ignorar: IGN,
+  contatos: [
+    { nome: 'erra o copo', mao: tito.maos.dir, alvo: copo, t0: 17.6, t1: 19.25, max: .2, min: .05 },                     // a mão FECHA NO AR: tem que ficar ≥5 cm do copo
+    { nome: 'segura o copo', quem: 'tito', partes: /^(mao|antebraco)D/, mao: tito.maos.dir, alvo: copo, t0: 19.85, t1: 22.4, max: .06, maxEntra: .03 },
+    { nome: 'mão no celular', quem: 'tito', partes: /^(mao|antebraco)E/, mao: tito.maos.esq, alvo: celCorpo, t0: 25.55, t1: 26.95, max: .08, maxEntra: .03 },
+    { nome: 'sentado no assento', quem: 'tito', partes: /^coxa/, alvo: assento, t0: 0, t1: DUR, maxEntra: .03 },
+    { nome: 'braços apoiados na mesa', quem: 'tito', partes: /^(mao|antebraco)/, alvo: tampo, t0: 0, t1: DUR, maxEntra: .03 }] };
+window.dbg = { r, cena, cam, tito, estado, C, PL };
+window.renderAt(0); window.pronto = true;
+</script></body></html>

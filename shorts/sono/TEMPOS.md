@@ -13,3 +13,5 @@
 | b9 levanta e deita | 47,0 | 56,0 | f9 | 47,7 |
 | b10 dormiu 8 h, CTA | 56,0 | 62,8 | f10 | 58,3 |
 | b11 loop | 62,8 | 64,3 | f11 | 63,0 |
+
+Cortes dentro das batidas (rodada 1 de correções): b4 17,4 (MAO) · b5 24,0 (CLOSE) · b7 36,2 (JOIA, close do joinha) · b8 40,35 (TORC, insert da torrada) e 41,85 (volta ao TOR) · b9 54,0 (CAMA3, perto da cama). Batidas e falas não mudaram.

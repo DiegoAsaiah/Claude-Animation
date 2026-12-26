@@ -11,9 +11,9 @@ canvas{display:block}
 #rel{position:fixed;left:4%;top:4.5%;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;z-index:6;background:rgba(10,12,20,.82);border:.55vw solid #000;border-radius:3.5vw;padding:1.4vw 3vw 1.8vw;box-shadow:0 .9vw 0 #000}
 #rel .h{font-size:10vw;line-height:1;letter-spacing:.02em;color:#ffe14a;-webkit-text-stroke:.06em #000;paint-order:stroke fill}
 #rel .x{font-size:4.2vw;line-height:1.15;margin-top:.6vw}
-#card{position:fixed;left:6%;right:6%;top:26%;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;z-index:6;opacity:0;
+#card{position:fixed;left:10%;right:10%;top:78%;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;z-index:6;opacity:0;
  background:#e3262e;border:.6vw solid #000;border-radius:4vw;padding:2vw 2.4vw 2.4vw;box-shadow:0 1.1vw 0 #000;-webkit-text-stroke:.07em #000;paint-order:stroke fill;text-shadow:0 .06em 0 #000;transform-origin:50% 50%}
-#card .n{font-size:10vw;line-height:1.05;color:#ffe14a}#card .t{font-size:5.4vw;line-height:1.15}
+#card .n{font-size:8.4vw;line-height:1.05;color:#ffe14a}#card .t{font-size:4.6vw;line-height:1.15} /* achado 3: cartões na faixa de baixo, nunca sobre o rosto */
 </style>
 <script type="importmap">{"imports":{"three":"/base/node_modules/three/build/three.module.js"}}</script></head><body>
 <div id="tit"><div class="a">E SE VOCÊ</div><div class="b">FICASSE 24 H<br>SEM DORMIR?</div></div>
@@ -72,7 +72,7 @@ const cena = new THREE.Scene(); cena.background = new THREE.Color('#1b1a24');
 const hemi = new THREE.HemisphereLight('#fff4e0', '#8a7a66', 1.3); cena.add(hemi);
 const sol = new THREE.DirectionalLight('#ffe2a8', 1.6); sol.position.set(-1.5, 3.5, 2.2); cena.add(sol);
 const lamp = new THREE.PointLight('#ffd08a', 0, 5, 1.4); lamp.position.set(0, 2.25, -.1); cena.add(lamp);
-const tela = new THREE.PointLight('#9cc8ff', 0, 1.6, 1.5); tela.position.set(0, 1.0, -.3); cena.add(tela);
+const tela = new THREE.PointLight('#9cc8ff', 0, .9, 2); // achado 1: luz da tela fraca e curta (≤ .2 à noite) para não lavar a pele tela.position.set(0, 1.0, -.3); cena.add(tela);
 const cam = new THREE.PerspectiveCamera(45, W / H, .05, 60);
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const gm = new THREE.DataTexture(new Uint8Array([125, 195, 255]), 3, 1, THREE.RedFormat); gm.needsUpdate = true;
@@ -183,22 +183,22 @@ const braco = s => tito.bracos.find(b => b.s === s);
 // ======================================================================= ATUAÇÃO
 // Folha de tempos (quem · ação · olha · antecipação · ação · contato · volta)
 //  b1 0–5 sentado; cabeça cai 1,7–2,5 e volta num tranco curto 2,7–3,0 (antecip. 2,55); fala 0,35
-//  b2 5–11 deitado atravessado na cama; despertador 5,3–7,0; abre olhos 6,0; olha despertador 6,1–6,9; senta 7,0–8,2; espreguiça 8,3–9,6 (antecip. 8,3–8,55); sorri; fala 8,45
+//  b2 5–11 deitado ao comprido (cabeça no travesseiro); despertador 5,3–7,0; abre olhos 6,0; olha despertador 6,1–6,9; gira as pernas para fora e senta 6,45–8,45; espreguiça com os 2 braços 8,5–10,95 (em cima 9,4–10,35); sorri; fala 8,45
 //  b3 11–16 digitando rápido; olha a câmera 13,9–15,4 confiante; fala 12,6
 //  b4 16–22.5 olha o copo 16,3; mão vai 16,8–17,6 (lenta) e fecha no AR ao lado (17,6–18,3, ~8 cm de folga MEDIDA); olha a mão 17,9–19,0; corrige 19,3–19,9; contato 19,9–22,3; fala 17,7
 //  b5 22.5–29 celular vibra 22,8–24,0; olha 23,1; reação 23,6; bufa 24,2–25,0; mão esq. vai 25,2–25,8, contato 25,8–26,1, empurra 26,1–26,6, solta 26,6–27,0; volta 27,0–27,5; fala 25,1
 //  b6 29–35 pálpebras caem 29,3–30,6; cabeça tomba 30,2–31,1; tranco 31,25–31,45 (antecip. 31,1); olha em volta 31,6–33,2; fala 32,0
-//  b7 35–39.5 joinha: mão dir. sobe 35,3–35,9, segura até 38,4, desce 38,4–39,0; sorriso torto; olha a câmera; fala 36,0
-//  b8 39.5–47 torrada pula 40,0 (sobe 40,0–40,3, voa e cai no chão 40,3–40,95); Tito olha 41,3–41,8 (tarde); mão vai 41,7–42,4 ao vazio; olha o chão devagar 42,6–43,6; fala 42,0
-//  b9 47–55 olha a cama pela porta 47,2–47,7; fala 47,7; vira na cadeira e levanta 49,4–50,6; anda até a cama 50,6–53,1; vira 53,1–53,8; senta 53,8–54,6; cai para trás 54,7–55,3 (sono)
-//  b10 55–62 dorme; acorda 55,8; senta 56,0–57,1; olha a câmera 57,0–57,5 (3/4); fala 57,3; "sim" 60,5 acena; "não" 60,9 balança
+//  b7 35–39.5 joinha: mão dir. sobe 35,2–36,0, segura até 38,4, desce 38,4–39,2; close do joinha 36,2–39,5; sorriso torto; fala 36,0
+//  b8 39.5–47 torrada pula 40,0 (sobe 40,0–40,3, voa e cai no chão 40,3–40,95; insert 40,35–41,85); Tito olha 41,85–42,3 (tarde); mão vai 42,0–42,7 ao vazio; olha o chão devagar 42,6–43,6; fala 42,0
+//  b9 47–55 olha a cama pela porta 47,2–47,7; fala 47,7; vira na cadeira e levanta 49,4–50,6; anda até a cama 50,6–53,1; vira 53,2–54,0; senta 54,0–54,6; antecip. 54,6–54,8; cai de costas e deita ao comprido 54,8–56,0 (plano perto da cama 54,0)
+//  b10 56–62,8 dorme; acorda 56,8; senta 56,7–58,7; olha a câmera 58,3–58,8 (3/4); fala 58,3; "sim" 60,5 acena; "não" 60,9 balança
 //  b11 62–63,5 cozinha escura = quadro 0; fala 62,2
 const SENT = V(0, -.15, -.5); // grupo sentado na cadeira
 const CAD = { y: .24, z: .3, k: 1 };
 const RL = V(-.27, MESA_Y + .045, -.17), RR = V(.25, MESA_Y + .045, -.17); // mãos apoiadas na mesa
 const KL = V(-.08, MESA_Y + .055, -.09), KR = V(.06, MESA_Y + .055, -.09); // teclado
 const ERRO = V(.265, MESA_Y + .045, -.035); // onde a mão fecha no ar (b4)
-const BED = { hip: V(.6, .58, -2.38), hipD: V(.6, .66, -2.46), pe: V(.6, .09, -2.18) };
+const BED = { hip: V(.6, .58, -2.38), hipD: V(-.02, .6, -2.75), yawD: Math.PI / 2, pe: V(.6, .09, -2.18) }; // achado 8: deitado AO COMPRIDO (cabeça no travesseiro em x≈-.6, pés para +x)
 const fala = (t, a, b, k = 1) => t > a && t < b ? (.12 + .3 * Math.abs(Math.sin((t - a) * 13)) * (.6 + .4 * Math.sin((t - a) * 5.3))) * k : 0;
 const boca = t => Math.max(0, ...FALAS.map(([a, d]) => fala(t, a, a + d)));
 const quatYX = (y, x) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, 0, 'YXZ'));
@@ -223,8 +223,8 @@ function estado(T) {
   // ----- b2 cama: deitado → senta → espreguiça
   if (bk === 1 || bk === 9) {
     const t0 = bk === 1 ? 5.0 : 56.0, s = t - t0; // os dois acordares usam os mesmos tempos relativos (b2: s=0..6; b10: acorda e fala)
-    const sobe = bk === 1 ? tk(s, [[1.8, 0], [3.4, 1]]) : tk(s, [[1.0, 0], [2.6, 1]]);
-    pitch = -Math.PI / 2 * (1 - sobe); const hip = BED.hipD.clone().lerp(BED.hip, sobe); yaw = 0;
+    const sobe = bk === 1 ? tk(s, [[1.45, 0], [3.45, 1]]) : tk(s, [[.7, 0], [2.7, 1]]); // senta girando as pernas para fora: 2,0 s
+    pitch = -Math.PI / 2 * (1 - sobe); const hip = BED.hipD.clone().lerp(BED.hip, sobe); yaw = BED.yawD + ((bk === 1 ? 0 : .5) - BED.yawD) * sobe; // gira as pernas para fora enquanto senta
     pos = hip.clone().sub(V(0, .6, 0).applyQuaternion(quatYX(yaw, pitch))); hipW = hip;
     P.cadeira = { k: 1, y: 0, z: 0, pe: true }; // calculado em aplica() para o pé ficar no chão
     P.slouch = .1 * sobe; P.shrug = 0; P.armL = [[0, 'rest']]; P.armR = [[0, 'rest']]; P.poloL = V(-1, -.5, -.1); P.poloR = V(1, -.5, -.1); // cotovelo sempre para fora (sem virar o IK no meio)
@@ -233,15 +233,15 @@ function estado(T) {
     olhar = V(.6, 1.6, -2.5);
     if (bk === 1) { const d = tk(s, [[1.1, 0], [1.6, 1], [1.9, 1], [2.3, 0]]); olhar = olhar.clone().lerp(V(1.3, .58, -3.05), d); P.faceX = .5 * d; P.browUp = .9 * d; P.mO = .7 * d;
       // espreguiça (antecipação: encolhe 3,3–3,55; braços sobem 3,55–4,2; segura; descem 4,6–5,2)
-      const UPL = V(.34, 1.43, -2.43), UPR = V(.86, 1.43, -2.43), ANL = V(.38, .95, -2.28), ANR = V(.82, .95, -2.28);
-      P.armL = [[t0 + 3.5, 'rest'], [t0 + 3.9, ANL], [t0 + 4.6, UPL], [t0 + 4.9, UPL], [t0 + 5.5, ANL], [t0 + 6.0, 'rest']]; P.armR = [[t0 + 3.5, 'rest'], [t0 + 3.9, ANR], [t0 + 4.6, UPR], [t0 + 4.9, UPR], [t0 + 5.5, ANR], [t0 + 6.0, 'rest']];
-      const es = tk(s, [[3.5, 0], [4.45, 1], [4.85, 1], [5.5, 0]]); P.faceY -= .3 * es; P.mO = Math.max(P.mO || 0, .8 * es); P.mOpen = .25 * es; P.eyeOpen = Math.max(.1, P.eyeOpen - .9 * es);
+      const UPL = V(.22, 1.42, -2.34), UPR = V(.98, 1.42, -2.34), ANL = V(.4, 1.05, -2.25), ANR = V(.8, 1.05, -2.25); // os DOIS braços para cima em V, ao lado da cabeça (não atrás: lia como coçar)
+      P.armL = [[t0 + 3.5, 'rest'], [t0 + 4.0, ANL], [t0 + 4.4, UPL], [t0 + 5.35, UPL], [t0 + 6.0, ANL]]; P.armR = [[t0 + 3.5, 'rest'], [t0 + 4.0, ANR], [t0 + 4.4, UPR], [t0 + 5.35, UPR], [t0 + 6.0, ANR]]; // segura em cima 4,4–5,35 (≈1 s); desce devagar até o corte
+      const es = tk(s, [[3.5, 0], [4.3, 1], [5.35, 1], [5.95, 0]]); P.faceY -= .3 * es; P.mO = Math.max(P.mO || 0, .8 * es); P.mOpen = .25 * es; P.eyeOpen = Math.max(.1, P.eyeOpen - .9 * es);
       P.squash = .04 * tk(s, [[3.5, 0], [3.8, 1], [4.05, 0]]) - .04 * es;
-      const so = tk(s, [[5.4, 0], [5.8, 1]]); P.mCurve = .9 * so; P.browArco = .6 * so; P.browArcoK = 1; olhar = olhar.clone().lerp(cam.position.clone(), tk(s, [[5.3, 0], [5.8, 1]])); }
+      const so = tk(s, [[5.5, 0], [5.9, 1]]); P.mCurve = .9 * so; P.browArco = .6 * so; P.browArcoK = 1; olhar = olhar.clone().lerp(cam.position.clone(), tk(s, [[5.3, 0], [5.8, 1]])); }
     else { // b10: acorda descansado, 3/4 para a câmera, fala a chamada; "sim" acena, "não" balança
-      const c = tk(s, [[2.0, 0], [2.5, 1]]); olhar = olhar.clone().lerp(cam.position.clone(), c); P.faceX = .25 * c;
+      const c = tk(s, [[2.3, 0], [2.8, 1]]); olhar = olhar.clone().lerp(cam.position.clone().add(V(.25, -.35, -.25)), c); /* alvo na lente: compensa o desvio do olho de perto (sem isso as pupilas ficavam para cima-esquerda) */ P.faceX = .3 * c; // achado 4: corpo 3/4 (yaw .5) + cabeça completa o giro; olhos na câmera
       P.browUpL = 1.0 * tk(s, [[2.4, 0], [2.8, 1], [5.4, 1], [5.7, 0]]); P.mTorto = .45 * c; P.mCurve = .2 * c;
-      P.nod = .7 * tk(s, [[5.65, 0], [5.82, 1], [5.98, 0], [6.08, .6], [6.18, 0]]);
+      P.nod = .4 * tk(s, [[5.65, 0], [5.82, 1], [5.98, 0], [6.08, .6], [6.18, 0]]);
       P.faceX += .35 * tk(s, [[6.15, 0], [6.25, 1], [6.6, 1], [6.72, 0]]) * Math.sin((s - 6.15) * 16);
       P.mCurve += .6 * tk(s, [[6.6, 0], [6.9, 1]]); P.browK = 1.6; }
   }
@@ -268,18 +268,18 @@ function estado(T) {
   if (bk === 5) { olhar = V(0, .9, .07);
     const cai = tk(t, [[29.3, 0], [30.6, 1]]); P.eyeOpen = Math.max(.58, P.eyeOpen) * (1 - .9 * cai); P.semPiscar = true; // MICROSSONO: pálpebras abaixo de 50% de propósito
     const tomba = tk(t, [[30.2, 0], [31.1, 1], [31.25, 1.08], [31.45, -.15], [31.9, 0]]); P.faceY = .75 * tomba; P.roll = .25 * tomba;
-    const tr = tk(t, [[31.25, 0], [31.45, 1], [32.4, 1], [33.0, .4]]); if (t > 31.25) { P.eyeOpen = .55 + .75 * tr; P.semPiscar = t < 32.6; } P.pupEsc = 1 - .4 * tr; P.browUp = 1.0 * tr; P.shrug += 1.1 * tk(t, [[31.25, 0], [31.45, 1], [32.2, .4]]); P.mO = .6 * tk(t, [[31.3, 0], [31.5, 1], [31.9, 0]]);
+    const tr = tk(t, [[31.25, 0], [31.45, 1], [32.4, 1], [33.0, .4]]); if (t > 31.25) { P.eyeOpen = Math.min(1.1, .55 + .75 * tr); P.semPiscar = t < 32.6; } P.pupEsc = 1 - .25 * tr; P.browUp = 1.0 * tr; P.shrug += 1.1 * tk(t, [[31.25, 0], [31.45, 1], [32.2, .4]]); P.mO = .6 * tk(t, [[31.3, 0], [31.5, 1], [31.9, 0]]);
     P.squash = -.04 * tk(t, [[31.25, 0], [31.4, 1], [31.6, 0]]);
-    const vira = tk(t, [[31.6, 0], [32.1, -1], [32.6, -1], [33.1, 1], [33.5, 1], [33.9, 0]]); P.faceX = .45 * vira; if (t > 31.6) olhar = V(1.4 * vira, 1.15, .3);
-    if (t > 33.9) olhar = V(0, 1, 2.2); P.browSad += .4 * tk(t, [[33.0, 0], [33.4, 1]]); }
+    const vira = tk(t, [[31.6, 0], [32.1, -1], [32.4, -1], [33.5, 1], [33.8, 1], [34.2, 0]]); P.faceX = .4 * vira; P.roll *= 1 - tk(t, [[31.45, 0], [31.9, 1]]); if (t > 31.6) olhar = V(2.6 * vira, 1.2, 1.2); // achado 7: alvo longe (olhos paralelos), esquerda→direita 32,4–33,5
+    if (t > 34.2) olhar = V(0, 1, 2.2); P.browSad += .4 * tk(t, [[33.0, 0], [33.4, 1]]); }
   // ----- b7 joinha + sorriso torto
-  if (bk === 6) { const J = V(.2, 1.02, -.24); P.armR = [[35.3, RR], [35.9, J], [38.4, J], [39.0, RR]]; P.modeR = t > 35.7 && t < 38.6 ? 'grip' : undefined; mira = 'joia';
+  if (bk === 6) { const J = V(.24, 1.04, -.08); /* achado 5: joinha afastado do queixo */ P.armR = [[35.2, RR], [36.0, J], [38.4, J], [39.2, RR]]; P.modeR = t > 35.7 && t < 38.6 ? 'grip' : undefined; mira = 'joia';
     const u = tk(t, [[35.4, 0], [35.9, 1], [38.4, 1], [38.9, 0]]); P.mCurve = .9 * u; P.mTorto = .6 * u; P.mLarg = 1 + .3 * u; P.browArco = .5 * u; P.browArcoK = 1; P.roll = .12 * u; P.eyeOpen = Math.max(.6, P.eyeOpen);
     P.slouch = .45 * f * (1 - .5 * u); }
   // ----- b8 torrada: reage tarde
   if (bk === 7) { const tb = torradaEm(t); olhar = V(0, .9, .07);
-    const ol = tk(t, [[41.3, 0], [41.8, 1]]); olhar.lerp(V(TOR.x, TOR.y + .2, TOR.z), ol); P.faceX = .3 * ol; P.faceY = .05;
-    const VAZIO = V(.27, .93, -.06); P.armR = [[41.7, RR], [42.0, V(.22, .9, -.12)], [42.4, VAZIO], [43.4, VAZIO], [44.15, V(.25, .86, -.12)], [44.85, RR]];
+    const ol = tk(t, [[41.85, 0], [42.3, 1]]); olhar.lerp(V(TOR.x, TOR.y + .2, TOR.z), ol); /* olha tarde, já de volta ao plano dele (depois do insert) */ P.faceX = .3 * ol; P.faceY = .05;
+    const VAZIO = V(.27, .93, -.06); P.armR = [[42.0, RR], [42.3, V(.22, .9, -.12)], [42.7, VAZIO], [43.4, VAZIO], [44.15, V(.25, .86, -.12)], [44.85, RR]];
     const chao = tk(t, [[42.6, 0], [43.6, 1]]); olhar.lerp(V(.72, .02, .62), chao); P.faceY += .35 * chao; P.faceX = .3 * ol + .1 * chao;
     const cam1 = tk(t, [[44.6, 0], [45.1, 1]]); olhar.lerp(cam.position.clone(), cam1); P.faceY *= 1 - cam1; P.faceX *= 1 - cam1;
     P.browSad += .4 * chao; P.mO = .35 * tk(t, [[42.0, 0], [42.3, 1], [43.6, 1], [44.0, 0]]) * 0; }
@@ -297,12 +297,12 @@ function estado(T) {
       const ue = k === 0 ? u * u * .5 + u * .5 : k === PATH.length - 2 ? 1 - (1 - u) * (1 - u) * .5 - (1 - u) * .5 : u; pos = A.clone().lerp(B, Math.min(1, ue));
       const dir = B.clone().sub(A); const yv = Math.atan2(dir.x, dir.z); yaw = tk(t, [[51.1, .9], [51.35, Math.PI / 2], [51.8, 2.6], [52.15, Math.PI]]); P.cadeira = null;
       P.armL = [[51.1, 'rest'], [51.35, 'bolso'], [51.95, 'bolso'], [52.3, 'rest']]; P.passo = (t - 51.1) * 7; P.passoAmp = .7 * tk(t, [[51.1, 0], [51.3, 1], [52.8, 1], [53.1, 0]]); P.slouch = .5; olhar = pos.clone().add(V(0, 1.1, -1)); P.faceX = 0; }
-    else { const vr = tk(t, [[53.2, 0], [54.2, 1]]); yaw = Math.PI + (Math.PI) * vr; // vira de frente (meia-volta)
-      const se = tk(t, [[54.2, 0], [55.0, 1]]), cai = tk(t, [[55.15, 0], [56.0, 1]]); const an = tk(t, [[54.95, 0], [55.15, 1], [55.35, 0]]); // antecipação: inclina para a frente antes de cair
-      const hip = V(.6, .6, -2.05).lerp(BED.hip, se).lerp(BED.hipD, cai); pitch = -Math.PI / 2 * cai;
+    else { const vr = tk(t, [[53.2, 0], [54.0, 1]]); yaw = Math.PI + (Math.PI) * vr; // vira de frente (meia-volta)
+      const se = tk(t, [[54.0, 0], [54.6, 1]]), cai = tk(t, [[54.8, 0], [56.0, 1]]); const an = tk(t, [[54.6, 0], [54.8, 1], [55.0, 0]]); // queda de 1,2 s // antecipação: inclina para a frente antes de cair
+      const hip = V(.6, .6, -2.05).lerp(BED.hip, se).lerp(BED.hipD, cai); pitch = -Math.PI / 2 * cai; yaw += BED.yawD * cai; // achado 9: tomba de costas e gira para deitar ao comprido
       pos = hip.clone().sub(V(0, .6, 0).applyQuaternion(quatYX(yaw, pitch))); hipW = hip;
-      P.cadeira = { k: se, y: 0, z: 0, pe: true }; P.passo = (t - 53.1) * 6; P.passoAmp = .35 * tk(t, [[53.2, 0], [53.4, 1], [54.0, 1], [54.2, 0]]) * (1 - se);
-      olhar = V(.6, 1.6, -2.4); P.eyeOpen = Math.max(0, .58 - .58 * tk(t, [[55.2, 0], [55.9, 1]])); P.semPiscar = t > 55.2; P.mO = .5 * tk(t, [[55.2, 0], [55.4, 1], [55.9, 0]]); P.slouch = (.5 - .2 * se) * (1 - cai) + .5 * an; }
+      P.cadeira = { k: se, y: 0, z: 0, pe: true }; P.passo = (t - 53.1) * 6; P.passoAmp = .35 * tk(t, [[53.2, 0], [53.4, 1], [53.8, 1], [54.0, 0]]) * (1 - se);
+      olhar = V(.6, 1.6, -2.4); P.eyeOpen = Math.max(0, .58 - .58 * tk(t, [[54.9, 0], [55.7, 1]])); P.semPiscar = t > 54.9; P.mO = .5 * tk(t, [[54.9, 0], [55.1, 1], [55.7, 0]]); P.slouch = (.5 - .2 * se) * (1 - cai) + .5 * an; }
   }
   if (bk === 9 && t < 56.8) { P.eyeOpen = 0; P.semPiscar = true; }
   // descanso: dorme de boca levemente aberta, respira fundo
@@ -314,7 +314,7 @@ function estado(T) {
 function aplica(S, t) {
   const g = tito.grupo; g.position.copy(S.pos); g.quaternion.copy(quatYX(S.yaw, S.pitch)); g.updateMatrixWorld(true);
   const P = S.P;
-  if (P.cadeira && P.cadeira.pe) { const dz = Math.min(1, -S.pitch / (Math.PI / 2)); const a = g.worldToLocal(S.hipW.clone().add(V(0, -.27 - .05 * dz, .26 + .14 * dz))); P.cadeira = { y: a.y, z: a.z, k: P.cadeira.k }; } // pé fica no chão ao sentar/deitar na cama
+  if (P.cadeira && P.cadeira.pe) { const dz = Math.min(1, -S.pitch / (Math.PI / 2)); const fw = V(Math.sin(S.yaw), 0, Math.cos(S.yaw)); const a = g.worldToLocal(S.hipW.clone().add(V(0, -.27 * (1 - dz) - .08 * dz + .2 * Math.sin(Math.PI * dz), 0)).addScaledVector(fw, .26 + .4 * dz));  /* deitado: pé SOBRE o colchão, à frente do quadril; no meio do giro os pés sobem por cima do colchão */ P.cadeira = { y: a.y, z: a.z, k: P.cadeira.k }; } // pé fica no chão ao sentar/deitar na cama
   // alvos especiais: COPO (pegada medida) e CEL (mão espalmada sobre o celular)
   let pegaCopo = null, pegaCel = null;
   const resolve = lista => lista.map(([k, p]) => {
@@ -338,6 +338,7 @@ function aplica(S, t) {
   if (t > 25.3 && t < 27.3) { const pg = poseMao(cel.position.clone(), V(0, 0, 1), V(0, -1, 0), V(.3, 0, 1), V(0, -.045, .024)); const m = tito.maos.esq, q0 = m.getWorldQuaternion(new THREE.Quaternion());
     ajustaMao(m, q0.slerp(pg.q, tk(t, [[25.3, 0], [25.8, 1], [27.0, 1], [27.3, 0]]))); }
   // joinha (b7): polegar esticado para cima
+  if (t > 35.3 && t < 39.0) { const pj = poseMao(V(0, 0, 0), V(0, 1, 0), V(-1, 0, 0), V(0, 0, 1)); const m = tito.maos.dir, q0 = m.getWorldQuaternion(new THREE.Quaternion()); ajustaMao(m, q0.slerp(pj.q, tk(t, [[35.2, 0], [36.0, 1], [38.4, 1], [39.2, 0]]))); } // punho de lado, polegar para cima
   if (t > 35.7 && t < 38.6) { const b = braco(1); b.pol.rotation.x = .2; b.pol.rotation.z = .15; b.pol.userData.segs.forEach(j => j.rotation.x = 0); }
   // cansaço: olheiras e cabelo
   olheiraM.opacity = .12 + .62 * S.f; olheiras.forEach(m => m.scale.set(1.2 + .5 * S.f, .42 + .3 * S.f, 1));
@@ -346,10 +347,10 @@ function aplica(S, t) {
 
 // ======================================================================= LUZ E CÂMERA
 const LUZ = {
-  noite: { bg: '#141522', ceu: '#0b1430', astro: '#f4f1d8', ay: 1.45, hemi: .28, sol: .04, lamp: 1.1, tela: 1.6, tl: '#cfe4ff', pre: '#1a2140' },
-  madruga: { bg: '#1c1a2a', ceu: '#2a2f5c', astro: '#e8e4d0', ay: 1.35, hemi: .42, sol: .1, lamp: 1.1, tela: 1.4, tl: '#cfe4ff', pre: '#232a50' },
-  manha: { bg: '#f3d9b8', ceu: '#ffb07a', astro: '#fff1a0', ay: 1.05, hemi: 1.2, sol: 1.4, lamp: 0, tela: .3, tl: '#cfe4ff', pre: '#7a5a6a' },
-  dia: { bg: '#e8f0ff', ceu: '#8fd0ff', astro: '#fff8c8', ay: 1.52, hemi: 1.4, sol: 1.8, lamp: 0, tela: .2, tl: '#ffffff', pre: '#a8b8c8' },
+  noite: { bg: '#141522', ceu: '#0b1430', astro: '#f4f1d8', ay: 1.45, hemi: .28, sol: .04, lamp: 1.1, tela: .2, tl: '#6f8fb8', pre: '#1a2140' },
+  madruga: { bg: '#1c1a2a', ceu: '#2a2f5c', astro: '#e8e4d0', ay: 1.35, hemi: .42, sol: .1, lamp: 1.1, tela: .2, tl: '#6f8fb8', pre: '#232a50' },
+  manha: { bg: '#f3d9b8', ceu: '#ffb07a', astro: '#fff1a0', ay: 1.05, hemi: 1.2, sol: 1.4, lamp: 0, tela: .15, tl: '#cfe4ff', pre: '#7a5a6a' },
+  dia: { bg: '#e8f0ff', ceu: '#8fd0ff', astro: '#fff8c8', ay: 1.52, hemi: 1.4, sol: 1.8, lamp: 0, tela: .15, tl: '#ffffff', pre: '#a8b8c8' },
   tarde: { bg: '#f3e0c0', ceu: '#9fd0f0', astro: '#fff1b0', ay: 1.4, hemi: 1.3, sol: 1.6, lamp: 0, tela: 0, tl: '#cfe4ff', pre: '#9aa8b8' } };
 function luz(nome) { const L = LUZ[nome]; cena.background.set(L.bg); ceuM.color.set(L.ceu); astro.material.color.set(L.astro); astro.position.y = L.ay; hemi.intensity = L.hemi; sol.intensity = L.sol; lamp.intensity = L.lamp; tela.intensity = L.tela;
   telaM.color.set(L.tl); predios.children.forEach(m => m.material.color.set(L.pre)); window._lb.visible = L.lamp > 0; }
@@ -359,7 +360,10 @@ const C = {
   CLOSE: { p: V(.12, 1.45, .85), a: V(0, 1.02, -.5), f: 46 },
   MAO: { p: V(.7, 1.2, -.1), a: V(.25, .8, -.04), f: 38 },
   LADO: { p: V(1.15, 1.25, .45), a: V(0, .98, -.35), f: 40 },
-  TOR: { p: V(.15, 1.25, 1.65), a: V(.3, .7, -.1), f: 50 },
+  TOR: { p: V(.15, 1.4, 1.95), a: V(.25, .95, -.2), f: 50 },  // achado 2: subiu e recuou (cabeça inteira com folga)
+  TORC: { p: V(1.35, 1.15, 1.5), a: V(.55, .5, .42), f: 52 },   // achado 6: insert da torrada caindo no chão
+  JOIA: { p: V(.45, 1.25, .8), a: V(.12, 1.0, -.3), f: 52 }, // achado 5: close do joinha + sorriso torto
+  CAMA3: { p: V(1.55, 1.35, -1.5), a: V(.15, .65, -2.7), f: 55 }, // achado 9: perto da cama para a queda
   CAMA: { p: V(1.85, 1.7, -1.3), a: V(.45, .62, -2.6), f: 60 },
   CAMA2: { p: V(1.8, 1.4, -1.3), a: V(.6, .92, -2.45), f: 50 } };
 const PL = [ // [início, plano] — no máximo 1 corte dentro de cada batida
@@ -369,9 +373,9 @@ const PL = [ // [início, plano] — no máximo 1 corte dentro de cada batida
   [16.0, 'CLOSE'], [17.4, 'MAO'],   // b4 olha o copo → insert da mão (≥1,5 s)
   [22.5, 'COZ'], [24.0, 'CLOSE'],   // b5 celular → reação
   [29.0, 'CLOSE'],            // b6 microssono (mesmo plano do fim do b5: sem corte)
-  [35.0, 'COZ'],              // b7 joinha
-  [39.5, 'TOR'],              // b8 torrada
-  [47.0, 'COZ'],              // b9 olha a cama, vai e cai
+  [35.0, 'COZ'], [36.2, 'JOIA'], // b7 joinha → close do joinha (36,2–39,5)
+  [39.5, 'TOR'], [40.35, 'TORC'], [41.85, 'TOR'], // b8 torrada → insert da torrada no chão 40,35–41,85 (1,5 s) → reação dele
+  [47.0, 'COZ'], [54.0, 'CAMA3'], // b9 olha a cama, vai; perto da cama para sentar e cair
   [56.0, 'CAMA2'],            // b10 acorda e fala
   [62.8, 'COZ']];             // b11 = quadro 0
 const CORTES = PL.slice(1).filter((p, i) => PL[i][1] !== p[1]).map(p => p[0]);
@@ -405,7 +409,7 @@ window.renderAt = T => {
   r.render(cena, cam);
 };
 window.__cena = { THREE, cena, camera: cam, renderer: r, personagens: { tito }, cortes: CORTES, soCortes: true,
-  ignorar: IGN,
+  ignorar: [...IGN, trav], // travesseiro macio: a cabeça afunda nele de propósito quando ele está deitado (b2, b9→b10)
   contatos: [
     { nome: 'erra o copo', mao: tito.maos.dir, alvo: copo, t0: 17.6, t1: 19.25, max: .2, min: .05 },                     // a mão FECHA NO AR: tem que ficar ≥5 cm do copo
     { nome: 'segura o copo', quem: 'tito', partes: /^(mao|antebraco)D/, mao: tito.maos.dir, alvo: copo, t0: 19.85, t1: 22.4, max: .06, maxEntra: .03 },

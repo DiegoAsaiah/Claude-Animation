@@ -3,16 +3,45 @@
 Animação pronta para o revisor-asaiah (sem som mixado, sem vídeo exportado).
 Rodar: abrir `shorts/sono/cena.html` no player (`?t=` para pular). Tempos em TEMPOS.md.
 
-## Detectores (full, última execução)
-- checa-colisao: **0 achados**.
-- checa-velocidade (30 fps, 22 cortes declarados): 4 achados, todos explicados:
+## Detectores (vídeo inteiro, rodada 1 de correções, 26/12)
+- checa-colisao (15 fps, tol 2 cm): **0 achados**.
 
-| tempo | parte | achado | explicação |
+```
+checa-colisao · shorts/sono/cena.html · 0–64.30 s a 15 fps · tol 2 cm
+  personagens: tito(12 partes)
+  0 achado(s)
+  (nenhum achado)
+```
+Obs.: o travesseiro entrou em `ignorar` (a cabeça afunda ~10 cm nele quando ele está deitado, de propósito: travesseiro macio). As canelas que passavam pelo colchão ao girar as pernas para fora (7,3–7,7 e 57,5–58,1) foram corrigidas: os pés sobem por cima do colchão no meio do giro.
+
+- checa-velocidade (30 fps, 30 cortes declarados): 3 achados, todos explicados:
+
+```
+  tempo (pág.)    | pior em | personagem | parte       | problema | valor
+    7.00–7.77    |    7.37 | tito       | cabeca      | rápido demais | 2.40 m/s
+   55.10–55.77   |   55.47 | tito       | 3 juntas    | rápido demais | 4.00 m/s
+   57.33–58.00   |   57.67 | tito       | cabeca      | rápido demais | 2.14 m/s
+```
+
+| tempo | parte | valor | explicação |
 |---|---|---|---|
-| 7,30–7,93 | cabeça | 2,40 m/s | sentar na cama ao acordar (sobe o tronco inteiro de deitado); suavizado com sm(), velocidade é do giro do corpo |
-| 10,27 | cotovelos | parada 38 m/s² | fim do espreguiçar (braços caem e assentam); ease-out presente, pico curto num quadro |
-| 55,30–55,83 | 3 juntas | 4,55 m/s | cair de costas na cama, exausto (queda intencional, com antecipação 54,95–55,15) |
-| 57,50–58,13 | cabeça | 2,40 m/s | b10 senta na cama ao acordar (mesmo movimento do b2) |
+| 7,00–7,77 | cabeça | 2,40 m/s | b2: sai de deitado ao comprido para sentado na beira, girando as pernas para fora (2,0 s, com sm()); a cabeça anda ~1,4 m do travesseiro até sentado. Mesmo valor que o revisor já aceitou na rodada 1. |
+| 55,10–55,77 | 3 juntas | 4,00 m/s | b9: queda de exausto de costas na cama, girando para deitar ao comprido (1,2 s, antes 0,85 s; antecipação 54,6–54,8). Intencional. Não há mais "salto de pose". |
+| 57,33–58,00 | cabeça | 2,14 m/s | b10: mesmo movimento do b2 (deitado → sentado, 2,0 s). Caiu de 2,40 para 2,14. |
+
+Sumiram: 8,77 (arranque dos cotovelos no espreguiçar), 10,9 (braços voltando rápido antes do corte), 35,8/38,57 (cotovelo no joinha) e o salto de pose de 55,3.
+
+## Mudanças da rodada 1 de correções (ver REVISAO.md e provas/)
+- Luz da tela do notebook à noite: 1,6 → 0,2, alcance 1,6 → 0,9 m; tampa mais escura (#6f8fb8). Pele marrom volta.
+- Plano TOR (b8) subiu e recuou: cabeça inteira.
+- Cartões passaram para a faixa de baixo (top 78%), menores: nunca cobrem o rosto.
+- b10: corpo 3/4 (yaw 0,5) e olhos na lente (mistura 0,5 s, 58,3–58,8); aceno menor no "sim".
+- Joinha: close JOIA 36,2–39,5 (insert 3,3 s), punho de lado e polegar para cima.
+- Torrada: insert TORC 40,35–41,85 (1,5 s) da torrada caindo no chão; a reação dele passou para depois do insert.
+- Microssono 32,5: olhos juntos (alvo longe), abertura máx. 1,1, olhar esquerda → direita 32,4–33,5 (1,1 s).
+- Cama: deitado ao comprido, cabeça no travesseiro (b2, fim do b9, b10); ao acordar gira as pernas para fora e senta.
+- Queda (b9): plano CAMA3 perto da cama a partir de 54,0. A queda é DE COSTAS (texto antigo dizia isso, mas a pose antiga tombava errado).
+- Espreguiçar (b2): os dois braços para cima em V, em cima 9,4–10,35.
 
 ## Sons (tempos da página)
 - despertador 5,3–7,0; bocejo/espreguiçar ~8,3
@@ -22,5 +51,5 @@ Rodar: abrir `shorts/sono/cena.html` no player (`?t=` para pular). Tempos em TEM
 - tranco do microssono 31,25
 - "plim" da torradeira 40,0; torrada no chão 40,95
 - cadeira arrastando 49,6–50,6; passos 51,1–53,2
-- molas da cama 54,2 e queda 55,15–56,0
+- molas da cama 54,0 e queda 54,8–56,0
 - música que desacelera conforme o cansaço cresce

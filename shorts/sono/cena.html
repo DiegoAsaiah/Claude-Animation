@@ -408,7 +408,7 @@ window.renderAt = T => {
   cadG.position.z = -.53 - .25 * tk(t, [[49.6, 0], [50.6, 1]]) * (t < 62.8 ? 1 : 0); // ele empurra a cadeira ao levantar (49,6–50,6); volta no plano do loop
   const tb = torradaEm(t); torrada.position.copy(tb.p); torrada.rotation.set(tb.rx, 0, tb.rz); 
   const sh = (t > 5.3 && t < 7.0) ? Math.sin(t * 90) * .06 : 0; desp.rotation.z = sh; desp.position.y = .5 + Math.abs(sh) * .05;
-  const S = estado(t); const ED = window.__edicao; if (ED) ED.antes(S, t); aplica(S, t); if (ED) ED.depois(S, t); // edição do Asaiah: só existe no Estúdio de edição (sem edições = cena igual) palpLado = S.P.palp || 0; palpebra();
+  const S = estado(t); const ED = window.__edicao, BL = window.__blender; if (ED) ED.antes(S, t); if (BL) BL.antes(S, t); aplica(S, t); if (ED) ED.depois(S, t); if (BL) BL.depois(t); // edição do Asaiah: só existe no Estúdio de edição (sem edições = cena igual) palpLado = S.P.palp || 0; palpebra();
   const ti = tk(t, [[0, 1], [3.6, 1], [4.1, 0]]); tit.style.opacity = t < 4.1 ? ti.toFixed(3) : sm((t - (DUR - .25)) / .2).toFixed(3); // título volta no fim: último quadro = quadro 0
   const rc = BAT[bk][1] + BAT[bk][2]; if (rc !== relChave) { relH.textContent = BAT[bk][1]; relX.textContent = BAT[bk][2]; relChave = rc; }
   legenda(t); cartao(t); 
@@ -436,5 +436,7 @@ window.__cena = { THREE, cena, camera: cam, renderer: r, personagens: { tito }, 
     { nome: 'sentado no assento', quem: 'tito', partes: /^coxa/, alvo: assento, t0: 0, t1: DUR, maxEntra: .03 },
     { nome: 'braços apoiados na mesa', quem: 'tito', partes: /^(mao|antebraco)/, alvo: tampo, t0: 0, t1: DUR, maxEntra: .03 }] };
 window.dbg = { r, cena, cam, tito, estado, C, PL, objetos: { copo, celular: cel, torrada, notebook: nb, despertador: desp, cadeira: cadG } };
+// BLENDER: blender/edicoes_blender.json (ler_animacao.py; vazio = sem edições), aplica o que o Asaiah animou no Blender por cima da animação original. Sem arquivo = cena igual.
+try { const rb = await fetch('blender/edicoes_blender.json'); if (rb.ok) { const { ponteBlender } = await import('/base/ferramentas/blender/ponte.js'); window.__blender = ponteBlender(window.__cena, await rb.json()); } } catch (e) { }
 window.renderAt(0); window.pronto = true;
 </script></body></html>

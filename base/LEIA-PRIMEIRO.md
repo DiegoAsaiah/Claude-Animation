@@ -17,6 +17,7 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 | `ESTRATEGIA-SHORTS.md` | Gancho, retenção, final e checklist de Shorts |
 | `ESTRATEGIA-VIDEO-LONGO.md` | Gancho e retenção para vídeos longos (~12 min) |
 | `CABELO.md` | Como fazer o cabelo dos personagens |
+| `BLENDER.md` | Levar uma cena para o Blender (o Asaiah anima lá) e trazer de volta — ferramentas em `ferramentas/blender/` |
 | `fontes/` | Notas brutas da pesquisa (só consulta, não precisa ler) |
 
 ## Como atualizar

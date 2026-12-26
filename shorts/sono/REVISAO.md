@@ -1,4 +1,13 @@
-# REVISÃO · sono · rodada 3 (cena.html, sem som)
+# REVISÃO · sono · rodada 4 (cena.html, sem som)
+
+**Veredito rodada 4: APROVADO para o Estúdio (imagem; som ainda não revisado)** — nenhum achado aberto. 11 **corrigido com prova**.
+Detectores rodados por mim no vídeo inteiro: checa-colisao 0 · checa-velocidade 3 (7,00–7,77 · 55,10–55,77 · 57,33–58,00, os mesmos já aceitos). Folha 1 q/s (provas/r4_folha_1qps.jpg): nada quebrou, nenhum plano com sobrancelha. Loop último x quadro 0 (provas/r4_loop.jpg): diferença média 0,25/255 (ok).
+
+## Rodada 4
+11. Ironia no close JOIA (36,2–39,5): **corrigido com prova** — provas/11_r4_vizinhos.jpg (34 | 36,6 | 40): Tito igual nos 3 planos, sem sobrancelha em nenhum. 11_r4_folha (15 fps 36,2–38,87): olho reduzido entra 36,4–36,65 e sai 38,4–38,65 suave, sem salto; pupila inteira, olho não achata estranho; olhos no mesmo alvo; 36,93 é piscada normal dos dois olhos. Boca torta + cabeça inclinada + olho meio fechado leem como "tô ótimo" irônico. Aceito.
+
+---
+# Rodada 3 (histórico)
 
 **Veredito rodada 3: REPROVADO** — 1 achado aberto (11, leve). 10 e 12 **corrigidos com prova**.
 Detectores rodados por mim no vídeo inteiro: checa-colisao 0 · checa-velocidade 3 (7,00–7,77 · 55,10–55,77 · 57,33–58,00, os mesmos já aceitos). Folha 1 q/s (provas/r3_folha_1qps.jpg): nada quebrou. Loop 64,27 x 0: diferença média 0,15/255 (ok).

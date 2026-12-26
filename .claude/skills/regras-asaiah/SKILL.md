@@ -13,7 +13,7 @@ Vale para TODAS as animações e vídeos, de qualquer tema. Regras de um projeto
 - Nunca publicar ("pode publicar") nem exportar ("pode exportar") sem a frase exata. Nunca inventar preço/dado. Nunca clonar voz; ElevenLabs só biblioteca. Nunca digitar chaves. Repo público: sem vídeo final, chaves ou dados pessoais.
 - Um arquivo de cada; assunto existente → atualizar o arquivo; assunto novo → um arquivo novo em base/ registrado em base/LEIA-PRIMEIRO.md. Só o seu escopo de arquivos; commit só dos seus arquivos.
 - Animação: detectores checa-colisao e checa-velocidade até zero achado não explicado; alcances ≥0,5 s com suavização; olhar misturado em 0,5 s; mãos com contato medido por ponto; personagem nunca de costas falando; sem objetos atravessando corpos.
-- SEM especialistas de revisão e SEM revisor: a revisão é do Asaiah pelas notas do estúdio. Subagentes só para criação. Ver imagens só onde houver suspeita ou nota.
+- SEM especialistas. COM revisor-asaiah detalhista (26/12): toda correção, dele ou do Asaiah (objeto, som, animação), só vale com PROVA de antes e depois (quadros lado a lado, detectores e medições de som antes/depois). Sem prova = reprovado.
 - Uma parte por vez. Passar o bastão (PASSAGEM.md) perto de 150k tokens.
 
 ## Quem é

@@ -18,7 +18,7 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 | `ESTRATEGIA-VIDEO-LONGO.md` | Gancho e retenção para vídeos longos (~12 min) |
 | `CABELO.md` | Como fazer o cabelo dos personagens |
 | `BLENDER.md` | Levar uma cena para o Blender (o Asaiah anima lá) e trazer de volta — ferramentas em `ferramentas/blender/` |
-| `ESTUDIO-EDICAO.md` | Estúdio de edição (o Asaiah anima no navegador): o que ele tem que ter, fluxo até a exportação, testes — usar em TODO vídeo |
+| `ESTUDIO-EDICAO.md` | Estúdio de edição (o Asaiah anima no navegador): o que ele tem que ter, fluxo até a exportação, testes — usar em TODO vídeo. Construção passo a passo: `estudio-edicao/COMO-CONSTRUIR.md` |
 | `fontes/` | Notas brutas da pesquisa (só consulta, não precisa ler) |
 
 ## Como atualizar

@@ -8,6 +8,17 @@ description: Fluxo OBRIGATÓRIO para animar, corrigir ou ajustar qualquer cena/p
 Antes: leia CLAUDE.md, base/FLUXO-EQUIPE.md, base/LICOES-ANIMACAO.md (ranking de erros no topo), base/GOSTO-ASAIAH.md e o PLANO_PARTEn.md aprovado.
 Não pule passos. Não entregue à revisão sem a saída dos 2 detectores com **zero achado sem explicação**.
 
+## 0. Gosto do Asaiah aprendido no Estúdio de edição (aplicar SEM ele pedir)
+Ler base/GOSTO-ASAIAH.md "Como ele anima" antes de animar. Resumo:
+- Mão: palma virada conforme a ação (teclar = palma para baixo); dedos abrem antes do contato e fecham NO contato; objeto anda junto com a mão e fica nela.
+- Dedos/polegar só fecham para a palma; polegar dobra para dentro e para frente; nada dobra para trás.
+- Gesto ilustra a palavra falada (cérebro → dedo na têmpora).
+- Espreguiçar = braço todo esticado acima da cabeça, dedos abrindo.
+- Deitado: pernas nunca totalmente retas (um joelho dobrado de lado ou para cima); queda de cansaço termina com mãos no peito.
+- Final com gesto ritmado acompanhando a fala; último quadro = primeiro (loop).
+- Boca aberta: interior vermelho escuro com fileira fina de dentes brancos em cima.
+- Luz: lâmpadas do cenário acesas de verdade à noite.
+
 ## 1. Folha de tempos (antes de escrever código)
 Para CADA ação de cada personagem escreva uma linha (no PLANO ou num comentário `AP={...}` no código):
 

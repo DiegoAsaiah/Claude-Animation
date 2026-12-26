@@ -1,0 +1,54 @@
+# Como construir o Estúdio de edição do zero (passo a passo completo)
+Complemento de `base/ESTUDIO-EDICAO.md` (o QUE ele tem que ter). Aqui: COMO construir, na ordem, com as armadilhas que já custaram horas. Código de referência: `shorts/sono/edicao/` (index.html ~700 linhas, aplicar.js, montar.sh, teste-completo.mjs, teste-banco.mjs, AUDITORIA.md, PENDENCIAS.md).
+
+## 0. Pré-requisitos na cena
+1. A cena já aprovada pelo revisor (`renderAt(t)`, `window.pronto`).
+2. Gancho só-leitura em `renderAt`: `window.__edicao?.antes(S,t)` antes de `aplica()` e `window.__edicao?.depois(S,t)` depois; `window.__cena`/`dbg.objetos` expõem personagem e objetos. **Sem edições = cena idêntica: provar com 0 px diferentes (1 fps, vídeo todo).**
+3. Objetos agrupados em `THREE.Group` com NOME estável em PT (mesa, cadeira, cama{colchao,lencol,travesseiro}, notebook{tampa}, copo, celular…). Provar pixel-idêntico depois de agrupar.
+4. ARMADILHA: ao inserir gancho numa linha, nunca deixar `//` antes de código na mesma linha (já engoliu a pálpebra).
+5. O personagem tem que expor `bracos, pernas, olhos, cabeca, tronco, maos` (base/personagem-3d.js).
+
+## 1. Montagem (montar.sh)
+Copia a cena (tirando ganchos que não existem no artifact, ex. Blender), base/ (personagem-3d.js, pegada.js, limite-pecas.js), three.module.js + three.core.js e os sons do estúdio de visualização para dentro de `edicao/` (cópias no .gitignore). Caminhos absolutos `/base/` viram `./base/`.
+
+## 2. Modelo de dados (banco do artifact, coleção `edicoes`; leitura view, escrita owner)
+- Uma chave = um tempo: `{t, ease, v:{canal:valor}, o:{canal:valorOriginalNaHora}, modo, sub, fim, porque}`.
+- Canal = parte + controle (ex. `mR.x`, `palmaR`, `coxL.z`, `dR4.c`, `obj:copo.x`). **Objetos SEMPRE pelo NOME do grupo, nunca pelo id do three.js** — ids mudam quando qualquer malha é acrescentada (a boca com dentes deslocou todos e o lençol passou a mexer o colchão).
+- `_resumo`: texto em palavras do que mudou (botão "Resumo das minhas mudanças") para o Claude ler.
+- Dados do banco chegam CONGELADOS: copiar (structuredClone) antes de editar, senão "não salva / volta".
+- Eco do banco depois de salvar não pode desfazer o Ctrl+Z (ignorar eco da própria escrita).
+
+## 3. Avaliação por quadro (o coração — `valor()`)
+1. Toda pose é recalculada DO ZERO a cada quadro: original(t) da cena + desvio. NUNCA `+=` (era o "gira sozinho" e o "câmera mexe a pose").
+2. Modo padrão ADITIVO: desvio = valor do usuário − original na hora da chave; a animação pronta continua (teclar). Modo "Substituir" = pose fixa.
+3. Validade: da chave até a próxima chave do mesmo canal ou "Fim do trecho aqui"; NUNCA atravessa corte de plano (cada plano começa zerado). Mistura ~0,4 s nas bordas (desvio vai suave a 0).
+4. Interpolação com easing (suave, linear, começa/termina devagar, pula).
+5. Ordem: gancho `antes` (canais de parâmetro) → cena aplica → gancho `depois` (ossos, IK de mão/pé, dedos, objetos, objeto na mão) — depois dos ajustes finos de pegada/teclar da cena.
+6. `aplicar.js` = cópia exata dessa lógica para a exportação. Mudou no editor → copiar e provar export = editor (0 px nos mesmos tempos).
+
+## 4. Seleção (raycast)
+- Pega a superfície visível mais próxima; Alt+clique = a de trás; Ctrl/Shift soma/tira (partes E objetos misturados); Ctrl+Alt = soma a de trás (copo atrás da mão).
+- Palma → mão; dedo → dedo (pendência: hoje dá a mão).
+- Destaque amarelo: guardar a cor original e restaurar ao sair da seleção (nunca subtrair; peça repetida na seleção deixava amarelo).
+
+## 5. Manipulação
+- Pointerdown: SNAPSHOT da pose exibida + ponto na tela; só o delta a partir dali muda (sem pulo). Nada grava até andar ~3 px. Termina em pointerup/pointercancel/lostpointercapture/blur.
+- Arrasto livre: eixo = vista × direção do arrasto (segue a tela). Coxa: cima/baixo = frente/trás, lados = abrir, Shift = girar. Canela = dobra o joelho. Mão = IK de 2 ossos, nunca desgruda; comprimentos SEMPRE fixos (medir).
+- Gizmo tipo Blender: setas + anéis, modo Local (segue o osso; L troca p/ Global), tamanho constante na tela (~90–110 px), linhas finas 1,8 px que engrossam a 5 px no hover, área de clique ~10 px, H esconde. Alça escolhida pela menor distância em pixels; setas quase paralelas na tela → mostra só uma.
+- Limites anatômicos: dedos e polegar só fecham para a palma (máx. ~−10° para trás); polegar dobra para dentro e para frente; joelho 0–150°; punho 3 controles (dobrar vertical, desviar horizontal, virar a palma) nos 2 sentidos.
+- Multisseleção: mesmo delta no espaço; objeto anda o que a mão mais perto andou de verdade (copo não desgruda).
+
+## 6. Linha do tempo e atalhos
+Chaves só das peças selecionadas; clicar seleciona, Ctrl/Shift várias, Del apaga, arrastar muda o tempo (encaixa no quadro, Shift livre, não cruza corte). Teclado: ←/→ quadro, Shift 1 s, ↑/↓ chave (setas nunca mexem peça nem rolam a página). Ctrl+Z/Y 150 passos. Ctrl+C/V cola a pose FINAL (inclusive giro da mão), mão+objeto juntos. Esc limpa. Nenhum atalho dispara digitando em campo.
+
+## 7. Painel
+Sem rolagem; expressões prontas sempre visíveis; controles da peça selecionada; "Somar à animação"/"Substituir"; "Voltar ao original" (só seleção); campo "por quê?"; Resumo (janela com ✕/Voltar/Minimizar/Esc).
+
+## 8. Testes (teste-completo.mjs, Playwright) — rodar antes de TODA entrega
+Auditoria (cada alça × 2 sentidos), seleção por clique, deitado/sentado, parado não gira (variação 0), câmera não mexe a pose, comprimento fixo, aditivo no teclar, sem pulo, multisseleção (partes e mão+copo), colar pose (<1°), chaves (Del, arrastar), teclado, raios H, amarelo some, polegar, limites, recarregar mantém, console sem erro, iPhone. Prova em imagem em `provas/`.
+
+## 9. Publicar e entregar
+`sh montar.sh` → artifact (get_artifact/list_files → publish_files só do que mudou). UMA correção por vez: corrige → teste → atualiza → commit+push → avisa o Asaiah com 1–3 passos de como testar. Esperar ele dizer que terminou de animar antes de revisar/corrigir as edições dele.
+
+## 10. Da edição ao vídeo final
+db_list `edicoes` → `edicoes.json` → cena aplica via aplicar.js → detectores no vídeo INTEIRO → corrigir com ajuste mínimo nas chaves dele (nunca apagar), espelhar no banco, prova antes/depois + revisor → cada edição vira lição em GOSTO-ASAIAH "Como ele anima" → exportar só com "pode exportar" (render final pode usar path tracing: shorts/sono/PLANO-RENDER.md).

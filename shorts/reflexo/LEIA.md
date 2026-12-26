@@ -29,8 +29,12 @@ Short de 51 s (v2 ritmo lento; era 30 s): o reflexo de Tito se atrasa 1 s, depoi
 - Som: `mix.py` com os novos tempos; música e ambiente esticados em laço com emenda cruzada (fim cruza com o fim original → emenda no começo). -15,7 LUFS, pico -2,0.
 - Detectores v2: colisão 0 (51 s, 15 fps); velocidade 0 (havia 1 arranque da cabeça em 17,9 por quebra da tabela no meio do susto: nó movido para 10,1→17,8). Folha de contato 1 q/s conferida.
 
+## Publicação (26/12)
+- Exportado (51 s, 1080x1920, 60 fps, CRF 16, AAC 320k; arquivo fora do repo, que é público).
+- Buffer: Instagram (reel) e TikTok agendados 31/12 08h. YouTube recusado (limite de 1 por dia já usado hoje): o Asaiah posta o Short à mão hoje.
+
 ## Pendente
-- Revisão do Asaiah no Estúdio. O vídeo final não foi exportado (só com a frase exata).
+- Asaiah ligar os Shorts ao vídeo longo da telecinese no Studio ("Vídeo relacionado"); se ele mandar o link, pôr na descrição dos posts agendados.
 
 
 - Estúdio ao vivo: https://claude.ai/artifact/Pa1tfRNmGNacxDnLTgMUHv (artifact b6c524d4-2b7c-496c-994e-981a39d716b1, db de notas). Aguardando revisão do Asaiah.

@@ -6,61 +6,61 @@ Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px no
 |---|---|---|---|---|---|---|
 | cabeca | clique | a:x | ol.x | 1.161 | -1.161 | passou |
 | cabeca | clique | a:y | ol.y | 1.173 | -1.000 | passou |
-| cabeca | clique | a:z | ol.z | 0.800 | -5.700 | passou |
+| cabeca | clique / painel | a:z | ol.z | 0.200 | -0.200 | passou |
 | cabeca | clique | r:x | eyeOpen | 0.481 | -0.708 | passou |
 | tronco | clique | a:x | bodyX | 0.167 | -0.167 | passou |
 | tronco | clique | a:y | shrug | 0.673 | -0.673 | passou |
 | tronco | clique | r:x | troncoX | 0.500 | -0.500 | passou |
 | tronco | clique | r:y | troncoY | 0.800 | -0.800 | passou |
 | tronco | clique | r:z | troncoZ | 0.500 | -0.500 | passou |
-| quadril | programa | a:x | quad.x | 0.115 | 0.000 | FALHOU (pegou a:x) |
-| quadril | programa | a:y | s1451.y | 0.142 | -0.142 | passou |
-| quadril | programa | a:z | s1451.z | 0.182 | -0.182 | passou |
-| quadril | programa | r:y | s1451.ry | 0.727 | -0.727 | passou |
-| bracoR | clique / painel | a:x | mR.x | 0.200 | -0.200 | passou |
-| bracoR | clique / painel | a:y | mR.y | 0.200 | -0.200 | passou |
-| bracoR | clique | a:z | mR.z | 0.415 | -0.415 | passou |
-| bracoR | clique / painel | r:x | braR.x | 0.200 | -0.200 | passou |
-| bracoR | clique | r:y | braR.y | 0.948 | -0.948 | passou |
-| bracoR | clique / painel | r:z | braR.z | 0.200 | -0.200 | passou |
-| bracoL | clique / painel | a:x | mL.x | 0.200 | -0.200 | passou |
-| bracoL | clique | a:y | mL.y | 0.164 | -0.164 | passou |
-| bracoL | clique | a:z | mL.z | 0.432 | -0.432 | passou |
-| bracoL | clique | r:x | braL.x | 0.869 | -0.869 | passou |
-| bracoL | clique | r:y | braL.y | 0.948 | -0.948 | passou |
-| bracoL | clique | r:z | braL.z | 0.772 | -0.772 | passou |
-| antR | clique / painel | a:x | mR.x | 0.200 | -0.200 | passou |
-| antR | clique | a:y | mR.y | 0.152 | -0.152 | passou |
-| antR | clique | a:z | mR.z | 0.401 | -0.401 | passou |
-| antR | clique | r:x | antR.x | 0.869 | -0.869 | passou |
-| antR | clique | r:y | antR.y | 0.948 | -0.948 | passou |
-| antR | clique / painel | r:z | antR.z | 0.200 | -0.200 | passou |
-| antL | clique | a:x | mL.x | 0.166 | -0.166 | passou |
-| antL | clique | a:y | mL.y | 0.160 | -0.160 | passou |
-| antL | clique | a:z | mL.z | 0.420 | -0.421 | passou |
-| antL | clique | r:x | antL.x | 0.869 | -0.869 | passou |
-| antL | clique | r:y | antL.y | 0.948 | -0.948 | passou |
-| antL | clique | r:z | antL.z | 0.772 | -0.772 | passou |
-| maoR | clique | a:x | mR.x | 0.154 | -0.154 | passou |
-| maoR | clique | a:y | mR.y | -0.000 | -0.000 | FALHOU (pegou a:x) |
-| maoR | clique | a:z | mR.z | 0.295 | -0.295 | passou |
-| maoR | clique | r:x | maoRx | 0.822 | -0.822 | passou |
-| maoR | clique | r:y | poloR | 0.831 | -0.831 | passou |
-| maoR | clique | r:z | maoRz | 0.835 | -0.835 | passou |
-| maoR | clique | r:p | palmaR | 1.407 | -1.407 | passou |
-| maoL | clique | a:x | mL.x | 0.157 | -0.157 | passou |
-| maoL | clique | a:y | mL.y | 0.154 | -0.154 | passou |
-| maoL | clique | a:z | mL.z | 0.337 | -0.337 | passou |
-| maoL | clique | r:x | maoLx | 1.085 | -1.085 | passou |
-| maoL | clique | r:y | poloL | 1.098 | -1.000 | passou |
-| maoL | clique | r:z | maoLz | 0.807 | -0.807 | passou |
-| maoL | clique | r:p | palmaL | 1.259 | -1.259 | passou |
-| dedoR3 | clique | r:x | dR3.c | -0.600 | 0.731 | passou |
-| dedoR3 | clique | r:y | dR3.g | 0.728 | -0.728 | passou |
-| dedoR3 | clique | r:z | dR3.a | 0.800 | -0.800 | passou |
-| polL | programa | r:x | dL4.c | -0.600 | 0.730 | passou |
-| polL | programa | r:y | dL4.g | 0.800 | -0.800 | passou |
-| polL | programa | r:z | dL4.a | -0.800 | 0.800 | passou |
+| quadril | programa | a:x | quad.x | 0.115 | -0.115 | passou |
+| quadril | programa | a:y | quad.y | 0.115 | -0.115 | passou |
+| quadril | programa | a:z | quad.z | 0.275 | -0.275 | passou |
+| quadril | programa | r:y | quad.ry | 0.727 | -0.727 | passou |
+| bracoR | clique | a:x | mR.x | 0.161 | -0.161 | passou |
+| bracoR | clique | a:y | mR.y | 0.163 | -0.163 | passou |
+| bracoR | clique / painel | a:z | mR.z | 0.200 | -0.200 | passou |
+| bracoR | clique | r:x | braR.x | 0.898 | -0.898 | passou |
+| bracoR | clique | r:y | braR.y | 0.841 | -0.841 | passou |
+| bracoR | clique | r:z | braR.z | 0.740 | -0.740 | passou |
+| bracoL | clique | a:x | mL.x | 0.162 | -0.162 | passou |
+| bracoL | clique | a:y | mL.y | 0.165 | -0.165 | passou |
+| bracoL | clique / painel | a:z | mL.z | 0.200 | -0.200 | passou |
+| bracoL | clique | r:x | braL.x | 0.898 | -0.898 | passou |
+| bracoL | clique | r:y | braL.y | 0.841 | -0.841 | passou |
+| bracoL | clique | r:z | braL.z | 0.740 | -0.740 | passou |
+| antR | clique | a:x | mR.x | 0.154 | -0.154 | passou |
+| antR | clique | a:y | mR.y | 0.156 | -0.156 | passou |
+| antR | clique / painel | a:z | mR.z | 0.200 | -0.200 | passou |
+| antR | clique | r:x | antR.x | 0.898 | -0.898 | passou |
+| antR | clique | r:y | antR.y | 0.841 | -0.841 | passou |
+| antR | clique | r:z | antR.z | 0.740 | -0.740 | passou |
+| antL | clique | a:x | mL.x | 0.157 | -0.157 | passou |
+| antL | clique | a:y | mL.y | 0.159 | -0.159 | passou |
+| antL | clique / painel | a:z | mL.z | 0.200 | -0.200 | passou |
+| antL | clique | r:x | antL.x | 0.898 | -0.898 | passou |
+| antL | clique | r:y | antL.y | 0.841 | -0.841 | passou |
+| antL | clique | r:z | antL.z | 0.740 | -0.740 | passou |
+| maoR | clique | a:x | mR.x | 0.141 | -0.141 | passou |
+| maoR | clique / painel | a:y | mR.y | 0.200 | -0.200 | passou |
+| maoR | clique | a:z | mR.z | 0.154 | -0.154 | passou |
+| maoR | clique | r:x | maoRx | 0.846 | -0.846 | passou |
+| maoR | clique | r:y | poloR | 0.842 | -0.842 | passou |
+| maoR | clique | r:z | maoRz | 1.000 | -1.000 | passou |
+| maoR | clique | r:p | palmaR | 0.955 | -0.955 | passou |
+| maoL | clique | a:x | mL.x | 0.144 | -0.144 | passou |
+| maoL | clique / painel | a:y | mL.y | 0.200 | -0.200 | passou |
+| maoL | clique | a:z | mL.z | 0.146 | -0.146 | passou |
+| maoL | clique | r:x | maoLx | 0.938 | -0.938 | passou |
+| maoL | clique | r:y | poloL | 1.379 | -1.000 | passou |
+| maoL | clique | r:z | maoLz | 0.824 | -0.824 | passou |
+| maoL | clique | r:p | palmaL | 0.936 | -0.936 | passou |
+| dedoR3 | programa | r:x | dR3.c | -0.600 | 0.730 | passou |
+| dedoR3 | programa | r:y | dR3.g | 0.745 | -0.745 | passou |
+| dedoR3 | programa | r:z | dR3.a | 0.800 | -0.800 | passou |
+| polL | clique | r:x | dL4.c | -0.600 | 0.938 | passou |
+| polL | clique | r:y | dL4.g | 0.737 | -0.737 | passou |
+| polL | clique | r:z | dL4.a | -0.800 | 0.800 | passou |
 | coxaR | clique | r:x | coxR.x | 0.902 | -0.902 | passou |
 | coxaR | clique | r:y | coxR.y | 0.861 | -0.861 | passou |
 | coxaR | clique | r:z | coxR.z | 0.794 | -0.794 | passou |
@@ -85,44 +85,45 @@ Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px no
 | peL | clique / painel | r:x | peL.x | 0.200 | -0.200 | passou |
 | peL | clique | r:y | peL.y | 0.861 | -0.861 | passou |
 | peL | clique / painel | r:z | peL.z | 0.200 | -0.200 | passou |
-| boca | programa / painel | a:x | mTorto | 0.200 | -0.200 | passou |
+| boca | programa | a:x | mTorto | 1.000 | -1.000 | passou |
 | boca | programa | a:y | mCurve | 1.000 | -1.000 | passou |
 | boca | programa | r:z | mOpen | 0.738 | 0.000 | passou |
-| olho | programa / painel | a:x | ol.x | 0.200 | -0.200 | passou |
-| olho | programa | a:y | ol.y | 1.248 | -1.000 | passou |
-| olho | programa | a:z | ol.z | 0.800 | -5.700 | passou |
+| olho | programa | a:x | ol.x | 1.259 | -1.259 | passou |
+| olho | programa | a:y | ol.y | 1.271 | -1.000 | passou |
+| olho | programa / painel | a:z | ol.z | 0.200 | -0.200 | passou |
 | olho | programa | r:x | eyeOpen | 0.481 | -0.708 | passou |
-| copo | clique | a:x | copo.x | 0.036 | -0.036 | passou |
+| copo | clique / painel | a:x | copo.x | 0.200 | -0.200 | passou |
 | copo | clique | a:y | copo.y | 0.032 | -0.032 | passou |
 | copo | clique | a:z | copo.z | 0.024 | -0.024 | passou |
 | copo | clique | r:x | copo.rx | 0.820 | -0.820 | passou |
 | copo | clique | r:y | copo.ry | 0.775 | -0.775 | passou |
-| copo | clique | r:z | copo.rz | 0.759 | -0.759 | passou |
+| copo | clique | r:z | copo.rz | 0.727 | -0.727 | passou |
 | notebook | clique | a:x | s109.x | 0.128 | -0.128 | passou |
 | notebook | clique | a:y | s109.y | 0.130 | -0.130 | passou |
-| notebook | clique | a:z | s109.z | 0.741 | -0.740 | passou |
+| notebook | clique / painel | a:z | s109.z | 0.200 | -0.200 | passou |
 | notebook | clique | r:x | s109.rx | 0.898 | -0.898 | passou |
 | notebook | clique | r:y | s109.ry | 0.842 | -0.842 | passou |
 | notebook | clique | r:z | s109.rz | 0.737 | -0.737 | passou |
-| cadeira | programa / painel | a:x | cadeira.x | 0.200 | -0.200 | passou |
-| cadeira | programa / painel | a:y | cadeira.y | 0.200 | -0.200 | passou |
-| cadeira | programa / painel | a:z | cadeira.z | 0.200 | -0.200 | passou |
-| cadeira | programa / painel | r:x | cadeira.rx | 0.200 | -0.200 | passou |
-| cadeira | programa / painel | r:y | cadeira.ry | 0.200 | -0.200 | passou |
-| cadeira | programa / painel | r:z | cadeira.rz | 0.200 | -0.200 | passou |
+| cadeira | clique / painel | a:x | cadeira.x | 0.200 | -0.200 | passou |
+| cadeira | clique / painel | a:y | cadeira.y | 0.200 | -0.200 | passou |
+| cadeira | clique / painel | a:z | cadeira.z | 0.200 | -0.200 | passou |
+| cadeira | clique / painel | r:x | cadeira.rx | 0.200 | -0.200 | passou |
+| cadeira | clique / painel | r:y | cadeira.ry | 0.200 | -0.200 | passou |
+| cadeira | clique / painel | r:z | cadeira.rz | 0.200 | -0.200 | passou |
 
 ## Teste completo
 
 | ferramenta | resultado | prova |
 |---|---|---|
-| Auditoria: 106 alças × 2 sentidos (2 falhas) | FALHOU | AUDITORIA.md |
-| Seleção por clique (11/13) | FALHOU | tronco,cadeira |
+| Auditoria: 106 alças × 2 sentidos (0 falhas) | passou | AUDITORIA.md |
+| Seleção por clique (12/13) | FALHOU | dedoR3→mao/mR/@400,389 |
 | Clique na cabeça → cabeça; depois no olho → olho | passou | cabeca / olho |
 | Copo na mão: clique seleciona o copo | passou |  |
 | Mão no teclado: clique dá a mão | passou | Mão direita / Mão esquerda |
-| Virar a palma ±90° nas duas mãos (palma para baixo no teclado, punho fixo) | passou | R-1.57:z.y=-0.98 R0:z.y=0.16 R1.57:z.y=0.98 L-1.57:z.y=0.99 L0:z.y=-0.07 L1.57:z.y=-1 · provas/palma_teclado.png |
+| Deitado/sentado (6, 5, 8, 25 s): clique na mão dá a mão | passou | 6sR:Mão direita / 6sL:Mão esquerda / 5sR:Mão direita / 5sL:Mão esquerda / 8sR:Mão direita / 8sL:escondida / 25sR:Mão direita / 25sL:escondida |
+| Virar a palma ±90° nas duas mãos (palma para baixo no teclado, punho fixo) | passou | R-1.57:z.y=-0.99 R0:z.y=-0.08 R1.57:z.y=0.99 L-1.57:z.y=0.99 L0:z.y=-0.06 L1.57:z.y=-0.99 · provas/palma_teclado.png |
 | Copo na mão acompanha a palma (não desgruda) | passou | deslocamento 0 |
-| Tronco: 3 eixos, pivô no quadril, pernas paradas | passou | {"troncoX":[0.135,0,0],"troncoY":[0.045,0,0],"troncoZ":[0.142,0,0]} · provas/tronco_3x3.png |
+| Tronco: 3 eixos, pivô no quadril, pernas paradas | passou | {"troncoX":[0.134,0,0],"troncoY":[0.045,0,0],"troncoZ":[0.142,0,0]} · provas/tronco_3x3.png |
 | Folha de poses: passo, chute, sentar, agachar, quadril gira, braço frente, braço de lado, braço p/ cima, cotovelo | passou | provas/poses.png |
 | Expressão (Feliz) vira chave | passou |  |
 | Rosto: mOpen | passou |  |
@@ -132,17 +133,22 @@ Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px no
 | Braço → notebook → dedo no mesmo tempo | passou | [1.1,0.4,1] |
 | Mesma parte 3× no mesmo tempo (fica a última) | passou |  |
 | Tudo no mesmo tempo (145 controles) | passou | todos valem |
-| Mudar o tempo e tocar mantém | passou |  |
-| Recarregar a página mantém (banco) | passou |  |
+| Mudar o tempo e tocar mantém | passou | [[1.1,1.1],[0.4,0.4],[1,1],[0.35,0.35]] [[30,0.155,0.945,[],null],[31,0.135,0.945,[],null]] |
+| Recarregar a página mantém (banco) | passou | [[1.1,1.1],[0.4,0.4],[1,1],[0.35,0.35]] |
 | Ctrl+Z / Ctrl+Y | passou | 3→4→3→4 |
 | Voltar ao original da parte (cabeça) sem mexer no braço | passou |  |
 | Linha do tempo: só a parte / todas apagadas / losango / x apaga / Ctrl+Z | passou | {"lt":{"vis":2,"tot":4},"lt0":{"vis":4,"apag":true},"ks":true,"dl":true,"un":true} · provas/linha_do_tempo.png |
 | Edição não atravessa corte (12 s → corte 16 s) | passou | antes do corte=1.4 depois=null diferença=0 |
 | Trecho: termina aqui | passou |  |
 | Câmera: roda (zoom) / direito (desloca) / meio (gira) | passou |  |
-| Gizmo do mesmo tamanho na tela com qualquer zoom (~110 px) | FALHOU | 90 / 90 / 90 px |
+| Gizmo do mesmo tamanho na tela com qualquer zoom (~110 px) | passou | 110 / 110 / 110 px |
 | Anel sob o mouse destacado (amarelo) | passou |  |
 | Punho: dobrar / para os lados / virar a palma mudam a mão em direções diferentes, 6 poses × 2 mãos | passou | 6sR:0.8/1.6 6sL:0.8/1.6 11.5sR:0.8/1.6 11.5sL:0.8/1.6 20sR:0.8/1.6 20sL:0.8/1.6 23sR:0.8/1.6 23sL:0.8/1.6 37sR:0.8/1.6 37sL:0.8/1.6 55sR:0.8/1.6 55sL:0.8/1.6 |
-| Deitado (6 s): cursor sobre a mão no peito dá a mão | FALHOU | - / Quadro |
+| Camada por cima: no teclar (12–14 s) ombro 20° e mão +5 cm mantêm o teclar (altura da ponta do dedo varia como no original, dedos animados) | passou | ombro 20°: variação 3D 0.96× correlação da altura 0.97 dedos sd 0.000 desloc 0.168 · mão (seta) +5 cm: variação 3D 0.92× correlação da altura 1.00 dedos sd 0.000 desloc 0.057 · provas/teclar_antes.png, teclar_depois_ombro20.png |
+| Chave antiga (absoluta) continua como "Substituir" (pose fixa) | passou | variação 0.00000 |
+| "Por quê?" salvo na chave + Resumo das mudanças (edicoes/_resumo) | passou | Braço direito — Virar a palma: -69° em 13,00–16,00 s · por quê: palma para baixo para teclar |
+| Parado não gira: 30 redesenhos + tocar + ir e voltar com 14 partes/objetos editados (variação 0) | passou | variação máx 2.9e-15 em 1284 peças; coxa 4.2e-8 |
+| Só mexer a câmera (zoom, deslocar, girar) não muda a pose da peça selecionada | passou | peR:1.4e-16 dedoR3:4.0e-17 coxaR:1.6e-16 bracoR:2.1e-17 |
+| Perna: girar coxa/dobrar joelho/arrastar pé/quadril não mudam comprimento (sentado e em pé) | passou | diferença máx 0.0000 m · provas/pernas.png (original, levantar, dobrar, abrir/cruzar, levantar+dobrar) |
 | Celular iPhone 13: toque seleciona | passou | provas/iphone13.png (tronco) |
 | Sem erros no console | passou |  |

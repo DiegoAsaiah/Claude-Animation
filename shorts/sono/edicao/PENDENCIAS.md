@@ -13,15 +13,27 @@
 
 - [x] 9. Punho em 3 eixos distintos no espaço da mão (dobrar cima/baixo, para os lados, virar a palma), valendo em qualquer pose; nomes duplicados renomeados (cabeça, tronco)
 
-## Ficou aberto (plano mudou: animação vai para o Blender)
-- [ ] Deitado (6 s): cursor sobre a mão no peito ainda dá "Quadro"/nada em vez da mão
-- [ ] Seta X do quadril não anda no sentido − no teste; seta Y da mão direita em 23 s pega a seta X (sobrepostas na tela)
-- [ ] Seleção por clique do tronco e da cadeira no tempo testado cai em outra peça (ponto de teste)
-- [ ] Teste do gizmo ajustado para "tamanho constante" (90 px nos 3 zooms; anel em elipse); rodar de novo
-- [ ] Revisar sinais de "dois controles iguais" em ombro/quadril/tornozelo/objetos com imagem (só o punho e os nomes da cabeça/tronco foram conferidos)
+## Fechado nesta rodada (o Asaiah voltou do Blender para o nosso editor)
+- [x] Nada gira sozinho: a edição do quadro anterior é desfeita antes de cada quadro (antes os += em dedos/pés/ossos acumulavam a cada redesenho, inclusive ao mexer a câmera). Teste "Parado não gira" (1284 peças, variação 0) e "Só mexer a câmera não muda a pose" (pé, dedo, coxa, braço)
+- [x] Arrasto termina também em lostpointercapture, blur da janela e pointerup fora do canvas
+- [x] Perna: arrasto livre na coxa = girar no quadril (cima/baixo = frente/trás, lados = abrir/fechar, Shift = girar); na canela = dobrar o joelho; nunca muda comprimento (medido: 0,0000 m sentado e em pé; provas/pernas.png). "senta"/"agacha" saíram do arrasto
+- [x] Camada por cima (ADITIVA) para a posição da mão: a chave guarda o desvio (k.o = original no tempo da chave); teclar continua (variação 3D 0,96×, provas/teclar_antes.png e teclar_depois_ombro20.png). Painel: "Somar à animação" (padrão) / "Substituir (pose fixa)". Chaves antigas sem original = "Substituir" (nada perdido). Rotações já eram desvio
+- [x] "Por quê?" opcional ao gravar (campo porque) + botão "Resumo das minhas mudanças" salvo em edicoes/_resumo
+- [x] Mão deitado/sentado: clique na palma dá a mão (6/5/8/25 s; mão escondida atrás do corpo não conta)
+- [x] Setas quase paralelas na tela (< 25°) ou vistas de ponta: só a mais comprida aparece, a outra fica no anel/painel (quadril X e mão Y em 23 s passam)
+- [x] Teste do tronco/cadeira: ponto de teste corrigido (tronco sem braços; cadeira em 25 s, onde aparece)
+- [x] Grava sozinho ao soltar: confirmado (solta → gravar(true)); giro segue o arrasto na tangente do anel nos dois sentidos (auditoria 106 alças × 2 sentidos passa)
+
+## Ficou aberto (próximas entregas, uma por vez)
+- [ ] Seleção do dedo: com a regra da palma, clicar no indicador em 23 s sem a mão selecionada dá a MÃO (teste 12/13). Decidir: dedo só depois da mão selecionada (como no zoom) ou palma menor
+- [ ] Arrasto livre seguir a tela (direita/esquerda/cima/baixo pela câmera atual: eixo = vista × arrasto), teste em 4 direções × 3 câmeras
+- [ ] Fechar a mão contínuo 0–100% (hoje "grip" é 0/1 na cena), % na tela, dedo a dedo sobre essa base
+- [ ] Multisseleção Ctrl/Shift+clique (mesmo delta, cada uma no seu pivô; uma chave; Ctrl+Z do grupo)
+- [ ] Camada aditiva também para rosto/olhar/objetos (hoje absolutos = "Substituir")
+- [ ] Revisar com imagem os "dois controles iguais" em ombro/quadril/tornozelo/objetos
 
 ## Lote 2 (só anotado)
-- Atalhos estilo Blender: G/R/S + X/Y/Z + número + Enter/Esc, I / Alt+I, ←→ quadro, ↑↓ chave
+- ←/→ quadro, ↑/↓ chave anterior/próxima, número digitado no painel, ângulo em graus durante o giro (nada de G/R/S estilo Blender)
 - Arrastar losango na linha do tempo, Shift para seleção múltipla
 - Interpolação por chave: Bézier / Linear / Constante
 - Painel N numérico; Global/Local; anel branco de vista e trackball; ângulo na tela durante o giro

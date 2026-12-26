@@ -39,16 +39,16 @@ const S={
  peR:`[Pn(1).pe,{k:"pe",l:"mR",raiz:Pn(1).pe}]`,peL:`[Pn(-1).pe,{k:"pe",l:"mL",raiz:Pn(-1).pe}]`,
  boca:`[T.cabeca,{k:"boca",raiz:T.cabeca}]`,olho:`[T.olhos[0].olho,{k:"olho",raiz:T.cabeca}]`,
  copo:`[O.copo,{k:"obj",o:"copo",nome:"Copo",raiz:O.copo}]`,notebook:`[O.notebook,{k:"obj",o:"notebook",nome:"Notebook",raiz:O.notebook}]`,cadeira:`[O.cadeira,{k:"obj",o:"cadeira",nome:"Cadeira",raiz:O.cadeira}]`};
-const tempos={coxaR:TP,coxaL:TP,pernaR:TP,pernaL:TP,peR:TP,peL:TP,quadril:TP,copo:20,cadeira:TP};
+const tempos={coxaR:TP,coxaL:TP,pernaR:TP,pernaL:TP,peR:TP,peL:TP,quadril:TP,copo:20,cadeira:25};
 const pre=`const T=U.fr.dbg.tito,O=U.fr.dbg.objetos,B=s=>T.bracos.find(b=>(b.s>0)===(s>0)),Pn=s=>T.pernas.find(b=>(b.s>0)===(s>0));`;
 async function seleciona(n,t,clicar=true){await ev(t=>{__ed.vai(t);__ed.pega(null);},t);let modo='programa';
- if(clicar&&!['boca','olho','quadril'].includes(n)){const pt=await ev(`(()=>{${pre}const [r]=${S[n]};const b=T.bracos.find(b=>b.mao===r);return U.ponto(r,b?[...b.dedos,b.pol]:[]);})()`);
-  if(pt){await p.mouse.click(pt[0],pt[1]);await p.waitForTimeout(150);const k=await ev(()=>__ed.sel&&[__ed.sel.k,__ed.sel.l||'',__ed.sel.o||'']);const w=await ev(`(()=>{${pre}const s=${S[n]}[1];return[s.k,s.l||'',s.o||'']})()`);const fam={olho:'cabeca',boca:'cabeca',quadril:'tronco'};if(k&&(k.join()===w.join()||(fam[k[0]]===w[0])||(w[0]==='obj'&&k[0]==='obj'&&/^s\d/.test(k[2]))))modo='clique';}}
+ if(clicar&&!['boca','olho','quadril'].includes(n)){const pt=await ev(`(()=>{${pre}const [r]=${S[n]};const b=T.bracos.find(b=>b.mao===r);return U.ponto(r,b?[...b.dedos,b.pol]:r===T.tronco?[T.cabeca,...T.bracos.flatMap(b=>[b.sup,b.ombro,b.cot,b.ant,b.punho,b.mao])]:[]);})()`);
+  if(pt){await p.mouse.click(pt[0],pt[1]);await p.waitForTimeout(150);const k=await ev(()=>__ed.sel&&[__ed.sel.k,__ed.sel.l||'',__ed.sel.o||'']);globalThis.ULT=k&&k.join('/')+'@'+pt.map(Math.round);const w=await ev(`(()=>{${pre}const s=${S[n]}[1];return[s.k,s.l||'',s.o||'']})()`);const fam={olho:'cabeca',boca:'cabeca',quadril:'tronco'};if(k&&(k.join()===w.join()||(fam[k[0]]===w[0])||(w[0]==='obj'&&k[0]==='obj'&&/^s\d/.test(k[2]))))modo='clique';}}
  if(modo!=='clique')await ev(`(()=>{${pre}__ed.pega(${S[n]}[1]);})()`);return modo;}
-async function alca(g){const i=await ev(g=>{const G=document.getElementById('giz')._geo;if(!G)return null;const h=G.hit.find(h=>h.g===g);if(!h)return null;const r=document.getElementById('arrasto').getBoundingClientRect();
+async function alca(g){const i=await ev(g=>{const G=document.getElementById('giz')._geo;if(!G)return null;const h=G.hit.find(h=>h.g===g);const[tp0,ax0]=g.split(':');if(!h&&tp0==='a'&&(G.oculta||[]).includes(ax0))return{fora:true,oc:true,c:__ed.gzDe(__ed.sel)[tp0][ax0][0]};if(!h)return null;const r=document.getElementById('arrasto').getBoundingClientRect();
   let P,d;if(h.ponta){const a=h.pts[0],b=h.pts[1];P=[a[0]+(b[0]-a[0])*.85,a[1]+(b[1]-a[1])*.85];d=[b[0]-a[0],b[1]-a[1]];}else{let j=1,bd=-1;const ou=G.hit.filter(o=>o!==h).flatMap(o=>o.ponta?[o.pts[0],[(o.pts[0][0]+o.pts[1][0])/2,(o.pts[0][1]+o.pts[1][1])/2],o.pts[1]]:o.pts);for(let k=1;k<h.pts.length-1;k++){const q=h.pts[k];const dd=Math.min(...ou.map(o=>Math.hypot(o[0]-q[0],o[1]-q[1])))+.1*Math.hypot(q[0]-G.c[0],q[1]-G.c[1]);if(dd>bd){bd=dd;j=k;}}P=h.pts[j];d=[h.pts[j+1][0]-h.pts[j-1][0],h.pts[j+1][1]-h.pts[j-1][1]];}
   const L=Math.hypot(...d)||1;const[tp,ax]=g.split(':');if(P[0]<8||P[1]<45||P[0]>r.width-8||P[1]>r.height-8||P[0]+40*d[0]/L>r.width||P[1]+40*d[1]/L>r.height||P[1]-40*Math.abs(d[1]/L)<40)return{fora:true,c:__ed.gzDe(__ed.sel)[tp][ax][0]};return{x:r.left+P[0],y:r.top+P[1],dx:d[0]/L,dy:d[1]/L,c:__ed.gzDe(__ed.sel)[tp][ax][0]};},g);
- if(!i)return null;if(i.fora){const r=await ev(c=>{const v0=__ed.atual()[c],o=[];for(const d of[.2,-.2]){__ed.muda({[c]:v0+d});o.push(__ed.atual()[c]-v0);__ed.zera();}return o;},i.c);return{c:i.c,mais:r[0],menos:r[1],pegou:true,ach:'painel (alça fora da tela)'};}const res=[];
+ if(!i)return null;if(i.fora){const r=await ev(c=>{const v0=__ed.atual()[c],o=[];for(const d of[.2,-.2]){__ed.muda({[c]:v0+d});o.push(__ed.atual()[c]-v0);__ed.zera();}return o;},i.c);return{c:i.c,mais:r[0],menos:r[1],pegou:true,ach:i.oc?'painel (seta escondida: paralela a outra na tela)':'painel (alça fora da tela)'};}const res=[];
  for(const sg of[1,-1]){const v0=await ev(c=>__ed.atual()[c],i.c);const ach=await ev(([x,y])=>__ed.gzPerto({clientX:x,clientY:y}),[i.x,i.y]);
   await p.mouse.move(i.x,i.y);await p.mouse.down();await p.mouse.move(i.x+sg*40*i.dx,i.y+sg*40*i.dy,{steps:6});await p.mouse.up();await p.waitForTimeout(250);
   const v1=await ev(c=>__ed.atual()[c],i.c);res.push({d:v1-v0,ach});await p.keyboard.press('Control+z');await p.waitForTimeout(150);}
@@ -61,8 +61,8 @@ for(const n in S){const modo=await seleciona(n,tempos[n]??T0);const gs=await ev(
 await limpa();await ev(()=>{const c=__ed.chaves.length;return c;});
 const aud=AUD.filter(a=>a[6]!=='passou');ok('Auditoria: '+AUD.length+' alças × 2 sentidos ('+aud.length+' falhas)',!aud.length,'AUDITORIA.md');
 // ===== seleção por clique
-const sCl=[];for(const n of['cabeca','tronco','bracoR','antR','maoR','maoL','dedoR3','coxaR','pernaR','peR','copo','notebook','cadeira'])sCl.push([n,await seleciona(n,tempos[n]??T0)]);
-ok('Seleção por clique ('+sCl.filter(x=>x[1]==='clique').length+'/'+sCl.length+')',sCl.every(x=>x[1]==='clique'),sCl.filter(x=>x[1]!=='clique').map(x=>x[0]).join(',')||'todas');
+const sCl=[];for(const n of['cabeca','tronco','bracoR','antR','maoR','maoL','dedoR3','coxaR','pernaR','peR','copo','notebook','cadeira']){globalThis.ULT='';const m=await seleciona(n,tempos[n]??T0);sCl.push([n,m,ULT]);}
+ok('Seleção por clique ('+sCl.filter(x=>x[1]==='clique').length+'/'+sCl.length+')',sCl.every(x=>x[1]==='clique'),sCl.filter(x=>x[1]!=='clique').map(x=>x[0]+'→'+x[2]).join(',')||'todas');
 await ev(t=>{__ed.vai(t);__ed.pega(null);},T0);
 const cab=await ev(()=>{const T=U.fr.dbg.tito,v=new U.T.Vector3(0,.1,.11);T.cabeca.localToWorld(v);return __ed.px(v);});
 await p.mouse.click(cab[0],cab[1]);const k1=await ev(()=>__ed.sel&&__ed.sel.k);
@@ -72,6 +72,10 @@ const cp=await ev(()=>{__ed.vai(20);__ed.pega(null);return U.ponto(U.fr.dbg.obje
 ok('Copo na mão: clique seleciona o copo',await ev(()=>!!__ed.sel&&__ed.sel.o==='copo'),cp?'':'sem ponto');
 let mt=[];for(const s of[1,-1]){await ev(t=>{__ed.vai(t);__ed.pega(null);},T0);const pt=await ev(s=>{const T=U.fr.dbg.tito,b=T.bracos.find(b=>(b.s>0)===(s>0));return U.ponto(b.mao,[...b.dedos,b.pol]);},s);if(pt){await p.mouse.click(pt[0],pt[1]);mt.push(await ev(()=>__ed.nomeSel()));}}
 ok('Mão no teclado: clique dá a mão',mt.length>=1&&mt.every(x=>/Mão/.test(x)),mt.join(' / '));
+// deitado/sentado, mão encostada no corpo: clique num ponto VISÍVEL da mão dá a mão (clique de verdade); mão escondida atrás do corpo não conta
+const dm=[];for(const t of[6,5,8,25])for(const s of[1,-1]){await ev(t=>{__ed.camE.on=false;__ed.vai(t);__ed.pega(null);},t);const pt=await ev(s=>{const b=U.fr.dbg.tito.bracos.find(b=>(b.s>0)===(s>0));return U.ponto(b.mao,[...b.dedos,b.pol]);},s);
+ if(!pt){dm.push(t+'s'+(s>0?'R':'L')+':escondida');continue;}await p.mouse.click(pt[0],pt[1]);await p.waitForTimeout(120);dm.push(t+'s'+(s>0?'R':'L')+':'+(await ev(()=>__ed.nomeSel())));}
+ok('Deitado/sentado (6, 5, 8, 25 s): clique na mão dá a mão',dm.filter(x=>!/escondida/.test(x)).length>=4&&dm.every(x=>/Mão|escondida/.test(x)),dm.join(' / '));
 // ===== VIRAR A PALMA
 const palma=[];for(const L of['R','L']){for(const v of[-1.57,0,1.57]){const r=await ev(([L,v])=>{__ed.vai(23);__ed.zera();const T=U.fr.dbg.tito,m=L==='R'?T.maos.dir:T.maos.esq,p0=m.getWorldPosition(new U.T.Vector3());__ed.muda({['palma'+L]:v});
   const z=new U.T.Vector3(0,0,1).applyQuaternion(m.getWorldQuaternion(new U.T.Quaternion()));return{zy:+z.y.toFixed(2),fora:+m.getWorldPosition(new U.T.Vector3()).distanceTo(p0).toFixed(4)};},[L,v]);palma.push([L,v,r.zy,r.fora]);}}
@@ -109,9 +113,9 @@ await ev(t=>{const k=__ed.chaves.find(k=>Math.abs(k.t-t-1)<.02);},t2);
 // ===== tempo / play / recarregar
 await p.waitForTimeout(800);await ev(()=>__ed.vai(5));await ev(t=>__ed.vai(t),t2);const a1=await ev(()=>({...__ed.atual()}));
 await p.click('#play');await p.waitForTimeout(700);await p.click('#play');await ev(t=>__ed.vai(t),t2);const a2=await ev(()=>({...__ed.atual()}));
-ok('Mudar o tempo e tocar mantém',['mR.y','notebook.ry','dR3.c','faceX'].every(c=>Math.abs(a1[c]-a2[c])<1e-3));
+ok('Mudar o tempo e tocar mantém',['mR.y','notebook.ry','dR3.c','faceX'].every(c=>Math.abs(a1[c]-a2[c])<1e-3),JSON.stringify(['mR.y','notebook.ry','dR3.c','faceX'].map(c=>[a1[c],a2[c]]))+' '+JSON.stringify(await ev(()=>__ed.chaves.filter(k=>'mR.y' in k.v).map(k=>[k.t,k.v['mR.y'],k.o&&k.o['mR.y'],k.sub,k.fim]))));
 const q=await abre({viewport:{width:1366,height:768}});await q.waitForTimeout(2500);await q.evaluate(t=>__ed.vai(t),t2);const a3=await q.evaluate(()=>({...__ed.atual()}));await q.close();
-ok('Recarregar a página mantém (banco)',['mR.y','notebook.ry','dR3.c','faceX'].every(c=>Math.abs(a1[c]-a3[c])<1e-3));
+ok('Recarregar a página mantém (banco)',['mR.y','notebook.ry','dR3.c','faceX'].every(c=>Math.abs(a1[c]-a3[c])<1e-3),JSON.stringify(['mR.y','notebook.ry','dR3.c','faceX'].map(c=>[a1[c],a3[c]])));
 // ===== Ctrl+Z / Y
 const n0=await ev(()=>__ed.chaves.length);await ev(()=>{__ed.vai(44);__ed.muda({nod:.5});__ed.gravar(true);});const n1=await ev(()=>__ed.chaves.length);
 await p.keyboard.press('Control+z');const n2=await ev(()=>__ed.chaves.length);await p.keyboard.press('Control+y');const n3=await ev(()=>__ed.chaves.length);
@@ -156,10 +160,54 @@ for(const L of['R','L']){const fs=[];for(const c of['mao'+L+'x','mao'+L+'z','pal
   const bb=await ev(L=>{const T=U.fr.dbg.tito,m=L==='R'?T.maos.dir:T.maos.esq;const[x,y]=__ed.px(m.getWorldPosition(new U.T.Vector3()));return[x,y];},L);await p.screenshot({path:f,clip:{x:Math.max(0,bb[0]-70),y:Math.max(0,bb[1]-70),width:140,height:140}});fs.push(f);}
  execSync(`montage ${fs.join(' ')} -tile 3x3 -geometry 140x140+2+2 ${PV}punho_${L}_3x3.png && rm ${fs.join(' ')}`);}
 await limpa();
-// deitado, mão no peito: clique na palma dá a mão
-const dm=[];for(const s of[1,-1]){await ev(()=>{__ed.vai(6);__ed.pega(null);});const pt=await ev(s=>{const b=U.fr.dbg.tito.bracos.find(b=>(b.s>0)===(s>0));return __ed.px(b.mao.localToWorld(new U.T.Vector3(0,-.035,0)));},s);
- const nm=await ev(([x,y])=>{const c=__ed.candidatos({clientX:x,clientY:y});return c[0]?__ed.nomeDe(c[0]):'-';},pt);dm.push(nm);}
-ok('Deitado (6 s): cursor sobre a mão no peito dá a mão',dm.every(x=>/Mão/.test(x)),dm.join(' / '));
+// ===== camada por cima (edição ADITIVA): no trecho de teclar, mexer no ombro/na mão não apaga a animação de teclar
+const TT=[];for(let t=12;t<=14.001;t+=1/15)TT.push(+t.toFixed(3));
+const ponta=async()=>ev(TT=>{const T=U.fr.dbg.tito,o=[];for(const t of TT){__ed.vai(t);const d=T.bracos.find(b=>b.s>0).dedos[3],u=d.userData.segs[d.userData.segs.length-1]||d;const w=u.getWorldPosition(new U.T.Vector3());o.push([w.y,d.userData.segs[0]?d.userData.segs[0].rotation.x:d.rotation.x,w.x,w.z]);}return o;},TT);
+const est=a=>{const m=a.reduce((x,y)=>x+y,0)/a.length;return{m,sd:Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};};
+const corr=(a,b)=>{const A=est(a),B=est(b);return a.reduce((x,_,i)=>x+(a[i]-A.m)*(b[i]-B.m),0)/a.length/(A.sd*B.sd||1);};
+await limpa();await ev(()=>{__ed.camE.on=false;document.getElementById('confSim').click();});await p.waitForTimeout(400);const o0=await ponta();
+const folha=async nome=>{const fs2=[];for(let i=0;i<TT.length;i+=3){await ev(t=>__ed.vai(t),TT[i]);const f=PV+`_k${fs2.length}.png`;const bb=await ev(()=>{const m=U.fr.dbg.tito.maos.dir;return __ed.px(m.getWorldPosition(new U.T.Vector3()));});await p.screenshot({path:f,clip:{x:Math.min(1186,Math.max(0,bb[0]-90)),y:Math.min(588,Math.max(0,bb[1]-90)),width:180,height:180}});fs2.push(f);}
+ execSync(`montage ${fs2.join(' ')} -tile 6x -geometry 120x120+2+2 ${PV}${nome}.png && rm ${fs2.join(' ')}`);};
+await folha('teclar_antes');
+const AD=[];
+for(const[nome,o]of[['ombro 20°',{'braR.x':-.35}],['mão (seta) +5 cm',null]]){await ev(()=>{document.getElementById('confSim').click();__ed.zera();});await p.waitForTimeout(400);await ev(o=>{__ed.vai(12.05);if(o)__ed.muda(o);else{const a=__ed.atual();__ed.muda({'mR.x':a['mR.x'],'mR.y':a['mR.y']+.05,'mR.z':a['mR.z']});}__ed.gravar(true);},o);await p.waitForTimeout(300);
+ const o1=await ponta();if(nome==='ombro 20°')await folha('teclar_depois_ombro20');
+ const y0=o0.map(x=>x[0]),y1=o1.map(x=>x[0]),f0=o0.map(x=>x[1]),f1=o1.map(x=>x[1]),r=est(y1).sd/(est(y0).sd||1),c=corr(y0,y1),dd=est(f1).sd;
+ const mov=Math.max(...y1.map((v,i)=>Math.abs(v-y0[i])));const s3=o=>Math.sqrt([0,2,3].reduce((a,j)=>a+est(o.map(x=>x[j])).sd**2,0));AD.push([nome,s3(o1)/(s3(o0)||1),c,dd,mov]);}
+ok('Camada por cima: no teclar (12–14 s) ombro 20° e mão +5 cm mantêm o teclar (altura da ponta do dedo varia como no original, dedos animados)',AD.every(([n,r,c,dd,mov])=>r>.7&&r<1.4&&dd>=.5*est(o0.map(x=>x[1])).sd&&mov>.005),AD.map(([n,r,c,dd,mov])=>`${n}: variação 3D ${r.toFixed(2)}× correlação da altura ${c.toFixed(2)} dedos sd ${dd.toFixed(3)} desloc ${mov.toFixed(3)}`).join(' · ')+' · provas/teclar_antes.png, teclar_depois_ombro20.png');
+// chave antiga (absoluta, sem o original guardado) continua como estava: "Substituir" (mão parada)
+const ab=await ev(()=>{document.getElementById('confSim').click();__ed.zera();__ed.vai(12.05);const a={...__ed.atual()};__ed.chaves.push({id:'kantiga',t:12.05,ease:'suave',v:{'mR.x':a['mR.x'],'mR.y':a['mR.y'],'mR.z':a['mR.z']}});const ys=[];for(const t of[12.2,12.8,13.6]){__ed.vai(t);ys.push(__ed.atual()['mR.y']);}__ed.chaves.pop();__ed.vai(10.5);return Math.max(...ys)-Math.min(...ys);});
+ok('Chave antiga (absoluta) continua como "Substituir" (pose fixa)',ab<1e-4,'variação '+ab.toFixed(5));
+await limpa();
+// ===== "por quê?" na chave e resumo para o Claude
+await ev(()=>{__ed.vai(13);__ed.muda({'palmaR':-1.2});document.getElementById('porque').value='palma para baixo para teclar';__ed.gravar(true);});await p.waitForTimeout(400);
+await p.click('#resumo');await p.waitForTimeout(400);const rs=await ev(()=>({t:document.getElementById('resumoTxt').textContent,db:JSON.parse(localStorage.mock||'{}')._resumo,k:__ed.chaves.find(k=>Math.abs(k.t-13)<.02)}));
+const rsOk=!!rs.k&&rs.k.porque==='palma para baixo para teclar'&&/por quê: palma para baixo/.test(rs.t)&&!!rs.db&&rs.db.texto===rs.t;
+ok('"Por quê?" salvo na chave + Resumo das mudanças (edicoes/_resumo)',rsOk,rs.t.split('\n').slice(0,2).join(' / '));
+await limpa();
+// ===== parado não gira: com edições em várias partes e objetos, redesenhar o mesmo tempo (parado, depois de tocar, depois de ir e voltar) não muda nada
+const pg=await ev(()=>{document.getElementById('confSim').click();__ed.zera();const t=45;__ed.vai(t);
+ __ed.muda({'coxR.x':-.4,'canR.x':.3,'peR.x':.2,'quad.y':-.1,'quad.ry':.3,'troncoX':.2,'troncoY':.2,'braR.x':-.4,'antL.x':-.3,'maoRx':.4,'palmaL':.5,'dR3.c':.5,'notebook.ry':.3,'copo.rx':.2});__ed.gravar(true);
+ const T=U.fr.dbg.tito,O=U.fr.dbg.objetos,ob=[];T.grupo.traverse(o=>ob.push(o));for(const k in O)if(O[k])ob.push(O[k]);
+ const foto=()=>ob.map(o=>[...o.quaternion.toArray(),...o.position.toArray()]);__ed.vai(t);const a=foto();let mx=0;
+ const cmp=()=>{const b=foto();for(let i=0;i<a.length;i++)for(let j=0;j<7;j++)mx=Math.max(mx,Math.abs(a[i][j]-b[i][j]));};
+ for(let i=0;i<30;i++){__ed.vai(t);cmp();}for(let x=t-1;x<t;x+=.04)__ed.vai(x);__ed.vai(t);cmp();__ed.vai(3);__ed.vai(t);cmp();return{mx,n:ob.length};});
+await p.waitForTimeout(1500);const pg2=await ev(()=>{const t=45;__ed.vai(t);const T=U.fr.dbg.tito,q=T.pernas[0].coxa.quaternion.clone();for(let i=0;i<20;i++)__ed.vai(t);return T.pernas[0].coxa.quaternion.angleTo(q);});
+ok('Parado não gira: 30 redesenhos + tocar + ir e voltar com 14 partes/objetos editados (variação 0)',pg.mx<1e-6&&pg2<1e-6,'variação máx '+pg.mx.toExponential(1)+' em '+pg.n+' peças; coxa '+pg2.toExponential(1));
+await ev(()=>{document.getElementById('confSim').click();});await limpa();
+// ===== só mexer a câmera não muda a pose (peça selecionada: pé, dedo, coxa, braço) + arrasto livre na perna não muda comprimento
+const cmr=[];for(const n of['peR','dedoR3','coxaR','bracoR']){await seleciona(n,tempos[n]??T0,false);await ev(()=>{__ed.muda({'peR.x':.3,'dR3.c':.4,'coxR.x':-.3,'braR.x':-.3});__ed.gravar(true);});await p.waitForTimeout(200);
+ const foto=()=>ev(()=>{const o=[];U.fr.dbg.tito.grupo.traverse(x=>o.push(...x.quaternion.toArray(),...x.position.toArray(),...x.scale.toArray()));return o;});const a=await foto();
+ const ar2=await p.locator('#arrasto').boundingBox();const x=ar2.x+ar2.width*.8,y=ar2.y+ar2.height*.15;await p.mouse.move(x,y);
+ for(let i=0;i<6;i++){await p.mouse.wheel(0,i%2?200:-200);await p.waitForTimeout(80);}
+ await p.mouse.down({button:'right'});await p.mouse.move(x+50,y+30,{steps:8});await p.mouse.up({button:'right'});await p.mouse.down({button:'middle'});await p.mouse.move(x-60,y,{steps:8});await p.mouse.up({button:'middle'});await p.waitForTimeout(300);
+ const b2=await foto();cmr.push([n,Math.max(...a.map((v,i)=>Math.abs(v-b2[i])))]);await ev(()=>{document.getElementById('confSim').click();__ed.camE.on=false;});}
+ok('Só mexer a câmera (zoom, deslocar, girar) não muda a pose da peça selecionada',cmr.every(x=>x[1]<1e-6),cmr.map(x=>x[0]+':'+x[1].toExponential(1)).join(' '));
+const comp=await ev(()=>{const T=U.fr.dbg.tito,L=T.pernas[0],V=U.T.Vector3,o=[];const med=()=>{const K=L.joelho.getWorldPosition(new V()),C=L.coxa.getWorldPosition(new V()),N=L.canela.getWorldPosition(new V());return[C.distanceTo(K)*2,N.distanceTo(K)*2];};
+ for(const t of[25,60]){__ed.zera();__ed.vai(t);const m0=med();for(const v of[{'coxR.x':-1},{'canR.x':1.4},{'coxR.z':.5},{'pR.y':.15,'pR.z':.1},{'quad.y':-.2}]){__ed.zera();__ed.vai(t);__ed.muda(v);const m=med();o.push(Math.max(Math.abs(m[0]-m0[0]),Math.abs(m[1]-m0[1])));}}__ed.zera();return Math.max(...o);});
+const pf3=[];for(const t of[25,60])for(const v of[{},{'coxR.x':-1},{'canR.x':1.4},{'coxR.z':.5,'coxR.y':.4},{'coxR.x':-1.3,'canR.x':1.2}]){await ev(([t,v])=>{__ed.zera();__ed.vai(t);__ed.muda(v);},[t,v]);const f=PV+`_l${pf3.length}.png`;await p.locator('.tela').screenshot({path:f});pf3.push(f);}
+execSync(`montage ${pf3.join(' ')} -tile 5x2 -geometry 150x267+2+2 ${PV}pernas.png && rm ${pf3.join(' ')}`);await limpa();
+ok('Perna: girar coxa/dobrar joelho/arrastar pé/quadril não mudam comprimento (sentado e em pé)',comp<2e-3,'diferença máx '+comp.toFixed(4)+' m · provas/pernas.png (original, levantar, dobrar, abrir/cruzar, levantar+dobrar)');
 // ===== iPhone 13
 CTX=await b.newContext({...devices['iPhone 13']});const m=await abre({});await m.waitForTimeout(2000);
 await m.evaluate(()=>__ed.vai(23));const mp=await m.evaluate(()=>U.ponto(U.fr.dbg.tito.tronco));if(mp)await m.touchscreen.tap(mp[0],mp[1]);await m.waitForTimeout(300);

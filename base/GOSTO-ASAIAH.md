@@ -60,6 +60,11 @@ Tempo global = tempo da página revisao/. Inícios: Gancho 0 · P1 12 · P2 52 �
 - Memória desconexa · 23,6 (P1) · explicar a lembrança (legenda, transição, fala).
 - Efeito falso · sangue do nariz como bola vermelha · escorrer fino, real, com brilho.
 
+## Como ele anima (aprendido das edições dele no Estúdio de edição)
+Regra (Asaiah, 26/12/2026): TODA mudança que ele faz no Estúdio de edição é lida pelo Claude e vira lição aqui, para as próximas animações já saírem assim. Fluxo: ler a coleção `edicoes` do estúdio (db_list) → comparar com a animação original → anotar abaixo o detalhe (parte, o que mudou, em que tipo de cena e por quê) → aplicar na cena com prova de antes e depois e revisor → nas próximas animações o animador já faz igual.
+- Digitar no notebook: braços na direção do teclado, palma da mão PARA BAIXO, e a animação de teclar (mãos subindo/descendo, dedos) continua por cima da correção. (26/12)
+- Mão: ele vira a palma (pronação/supinação) conforme a ação; nunca deixar a palma numa direção neutra que não combina com o que a mão faz. (26/12)
+
 ## Estilo visual
 - Movimento vivo, tremor e zoom moderados; olhos vivos (piscar, olhar).
 - Rosto bem iluminado mesmo em cena escura (soldado no visor).

@@ -9,6 +9,7 @@ Vale para TODAS as animações e vídeos, de qualquer tema. Regras de um projeto
 
 
 ## Resumo para agentes (leitura obrigatória de todo subagente — economia de tokens)
+- Edições do Asaiah no Estúdio de edição viram lição: ler `edicoes`, anotar em base/GOSTO-ASAIAH.md "Como ele anima" e aplicar nas próximas animações.
 - Falar PT-BR simples. Canal dark Recorte em Cena, sem ligação com Um Sucesso Digital.
 - Nunca publicar ("pode publicar") nem exportar ("pode exportar") sem a frase exata. Nunca inventar preço/dado. Nunca clonar voz; ElevenLabs só biblioteca. Nunca digitar chaves. Repo público: sem vídeo final, chaves ou dados pessoais.
 - Um arquivo de cada; assunto existente → atualizar o arquivo; assunto novo → um arquivo novo em base/ registrado em base/LEIA-PRIMEIRO.md. Só o seu escopo de arquivos; commit só dos seus arquivos.

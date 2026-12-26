@@ -26,12 +26,22 @@
 
 - [x] Perna dobrada de lado: coxa abre até 80° e gira ±80°, joelho até 150° dobrando no plano da coxa já girada (nada desfaz; comprimento 0,260 m fixo); deitado com joelho de lado ou levantado (provas/perna_de_lado.png)
 
+## Fechado nesta entrega (multisseleção e pedidos juntos)
+- [x] Multisseleção: Ctrl/Shift+clique soma/tira peças; clique simples volta a uma; Esc limpa. Arrasto livre, setas e anéis mexem todas (mesmo delta, cada uma no seu pivô); painel "N peças"; uma chave; um Ctrl+Z; linha do tempo e "Voltar ao original" valem para todas (provas/multisselecao.png)
+- [x] Chaves na linha do tempo: clique seleciona, Ctrl/Shift+clique várias, Delete/Backspace apaga (salva no banco, Ctrl+Z volta). Arrastar chave(s) muda o tempo (encaixa no quadro, Shift livre, dica com o tempo, não cruza corte nem cai em outra chave do mesmo canal)
+- [x] Resumo das mudanças: janela com ✕, Voltar, Minimizar (barrinha para reabrir), Esc e clique fora fecham, texto rola dentro
+- [x] Setas do gizmo em modo Local (padrão; botão "Setas: Local/Global" no painel, tecla L): seguem o osso/objeto na pose ao vivo e o arrasto vai na direção desenhada. Anéis continuam como antes (punho e dedo já no espaço da peça)
+- [x] Sem pulo ao clicar e segurar: a mão/braço anda o mesmo tanto que o mouse a partir de onde estava (antes pulava para o cursor); apertar e soltar sem mexer = 0
+- [x] Ctrl+C / Ctrl+V de pose: copia as peças selecionadas; cola como "Substituir"; objeto junto com a mão volta na mão (relativo à mão); um Ctrl+Z. Limite: giros do corpo são colados como o mesmo desvio (não a pose final); espelhar (Ctrl+Shift+V) não feito
+- [x] Setas do teclado sempre andam no tempo: ←/→ 1 quadro, Shift 1 s, ↑/↓ chave anterior/próxima
+
 ## Ficou aberto (próximas entregas, uma por vez)
+- [ ] Anéis em modo Local de verdade para ombro/quadril/tornozelo/objetos (hoje só as setas)
+- [ ] Ctrl+Shift+V colar espelhado
 - [ ] Pé no colchão: hoje não há trava contra atravessar ao levantar o joelho deitado (na prova não atravessa); teste completo não rodado depois desta entrega
 - [ ] Seleção do dedo: com a regra da palma, clicar no indicador em 23 s sem a mão selecionada dá a MÃO (teste 12/13). Decidir: dedo só depois da mão selecionada (como no zoom) ou palma menor
 - [ ] Arrasto livre seguir a tela (direita/esquerda/cima/baixo pela câmera atual: eixo = vista × arrasto), teste em 4 direções × 3 câmeras
 - [ ] Fechar a mão contínuo 0–100% (hoje "grip" é 0/1 na cena), % na tela, dedo a dedo sobre essa base
-- [ ] Multisseleção Ctrl/Shift+clique (mesmo delta, cada uma no seu pivô; uma chave; Ctrl+Z do grupo)
 - [ ] Camada aditiva também para rosto/olhar/objetos (hoje absolutos = "Substituir")
 - [ ] Revisar com imagem os "dois controles iguais" em ombro/quadril/tornozelo/objetos
 

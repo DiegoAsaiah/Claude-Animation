@@ -15,42 +15,42 @@ Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px no
 | tronco | clique | r:z | troncoZ | 0.500 | -0.500 | passou |
 | quadril | programa | a:x | quad.x | 0.115 | -0.115 | passou |
 | quadril | programa | a:y | quad.y | 0.115 | -0.115 | passou |
-| quadril | programa | a:z | quad.z | 0.275 | -0.275 | passou |
+| quadril | programa | a:z | quad.z | 0.269 | -0.269 | passou |
 | quadril | programa | r:y | quad.ry | 0.727 | -0.727 | passou |
-| bracoR | clique | a:x | mR.x | 0.161 | -0.161 | passou |
-| bracoR | clique | a:y | mR.y | 0.163 | -0.163 | passou |
-| bracoR | clique / painel | a:z | mR.z | 0.200 | -0.200 | passou |
+| bracoR | clique | a:x | mR.x | 0.020 | -0.020 | passou |
+| bracoR | clique | a:y | mR.y | -0.083 | 0.083 | passou |
+| bracoR | clique | a:z | mR.z | 0.081 | -0.081 | passou |
 | bracoR | clique | r:x | braR.x | 0.898 | -0.898 | passou |
 | bracoR | clique | r:y | braR.y | 0.841 | -0.841 | passou |
 | bracoR | clique | r:z | braR.z | 0.740 | -0.740 | passou |
-| bracoL | clique | a:x | mL.x | 0.162 | -0.162 | passou |
-| bracoL | clique | a:y | mL.y | 0.165 | -0.165 | passou |
-| bracoL | clique / painel | a:z | mL.z | 0.200 | -0.200 | passou |
+| bracoL | clique | a:x | mL.x | 0.010 | -0.010 | passou |
+| bracoL | clique | a:y | mL.y | -0.075 | 0.075 | passou |
+| bracoL | clique | a:z | mL.z | 0.098 | -0.098 | passou |
 | bracoL | clique | r:x | braL.x | 0.898 | -0.898 | passou |
 | bracoL | clique | r:y | braL.y | 0.841 | -0.841 | passou |
 | bracoL | clique | r:z | braL.z | 0.740 | -0.740 | passou |
-| antR | clique | a:x | mR.x | 0.154 | -0.154 | passou |
-| antR | clique | a:y | mR.y | 0.156 | -0.156 | passou |
-| antR | clique / painel | a:z | mR.z | 0.200 | -0.200 | passou |
+| antR | clique | a:x | mR.x | 0.151 | -0.151 | passou |
+| antR | clique / painel | a:y | mR.y | 0.200 | -0.200 | passou |
+| antR | clique | a:z | mR.z | 0.032 | -0.032 | passou |
 | antR | clique | r:x | antR.x | 0.898 | -0.898 | passou |
 | antR | clique | r:y | antR.y | 0.841 | -0.841 | passou |
 | antR | clique | r:z | antR.z | 0.740 | -0.740 | passou |
-| antL | clique | a:x | mL.x | 0.157 | -0.157 | passou |
-| antL | clique | a:y | mL.y | 0.159 | -0.159 | passou |
-| antL | clique / painel | a:z | mL.z | 0.200 | -0.200 | passou |
+| antL | clique | a:x | mL.x | 0.150 | -0.150 | passou |
+| antL | clique / painel | a:y | mL.y | 0.200 | -0.200 | passou |
+| antL | clique | a:z | mL.z | 0.024 | -0.024 | passou |
 | antL | clique | r:x | antL.x | 0.898 | -0.898 | passou |
 | antL | clique | r:y | antL.y | 0.841 | -0.841 | passou |
 | antL | clique | r:z | antL.z | 0.740 | -0.740 | passou |
-| maoR | clique | a:x | mR.x | 0.141 | -0.141 | passou |
+| maoR | clique | a:x | mR.x | -0.006 | 0.006 | passou |
 | maoR | clique / painel | a:y | mR.y | 0.200 | -0.200 | passou |
-| maoR | clique | a:z | mR.z | 0.154 | -0.154 | passou |
+| maoR | clique | a:z | mR.z | -0.049 | 0.049 | passou |
 | maoR | clique | r:x | maoRx | 0.846 | -0.846 | passou |
 | maoR | clique | r:y | poloR | 0.842 | -0.842 | passou |
 | maoR | clique | r:z | maoRz | 1.000 | -1.000 | passou |
 | maoR | clique | r:p | palmaR | 0.955 | -0.955 | passou |
-| maoL | clique | a:x | mL.x | 0.144 | -0.144 | passou |
+| maoL | clique | a:x | mL.x | -0.005 | 0.005 | passou |
 | maoL | clique / painel | a:y | mL.y | 0.200 | -0.200 | passou |
-| maoL | clique | a:z | mL.z | 0.146 | -0.146 | passou |
+| maoL | clique | a:z | mL.z | -0.037 | 0.037 | passou |
 | maoL | clique | r:x | maoLx | 0.938 | -0.938 | passou |
 | maoL | clique | r:y | poloL | 1.379 | -1.000 | passou |
 | maoL | clique | r:z | maoLz | 0.824 | -0.824 | passou |
@@ -79,7 +79,7 @@ Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px no
 | peR | clique / painel | r:x | peR.x | 0.200 | -0.200 | passou |
 | peR | clique | r:y | peR.y | 0.861 | -0.861 | passou |
 | peR | clique / painel | r:z | peR.z | 0.200 | -0.200 | passou |
-| peL | clique | a:x | pL.x | 0.108 | -0.108 | passou |
+| peL | clique | a:x | pL.x | 0.112 | -0.112 | passou |
 | peL | clique | a:y | pL.y | 0.107 | -0.107 | passou |
 | peL | clique / painel | a:z | pL.z | 0.200 | -0.200 | passou |
 | peL | clique / painel | r:x | peL.x | 0.200 | -0.200 | passou |
@@ -99,7 +99,7 @@ Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px no
 | copo | clique | r:y | copo.ry | 0.775 | -0.775 | passou |
 | copo | clique | r:z | copo.rz | 0.727 | -0.727 | passou |
 | notebook | clique | a:x | s109.x | 0.128 | -0.128 | passou |
-| notebook | clique | a:y | s109.y | 0.130 | -0.130 | passou |
+| notebook | clique | a:y | s109.y | 0.136 | -0.136 | passou |
 | notebook | clique / painel | a:z | s109.z | 0.200 | -0.200 | passou |
 | notebook | clique | r:x | s109.rx | 0.898 | -0.898 | passou |
 | notebook | clique | r:y | s109.ry | 0.842 | -0.842 | passou |
@@ -147,8 +147,16 @@ Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px no
 | Camada por cima: no teclar (12–14 s) ombro 20° e mão +5 cm mantêm o teclar (altura da ponta do dedo varia como no original, dedos animados) | passou | ombro 20°: variação 3D 0.96× correlação da altura 0.97 dedos sd 0.000 desloc 0.168 · mão (seta) +5 cm: variação 3D 0.92× correlação da altura 1.00 dedos sd 0.000 desloc 0.057 · provas/teclar_antes.png, teclar_depois_ombro20.png |
 | Chave antiga (absoluta) continua como "Substituir" (pose fixa) | passou | variação 0.00000 |
 | "Por quê?" salvo na chave + Resumo das mudanças (edicoes/_resumo) | passou | Braço direito — Virar a palma: -69° em 13,00–16,00 s · por quê: palma para baixo para teclar |
-| Parado não gira: 30 redesenhos + tocar + ir e voltar com 14 partes/objetos editados (variação 0) | passou | variação máx 2.9e-15 em 1284 peças; coxa 4.2e-8 |
-| Só mexer a câmera (zoom, deslocar, girar) não muda a pose da peça selecionada | passou | peR:1.4e-16 dedoR3:4.0e-17 coxaR:1.6e-16 bracoR:2.1e-17 |
+| Resumo: fecha no X, Esc, clique fora; minimiza e reabre; editor responde depois | passou | true,true,true,true,true,true,true |
+| Multisseleção: braço dir. + Ctrl+clique braço esq., anel gira os dois, 1 chave, 1 Ctrl+Z desfaz os dois, Esc limpa | passou | bracomL+bracomR · dir 0.00→0.73→0.00 · esq 0.00→0.73→0.00 · [1111111111] · provas/multisselecao.png |
+| Linha do tempo: Shift+clique seleciona 2 chaves, Delete apaga (pose = original, salvo), Ctrl+Z traz de volta | passou | selecionadas 2 · chaves 1→3→1→3 · nod 0.000 / depois 0.000 |
+| Setas Local: antebraço girado 90°, seta = eixo do osso na tela e arrastar segue a seta (< 5°) | FALHOU | seta×eixo x 0.0°, y 0.0°, z 0.0° · arrasto×seta (alvo da mão) x 7.5° (34 px), y 90.0° (0 px), z 1.5° (33 px) |
+| Arrastar chave: 12,0 → 11,5 s (encaixa no quadro, dica do tempo, salvo), pose igual, Ctrl+Z volta | passou | t 11.5 (banco 11.5) · nod 0.550/0.550 · dica "11,50 s" · Ctrl+Z → 12 |
+| Sem pulo ao clicar e segurar (8 partes, tempo animado com edição): apertar/soltar = 0, 1 px < 1 cm (sem pulo) | passou | bracoR 0e+0/0e+0/0.0005 · antR 0e+0/0e+0/0.0030 · maoR 0e+0/0e+0/0.0073 · coxaR 0e+0/0e+0/0.0008 · pernaR 0e+0/0e+0/0.0070 · peR 0e+0/0e+0/0.0039 · copo 0e+0/0e+0/0.0006 · notebook 0e+0/0e+0/0.0000 |
+| Ctrl+C/Ctrl+V de pose (mão + copo, fim de um plano → começo do próximo): mão-copo igual, Ctrl+Z desfaz | passou | corte 17.4 s · 17.2→17.5 s · mão-copo 125.9 mm → antes de colar 110.8 → colado 126.0 mm · Ctrl+Z 110.8 mm · chaves 4→5→4 |
+| Setas do teclado: → ×5 = 5 quadros com a mão selecionada, sem editar a mão; Shift+← = 1 s | passou | 20.000 → 20.170 s · chaves 4→4 · mexidas 0 · Shift+← 19.170 |
+| Parado não gira: 30 redesenhos + tocar + ir e voltar com 14 partes/objetos editados (variação 0) | passou | variação máx 3.3e-15 em 1284 peças; coxa 4.2e-8 |
+| Só mexer a câmera (zoom, deslocar, girar) não muda a pose da peça selecionada | passou | peR:1.9e-16 dedoR3:8.3e-17 coxaR:1.1e-16 bracoR:4.0e-18 |
 | Perna: girar coxa/dobrar joelho/arrastar pé/quadril não mudam comprimento (sentado e em pé) | passou | diferença máx 0.0000 m · provas/pernas.png (original, levantar, dobrar, abrir/cruzar, levantar+dobrar) |
 | Celular iPhone 13: toque seleciona | passou | provas/iphone13.png (tronco) |
 | Sem erros no console | passou |  |

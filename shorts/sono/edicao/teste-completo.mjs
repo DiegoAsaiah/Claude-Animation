@@ -184,7 +184,86 @@ await ev(()=>{__ed.vai(13);__ed.muda({'palmaR':-1.2});document.getElementById('p
 await p.click('#resumo');await p.waitForTimeout(400);const rs=await ev(()=>({t:document.getElementById('resumoTxt').textContent,db:JSON.parse(localStorage.mock||'{}')._resumo,k:__ed.chaves.find(k=>Math.abs(k.t-13)<.02)}));
 const rsOk=!!rs.k&&rs.k.porque==='palma para baixo para teclar'&&/por quê: palma para baixo/.test(rs.t)&&!!rs.db&&rs.db.texto===rs.t;
 ok('"Por quê?" salvo na chave + Resumo das mudanças (edicoes/_resumo)',rsOk,rs.t.split('\n').slice(0,2).join(' / '));
+// ===== resumo: fechar no X, de novo com Esc, minimizar; editor responde depois
+const rz=[];await p.click('#resumoFecha');await p.waitForTimeout(150);rz.push(await ev(()=>document.getElementById('resumoBox').hidden));
+await p.click('#resumo');await p.waitForTimeout(300);rz.push(await ev(()=>!document.getElementById('resumoBox').hidden));await p.keyboard.press('Escape');await p.waitForTimeout(150);rz.push(await ev(()=>document.getElementById('resumoBox').hidden));
+await p.click('#resumo');await p.waitForTimeout(300);await p.click('#resumoMinimiza');rz.push(await ev(()=>document.getElementById('resumoBox').hidden&&!document.getElementById('resumoMin').hidden));await p.click('#resumoMin');rz.push(await ev(()=>!document.getElementById('resumoBox').hidden));await p.mouse.click(5,700);await p.waitForTimeout(150);rz.push(await ev(()=>document.getElementById('resumoBox').hidden));
+await limpa();const rzSel=await seleciona('cabeca',T0);rz.push(rzSel==='clique');
+ok('Resumo: fecha no X, Esc, clique fora; minimiza e reabre; editor responde depois',rz.every(x=>x),rz.join(','));
+// ===== multisseleção: braço direito + Ctrl+clique no braço esquerdo, girar no anel, os dois mudam; um Ctrl+Z desfaz os dois
+await limpa();await seleciona('bracoR',T0);const pL=await ev(`(()=>{${pre}return U.ponto(B(-1).sup);})()`);let msOk=[];
+if(pL){await p.keyboard.down('Control');await p.mouse.click(pL[0],pL[1]);await p.keyboard.up('Control');await p.waitForTimeout(200);}
+const ms0=await ev(()=>({n:__ed.todos().length,ks:__ed.todos().map(s=>s.k+s.l),pn:document.getElementById('painel').textContent.includes('2 peças'),R:__ed.atual()['braR.x'],L:__ed.atual()['braL.x'],c:__ed.chaves.length}));
+msOk.push(ms0.n===2,ms0.pn);
+const anel=await ev(()=>{const G=document.getElementById('giz')._geo,h=G&&G.hit.find(h=>h.g==='r:x');if(!h)return null;const r=document.getElementById('arrasto').getBoundingClientRect(),j=10,a=h.pts[j-1],b=h.pts[j+1];return[r.left+h.pts[j][0],r.top+h.pts[j][1],b[0]-a[0],b[1]-a[1]];});
+if(anel){const L=Math.hypot(anel[2],anel[3])||1;await p.mouse.move(anel[0],anel[1]);await p.mouse.down();await p.mouse.move(anel[0]+40*anel[2]/L,anel[1]+40*anel[3]/L,{steps:6});await p.mouse.up();await p.waitForTimeout(400);}
+const ms1=await ev(()=>({R:__ed.atual()['braR.x'],L:__ed.atual()['braL.x'],c:__ed.chaves.length,k:__ed.chaves.at(-1)&&Object.keys(__ed.chaves.at(-1).v)}));
+await p.locator('.tela').screenshot({path:PV+'multisselecao.png'});
+const mark=await ev(()=>document.querySelectorAll('#marcas i[data-k]').length);
+msOk.push(Math.abs(ms1.R-ms0.R)>.05,Math.abs(ms1.L-ms0.L)>.05,ms1.c===ms0.c+1,mark>=1);
+await p.keyboard.press('Control+z');await p.waitForTimeout(300);const ms2=await ev(()=>({R:__ed.atual()['braR.x'],L:__ed.atual()['braL.x'],c:__ed.chaves.length}));
+msOk.push(Math.abs(ms2.R-ms0.R)<1e-4,Math.abs(ms2.L-ms0.L)<1e-4,ms2.c===ms0.c);
+await p.keyboard.press('Escape');const msE=await ev(()=>__ed.todos().length);msOk.push(msE===0);
+ok('Multisseleção: braço dir. + Ctrl+clique braço esq., anel gira os dois, 1 chave, 1 Ctrl+Z desfaz os dois, Esc limpa',msOk.every(x=>x),`${ms0.ks.join('+')} · dir ${ms0.R.toFixed(2)}→${ms1.R.toFixed(2)}→${ms2.R.toFixed(2)} · esq ${ms0.L.toFixed(2)}→${ms1.L.toFixed(2)}→${ms2.L.toFixed(2)} · [${msOk.map(x=>x?1:0).join('')}] · provas/multisselecao.png`);
+// ===== chaves na linha do tempo: 2 chaves, Shift+clique seleciona as duas, Delete apaga, pose volta ao original, Ctrl+Z traz de volta
+await limpa();await ev(()=>__ed.pega(null));const kd0=await ev(()=>{__ed.vai(31);return{n:__ed.chaves.length,nod:__ed.atual().nod};});
+await ev(()=>{__ed.vai(31);__ed.muda({nod:.6});__ed.gravar(true);__ed.vai(33);__ed.muda({nod:-.4});__ed.gravar(true);});await p.waitForTimeout(400);
+const ids=await ev(()=>__ed.chaves.filter(k=>k.t===31||k.t===33).map(k=>k.id));
+for(const [i,id] of ids.entries()){const bx=await ev(id=>{const e=document.querySelector(`#marcas i[data-k="${id}"]`);if(!e)return{x:0,y:0,width:0,height:0,falta:[id,document.querySelectorAll('#marcas i').length]};const r=e.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},id);if(bx.falta)console.log('FALTA',bx.falta);if(i)await p.keyboard.down('Shift');await p.mouse.click(bx.x+bx.width/2,bx.y+bx.height/2);if(i)await p.keyboard.up('Shift');await p.waitForTimeout(150);}
+const kd1=await ev(()=>({sel:__ed.kSet().size,on:document.querySelectorAll('#marcas i.on').length}));
+await p.keyboard.press('Delete');await p.waitForTimeout(400);const kd2=await ev(()=>{__ed.vai(31);return{n:__ed.chaves.length,nod:__ed.atual().nod,db:Object.keys(JSON.parse(localStorage.mock||'{}')).length};});
+await p.keyboard.press('Control+z');await p.waitForTimeout(400);const kd3=await ev(()=>__ed.chaves.length);
+ok('Linha do tempo: Shift+clique seleciona 2 chaves, Delete apaga (pose = original, salvo), Ctrl+Z traz de volta',ids.length===2&&kd1.sel===2&&kd1.on===2&&kd2.n===kd0.n&&Math.abs(kd2.nod-kd0.nod)<1e-4&&kd3===kd0.n+2,`selecionadas ${kd1.sel} · chaves ${kd0.n}→${kd0.n+2}→${kd2.n}→${kd3} · nod ${kd0.nod.toFixed(3)} / depois ${kd2.nod.toFixed(3)}`);
+await ev(()=>{__ed.desfazer();__ed.desfazer();});await limpa();
+// ===== setas LOCAIS: antebraço girado 90°, a seta X na tela = eixo X do osso projetado; arrastar a seta leva a mão nessa direção (erro < 5°)
+await limpa();await seleciona('antR',T0,false);
+const lc=await ev(()=>{__ed.muda({'antR.y':Math.PI/2});__ed.pega(__ed.sel);const G=document.getElementById('giz')._geo,out={modo:__ed.modoEixo,e:[]};
+ for(const a of['x','y','z']){const d=G.ax[a];if(!d)continue;const q=__ed.locQ(__ed.sel),U3=new U.T.Vector3(a==='x'?1:0,a==='y'?1:0,a==='z'?1:0).applyQuaternion(q),cam=U.fr.dbg.cam,rt=new U.T.Vector3(1,0,0).applyQuaternion(cam.quaternion),up=new U.T.Vector3(0,1,0).applyQuaternion(cam.quaternion),v=[U3.dot(rt),-U3.dot(up)];
+  const ang=Math.acos(Math.max(-1,Math.min(1,(d[0]*v[0]+d[1]*v[1])/Math.hypot(...d)/Math.hypot(...v))))*180/Math.PI;out.e.push([a,ang,d,G.c]);}return out;});
+const r0=await ev(()=>document.getElementById('arrasto').getBoundingClientRect().toJSON());let mv=[];
+for(const [a,ang,d,c] of lc.e){const L=Math.hypot(...d),P=[r0.left+c[0]+d[0]*.85,r0.top+c[1]+d[1]*.85];
+ const h0=await ev((()=>{const a=__ed.atual(),g=U.fr.dbg.tito.grupo;g.updateMatrixWorld(true);return __ed.scr(g.localToWorld(new U.T.Vector3(a['mR.x'],a['mR.y'],a['mR.z'])));}));
+ await p.mouse.move(P[0],P[1]);await p.mouse.down();await p.mouse.move(P[0]+30*d[0]/L,P[1]+30*d[1]/L,{steps:6});await p.mouse.up();await p.waitForTimeout(250);
+ const h1=await ev((()=>{const a=__ed.atual(),g=U.fr.dbg.tito.grupo;g.updateMatrixWorld(true);return __ed.scr(g.localToWorld(new U.T.Vector3(a['mR.x'],a['mR.y'],a['mR.z'])));}));const v=[h1[0]-h0[0],h1[1]-h0[1]];
+ mv.push([a,Math.acos(Math.max(-1,Math.min(1,(d[0]*v[0]+d[1]*v[1])/L/(Math.hypot(...v)||1e-9))))*180/Math.PI,Math.hypot(...v)]);await p.keyboard.press('Control+z');await p.waitForTimeout(150);}
 await limpa();
+ok('Setas Local: antebraço girado 90°, seta = eixo do osso na tela e arrastar segue a seta (< 5°)',lc.modo==='local'&&lc.e.length>=2&&lc.e.every(x=>x[1]<5)&&mv.length>=2&&mv.every(x=>x[1]<5&&x[2]>3),'seta×eixo '+lc.e.map(x=>x[0]+' '+x[1].toFixed(1)+'°').join(', ')+' · arrasto×seta (alvo da mão) '+mv.map(x=>x[0]+' '+x[1].toFixed(1)+'° ('+x[2].toFixed(0)+' px)').join(', '));
+// ===== arrastar chave na linha do tempo: 12,0 → 11,5 s; pose em 11,5 = pose antiga em 12,0; Ctrl+Z volta
+await limpa();await ev(()=>__ed.pega(null));const kv=await ev(()=>{__ed.vai(12);__ed.muda({nod:.55,faceX:.3});__ed.gravar(true);__ed.vai(12);const k=__ed.chaves.find(k=>Math.abs(k.t-12)<.02);return{id:k.id,nod:__ed.atual().nod,fx:__ed.atual().faceX};});await p.waitForTimeout(300);
+const bb=await ev(id=>{const r=document.querySelector(`#marcas i[data-k="${id}"]`).getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};},kv.id),mw=(await p.locator('#marcas').boundingBox()).width;const x0=bb.x+bb.width/2,y0=bb.y+bb.height/2,dxk=-.5/64.3*mw;
+await p.mouse.move(x0,y0);await p.mouse.down();await p.mouse.move(x0+dxk,y0,{steps:6});const tipv=await ev(()=>!document.getElementById('ktip').hidden&&document.getElementById('ktip').textContent);await p.mouse.up();await p.waitForTimeout(400);
+const kv1=await ev(id=>{const k=__ed.chaves.find(k=>k.id===id);__ed.vai(11.5);return{t:k.t,nod:__ed.atual().nod,fx:__ed.atual().faceX,db:(JSON.parse(localStorage.mock||'{}')[id]||{}).t};},kv.id);
+await p.keyboard.press('Control+z');await p.waitForTimeout(300);const kv2=await ev(id=>__ed.chaves.find(k=>k.id===id).t,kv.id);
+ok('Arrastar chave: 12,0 → 11,5 s (encaixa no quadro, dica do tempo, salvo), pose igual, Ctrl+Z volta',Math.abs(kv1.t-11.5)<.02&&Math.abs(kv1.nod-kv.nod)<1e-3&&Math.abs(kv1.fx-kv.fx)<1e-3&&Math.abs(kv2-12)<.02&&!!tipv,`t ${kv1.t} (banco ${kv1.db}) · nod ${kv.nod.toFixed(3)}/${kv1.nod.toFixed(3)} · dica "${tipv}" · Ctrl+Z → ${kv2}`);
+await ev(()=>__ed.desfazer());await limpa();
+// ===== sem "pulo" ao clicar e segurar: em tempo animado com edição, apertar e soltar sem mexer = 0; 1 px = mudança mínima
+await limpa();{const fl=[];await ev(()=>{__ed.vai(23);__ed.muda({'braR.x':.4,'mR.y':.05});__ed.gravar(true);});
+ const pose=()=>ev(()=>{const T=U.fr.dbg.tito,V=U.T.Vector3,o=[];T.grupo.updateMatrixWorld(true);for(const b of T.bracos)o.push(b.mao.getWorldPosition(new V()),b.cot.getWorldPosition(new V()));for(const n of T.pernas||[])o.push(n.pe.getWorldPosition(new V()),n.joelho.getWorldPosition(new V()));for(const k in U.fr.dbg.objetos){const x=U.fr.dbg.objetos[k];if(x&&x.getWorldPosition)o.push(x.getWorldPosition(new V()));}return o.map(v=>[v.x,v.y,v.z]);});
+ const dif=(a,b)=>Math.max(...a.map((v,i)=>Math.hypot(v[0]-b[i][0],v[1]-b[i][1],v[2]-b[i][2])));
+ for(const n of['bracoR','antR','maoR','coxaR','pernaR','peR','copo','notebook']){const t=tempos[n]||T0;await seleciona(n,t,false);await ev(()=>__ed.pega(null));
+  let pt=await ev(`(()=>{${pre}const [r]=${S[n]};return U.ponto(r);})()`);if(!pt){await ev(()=>__ed.vai(13));pt=await ev(`(()=>{${pre}const [r]=${S[n]};return U.ponto(r);})()`);}if(!pt){fl.push([n,'sem ponto']);continue;}
+  const a=await pose();await p.mouse.move(pt[0],pt[1]);await p.mouse.down();await p.waitForTimeout(80);const b=await pose();await p.mouse.up();await p.waitForTimeout(120);const c=await pose();
+  await p.mouse.down();await p.mouse.move(pt[0]+1,pt[1]);await p.waitForTimeout(80);const d=await pose();await p.mouse.up();await p.waitForTimeout(150);await ev(()=>__ed.zera());
+  fl.push([n,dif(a,b),dif(a,c),dif(a,d)]);}
+ await ev(()=>__ed.desfazer());await limpa();
+ ok('Sem pulo ao clicar e segurar (8 partes, tempo animado com edição): apertar/soltar = 0, 1 px < 1 cm (sem pulo)',fl.every(x=>typeof x[1]==='number'&&x[1]<1e-5&&x[2]<1e-5&&x[3]<1e-2),fl.map(x=>x[0]+(typeof x[1]==='number'?' '+x[1].toExponential(0)+'/'+x[2].toExponential(0)+'/'+x[3].toFixed(4):' '+x[1])).join(' · '));}
+await limpa();
+// ===== Ctrl+C / Ctrl+V de pose: mão direita + copo no fim de um plano, colar no começo do próximo; distância mão-copo igual (< 1 mm); Ctrl+Z desfaz
+await limpa();{const cp=await ev(`(()=>{${pre}const cs=__ed.cortes();const c=cs.find(x=>x>16)||cs[0];return{c};})()`);const t1=+(cp.c-.2).toFixed(2),t2=+(cp.c+.1).toFixed(2);
+ await ev(`(()=>{${pre}__ed.vai(${t1});__ed.pega({k:"mao",l:"mR",raiz:B(1).mao});__ed.pega({k:"obj",o:"copo",nome:"Copo",raiz:O.copo},true);})()`);
+ const dist=()=>ev(()=>{const T=U.fr.dbg.tito;T.grupo.updateMatrixWorld(true);return T.maos.dir.getWorldPosition(new U.T.Vector3()).distanceTo(U.fr.dbg.objetos.copo.getWorldPosition(new U.T.Vector3()));});
+ const d1=await dist();const n0=await ev(()=>__ed.chaves.length);await p.keyboard.press('Control+c');
+ await ev(t=>__ed.vai(t),t2);const d2a=await dist();await p.keyboard.press('Control+v');await p.waitForTimeout(400);await ev(t=>__ed.vai(t),t2);const d2=await dist();const n1=await ev(()=>__ed.chaves.length);
+ await p.keyboard.press('Control+z');await p.waitForTimeout(300);await ev(t=>__ed.vai(t),t2);const d3=await dist();const n2=await ev(()=>__ed.chaves.length);
+ ok('Ctrl+C/Ctrl+V de pose (mão + copo, fim de um plano → começo do próximo): mão-copo igual, Ctrl+Z desfaz',Math.abs(d2-d1)<1e-3&&n1===n0+1&&n2===n0&&Math.abs(d3-d2a)<1e-4,`corte ${cp.c} s · ${t1}→${t2} s · mão-copo ${(d1*1000).toFixed(1)} mm → antes de colar ${(d2a*1000).toFixed(1)} → colado ${(d2*1000).toFixed(1)} mm · Ctrl+Z ${(d3*1000).toFixed(1)} mm · chaves ${n0}→${n1}→${n2}`);
+ await ev(()=>__ed.pega(null));await limpa();}
+// ===== setas do teclado: sempre andam na linha do tempo (mão selecionada: → ×5 = 5 quadros, nenhuma edição na mão)
+await limpa();{await ev(`(()=>{${pre}__ed.vai(20);__ed.pega({k:"mao",l:"mR",raiz:B(1).mao});})()`);await p.focus('#barra');
+ const a0=await ev(()=>({t:+document.getElementById('barra').value,n:__ed.chaves.length,sy:scrollY}));for(let i=0;i<5;i++)await p.keyboard.press('ArrowRight');await p.waitForTimeout(200);
+ const a1=await ev(()=>({t:+document.getElementById('barra').value,n:__ed.chaves.length,v:Object.keys(__ed.vivo()).length,s:__ed.sel&&__ed.sel.k,sy:scrollY,ed:__ed.valor('mR.x',+document.getElementById('barra').value,0)}));
+ await p.keyboard.press('Shift+ArrowLeft');const a2=await ev(()=>+document.getElementById('barra').value);
+ ok('Setas do teclado: → ×5 = 5 quadros com a mão selecionada, sem editar a mão; Shift+← = 1 s',Math.abs(a1.t-a0.t-5/30)<.011&&a1.n===a0.n&&a1.v===0&&a1.ed==null&&a1.s==='mao'&&a1.sy===a0.sy&&Math.abs(a1.t-1-a2)<.011,`${a0.t.toFixed(3)} → ${a1.t.toFixed(3)} s · chaves ${a0.n}→${a1.n} · mexidas ${a1.v} · Shift+← ${a2.toFixed(3)}`);
+ await ev(()=>__ed.pega(null));await limpa();}
 // ===== parado não gira: com edições em várias partes e objetos, redesenhar o mesmo tempo (parado, depois de tocar, depois de ir e voltar) não muda nada
 const pg=await ev(()=>{document.getElementById('confSim').click();__ed.zera();const t=45;__ed.vai(t);
  __ed.muda({'coxR.x':-.4,'canR.x':.3,'peR.x':.2,'quad.y':-.1,'quad.ry':.3,'troncoX':.2,'troncoY':.2,'braR.x':-.4,'antL.x':-.3,'maoRx':.4,'palmaL':.5,'dR3.c':.5,'notebook.ry':.3,'copo.rx':.2});__ed.gravar(true);

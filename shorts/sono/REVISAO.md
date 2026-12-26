@@ -1,0 +1,32 @@
+# REVISÃO · sono · rodada 1 (cena.html, sem som)
+
+**Veredito: REPROVADO** — 9 achados: 2 graves · 5 médios · 2 leves.
+Detectores rodados por mim: checa-colisao 0 · checa-velocidade 3 (7,30 · 55,30 · 57,50; o 10,27 não aparece mais).
+Quadros próprios: 1 fps em 64 s, closes 1280 px (18 tempos), folha 15 fps em 7,2–8,0 e 55,2–56,0.
+
+## Achados
+1. **0–5 · 20,5–35 · 63 (b1, b4–b7, b11) · grave · corpo/rosto** — luz do notebook à noite deixa o rosto do Tito BRANCO/lavado (pele some, parece outra pessoa; "Ele sempre pega": rosto branco com luz forte perto do rosto). É o gancho. Correção: baixar a intensidade/alcance da luz da tela (ou tirar a luz do rosto), manter a pele marrom do b2; comparar lado a lado com 8,5 s. · Prova: provas/1_antes (31,3 s) · status: aberto
+2. **39,5–42 (b8) · grave · câmera/rosto** — cabeça cortada pelo topo do quadro: olhos encostados na borda, sem testa/cabelo, no momento da torrada (reação tarde não se lê). Correção: subir/recuar a câmera para a cabeça inteira com folga. · Prova: provas/2_antes (40,3 s) · status: aberto
+3. **42–46 (b8) · média · texto** — cartões "≈0,10%" e "ATÉ 50%" tapam o rosto dele (só sobram os olhos). Também "ELE NÃO ESTÁ" (b7) e "MICROSSONO" (b6, 32,5 s) cobrem rosto. Correção: cartões na faixa livre abaixo do relógio/acima da mesa, sem cruzar o rosto. · Prova: provas/3_antes (41 s), provas/7_antes (32,5 s) · status: aberto
+4. **58–62 (b10) · média · olhos/rosto** — chamada falada: olhos dos dois virados para cima-esquerda, não para a câmera; corpo de frente, não 3/4. A chamada tem que ser olhando para quem assiste. Correção: alvo do olhar = câmera, giro de cabeça 3/4, 2–3 mudanças de expressão (aceno no "sim", balança no "não"). · Prova: provas/4_antes (61,8 s) · status: aberto
+5. **36,5 (b7) · média · mãos/plano** — joinha em plano aberto: mão pequena perto do queixo, o polegar não se lê a 1280 px. Correção: insert/close ≥0,8 s do joinha + sorriso torto. · Prova: provas/5_antes · status: aberto
+6. **40,3–41 (b8) · média · objeto** — torrada pequena no plano e cai fora do que se lê; "ele olha devagar" pouco visível. Correção: insert ≥1,5 s da torradeira/torrada no chão (sem aumentar escala). · Prova: provas/6_antes (40,3 s) · status: aberto
+7. **32,5 (b6) · média · olhos** — saída do microssono com pupilas de tamanhos/alturas diferentes e rosto meio atrás do cartão; olhar "em volta sem saber" pouco legível. Correção: olhos juntos no mesmo alvo, olhar esquerda→direita ≥1 s com rosto livre. · Prova: provas/7_antes · status: aberto
+8. **5–7 e 56–57 (b2/b10) · leve · corpo/cenário** — Tito deitado atravessado na cama com as pernas para fora (dúvida do animador): estranho, ninguém dorme assim. Correção: deitado ao comprido, cabeça no travesseiro; ao acordar gira as pernas para fora e senta. · Prova: provas/8_antes (6,5 s) · status: aberto
+9. **55,3–55,8 (b9) · leve · movimento** — a explicação diz "cair de costas", mas a folha mostra ele tombando de BRUÇOS, pequeno e longe; 4,55 m/s em ~0,5 s. Como queda de exausto passa, mas é ação pequena em plano aberto. Correção: aproximar câmera ou insert do rosto afundando no travesseiro; corrigir a explicação. · Prova: provas/9_antes (folha 15 fps) · status: aberto
+
+## Dúvidas do animador (respostas)
+- 7,30 e 57,50 (sentar): folha a 15 fps lisa, com easing — **explicação aceita**.
+- 10,27: não aparece mais no detector — ok.
+- 55,30: ver achado 9.
+- Duração 64,3 s: 11 batidas, várias de 6–9 s; dentro da regra (~5 s/batida, Asaiah pediu mais lento). OK.
+- Relógio b10 "15:00 · dormiu 8 h": coerente (7h + 8 h). OK.
+- Tampa do notebook azul forte à noite: sim, ajuda a lavar o rosto — resolver junto com o achado 1.
+- Espreguiçar do b2 com um braço só: lê como "coçar a cabeça" (9,6 s). Pedir os dois braços para cima ≥1 s (junto com achado 8).
+
+## Conferido sem problema
+- Loop: quadro 64,28 x quadro 0 diferença média 0,26/255 (só legenda) — ok.
+- Relógio e cartões dentro do quadro e legíveis a 360 px; fatos batem com o PLANO ("como quem bebeu", "desempenho de quem bebeu", "até 50%"), sem "bêbado".
+- Mão no copo 20,5 s: contato, sem atravessar.
+- Boca abre nas falas (closes 26, 31,3, 58,6, 61,8); pálpebras ≥50% fora do microssono; olheira e cabelo pioram de b4 a b8 (cansaço progressivo coerente).
+- Som: não revisado (sem mixagem).

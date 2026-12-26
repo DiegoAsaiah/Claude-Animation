@@ -95,7 +95,7 @@ const piso = azul => { const t = canvasTex(128, 128, g => { g.fillStyle = azul[0
   const tq = piso(['#a8845e', '#9c7853']); tq.repeat.set(5, 4); plano(3.0, 2.2, new THREE.MeshToonMaterial({ gradientMap: gm, map: tq }), .5, .001, -2.3, 0, -Math.PI / 2); }
 const PAREDE = '#e8dcc4', PAREDE_Q = '#b9c8e0';
 // parede do fundo da cozinha (com vão da janela e da porta): pedaços
-caixa(1.05, 2.6, .1, PAREDE, -1.275, 1.3, -1.2, 0);          // x -1.8..-.75
+const _par = cena.children.length; caixa(1.05, 2.6, .1, PAREDE, -1.275, 1.3, -1.2, 0);          // x -1.8..-.75
 caixa(1.0, .95, .1, PAREDE, -.25, .475, -1.2, 0);             // abaixo da janela (x -.75..-.25 → até a porta)
 caixa(.5, .95, .1, PAREDE, -.5, 2.125, -1.2, 0);              // acima da janela
 caixa(.5, .25, .1, PAREDE, 0, 1.3, -1.2, 0).scale.set(1, 1, 1); // entre janela e porta (x -.25..+.25), meio
@@ -103,29 +103,29 @@ caixa(.5, 1.65, .1, PAREDE, 0, 1.775, -1.2, 0);               // x -.25..+.25 de
 caixa(.7, .6, .1, PAREDE, .6, 2.3, -1.2, 0);                  // acima da porta
 caixa(.85, 2.6, .1, PAREDE, 1.375, 1.3, -1.2, 0);             // x .95..1.8
 plano(3.8, 2.6, PAREDE, -1.8, 1.3, .7, Math.PI / 2); plano(3.8, 2.6, PAREDE, 1.8, 1.3, .7, -Math.PI / 2);
-caixa(2.05, .1, .02, '#c9b590', -.775, .05, -1.14, 0); caixa(.85, .1, .02, '#c9b590', 1.375, .05, -1.14, 0); // rodapé (sem o vão da porta)
+const _par2 = cena.children.length; caixa(2.05, .1, .02, '#c9b590', -.775, .05, -1.14, 0); caixa(.85, .1, .02, '#c9b590', 1.375, .05, -1.14, 0); const _rod = cena.children.length; // rodapé (sem o vão da porta)
 // batentes da porta e da janela
-for (const [w, h, x, y] of [[.06, 2.0, .25, 1.0], [.06, 2.0, .95, 1.0], [.76, .06, .6, 2.0]]) caixa(w, h, .14, '#fbf7ee', x, y, -1.2, .005);
-for (const [w, h, x, y] of [[.05, .66, -.75, 1.27], [.05, .66, -.25, 1.27], [.55, .05, -.5, 1.6], [.55, .06, -.5, .95]]) caixa(w, h, .14, '#fbf7ee', x, y, -1.2, .005);
-caixa(.5, .03, .1, '#fbf7ee', -.5, 1.27, -1.16, .003); // travessa da janela
+const _bat = cena.children.length; for (const [w, h, x, y] of [[.06, 2.0, .25, 1.0], [.06, 2.0, .95, 1.0], [.76, .06, .6, 2.0]]) caixa(w, h, .14, '#fbf7ee', x, y, -1.2, .005);
+const _jan = cena.children.length; for (const [w, h, x, y] of [[.05, .66, -.75, 1.27], [.05, .66, -.25, 1.27], [.55, .05, -.5, 1.6], [.55, .06, -.5, .95]]) caixa(w, h, .14, '#fbf7ee', x, y, -1.2, .005);
+caixa(.5, .03, .1, '#fbf7ee', -.5, 1.27, -1.16, .003); const _jan2 = cena.children.length; // travessa da janela
 // céu da janela (cor muda com a hora)
 const ceuM = new THREE.MeshBasicMaterial({ color: '#0b1430' }); const ceu = plano(1.2, 1.0, ceuM, -.5, 1.3, -1.45); IGN.push(ceu);
 const astro = new THREE.Mesh(new THREE.CircleGeometry(.06, 20), new THREE.MeshBasicMaterial({ color: '#f4f1d8' })); astro.position.set(-.38, 1.45, -1.43); cena.add(astro); IGN.push(astro);
 const predios = new THREE.Group(); cena.add(predios);
 for (const [x, h] of [[-.85, .3], [-.68, .42], [-.52, .22], [-.36, .36], [-.2, .28]]) { const m = plano(.15, h, new THREE.MeshBasicMaterial({ color: '#1a2140' }), x, .95 + h / 2, -1.42, 0, 0, predios); IGN.push(m); }
 // geladeira (esquerda)
-{ const g = caixa(.62, 1.75, .62, '#f4f6f8', -1.35, .875, -.82); caixa(.62, .02, .02, '#c8ced4', -1.35, 1.2, -.505, 0); caixa(.03, .32, .03, '#b8c0c8', -1.1, 1.42, -.49, .003); caixa(.03, .22, .03, '#b8c0c8', -1.1, .95, -.49, .003);
+const _gel = cena.children.length; { const g = caixa(.62, 1.75, .62, '#f4f6f8', -1.35, .875, -.82); caixa(.62, .02, .02, '#c8ced4', -1.35, 1.2, -.505, 0); caixa(.03, .32, .03, '#b8c0c8', -1.1, 1.42, -.49, .003); caixa(.03, .22, .03, '#b8c0c8', -1.1, .95, -.49, .003);
   caixa(.09, .09, .01, '#ff7a4a', -1.45, 1.5, -.505, .003); caixa(.07, .1, .01, '#5ac8fa', -1.3, 1.38, -.505, .003); }
 // bancada com pia (fundo à esquerda, abaixo da janela)
-caixa(1.0, .88, .5, '#7a9bb8', -.75, .44, -.9); caixa(1.04, .05, .54, '#f2efe8', -.75, .905, -.9);
-caixa(.3, .3, .04, '#f2efe8', -.98, 1.5, -1.13, .004); // prateleira com potes
+const _banc = cena.children.length; caixa(1.0, .88, .5, '#7a9bb8', -.75, .44, -.9); caixa(1.04, .05, .54, '#f2efe8', -.75, .905, -.9);
+const _prat = cena.children.length; caixa(.3, .3, .04, '#f2efe8', -.98, 1.5, -1.13, .004); // prateleira com potes
 for (const [x, c] of [[-1.07, '#e85a4a'], [-.98, '#ffd24a'], [-.89, '#6bc47a']]) obj(new THREE.CylinderGeometry(.03, .03, .09, 12), c, cena, .004).position.set(x, 1.565, -1.1);
 // luminária do teto
-{ obj(new THREE.CylinderGeometry(.005, .005, .3, 6), '#333', cena, 0).position.set(0, 2.45, -.1); const cu = obj(new THREE.ConeGeometry(.16, .14, 20, 1, true), '#f2c14a', cena, .004); cu.position.set(0, 2.28, -.1);
+const _lum = cena.children.length; { obj(new THREE.CylinderGeometry(.005, .005, .3, 6), '#333', cena, 0).position.set(0, 2.45, -.1); const cu = obj(new THREE.ConeGeometry(.16, .14, 20, 1, true), '#f2c14a', cena, .004); cu.position.set(0, 2.28, -.1);
   const lb = new THREE.Mesh(new THREE.SphereGeometry(.045, 12, 8), new THREE.MeshBasicMaterial({ color: '#fff2c8' })); lb.position.set(0, 2.22, -.1); cena.add(lb); window._lb = lb; }
 // mesa, cadeira
 const MESA_Y = .75;
-const tampo = caixa(1.0, .04, .7, '#c98d5a', 0, MESA_Y - .02, .1); for (const [x, z] of [[-.46, -.21], [.46, -.21], [-.46, .41], [.46, .41]]) caixa(.04, MESA_Y - .04, .04, '#a8703f', x, (MESA_Y - .04) / 2, z, .005);
+const _mesa = cena.children.length; const tampo = caixa(1.0, .04, .7, '#c98d5a', 0, MESA_Y - .02, .1); for (const [x, z] of [[-.46, -.21], [.46, -.21], [-.46, .41], [.46, .41]]) caixa(.04, MESA_Y - .04, .04, '#a8703f', x, (MESA_Y - .04) / 2, z, .005);
 const cadG = new THREE.Group(); cadG.position.set(0, 0, -.53); cena.add(cadG); // cadeira (empurrada para trás quando ele levanta)
 const assento = caixa(.44, .04, .42, '#d8603c', 0, .28, 0, .006, cadG);
 caixa(.44, .5, .03, '#d8603c', 0, .57, -.23, .006, cadG); for (const [x, z] of [[-.2, .2], [.2, .2], [-.2, -.19], [.2, -.19]]) caixa(.03, .26, .03, '#a8402a', x, .13, z, .004, cadG);
@@ -146,20 +146,20 @@ const notif = plano(.058, .03, new THREE.MeshBasicMaterial({ map: canvasTex(116,
 // torradeira (b8) e torrada
 notif.userData.semColisao = celTela.userData.semColisao = true; // adesivos da tela: o sólido do celular é celCorpo
 const TOR = V(.33, MESA_Y, .22);
-{ const tg = caixa(.2, .16, .12, '#c9d2d8', TOR.x, TOR.y + .08, TOR.z, .006); caixa(.15, .005, .02, '#2a2a2a', TOR.x, TOR.y + .161, TOR.z, 0); caixa(.03, .05, .02, '#333', TOR.x + .1, TOR.y + .11, TOR.z, .003); }
+const _torr = cena.children.length; { const tg = caixa(.2, .16, .12, '#c9d2d8', TOR.x, TOR.y + .08, TOR.z, .006); caixa(.15, .005, .02, '#2a2a2a', TOR.x, TOR.y + .161, TOR.z, 0); caixa(.03, .05, .02, '#333', TOR.x + .1, TOR.y + .11, TOR.z, .003); } const _torr2 = cena.children.length;
 const torrada = new THREE.Group(); cena.add(torrada); { caixa(.11, .11, .014, '#e0a656', 0, 0, 0, .004, torrada); caixa(.09, .09, .016, '#f3d08c', 0, 0, 0, 0, torrada); }
 // QUARTO (atrás da parede do fundo)
 plano(3.0, 2.6, PAREDE_Q, .5, 1.3, -3.4); plano(2.2, 2.6, PAREDE_Q, -1.0, 1.3, -2.3, Math.PI / 2); plano(2.2, 2.6, PAREDE_Q, 2.0, 1.3, -2.3, -Math.PI / 2);
 const camaY = .5;
-caixa(1.9, .25, .9, '#8a5a3a', .05, .125, -2.75); const colchao = caixa(1.86, .18, .86, '#f4f1ea', .05, .34, -2.75, .006);
+const _cama = cena.children.length; caixa(1.9, .25, .9, '#8a5a3a', .05, .125, -2.75); const colchao = caixa(1.86, .18, .86, '#f4f1ea', .05, .34, -2.75, .006);
 const lencol = caixa(1.2, .03, .88, '#6aa8e8', .4, .435, -2.75, .004);
 caixa(.06, .75, .9, '#8a5a3a', -.93, .375, -2.75); const trav = obj(new THREE.SphereGeometry(.2, 16, 10), '#ffffff', cena, .006); trav.scale.set(.8, .35, 1.6); trav.position.set(-.68, .48, -2.75);
-caixa(.4, .5, .38, '#b07a4a', 1.3, .25, -3.05); // criado-mudo
+const _crim = cena.children.length; caixa(.4, .5, .38, '#b07a4a', 1.3, .25, -3.05); // criado-mudo
 const desp = new THREE.Group(); desp.position.set(1.3, .5, -3.05); cena.add(desp);
 { const c = obj(new THREE.CylinderGeometry(.065, .065, .045, 20), '#e8402e', desp, .004); c.rotation.x = Math.PI / 2; c.rotation.z = 0; c.position.y = .075; c.rotation.set(Math.PI / 2, 0, 0); c.lookAt(V(2.2, .6, -1.3)); c.rotateX(Math.PI / 2);
   for (const s of [-1, 1]) obj(new THREE.SphereGeometry(.022, 10, 8), '#ffd24a', desp, .003).position.set(s * .04, .14, 0);
   const f = new THREE.Mesh(new THREE.CircleGeometry(.05, 20), new THREE.MeshBasicMaterial({ color: '#fff8e8' })); f.position.set(.02, .075, .03); f.lookAt(V(1.5, .58, -1.3)); desp.add(f); f.position.set(0, .075, 0); f.translateZ(.024); }
-caixa(.5, .8, .03, '#ffd9a0', 1.3, 1.5, -3.38, .004); // quadro na parede do quarto
+const _quad = cena.children.length; caixa(.5, .8, .03, '#ffd9a0', 1.3, 1.5, -3.38, .004); // quadro na parede do quarto
 // porta do quarto aberta toda (encostada na parede do quarto)
 { const fo = new THREE.Group(); fo.position.set(.27, 0, -1.27); fo.rotation.y = Math.PI / 2 - .05; cena.add(fo); caixa(.68, 1.95, .04, '#c98d5a', .34, .975, -.025, .006, fo); obj(new THREE.SphereGeometry(.025, 10, 8), '#e8c040', fo, .003).position.set(.62, .95, -.07); }
 
@@ -414,6 +414,19 @@ window.renderAt = T => {
   legenda(t); cartao(t); 
   r.render(cena, cam);
 };
+// OBJETOS INTEIROS COM NOME (Estúdio de edição): cada móvel vira um THREE.Group com nome em PT. Só agrupa: a posição no mundo de cada peça não muda
+// (grupo no centro-base das peças, peças entram com attach). Grupos aninhados: colchão/lençol/travesseiro dentro da cama, tampa dentro do notebook.
+{ const C0 = cena.children, fa = (a, b) => C0.slice(a, b);
+  const L = { 'paredes': fa(_par, _par2), 'rodapé': fa(_par2, _rod), 'batente da porta': fa(_bat, _jan), 'janela': [...fa(_jan, _jan2), ceu, predios], 'geladeira': fa(_gel, _banc), 'bancada com pia': fa(_banc, _prat),
+    'prateleira com potes': fa(_prat, _lum), 'luminária': fa(_lum, _mesa), 'mesa': fa(_mesa, _mesa + 5), 'torradeira': fa(_torr, _torr2), 'criado-mudo': fa(_crim, _crim + 1), 'quadro': fa(_quad, _quad + 1) };
+  const porta = C0[_quad + 1], camaP = fa(_cama, _crim);
+  const agrupa = (nome, ms, pai = cena) => { const bx = new THREE.Box3(); ms.forEach(m => bx.expandByObject(m)); const c = bx.getCenter(V()); c.y = bx.min.y; pai.updateMatrixWorld(true);
+    const g = new THREE.Group(); g.name = nome; g.position.copy(pai.worldToLocal(c)); pai.add(g); g.updateMatrixWorld(true); ms.forEach(m => g.attach(m)); return g; };
+  for (const k in L) agrupa(k, L[k]);
+  const cama = agrupa('cama', camaP); camaP[0].name = 'estrutura da cama'; camaP[3].name = 'cabeceira';
+  agrupa('colchão', [colchao], cama); agrupa('lençol', [lencol], cama); agrupa('travesseiro', [trav], cama);
+  porta.name = 'porta'; cadG.name = 'cadeira'; nb.name = 'notebook'; tampa.name = 'tampa do notebook'; copo.name = 'copo'; cel.name = 'celular'; torrada.name = 'torrada'; desp.name = 'despertador';
+  predios.name = 'prédios'; ceu.name = 'céu da janela'; astro.name = 'lua / sol'; cena.updateMatrixWorld(true); }
 window.__cena = { THREE, cena, camera: cam, renderer: r, personagens: { tito }, cortes: CORTES, soCortes: true,
   ignorar: [...IGN, trav], // travesseiro macio: a cabeça afunda nele de propósito quando ele está deitado (b2, b9→b10)
   contatos: [

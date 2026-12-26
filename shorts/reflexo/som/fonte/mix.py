@@ -1,17 +1,15 @@
-# Mix do short Reflexo (30 s, loop). Rodar da raiz: python3 shorts/reflexo/som/fonte/mix.py (depois de sintese.py e da voz)
+# Mix do short Reflexo (51 s, loop; v2 ritmo lento). Rodar da raiz: python3 shorts/reflexo/som/fonte/mix.py (depois de sintese.py e da voz)
 # ===== TABELA DE TEMPOS (s) — ajustar aqui quando a animação travar =====
 MUSICA='opcoes/musica_1.wav'   # escolhida: pizzicato "na ponta dos pés" (mistério cômico, a mais leve sob a fala)
-VOZ={'f1_ue':1.45,'f3_atrasado':6.25,'f6_imitando':16.5,'f8_reflexo_bomdia':22.3,'f8_bomdia':23.3,'f9_chamada':24.25,'f10_ese':28.25}  # = FALAS da cena.html
-FX=[  # (arquivo, tempo, ganho dB, duração máx ou None)
- ('escova',0.0,-9,2.4),('plim',3.2,-12,None),('whoosh',5.2,-10,None),('comico',9.0,-8,None),
- ('grave',11.8,-6,None),('coracao',14.6,-6,None),('rangido',18.6,-10,None),('sino_invertido',19.9,-10,None),
- ('gota',7.0,-16,None),('gota',16.9,-16,None),('escova',27.6,-9,2.4)]
-MUSICA_GANHO=[(0,-18),(11.6,-18),(12.0,-24),(17.5,-24),(18.0,-18),(23.9,-18),(24.25,-27),(27.9,-27),(28.3,-24),(30.0,-24)]  # bem baixa sob a chamada falada
+VOZ={'f1_ue':2.2,'f3_atrasado':12.5,'f6_imitando':28.0,'f8_reflexo_bomdia':40.0,'f8_bomdia':41.8,'f9_chamada':44.8,'f10_ese':49.2}  # = FALAS da cena.html (v2, 51 s)
+FX=[  # (arquivo, tempo, ganho dB, duração máx ou None) — v2: tempos antigos convertidos pela tabela WK da cena
+ ('escova', 0.0, -9, 2.6),('plim', 5.15, -12, None),('whoosh', 9.07, -10, None),('comico', 16.66, -8, None),('grave', 20.45, -6, None),('coracao', 25.5, -6, None),('rangido', 31.91, -10, None),('sino_invertido', 33.6, -10, None),('gota', 12.09, -16, None),('gota', 29.39, -16, None),('escova', 48.6, -9, 2.4)]
+MUSICA_GANHO=[(0, -18), (20.1, -18), (20.63, -24), (30.34, -24), (31.0, -18), (43.4, -18), (44.8, -27), (48.4, -27), (48.8, -24), (51.0, -24)]  # bem baixa sob a chamada falada
 AMBIENTE=-24
 # =========================================================================
 import numpy as np, subprocess, re, os, tempfile
 from scipy.io import wavfile
-D='shorts/reflexo/'; SR=48000; T=30.0; N=int(T*SR); TMP=os.path.join(tempfile.gettempdir(),'reflexo_pre.wav')
+D='shorts/reflexo/'; SR=48000; T=51.0; N=int(T*SR); TMP=os.path.join(tempfile.gettempdir(),'reflexo_pre.wav')
 def load(p,af=None):
     cmd=['ffmpeg','-v','error','-i',D+p]+(['-af',af] if af else [])+['-ac','2','-ar',str(SR),'-f','f32le','-']
     return np.frombuffer(subprocess.run(cmd,capture_output=True,check=True).stdout,np.float32).reshape(-1,2).copy()
@@ -26,7 +24,11 @@ vox=np.zeros((N,2)); fx=np.zeros((N,2))
 for k,s in VOZ.items(): put(vox,load('voz/'+k+'.wav'),s)
 for n,s,g,d in FX: put(fx,load('som/efeitos/'+n+'.wav'),s,g,d,f=0.002)
 tt=np.arange(N)/SR; a,b=zip(*MUSICA_GANHO)
-mus=load('som/'+MUSICA)[:N]*db(np.interp(tt,a,b))[:,None]+load('som/efeitos/ambiente.wav')[:N]*db(AMBIENTE)
+def laco(x,c=int(1.5*SR)):  # estica um laço de 30 s até N com emendas cruzadas; o fim cruza com o fim original (que emenda no começo) = loop sem salto
+    y=x.copy()
+    while len(y)<N+c: r=np.linspace(0,1,c)[:,None]; y=np.concatenate([y[:-c],y[-c:]*(1-r)+x[:c]*r,x[c:]])
+    y=y[:N].copy(); r=np.linspace(0,1,c)[:,None]; y[-c:]=y[-c:]*(1-r)+x[-c:]*r; return y
+mus=laco(load('som/'+MUSICA))*db(np.interp(tt,a,b))[:,None]+laco(load('som/efeitos/ambiente.wav'))*db(AMBIENTE)
 env=np.abs(vox).max(1); k=int(.15*SR); env=np.convolve(env>0.003,np.ones(k)/k,'same')
 out=(mus+fx)*db(-5*np.clip(env*3,0,1))[:,None]+vox
 wavfile.write(TMP,SR,out.astype(np.float32))

@@ -40,8 +40,8 @@ li span{flex:1}li.ok span{text-decoration:line-through;opacity:.6}
 <div class="tela"><iframe id="cena" src="cena.html?w=540&h=960" title="Cena 3D"></iframe><div class="esp" id="esp">Carregando a cena…</div></div>
 <div class="ctl">
 <button id="play">▶ Tocar</button>
-<input type="range" id="barra" min="0" max="30" step="0.01" value="0" aria-label="Linha do tempo">
-<span class="t" id="tempo">0,0 / 30,0 s</span>
+<input type="range" id="barra" min="0" max="51" step="0.01" value="0" aria-label="Linha do tempo">
+<span class="t" id="tempo">0,0 / 51,0 s</span>
 </div>
 <div class="ctl">
 <button class="s" id="volta">−1 s</button><button class="s" id="frente">+1 s</button><button class="s" id="mudo">🔊 Som</button><button class="s" id="loop">🔁 Loop: ligado</button>
@@ -63,7 +63,7 @@ li span{flex:1}li.ok span{text-decoration:line-through;opacity:.6}
 <audio id="som" preload="auto"></audio>
 <script>
 {
-let som=document.getElementById("som");const $=i=>document.getElementById(i),DUR=30,fr=$("cena");
+let som=document.getElementById("som");const $=i=>document.getElementById(i),DUR=51,fr=$("cena");
 let pronto=false,loop=true,db=null,notas=[];
 const fmt=t=>t.toFixed(1).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

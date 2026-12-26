@@ -19,7 +19,7 @@ canvas{display:block}
 <div id="tit"><div class="a">E SE O SEU REFLEXO</div><div class="b">SE ATRASASSE<br>1 SEGUNDO?</div></div>
 <div id="leg"></div>
 <script type="module">
-// SHORT "E se o seu reflexo se atrasasse 1 segundo?" — cena 0–30 s (ver PLANO.md). Loop: quadro 30 = quadro 0.
+// SHORT "E se o seu reflexo se atrasasse 1 segundo?" — cena 0–51 s (v2 ritmo lento) (ver PLANO.md). Loop: quadro 30 = quadro 0.
 // Reflexo de verdade: o espelho (Reflector) desenha um SEGUNDO Tito (titoR, mesma roupa) que só aparece no passe do espelho.
 // titoR usa a mesma atuação do Tito com o tempo deslocado: t−1 até 19,0 s, depois t+1 (de 21,6 s); 19,0–21,6 = ele FICA e acena.
 // Extras do reflexo: sorrisinho na piscada (batida 5) e o aceno (batida 7).
@@ -30,15 +30,24 @@ import { ajustaMao, fechaDedos } from './base/pegada.js';
 
 // ===== FALAS (o som ajusta aqui: [início s, duração s, quem, texto]) — quem: tito | reflexo | voz (narração, sem boca)
 const FALAS = [  // = VOZ do som/fonte/mix.py; durações = voz/falas.json
-  [1.45, .55, 'tito', '...Ué?'],
-  [6.25, 1.91, 'tito', 'Tá... atrasado?'],
-  [16.5, 2.53, 'tito', 'Você tá... me imitando?'],
-  [22.3, .96, 'reflexo', 'Bom dia!'],
-  [23.3, .88, 'tito', '...Bom dia?'],
-  [24.25, 3.73, 'tito', 'Você teria coragem de olhar no espelho? Comenta: sim ou não!'],
-  [28.25, 1.64, 'voz', 'E se o seu reflexo...']];
+  [2.2, .55, 'tito', '...Ué?'],
+  [12.5, 1.91, 'tito', 'Tá... atrasado?'],
+  [28.0, 2.53, 'tito', 'Você tá... me imitando?'],
+  [40.0, .96, 'reflexo', 'Bom dia!'],
+  [41.8, .88, 'tito', '...Bom dia?'],
+  [44.8, 3.73, 'tito', 'Você teria coragem de olhar no espelho? Comenta: sim ou não!'],
+  [49.2, 1.64, 'voz', 'E se o seu reflexo...']];
 
-const DUR = 30; window.DUR = DUR;
+const DUR = 51; window.DUR = DUR;
+// ===== v2 RITMO LENTO: a atuação foi escrita em "tempo antigo" (0–30). WK = [antigo, novo]: cada trecho antigo é esticado até o tempo novo (0–51).
+// estado(T) = atuação no tempo antigo W(T); falas, respiração, piscar e tremidos usam o tempo REAL T (velocidade natural). Ver PLANO.md "v2".
+const WK = [[0,0],[1.0,.8],[1.45,1.6],[2.5,4.0],[3.35,5.4],[3.7,6.6],[3.8,7.0],[4.9,8.5],[5.45,9.0],[6.3,10.4],[7.5,13.3],[8.1,14.4],[8.2,14.6],[8.45,15.0],[8.9,16.5],[9.15,16.9],
+  [10.1,17.8],[11.3,19.5],[11.35,19.6],[11.75,20.4],[12.3,20.9],[12.5,21.2],[12.8,21.7],[13.1,23.0],[13.45,23.5],[14.6,25.5],[15.4,27.0],[17.6,30.5],[18.0,31.0],[19.05,32.6],[19.55,33.3],
+  [19.9,34.4],[20.8,36.0],[20.95,36.3],[21.95,37.8],[22.1,38.2],[22.7,39.0],[23.0,41.4],[23.3,41.8],[23.95,43.3],[24.2,44.0],[24.9,45.45],[28.0,48.55],[28.3,48.9],[29.0,49.8],[30,51]];
+const lin = (x, i, o) => { let k = 0; while (k < WK.length - 2 && x > WK[k + 1][i]) k++; const a = WK[k], b = WK[k + 1]; return a[o] + (b[o] - a[o]) * Math.min(1, Math.max(0, (x - a[i]) / (b[i] - a[i]))); };
+const WT = T => lin(T, 1, 0), Wi = t => lin(t, 0, 1); // novo → antigo · antigo → novo
+const fq = w => 2 * Math.PI * Math.max(1, Math.round(w * DUR / (2 * Math.PI))) / DUR; // frequência que fecha o ciclo em DUR (loop sem salto)
+const os = (T, w, f = 0) => Math.sin(fq(w) * T + f);
 const q = new URLSearchParams(location.search), W = +q.get('w') || 540, H = +q.get('h') || 960;
 const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H); document.body.appendChild(r.domElement);
 const cena = new THREE.Scene(); cena.background = new THREE.Color('#f3e6cc');
@@ -56,7 +65,7 @@ const plano = (w, h, mat, x, y, z, ry = 0, rx = 0, pai = cena) => { const m = ne
 const caixa = (w, h, d, cor, x, y, z, ol = .008, pai = cena) => { const m = obj(new THREE.BoxGeometry(w, h, d), cor, pai, ol); m.position.set(x, y, z); return m; };
 const sm = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
 const quatY = a => new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), a);
-const wrap = t => ((t % DUR) + DUR) % DUR;
+const wrap = t => ((t % DUR) + DUR) % DUR; const wrapA = t => ((t % 30) + 30) % 30;
 
 // ======================================================================= BANHEIRO (mesmo do short Invisível)
 function portaCasa(x, z, ry, ab, fundo = '#e9d6b0') {
@@ -141,8 +150,8 @@ const boca = (t, quem, k = 1) => Math.max(0, ...FALAS.filter(f => f[2] === quem)
 function qBase(x, y) { const X = x.clone().normalize(), Y = y.clone(); Y.addScaledVector(X, -Y.dot(X)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, new THREE.Vector3().crossVectors(X, Y))); }
 const OFS_ESC = V(0, -.045, .024);
 // estado do Tito real no instante t (0–30, periódico): posição, giro, rosto/braço esq., escova e para onde olha
-function estado(t) {
-  const P = { ...BASE, breathe: .012 * Math.sin(t * 2.2) }; let pos = TP.clone(), yaw = YAW0, olhar = { tipo: 'outro' };
+function estado0(t, T) {
+  const P = { ...BASE, breathe: .012 * os(T, 2.2) }; let pos = TP.clone(), yaw = YAW0, olhar = { tipo: 'outro' };
   // rosto de manhã (sonolento) no começo e no fim (loop)
   P.eyeOpen = tk(t, [[1.0, .7], [1.3, 1.0], [28.6, 1.0], [29.2, .7]]); P.browSad = tk(t, [[1.0, .2], [1.3, 0], [28.6, 0], [29.2, .2]]);
   P.browUp = tk(t, [[1.0, 0], [1.3, .6], [2.5, .4]]); P.roll = tk(t, [[1.0, 0], [1.4, .1], [2.4, .1], [2.8, 0]]);
@@ -152,15 +161,16 @@ function estado(t) {
   // batida 3: levanta a mão esquerda (palma p/ o espelho)
   const MAO_UP = () => TL(-.2, 1.3, .3);
   if (t >= 5.45 && t < 8.4) { P.armL = [[5.45, 'rest'], [6.3, MAO_UP()], [7.5, MAO_UP()], [8.35, 'rest']]; P.modeL = t > 6.2 && t < 7.6 ? 'empurra' : undefined; P.browUp = .5; P.eyeOpen = 1.05;
+    { const k = tk(T, [[9.3, 0], [9.8, 1], [10.4, 1], [10.9, 0]]); if (k > 0) olhar = { tipo: 'ponto', p: MAO_UP(), k }; } // v2: olha a própria mão subir, depois o espelho
     if (t > 7.2) { P.browDet = tk(t, [[7.2, 0], [7.4, .35]]); P.faceX = tk(t, [[7.2, 0], [7.5, -.08]]); } }
   // batida 4: careta rápida (com antecipação) e volta séria
   if (t >= 8.1 && t < 9.5) { const c = tk(t, [[8.2, 0], [8.45, 1], [8.9, 1], [9.15, 0]]);
-    P.mOpen = .45 * c; P.mCurve = -.8 * c; P.browDet = .9 * c; P.eyeOpenL = 1 - .5 * c; P.roll = .15 * c * Math.sin((t - 8.2) * 9); P.faceX = .12 * c * Math.sin((t - 8.2) * 11); P.slouch = tk(t, [[8.1, 0], [8.2, -.08], [8.4, .1], [9.15, 0]]); }
+    P.mOpen = .45 * c; P.mCurve = -.8 * c; P.browDet = .9 * c; P.eyeOpenL = 1 - .5 * c; P.roll = .15 * c * Math.sin((T - Wi(8.2)) * 9); P.faceX = .12 * c * Math.sin((T - Wi(8.2)) * 11); P.slouch = tk(t, [[8.1, 0], [8.2, -.08], [8.4, .1], [9.15, 0]]); }
   if (t >= 9.5 && t < 10.2) { P.browDet = .25; P.mCurve = -.05; }
   if (t >= 10.2 && t < 11.3) { P.eyeOpen = tk(t, [[10.2, 1], [10.4, 1.35], [10.9, 1.3], [11.2, 1.0]]); P.browUp = tk(t, [[10.2, .2], [10.4, 1], [10.9, 1], [11.2, .3]]); P.slouch = tk(t, [[10.2, 0], [10.4, -.15], [11.2, 0]]); P.mCurve = -.2; P.semPiscar = true; }
   // batida 5: piscadinha
   if (t >= 11.3 && t < 12.8) { P.eyeOpenL = tk(t, [[11.35, 1], [11.45, .05], [11.65, .05], [11.75, 1]]); P.mCurve = tk(t, [[11.3, 0], [11.45, .35], [12.2, .35], [12.6, 0]]); P.browArco = tk(t, [[11.3, 0], [11.45, .4], [12.3, 0]]); P.semPiscar = true; }
-  if (t >= 12.8 && t < 14.6) { P.eyeOpen = tk(t, [[12.8, 1], [13.0, 1.22], [14.2, 1.22], [14.5, 1.0]]); P.browUp = tk(t, [[12.8, .1], [13.0, .7]]); P.mCurve = -.15; P.semPiscar = t < 14.3; P.breathe = .028 * Math.sin((t - 12.8) * 3.2);
+  if (t >= 12.8 && t < 14.6) { P.eyeOpen = tk(t, [[12.8, 1], [13.0, 1.22], [14.2, 1.22], [14.5, 1.0]]); P.browUp = tk(t, [[12.8, .1], [13.0, .7]]); P.mCurve = -.15; P.semPiscar = t < 14.3; P.breathe = .028 * Math.sin((T - Wi(12.8)) * 3.2);
     const d = [[12.8, V(0, 0, 0)], [13.25, V(.05, .02, 0)], [13.7, V(-.05, -.01, 0)], [14.1, V(.02, -.03, 0)], [14.4, V(0, 0, 0)]]; let k = 0; while (k < d.length - 1 && t >= d[k + 1][0]) k++; olhar = { tipo: 'outro', mais: d[k][1] }; }
   // batida 6: chega o rosto perto, desconfiado
   if (t >= 14.6 && t < 18.0) { const l = tk(t, [[14.6, 0], [15.4, 1], [17.6, 1], [18.0, 0]]); P.slouch = .9 * l; pos.z -= .03 * l; P.faceY = -.12 * l;
@@ -188,7 +198,7 @@ function estado(t) {
     P.eyeOpen = 1.1; P.browUp = tk(t, [[24.6, .8], [25.4, .3]]); P.browDet = tk(t, [[24.6, 0], [25.4, .3], [27.6, .3], [28.4, 0]]); P.mCurve = -.1; }
   // ===== CAMADA EXPRESSIVA (cartoon): reforça cada batida sem mudar os tempos. Envelopes tk() suaves; todo número aqui é somado/multiplicado à pose acima.
   P.browK = 1.7; P.browArcoK = 1; // sobrancelhas fortes no Tito todo
-  P.faceX += .02 * Math.sin(t * .9) + .008 * Math.sin(t * 2.3); P.roll += .012 * Math.sin(t * 1.3 + 1); // micro-movimento quando parado
+  P.faceX += .02 * os(T, .9) + .008 * os(T, 2.3); P.roll += .012 * os(T, 1.3, 1); // micro-movimento quando parado
   // b1 "...Ué?": cabeça inclina de curiosidade, uma sobrancelha sobe, boquinha em O
   if (t >= .9 && t < 2.9) { const u = tk(t, [[.95, 0], [1.4, 1], [2.3, 1], [2.85, 0]]); P.roll += .12 * u; P.browUpR = .9 * u; P.browDet += .3 * u; P.mO = .7 * u; P.mLarg = 1 - .25 * u; }
   // b2 dúvida (olha a escova: sobrancelhas juntas) → espanto: encolhe (antecipação) e salta p/ trás, pupila pequena, boca O
@@ -199,7 +209,7 @@ function estado(t) {
   // b3 "Tá… atrasado?": UMA sobrancelha levantada, cabeça de lado, boca torta de dúvida
   if (t >= 5.9 && t < 8.3) { const u = tk(t, [[6.0, 0], [6.4, 1], [7.9, 1], [8.25, 0]]); P.browUpL = 1.1 * u; P.browUp -= .3 * u; P.browDet += .25 * u; P.roll += .14 * u; P.mTorto = .45 * u; }
   // b4 careta GRANDE e exagerada (encolhe antes, estica na careta)
-  if (t >= 8.1 && t < 9.4) { const c = tk(t, [[8.2, 0], [8.45, 1], [8.9, 1], [9.15, 0]]); P.mLarg = 1 + .7 * c; P.mOpen = .75 * c; P.mTorto = .6 * c * Math.sin((t - 8.2) * 7); P.browDet += .4 * c; P.browUpR = .9 * c;
+  if (t >= 8.1 && t < 9.4) { const c = tk(t, [[8.2, 0], [8.45, 1], [8.9, 1], [9.15, 0]]); P.mLarg = 1 + .7 * c; P.mOpen = .75 * c; P.mTorto = .6 * c * Math.sin((T - Wi(8.2)) * 7); P.browDet += .4 * c; P.browUpR = .9 * c;
     P.squash = -.05 * c + .05 * tk(t, [[8.1, 0], [8.2, 1], [8.35, 0]]); P.shrug = .8 * c; }
   // reação à careta do reflexo (10,2–11,2): espanto curto
   if (t >= 10.1 && t < 11.3) { const u = tk(t, [[10.2, 0], [10.4, 1], [10.9, 1], [11.2, 0]]); P.pupEsc = 1 - .35 * u; P.mO = .8 * u; P.mOpen = Math.max(P.mOpen, .25 * u); P.shrug = .9 * u; P.squash = .05 * tk(t, [[10.15, 0], [10.25, 1], [10.45, 0]]); pos.z += .03 * u; }
@@ -219,10 +229,10 @@ function estado(t) {
   // b9 chamada falada (desconfiado e engraçado): "Você teria coragem…" uma sobrancelha no alto, olhos meio fechados, boca torta, cabeça de lado;
   //   "Comenta" (26,3) chega o rosto; "sim" (26,96) acena com a cabeça; "não" (27,55) balança a cabeça; sorrisinho no fim
   if (t >= 24.3 && t < 28.6) { const u = tk(t, [[24.4, 0], [24.9, 1], [27.8, 1], [28.4, 0]]), c = tk(t, [[26.2, 0], [26.5, 1], [27.8, 1], [28.3, 0]]);
-    P.breathe = .02 * Math.sin((t - 24.3) * 2.4); P.browUpL = 1.1 * u; P.browDet += .45 * u; P.eyeOpen = 1.1 - .3 * u + .2 * c; P.mTorto = .55 * u; P.roll += .12 * u - .06 * c; P.mCurve += .35 * c;
-    P.nod += .12 * tk(t, [[26.9, 0], [27.05, 1], [27.2, 0], [27.35, .6], [27.5, 0]]); P.faceX += .14 * tk(t, [[27.5, 0], [27.6, 1], [28.0, 1], [28.15, 0]]) * Math.sin((t - 27.5) * 16);
+    P.breathe = .02 * Math.sin((T - Wi(24.3)) * 2.4); P.browUpL = 1.1 * u; P.browDet += .45 * u; P.eyeOpen = 1.1 - .3 * u + .2 * c; P.mTorto = .55 * u; P.roll += .12 * u - .06 * c; P.mCurve += .35 * c;
+    P.nod += .12 * tk(t, [[26.9, 0], [27.05, 1], [27.2, 0], [27.35, .6], [27.5, 0]]); P.faceX += .14 * tk(t, [[27.5, 0], [27.6, 1], [28.0, 1], [28.15, 0]]) * Math.sin((T - Wi(27.5)) * 16);
     P.slouch = Math.max(P.slouch, .25 * c); P.semPiscar = t > 26.2 && t < 28.0; }
-  P.mOpen = Math.max(P.mOpen, boca(t, 'tito'));
+  P.mOpen = Math.max(P.mOpen, boca(T, 'tito'));
   // escova (mão direita): boca → queixo → baixo → boca
   let esc;
   if (t < AP.para) esc = ['BOCA', 'BOCA', 0, true];
@@ -234,21 +244,24 @@ function estado(t) {
   else esc = ['BOCA', 'BOCA', 0, true];
   return { pos, yaw, P, olhar, esc, espuma: t < AP.queixo || t >= AP.sobe1 - .1 };
 }
+const tempoArm = P => { P.armL = P.armL.map(([k, p]) => [Wi(k), p]); return P; }; // chaves do braço (tempo antigo) → tempo real
+function estado(T) { T = wrap(T); const S = estado0(WT(T), T); tempoArm(S.P); S.ta = T; return S; }
+const F0 = Wi(18.0) + 1, F1 = Wi(21.6); // reflexo: t−1 até F0, fica e acena até F1, depois t+1
 // reflexo: mesmo estado com o tempo deslocado; 19,0–21,6 ele fica e acena
-function estadoR(t) {
-  if (t < AP.fica0) { const S = estado(wrap(t - 1)); S.ta = wrap(t - 1);
+function estadoR(T) { const w = WT(T), t = w; // t = tempo antigo do reflexo (para os envelopes próprios dele)
+  if (T < F0) { const S = estado(wrap(T - 1));
     if (t >= 12.3 && t < 13.5) { const s = tk(t, [[12.3, 0], [12.5, 1], [13.1, 1], [13.45, 0]]); S.P.mCurve = Math.max(S.P.mCurve, 1.25 * s); S.P.browArco = 1.0 * s; S.P.roll = -.14 * s; S.P.faceX = .06 * s;
       S.P.mTorto = .85 * s; S.P.mLarg = 1 + .4 * s; S.P.browDet = .45 * s; S.P.eyeOpen = 1 - .25 * s; S.P.pupEsc = 1 - .2 * s; S.P.mTreme = 0; S.P.shrug = 0; } // sorriso malicioso próprio (sinistro-cômico)
-    if (t > 18.9) S.P.semPiscar = true;
+    if (T > F0 - .1) S.P.semPiscar = true;
     return S; }
-  if (t >= AP.fica1) { const S = estado(wrap(t + 1)); S.ta = wrap(t + 1); if (t < AP.fica1 + .15) S.P.semPiscar = true;
-    if (t < 24.3) { const u = tk(t, [[22.0, 0], [22.3, 1], [23.3, 1], [23.8, 0]]); S.P.mOpen = boca(t, 'reflexo', 1.3);
+  if (T >= F1) { const S = estado(wrap(T + 1)); if (T < F1 + .15) S.P.semPiscar = true;
+    if (t < 24.3) { const u = tk(t, [[22.0, 0], [22.3, 1], [23.3, 1], [23.8, 0]]); S.P.mOpen = boca(T, 'reflexo', 1.3);
       const v = 1 - u; S.P.mCurve = S.P.mCurve * v + .9 * u; S.P.mLarg = 1 + .4 * u; S.P.mTreme = (S.P.mTreme || 0) * v; S.P.browUp = S.P.browUp * v + .9 * u; S.P.browSad *= v; S.P.browDet *= v; S.P.browArco = .8 * u; S.P.pupEsc = (S.P.pupEsc ?? 1) * v + .85 * u; S.P.shrug *= v; S.P.roll -= .1 * u; S.P.eyeOpen = S.P.eyeOpen * v + 1.15 * u; } // "Bom dia!" animado demais
     return S; }
-  // fica: base = Tito parado em pé (t=18,0), braço esquerdo acena e depois aponta, sorriso calmo
-  const S = estado(18.0), P = S.P, fim = estado(wrap(AP.fica1 + 1)).P; S.ta = t; P.semPiscar = t < 19.1 || t > 21.45;
-  const ONDA = () => TL(-.27 + .05 * Math.sin((t - 19.7) * 9) * (t > 19.7 && t < 20.45 ? 1 : 0), 1.33, .14);
-  P.armL = [[19.2, 'rest'], [19.7, ONDA()], [20.45, ONDA()], [21.0, TL(-.13, 1.18, .36)]]; P.modeL = t > 19.25 && t < 20.7 ? 'empurra' : t >= 20.7 ? 'aponta' : undefined;
+  // fica: base = Tito parado em pé (antigo 18,0), braço esquerdo acena e depois aponta, sorriso calmo
+  const S = estado0(18.0, T), P = S.P, fim = estado(wrap(F1 + 1)).P; S.ta = T; P.semPiscar = t < 19.1 || t > 21.45;
+  const ONDA = () => TL(-.27 + .05 * Math.sin((T - Wi(19.7)) * 9) * (t > 19.7 && t < 20.45 ? 1 : 0), 1.33, .14);
+  P.armL = [[19.2, 'rest'], [19.7, ONDA()], [20.45, ONDA()], [21.0, TL(-.13, 1.18, .36)]]; tempoArm(P); P.modeL = t > 19.25 && t < 20.7 ? 'empurra' : t >= 20.7 ? 'aponta' : undefined;
   const b = sm((t - 20.6) / .9), mix = (a, k) => a + ((fim[k] ?? 0) - a) * b;
   P.mCurve = mix(tk(t, [[19.0, 0], [19.4, .6]]), 'mCurve'); P.browArco = mix(tk(t, [[19.0, 0], [19.4, .5]]), 'browArco'); P.browDet = mix(P.browDet || 0, 'browDet');
   P.eyeOpen = mix(1.0, 'eyeOpen'); P.browUp = mix(.2, 'browUp'); P.roll = mix(tk(t, [[19.0, 0], [19.5, -.08]]), 'roll'); P.faceY = mix(0, 'faceY'); P.slouch = mix(0, 'slouch'); P.mOpen = 0;
@@ -268,12 +281,13 @@ function aplica(R, S, outro) {
   // rebobina os alvos que dependem do grupo (MAO_UP/APONTA/ONDA são calculados dentro do estado): recalcula o estado com TL deste Tito
   const [de, para, u, escovando] = S.esc, A = poseEscova(R, de, S.ta), B = poseEscova(R, para, S.ta);
   const C = A.C.lerp(B.C, u), Q = A.Q.slerp(B.Q, u);
-  if (escovando) { const d = V(-1, 0, .28).applyQuaternion(g.quaternion).normalize(); C.add(V(0, .012 * Math.sin(S.ta * 38), 0)).addScaledVector(d, .008 * Math.sin(S.ta * 19)); }
+  if (escovando) { const d = V(-1, 0, .28).applyQuaternion(g.quaternion).normalize(); C.add(V(0, .012 * os(S.ta, 38), 0)).addScaledVector(d, .008 * os(S.ta, 19)); }
   if (u > 0 && u < 1 && de !== para) C.y += .03 * Math.sin(u * Math.PI) * (para === 'BOCA' || de === 'BOCA' ? 0 : 1);
   const punho = C.clone().sub(OFS_ESC.clone().applyQuaternion(Q));
   const P = S.P; P.armR = [[0, punho]]; P.modeR = 'grip';
   // olhar: 'outro' = olhos do outro Tito vistos no espelho; 'escova' = a própria escova
   P.olhar = S.olhar.tipo === 'escova' ? C.clone().add(V(0, .02, 0)) : M(olhosDe(outro)).add(S.olhar.mais || V(0, 0, 0));
+  if (S.olhar.tipo === 'ponto') P.olhar.lerp(S.olhar.p.clone().add(V(0, .02, 0)), S.olhar.k); // olha um ponto (a própria mão), mistura em 0,5 s
   if (S.olhar.tipo === 'camera') P.olhar.lerp(R === RIG.tito ? cam.position.clone() : M(cam.position), S.olhar.k); // 'camera' = olha o público (mistura em 0,5 s)
   G[R.nome] = P; R.P.anima(S.ta);
   R.P.grupo.traverse(o => { if (o.isMesh) o.userData.semColisao = true; }); // cabelo 'fios' nasce depois do gancho: é do próprio boneco, não cenário (detector)
@@ -295,25 +309,23 @@ const A_CLOSE = u => ({ p: V(-.78 + .004 * u, 1.52, .95 - .012 * u), a: V(.06, 1
 const A_MED = u => ({ p: V(-.85 + .006 * u, 1.6, .92 - .02 * u), a: V(.1, 1.12, -1.3), f: 42 });
 const B_ROSTO = (u, k = 1) => ({ p: V(.08, 1.36, -1.3 + .012 * u * k), a: V(0, 1.2, -.36), f: 44 - .5 * u * k });
 const C_PUBLICO = u => ({ p: V(-.62 + .01 * u, 1.42, .78 - .025 * u), a: V(-.05, 1.18, -.22), f: 50 });
-const PL = [
-  [0, 'A', t => A_CLOSE(t)],
-  [2.5, 'B', t => B_ROSTO(t - 2.5)],
-  [3.4, 'A', t => A_CLOSE(t - 2)],
-  [4.4, 'B', t => B_ROSTO(t - 4.4)],
-  [5.5, 'A', t => A_MED(t - 5.5)],
-  [7.1, 'B', t => B_ROSTO(t - 7.1)],
-  [9.35, 'A', t => A_CLOSE(t - 9)],
-  [10.2, 'B', t => B_ROSTO(t - 10.2)],
-  [12.3, 'A', t => A_CLOSE(t - 11)],
-  [13.4, 'B', t => B_ROSTO(t - 12.4, 1.5)],
-  [14.5, 'A', t => A_MED(t - 14.5)],
-  [16.45, 'B', t => B_ROSTO(t - 16.45)],
-  [17.9, 'A', t => ({ p: V(.9 - .02 * (t - 17.9), 1.6, .95), a: V(.1, 1.1, -.75), f: 50 })],
-  [19.9, 'B', t => ({ p: V(.1, 1.36, -.9 + .02 * (t - 19.9)), a: V(.66, 1.15, -.24), f: 46 })],
-  [20.9, 'A', t => A_MED(t - 20.9)],
-  [22.9, 'B', t => B_ROSTO(t - 22.9)],
-  [24.3, 'A', t => C_PUBLICO(t - 24.3)], // chamada falada: Tito em 3/4 olhando o público, espelho ao fundo
-  [28.0, 'A', t => A_CLOSE(t - DUR)]];
+const PL = [ // v2: câmera calma, planos parados (u=0), no máximo 1 corte dentro de cada batida
+  [0, 'A', t => A_CLOSE(0)],            // b1 gancho: reflexo ainda escova, título
+  [4.0, 'B', t => B_ROSTO(0)],          // b2 olha a escova → olha o espelho → espanto
+  [9.0, 'A', t => A_MED(0)],            // b3 mão sobe; reflexo sobe 1 s depois
+  [12.3, 'B', t => B_ROSTO(0)],         //    "Tá… atrasado?"
+  [14.5, 'A', t => A_CLOSE(0)],         // b4 careta; reflexo faz depois
+  [17.8, 'B', t => B_ROSTO(0)],         //    reação
+  [19.5, 'A', t => A_CLOSE(0)],         // b5 piscadinha; sorriso malicioso do reflexo
+  [23.4, 'B', t => B_ROSTO(0)],         //    congela
+  [25.5, 'A', t => A_MED(0)],           // b6 chega perto
+  [27.9, 'B', t => B_ROSTO(0)],         //    "Você tá… me imitando?"
+  [31.0, 'A', t => ({ p: V(.9, 1.6, .95), a: V(.1, 1.1, -.75), f: 50 })], // b7 sai; plano segura o espelho: reflexo fica e acena
+  [35.0, 'B', t => ({ p: V(.1, 1.36, -.9), a: V(.66, 1.15, -.24), f: 46 })], //    reação ao aceno
+  [36.3, 'A', t => A_MED(0)],           // b8 volta, aponta; "Bom dia!" do reflexo
+  [41.5, 'B', t => B_ROSTO(0)],         //    "...Bom dia?" e medo
+  [44.0, 'A', t => C_PUBLICO(0)],       // b9 chamada falada para o público
+  [48.5, 'A', t => A_CLOSE(0)]];        // b10 volta ao espelho = quadro 0 (loop)
 const CORTES = PL.slice(1).map(p => p[0]);
 const tit = document.getElementById('tit');
 
@@ -335,11 +347,11 @@ window.renderAt = t => {
   let pl = PL[0]; for (const p of PL) if (t >= p[0]) pl = p;
   const c = pl[2](t); cam.position.copy(c.p); cam.fov = c.f; cam.updateProjectionMatrix(); cam.lookAt(c.a); cam.updateMatrixWorld(true);
   const dentro = pl[1] === 'B'; paredeEsp.visible = espelho.visible = !dentro;
-  const S = calcula(RIG.tito, estado, t); S.ta = t; const SR = calcula(RIG.titoR, estadoR, t);
+  const S = calcula(RIG.tito, estado, t); const SR = calcula(RIG.titoR, estadoR, t);
   aplica(RIG.tito, S, RIG.titoR); aplica(RIG.titoR, SR, RIG.tito);
   titoR.grupo.visible = RIG.titoR.esc.visible = false; tito.grupo.visible = RIG.tito.esc.visible = true;
   // título (0–2,5) e legendas (a chamada é FALADA, 24,25–27,98)
-  const ti = tk(t, [[0, 1], [2.2, 1], [2.5, 0]]); tit.style.opacity = t < 2.5 ? ti.toFixed(3) : sm((t - (DUR - .25)) / .2).toFixed(3); // título volta no fim: último quadro = quadro 0 (loop)
+  const ti = tk(t, [[0, 1], [3.5, 1], [4.0, 0]]); tit.style.opacity = t < 4.0 ? ti.toFixed(3) : sm((t - (DUR - .25)) / .2).toFixed(3); // título volta no fim: último quadro = quadro 0 (loop)
   legenda(t);
   r.render(cena, cam);
 };

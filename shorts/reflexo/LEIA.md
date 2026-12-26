@@ -1,6 +1,6 @@
 # Reflexo — estado
 
-Short de 30 s: o reflexo de Tito se atrasa 1 s, depois se adianta 1 s, acena sozinho e dá "Bom dia!". Loop: o último quadro é igual ao quadro 0.
+Short de 51 s (v2 ritmo lento; era 30 s): o reflexo de Tito se atrasa 1 s, depois se adianta 1 s, acena sozinho e dá "Bom dia!". Loop: o último quadro é igual ao quadro 0.
 
 - `cena.html`: cena 3D (Reflector de verdade, Tito + reflexo espelhado), título e legendas (a chamada para comentar é FALADA, sem cartão). A tabela `FALAS` no topo = tabela `VOZ` de `som/fonte/mix.py` (inícios) + `voz/falas.json` (durações). Mudou um tempo? Mude nos dois e rode `python3 shorts/reflexo/som/fonte/mix.py`.
 - `som/mix.wav`: mix final (-16 LUFS, pico -2 dBFS), já sincronizado com as FALAS.
@@ -8,7 +8,7 @@ Short de 30 s: o reflexo de Tito se atrasa 1 s, depois se adianta 1 s, acena soz
 - `PLANO.md`: roteiro em 10 beats.
 
 ## Detectores (última rodada)
-- checa-colisao (30 fps, cena inteira, ~30 s): 0 achados. O gancho declara os 2 Titos, a mão direita segurando a escova (contato) e ignora a escova do reflexo (ocupa o mesmo lugar da do Tito, só aparece no espelho). O cabelo 'fios' é marcado `semColisao` (nascia depois do gancho e virava "cenário": era isso que deixava o detector lento demais).
+- checa-colisao (v1, 30 s): 0 achados. O gancho declara os 2 Titos, a mão direita segurando a escova (contato) e ignora a escova do reflexo (ocupa o mesmo lugar da do Tito, só aparece no espelho). O cabelo 'fios' é marcado `semColisao` (nascia depois do gancho e virava "cenário": era isso que deixava o detector lento demais).
 - checa-velocidade: só "some de repente" de peças paradas do cenário (bancada, pia, copo, tapete) saindo pela borda do quadro com a câmera andando devagar nos planos; nada liga/desliga. Os trancos da mão esq. (5,6 s e 8,1 s) foram resolvidos trocando o modo da mão só com a mão no alto (6,2–7,6 s).
 - O reflexo fica invisível fora do espelho, então os detectores só medem o Tito real; o reflexo usa a mesma tabela com t deslocado.
 
@@ -22,6 +22,12 @@ Short de 30 s: o reflexo de Tito se atrasa 1 s, depois se adianta 1 s, acena soz
 - Cena 24,2–28,55: meio passo para trás (braço esq. não varre a bancada), vira 3/4 (YAW_C) para o plano novo C_PUBLICO, olhar tipo 'camera' (mistura 0,5 s), sobrancelha levantada/boca torta, acena no "sim", balança no "não"; corte para o plano do loop passou de 27,5 para 28,0. O reflexo (t+1) vira 1 s antes, coerente com o "adianta".
 - Mix: música -27 dB sob a fala; -15,7 LUFS, pico -2,0. Detectores 22–30 s: colisão 0; velocidade só "some de repente" do cenário.
 - Legenda amarela segue proporção de letras: "Comenta" fica aceso um pouco além do áudio (~0,2 s).
+
+## v2 ritmo lento (26/12) — nota "muito rápido, mal dá pra entender"
+- Cena de 30 → 51 s pela tabela v2 do PLANO. Técnica: a atuação antiga ficou em `estado0(t antigo, T real)`; a tabela `WK` [antigo, novo] estica cada trecho (causa ≥1 s, olhar ≥1,2 s, reação 1,5 s, careta/sorriso segurados). Falas, respiração, piscar, escovar e tremidos usam o tempo REAL (frequências fechadas em 51 s → loop sem salto); chaves do braço convertidas com `Wi()`. Reflexo segue com atraso de 1 s real (F0 = Wi(18)+1, F1 = Wi(21,6)).
+- Novo: olha a própria mão subindo (b3, 9,3–10,9) antes de olhar o espelho. Câmera: 16 planos parados (sem andar), no máximo 1 corte dentro de cada batida. Título 0–4 s.
+- Som: `mix.py` com os novos tempos; música e ambiente esticados em laço com emenda cruzada (fim cruza com o fim original → emenda no começo). -15,7 LUFS, pico -2,0.
+- Detectores v2: colisão 0 (51 s, 15 fps); velocidade 0 (havia 1 arranque da cabeça em 17,9 por quebra da tabela no meio do susto: nó movido para 10,1→17,8). Folha de contato 1 q/s conferida.
 
 ## Pendente
 - Revisão do Asaiah no Estúdio. O vídeo final não foi exportado (só com a frase exata).

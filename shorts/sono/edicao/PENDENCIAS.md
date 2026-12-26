@@ -35,6 +35,14 @@
 - [x] Ctrl+C / Ctrl+V de pose: copia as peças selecionadas; cola como "Substituir"; objeto junto com a mão volta na mão (relativo à mão); um Ctrl+Z. Limite: giros do corpo são colados como o mesmo desvio (não a pose final); espelhar (Ctrl+Shift+V) não feito
 - [x] Setas do teclado sempre andam no tempo: ←/→ 1 quadro, Shift 1 s, ↑/↓ chave anterior/próxima
 
+## Fechado nesta entrega (seleção mista, polegar, colar exato, raios)
+- [x] Multisseleção MISTA (partes do Tito + objetos, vários objetos): Ctrl/Shift+clique soma; Ctrl+Alt+clique soma a peça de trás (copo atrás da mão); clicar sem Ctrl numa peça já selecionada arrasta o grupo (soltar parado = fica só ela). Arrasto livre, setas e anéis: o mesmo deslocamento NO MUNDO para todas (mão por IK e objeto por posição); o objeto anda o que a mão mais perto andou de verdade (copo não desgruda: desvio 0,03 mm em 8,7 cm). Anel: objeto gira em volta do pivô da peça principal. Uma chave, um Ctrl+Z; linha do tempo e "Voltar ao original" valem para tudo (provas/multisselecao_objeto.png)
+- [x] Polegar: "Dobrar" agora atravessa a palma rumo ao mindinho (antes ia para cima/para fora), espelhado nas duas mãos; "Fechar mão" editado também fecha o polegar (provas/polegar.png). Mesma conta em aplicar.js (exportação). Chaves antigas do polegar (dR4.c) agora dobram para dentro: não convertidas (banco não mexido)
+- [x] Ctrl+V cola a pose FINAL: giro da mão no mundo (palma/punho calculados = pose sem punho⁻¹ · giro copiado), posição real da mão, fechar mão e dedos falange por falange (canais novos "Falange 1/2/3 (ajuste)"); erro 0,01° e 0,0 mm em 3 pares de tempos. Objeto colado relativo à mão MAIS PERTO (duas mãos + copo), posição e giro
+- [x] Tecla H / botão "Raios: mostrar/ocultar" (salvo no navegador); raios finos (1,8 px, ponta menor), alça sob o mouse engrossa (5 px)
+- [x] Amarelo da seleção some ao desmarcar (materiais voltam ao original guardado, sem empilhar)
+- [ ] Já falhavam antes desta entrega (iguais no HEAD): "Setas Local" eixo y (0 px) e clique no indicador em 23 s dá a mão; 404 de recurso no console
+
 ## Ficou aberto (próximas entregas, uma por vez)
 - [ ] Anéis em modo Local de verdade para ombro/quadril/tornozelo/objetos (hoje só as setas)
 - [ ] Ctrl+Shift+V colar espelhado

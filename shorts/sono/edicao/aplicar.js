@@ -3,6 +3,7 @@
 // Uso (cena.html): const { instala } = await import('./edicao/aplicar.js'); instala(window, chaves);
 export function instala(W, chavesIn, opc = {}) {
 const DUR = opc.DUR ?? 64.3, MIX = opc.MIX ?? .4;
+const PS=1;
 let chaves = chavesIn.map(k => ({ ...k, v: { ...k.v } })), vivo = {}, atual = {};
 let TH = W.__cena.THREE;
 const camE = { on: false }; const poeCam = () => { };
@@ -26,7 +27,7 @@ const OBJS={};function canObj(k,o){CAN.push([k+".x","Lado","objetos",OBJ[k],-1.8
 for(const k in OBJ)canObj(k);
 // dedos: d{R|L}{0..3} (4 dedos) e d{R|L}4 (polegar); .c = dobrar (as 3 falanges juntas), .a = abrir de lado
 const NDED=(L,i)=>(i===4?"Polegar":["Mínimo","Anelar","Médio","Indicador"][L==="mR"?i:3-i])+(L==="mR"?" direito":" esquerdo");
-for(const L of["mR","mL"])for(let i=0;i<5;i++){const d="d"+L[1]+i;CAN.push([d+".c","Dobrar","corpo",NDED(L,i),-.6,2,"dedo"],[d+".a","Abrir de lado","corpo",NDED(L,i),-.8,.8,"dedo"],[d+".g","Girar","corpo",NDED(L,i),-.8,.8,"dedo"]);}
+for(const L of["mR","mL"])for(let i=0;i<5;i++){const d="d"+L[1]+i;CAN.push([d+".c","Dobrar","corpo",NDED(L,i),-.6,2,"dedo"],[d+".a","Abrir de lado","corpo",NDED(L,i),-.8,.8,"dedo"],[d+".g","Girar","corpo",NDED(L,i),-.8,.8,"dedo"],...[1,2,3].slice(0,i===4?2:3).map(n=>[d+".f"+n,"Falange "+n+" (ajuste)","corpo",NDED(L,i),-2.5,2.5,"dedo"]));}
 let CM=Object.fromEntries(CAN.map(c=>[c[0],c]));
 const EAS={linear:u=>u,suave:u=>u*u*(3-2*u),entra:u=>u*u,sai:u=>1-(1-u)*(1-u),segura:u=>u<1?0:1};
 const ez=(e,u)=>(EAS[e]||EAS.suave)(Math.max(0,Math.min(1,u)));
@@ -55,7 +56,7 @@ const tipo=c=>CM[c][6];const ORI={};let SNAP=null;
 function gancho(){
  const D=W.dbg,T=D.tito,THREE=TH,V=(x,y,z)=>new THREE.Vector3(x,y,z);
  const rotOsso={};
- function segs(t){const q=new THREE.Quaternion(),eu=new THREE.Euler();
+  function segs(t){const q=new THREE.Quaternion(),eu=new THREE.Euler();
   const gira=(sg,ld,objs,P,pre)=>{const v=["x","y","z"].map(e=>{const c=sg+ld+"."+e,x=valor(c,t,0);atual[c]=x??0;return x||0;});if(!v[0]&&!v[1]&&!v[2])return null;
    q.setFromEuler(eu.set(v[0],v[1],v[2]));if(pre)q.premultiply(pre).multiply(pre.clone().invert()); /* joelho dobra no plano da coxa já girada (perna aberta de lado continua dobrando) */for(const o of objs){o.position.sub(P).applyQuaternion(q).add(P);o.quaternion.premultiply(q);}return q.clone();};
   for(const b of T.bracos){const ld=b.s>0?"R":"L";gira("bra",ld,[b.sup,b.cot,b.ant,b.punho,b.mao],b.ombro.position.clone());gira("ant",ld,[b.ant,b.punho,b.mao],b.cot.position.clone());}
@@ -105,7 +106,8 @@ function gancho(){
     [...b.dedos,b.pol].forEach((d,i)=>{d.rotation.copy(P.dd[i][0]);d.userData.segs.forEach((j,k)=>j.rotation.copy(P.dd[i][1][k]));});}}
   rots(t);
   for(const L of["mR","mL"]){const b=T.bracos.find(b=>(b.s>0)===(L==="mR"));[...b.dedos,b.pol].forEach((d,i)=>{const k="d"+L[1]+i,c=valor(k+".c",t,0),a=valor(k+".a",t,0),gr=valor(k+".g",t,0);atual[k+".c"]=c??0;atual[k+".a"]=a??0;atual[k+".g"]=gr??0;if(gr)d.rotation.y+=gr;
-   if(c){d.rotation.x-=c*.55;d.userData.segs.forEach(j=>j.rotation.x-=c*(i===4?.6:1.15));}if(a)d.rotation.z+=a*b.s;});}
+   const fs=[1,2,3].slice(0,1+d.userData.segs.length).map(n=>{const v=valor(k+".f"+n,t,0);atual[k+".f"+n]=v??0;return v||0;});if(fs[0])d.rotation.x+=fs[0];d.userData.segs.forEach((j,n)=>{if(fs[n+1])j.rotation.x+=fs[n+1];}); // falanges uma a uma (colar pose exata)
+   if(c){if(i===4){d.rotation.z-=PS*b.s*c*.55;d.rotation.x-=c*.9;d.userData.segs.forEach(j=>j.rotation.z-=PS*b.s*c*.5);}else{d.rotation.x-=c*.55;d.userData.segs.forEach(j=>j.rotation.x-=c*1.15);}}if(a)d.rotation.z+=a*b.s;if(i===4){const gv=valor("grip"+L[1],t,0);if(gv!=null&&gv>.5){d.rotation.z-=PS*b.s*.55;d.userData.segs.forEach(j=>j.rotation.z-=PS*b.s*.7);}}});}
   for(const ld in pega){const P=pega[ld],o=P.obj;if(!o)continue;P.b.mao.updateMatrixWorld(true);const D=P.b.mao.matrixWorld.clone().multiply(P.M0.clone().invert());
    if(D.elements.every((v,i)=>Math.abs(v-(i%5===0?1:0))<1e-7))continue;o.updateMatrixWorld(true);const Mw=D.multiply(o.matrixWorld),Ml=o.parent.matrixWorld.clone().invert().multiply(Mw);
    Ml.decompose(o.position,o.quaternion,new THREE.Vector3());o.updateMatrixWorld(true);}

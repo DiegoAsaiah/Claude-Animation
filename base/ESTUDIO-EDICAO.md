@@ -13,7 +13,7 @@ Pedido do Asaiah (26/12/2026): todo vídeo novo ganha os 2 estúdios — visuali
 - Clicar direto em qualquer parte do Tito (dedo, mão, cabeça, olho, boca, perna, pé) e em qualquer objeto; Alt+clique pega o de trás; clique na palma = mão.
 - Arrasto livre segurando o mouse, seguindo a direção da tela; partes nunca desgrudam (puxar a mão pode puxar a cadeia); NADA muda de tamanho.
 - Ao clicar e segurar a peça NÃO pula: parte da pose da tela; clicar e soltar parado = nada muda.
-- Gizmo tipo Blender: setas X/Y/Z + anéis, também para objetos; setas em modo Local (seguem a peça; tecla L ou botão alterna Global); tamanho constante na tela; tecla H esconde/mostra os raios.
+- Gizmo tipo Blender: setas X/Y/Z + anéis, também para objetos; setas em modo Local (seguem a peça; tecla L ou botão alterna Global); tamanho constante na tela; tecla H esconde/mostra os raios. Raios FINOS (linhas ~1,8 px, ponta r=6) para não tapar a vista; a alça sob o mouse engrossa (~5 px, amarela e mais clara); área de clique continua generosa (~10-12 px invisível, por distância na tela).
 - Todos os segmentos livres em 3 eixos; perna: coxa (frente/trás, abrir de lado até ~80°, girar), joelho só curva até 150°, canela arrastável, pé só gira se selecionado; perna dobrada de lado; deitado a perna nunca fica toda reta. Punho: dobrar (vertical), desviar (horizontal) e virar a palma — 3 controles diferentes, nos 2 sentidos. Polegar dobra PARA DENTRO da palma. "Fechar a mão" contínuo 0–100%.
 - Rotação do tronco pelo quadril sem bugs.
 - Camada ADITIVA por padrão ("Somar à animação"): só muda o que ele mexeu, a animação pronta continua (ex.: teclar). Opção "Substituir (pose fixa)".

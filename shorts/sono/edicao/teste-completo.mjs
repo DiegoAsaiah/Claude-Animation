@@ -287,6 +287,64 @@ const comp=await ev(()=>{const T=U.fr.dbg.tito,L=T.pernas[0],V=U.T.Vector3,o=[];
 const pf3=[];for(const t of[25,60])for(const v of[{},{'coxR.x':-1},{'canR.x':1.4},{'coxR.z':.5,'coxR.y':.4},{'coxR.x':-1.3,'canR.x':1.2}]){await ev(([t,v])=>{__ed.zera();__ed.vai(t);__ed.muda(v);},[t,v]);const f=PV+`_l${pf3.length}.png`;await p.locator('.tela').screenshot({path:f});pf3.push(f);}
 execSync(`montage ${pf3.join(' ')} -tile 5x2 -geometry 150x267+2+2 ${PV}pernas.png && rm ${pf3.join(' ')}`);await limpa();
 ok('Perna: girar coxa/dobrar joelho/arrastar pé/quadril não mudam comprimento (sentado e em pé)',comp<2e-3,'diferença máx '+comp.toFixed(4)+' m · provas/pernas.png (original, levantar, dobrar, abrir/cruzar, levantar+dobrar)');
+// ===== multisseleção MISTA: mão direita + Ctrl+clique no copo (copo na mão), arrastar 10 cm: mão-copo constante (< 1 mm) durante e depois; 1 chave; 1 Ctrl+Z volta os dois
+await limpa();{const TC=20;await ev(`(()=>{${pre}__ed.vai(${TC});__ed.pega({k:"mao",l:"mR",raiz:B(1).mao});})()`);
+ const st=()=>ev(()=>{const T=U.fr.dbg.tito;T.grupo.updateMatrixWorld(true);const m=T.maos.dir.getWorldPosition(new U.T.Vector3()),c=U.fr.dbg.objetos.copo.getWorldPosition(new U.T.Vector3());return{d:m.distanceTo(c),m:m.toArray(),c:c.toArray(),n:__ed.chaves.length,sel:__ed.todos().map(s=>s.k+(s.l||s.o||''))};});
+ const cpt=await ev(()=>U.ponto(U.fr.dbg.objetos.copo));const ca=await ev(([x,y])=>{const l=__ed.candidatos({clientX:x,clientY:y});return l.map(s=>s&&(s.k+(s.o||s.l||'')));},cpt||[0,0]);
+ if(cpt){await p.keyboard.down('Control');await p.mouse.click(cpt[0],cpt[1]);await p.keyboard.up('Control');await p.waitForTimeout(200);}
+ const a=await st();
+ // Ctrl+Alt+clique: com a mão já selecionada, soma a peça de trás (não tira a mão)
+ const alt=await ev(([x,y])=>{const l=__ed.candidatos({clientX:x,clientY:y});return l.length;},cpt||[0,0]);
+ const px10=await ev(()=>{const c=U.fr.dbg.objetos.copo.getWorldPosition(new U.T.Vector3()),a=__ed.scr(c),b=__ed.scr(c.clone().add(new U.T.Vector3(.1,0,0)));return[b[0]-a[0],b[1]-a[1]];});
+ // ponto para arrastar: sobre a mão ou o copo (já selecionados) e fora das alças do gizmo
+ const sp=await ev(([x0,y0])=>{for(let r=0;r<=60;r+=3)for(let a=0;a<16;a++){const x=x0+r*Math.cos(a/16*6.283),y=y0+r*Math.sin(a/16*6.283),l=__ed.candidatos({clientX:x,clientY:y})[0];if(l&&(l.o==='copo'||(l.k==='mao'&&l.l==='mR'))&&!__ed.gzPerto({clientX:x,clientY:y}))return[x,y,l.k];}return null;},cpt||[0,0]);
+ const dur=[];if(cpt&&sp){const cpt=sp;await p.mouse.move(cpt[0],cpt[1]);await p.mouse.down();for(let i=1;i<=8;i++){await p.mouse.move(cpt[0]+px10[0]*i/8,cpt[1]+px10[1]*i/8);await p.waitForTimeout(40);dur.push((await st()).d);}await p.mouse.up();await p.waitForTimeout(400);}
+ const b2=await st();await ev(t=>__ed.vai(t),TC);const b3=await st();
+ await p.locator('.tela').screenshot({path:PV+'multisselecao_objeto.png'});
+ const mv=Math.hypot(b3.c[0]-a.c[0],b3.c[1]-a.c[1],b3.c[2]-a.c[2]),mvm=Math.hypot(b3.m[0]-a.m[0],b3.m[1]-a.m[1],b3.m[2]-a.m[2]);
+ await p.keyboard.press('Control+z');await p.waitForTimeout(300);await ev(t=>__ed.vai(t),TC);const z=await st();
+ const desv=Math.max(...dur.map(d=>Math.abs(d-a.d)),Math.abs(b3.d-a.d));const zc=Math.hypot(z.c[0]-a.c[0],z.c[1]-a.c[1],z.c[2]-a.c[2]),zm=Math.hypot(z.m[0]-a.m[0],z.m[1]-a.m[1],z.m[2]-a.m[2]);
+ ok('Multisseleção mista: mão + Ctrl+clique no copo, arrastar 10 cm: mão-copo constante, 1 chave, 1 Ctrl+Z volta os dois',a.sel.length===2&&a.sel.includes('maomR')&&a.sel.includes('objcopo')&&desv<1e-3&&mv>.08&&mvm>.08&&b3.n===a.n+1&&z.n===a.n&&zc<1e-4&&zm<1e-4,
+  `seleção ${a.sel.join('+')}, arrasto em ${sp&&sp[2]} (candidatos no clique: ${ca.join(',')}) · mão-copo ${(a.d*1000).toFixed(1)} mm, desvio máx ${(desv*1000).toFixed(2)} mm durante/depois · copo andou ${(mv*100).toFixed(1)} cm, mão ${(mvm*100).toFixed(1)} cm · chaves ${a.n}→${b3.n}→${z.n} · Ctrl+Z copo ${(zc*1000).toFixed(2)} mm, mão ${(zm*1000).toFixed(2)} mm · provas/multisselecao_objeto.png`);
+ // linha do tempo e Voltar ao original com a seleção mista
+ await ev(`(()=>{${pre}__ed.vai(${TC});__ed.pega({k:"mao",l:"mR",raiz:B(1).mao});__ed.pega({k:"obj",o:"copo",nome:"Copo",raiz:O.copo},true);__ed.muda({'mR.x':__ed.atual()['mR.x']+.05,'copo.x':__ed.atual()['copo.x']+.05});__ed.gravar(true);})()`);await p.waitForTimeout(300);
+ const tl=await ev(()=>({f:__ed.filtro,m:document.querySelectorAll('#marcas i[data-k]').length}));await p.click('#original');await p.waitForTimeout(300);await ev(t=>__ed.vai(t),TC);const vo=await st();
+ ok('Seleção mista: linha do tempo mostra a chave; "Voltar ao original" tira mão e copo',tl.m>=1&&tl.f.includes('Copo')&&tl.f.includes('Braço direito')&&Math.hypot(vo.c[0]-a.c[0],vo.c[1]-a.c[1],vo.c[2]-a.c[2])<1e-4&&Math.hypot(vo.m[0]-a.m[0],vo.m[1]-a.m[1],vo.m[2]-a.m[2])<1e-4,`filtro ${tl.f.join(' · ')} · losangos ${tl.m} · depois: copo ${(Math.hypot(vo.c[0]-a.c[0],vo.c[1]-a.c[1],vo.c[2]-a.c[2])*1000).toFixed(2)} mm do original`);
+ await ev(()=>__ed.pega(null));await limpa();}
+// ===== polegar: "Dobrar" leva a ponta PARA DENTRO DA PALMA (rumo ao mindinho), as duas mãos espelhadas; folha 0/50/100% vista pela palma
+await limpa();{const pf=[],res=[];for(const L of['R','L'])for(const c of[0,1,2]){const r=await ev(([L,c])=>{__ed.camE.on=false;__ed.vai(23);__ed.zera();__ed.muda({['d'+L+'4.c']:c});const T=U.fr.dbg.tito,b=T.bracos.find(b=>(b.s>0)===(L==='R')),V=U.T.Vector3;
+  const tip=b.pol.userData.segs[0].localToWorld(new V(0,-.02,0)),pc=b.mao.localToWorld(new V(0,-.035,0)),loc=b.mao.worldToLocal(tip.clone());
+  const n=new V(0,0,1).transformDirection(b.mao.matrixWorld);__ed.camE.on=true;__ed.camE.alvo=pc.clone();__ed.camE.d=.28;__ed.camE.az=Math.atan2(n.x,n.z);__ed.camE.el=Math.asin(Math.max(-1,Math.min(1,n.y)));__ed.vai(23);
+  return{d:tip.distanceTo(pc),x:loc.x*b.s};},[L,c]);res.push([L,c,r]);const f=PV+`_p${pf.length}.png`;await p.locator('.tela').screenshot({path:f});pf.push(f);}
+ execSync(`montage ${pf.join(' ')} -tile 3x2 -geometry 220x390+2+2 ${PV}polegar.png && rm ${pf.join(' ')}`);await ev(()=>{__ed.camE.on=false;__ed.zera();});
+ const okP=['R','L'].every(L=>{const r=res.filter(x=>x[0]===L).map(x=>x[2]);return r[1].d<r[0].d&&r[2].d<r[1].d&&r[2].x<r[0].x;});
+ ok('Polegar: dobrar 0/50/100% aproxima a ponta do centro da palma (as duas mãos)',okP,res.map(x=>x[0]+' '+(x[1]*50)+'% '+(x[2].d*1000).toFixed(0)+' mm').join(' · ')+' · provas/polegar.png');}
+// ===== Ctrl+C/Ctrl+V: a ROTAÇÃO final da mão volta (palma/punho/IK), não o desvio; dedos iguais em relação ao antebraço
+await limpa();{const res=[];for(const[L,A,Bt] of[['R',20,23],['L',23,45],['R',45,12]]){const r0=await ev(([L,A])=>{const T=U.fr.dbg.tito,b=T.bracos.find(b=>(b.s>0)===(L==='R'));__ed.vai(A);__ed.pega({k:"mao",l:"m"+L,raiz:b.mao});__ed.muda({['palma'+L]:.7,['mao'+L+'x']:-.5,['d'+L+'1.c']:.8});return 1;},[L,A]);
+  const foto=L=>ev(L=>{const T=U.fr.dbg.tito,b=T.bracos.find(b=>(b.s>0)===(L==='R')),V=U.T.Vector3;T.grupo.updateMatrixWorld(true);const ai=b.ant.matrixWorld.clone().invert();return{q:b.mao.getWorldQuaternion(new U.T.Quaternion()).toArray(),tips:[...b.dedos,b.pol].map(d=>{const s=d.userData.segs.at(-1);return s.localToWorld(new V(0,-.012,0)).applyMatrix4(b.mao.matrixWorld.clone().invert()).toArray();})};},L);
+  const a=await foto(L);await p.keyboard.press('Control+c');await ev(t=>{__ed.zera();__ed.vai(t);},Bt);const a2=await foto(L);await p.keyboard.press('Control+v');await p.waitForTimeout(300);await ev(t=>__ed.vai(t),Bt);const c=await foto(L);
+  const ang=q=>2*Math.acos(Math.min(1,Math.abs(a.q.reduce((s,v,i)=>s+v*q[i],0))))*180/Math.PI;const tp=Math.max(...a.tips.map((t,i)=>Math.hypot(t[0]-c.tips[i][0],t[1]-c.tips[i][1],t[2]-c.tips[i][2])));
+  res.push([L,A,Bt,ang(a2.q),ang(c.q),tp]);await p.keyboard.press('Control+z');await p.waitForTimeout(200);await limpa();}
+ ok('Ctrl+C/Ctrl+V: giro da mão e dedos voltam como copiados (< 1°, < 2 mm), em 3 pares de tempos',res.every(r=>r[4]<1&&r[5]<2e-3),res.map(r=>`${r[0]} ${r[1]}→${r[2]} s: antes ${r[3].toFixed(0)}°, colado ${r[4].toFixed(2)}°, dedos ${(r[5]*1000).toFixed(1)} mm`).join(' · '));
+ await ev(()=>__ed.pega(null));}
+// ===== H esconde/mostra os raios (setas e anéis): seleção fica, arrasto livre funciona, não dispara digitando, fica salvo ao recarregar
+await limpa();{const hr=[];await ev(`(()=>{${pre}__ed.vai(23);__ed.pega({k:"mao",l:"mR",raiz:B(1).mao});})()`);await p.mouse.move(5,700);await p.keyboard.press('h');
+ hr.push(await ev(()=>__ed.gzOff&&document.getElementById('giz').innerHTML===''&&!!__ed.sel&&document.getElementById('raios').textContent.includes('mostrar')));
+ const pt=await ev(()=>{const b=U.fr.dbg.tito.bracos.find(b=>b.s>0);return U.ponto(b.mao,[...b.dedos,b.pol]);});const x0=await ev(()=>__ed.atual()['mR.x']);
+ if(pt){await p.mouse.move(pt[0],pt[1]);await p.mouse.down();await p.mouse.move(pt[0]+30,pt[1],{steps:5});await p.mouse.up();await p.waitForTimeout(300);}hr.push(Math.abs((await ev(()=>__ed.atual()['mR.x']))-x0)>.01);await p.keyboard.press('Control+z');await p.waitForTimeout(200);
+ await p.focus('#porque');await p.keyboard.type('h');hr.push(await ev(()=>__ed.gzOff));await ev(()=>{document.getElementById('porque').value='';document.activeElement.blur();});
+ const p2=await abre({});hr.push(await p2.evaluate(()=>__ed.gzOff));await p2.close();
+ await p.keyboard.press('h');hr.push(await ev(()=>!__ed.gzOff&&document.getElementById('giz').innerHTML!==''));
+ ok('Tecla H / botão "Raios": esconde setas e anéis, seleção e arrasto livre continuam, não dispara digitando, fica salvo ao recarregar',hr.every(x=>x),hr.map(x=>x?1:0).join(''));await ev(()=>__ed.pega(null));await limpa();}
+// ===== amarelo some ao desmarcar: 3 partes (mão, dedo da mesma mão, cabeça) + copo; Esc, clique no vazio, trocar seleção → todos os materiais voltam IGUAIS aos originais
+await limpa();{const am=[];const mats=()=>ev(()=>{const o=[];const v=r=>r.traverse(m=>{if(m.isMesh)o.push(m.material.uuid);});v(U.fr.dbg.tito.grupo);v(U.fr.dbg.objetos.copo);return o.join();});
+ const sel4=()=>ev(`(()=>{${pre}__ed.vai(20);__ed.pega({k:"mao",l:"mR",raiz:B(1).mao});__ed.pega({k:"dedo",l:"mR",i:3,d:"dR3",nome:"Indicador direito",raiz:B(1).dedos[3]},true);__ed.pega({k:"cabeca",raiz:T.cabeca},true);__ed.pega({k:"obj",o:"copo",nome:"Copo",raiz:O.copo},true);return __ed.todos().length;})()`);
+ await ev(()=>{__ed.pega(null);__ed.vai(20);});const m0=await mats();
+ am.push(await sel4()===4&&(await mats())!==m0);await p.mouse.move(5,700);await p.keyboard.press('Escape');am.push((await mats())===m0);
+ await sel4();await ev(()=>__ed.pega(null));am.push((await mats())===m0);
+ await sel4();await ev(`(()=>{${pre}__ed.pega({k:"cabeca",raiz:T.cabeca});})()`);await ev(()=>__ed.pega(null));am.push((await mats())===m0);
+ await sel4();await ev(t=>__ed.vai(t),25);await ev(()=>__ed.pega(null));await ev(t=>__ed.vai(t),20);am.push((await mats())===m0);
+ ok('Amarelo some ao desmarcar (mão + dedo + cabeça + copo; Esc, vazio, trocar, mudar tempo): materiais iguais aos originais',am.every(x=>x),am.map(x=>x?1:0).join(''));await limpa();}
 // ===== iPhone 13
 CTX=await b.newContext({...devices['iPhone 13']});const m=await abre({});await m.waitForTimeout(2000);
 await m.evaluate(()=>__ed.vai(23));const mp=await m.evaluate(()=>U.ponto(U.fr.dbg.tito.tronco));if(mp)await m.touchscreen.tap(mp[0],mp[1]);await m.waitForTimeout(300);

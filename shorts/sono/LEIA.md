@@ -3,7 +3,7 @@
 Animação pronta para o revisor-asaiah (sem som mixado, sem vídeo exportado).
 Rodar: abrir `shorts/sono/cena.html` no player (`?t=` para pular). Tempos em TEMPOS.md.
 
-## Detectores (vídeo inteiro, rodada 1 de correções, 26/12)
+## Detectores (vídeo inteiro, rodada 2 de correções, 26/12 — mesmos números da rodada 1)
 - checa-colisao (15 fps, tol 2 cm): **0 achados**.
 
 ```
@@ -53,3 +53,9 @@ Sumiram: 8,77 (arranque dos cotovelos no espreguiçar), 10,9 (braços voltando r
 - cadeira arrastando 49,6–50,6; passos 51,1–53,2
 - molas da cama 54,0 e queda 54,8–56,0
 - música que desacelera conforme o cansaço cresce
+
+## Mudanças da rodada 2 de correções (achados 10–12, ver REVISAO.md e provas/)
+- Legenda: quando há cartão na tela, 1 linha só (encolhe para caber); nunca encosta no cartão.
+- Close JOIA: sorriso torto (mTorto -1, mCurve .3) + sobrancelha do mesmo lado sobe 36,4–36,9; sobrancelhas desenhadas por cima da franja só nesse close.
+- b9: corte para CAMA3 em 53,0; CAMA3 p (1,6 1,5 -1,4), alvo (,35 ,85 -2,5), f 78: cabeça inteira, rosto 3/4.
+- Detectores depois: colisão 0; velocidade os mesmos 3 explicados (7,00 · 55,10 · 57,33).

@@ -170,6 +170,11 @@ const BASE = { bodyX: 0, slouch: 0, shrug: 0, roll: 0, breathe: 0, faceY: 0, fac
   armL: [[0, 'rest']], armR: [[0, 'rest']], hood: 0, agacha: 0, senta: 0, passo: 0, passoAmp: 0, poder: 0, vapor: -1, gota: -1, gotaCai: -1 };
 let G = { ...BASE };
 const tito = criaPersonagem3D(() => G, { estilo: 'stick', cabelo: 'fios', cores: COR, semente: 5, camPos: () => cam.position.clone(), dedos: 1.3 }); cena.add(tito.grupo);
+// achado 11: sobrancelhas ficam atrás da franja; no close do joinha desenhamos por cima (escuras) para a sobrancelha que sobe se ler
+const SOBR = []; tito.grupo.traverse(o => { const g = o.geometry; if (o.isMesh && !o.parent.isMesh && g && g.type === 'CapsuleGeometry' && Math.abs(g.parameters.radius - .008) < 1e-6 && Math.abs(g.parameters.height - .05) < 1e-6) SOBR.push(o); });
+const sobrM = SOBR.length ? SOBR[0].material.clone() : null; if (sobrM) { sobrM.depthTest = false; sobrM.color && sobrM.color.set('#140904'); }
+const sobrOrig = SOBR.map(o => o.material);
+function sobrPorCima(on) { SOBR.forEach((o, i) => { o.material = on ? sobrM : sobrOrig[i]; o.renderOrder = on ? 20 : 0; }); }
 // olheiras (crescem com o cansaço) e fios rebeldes (cabelo bagunçando) — presos na cabeça
 const olheiraM = new THREE.MeshBasicMaterial({ color: '#3a1c2c', transparent: true, opacity: 0, depthWrite: false });
 const olheiras = [-1, 1].map(s => { const n = V(s * .064, -.064, 0); n.z = Math.sqrt(.19 * .19 - n.x * n.x - n.y * n.y); const m = new THREE.Mesh(new THREE.CircleGeometry(.03, 20), olheiraM);
@@ -274,7 +279,7 @@ function estado(T) {
     if (t > 34.2) olhar = V(0, 1, 2.2); P.browSad += .4 * tk(t, [[33.0, 0], [33.4, 1]]); }
   // ----- b7 joinha + sorriso torto
   if (bk === 6) { const J = V(.24, 1.04, -.08); /* achado 5: joinha afastado do queixo */ P.armR = [[35.2, RR], [36.0, J], [38.4, J], [39.2, RR]]; P.modeR = t > 35.7 && t < 38.6 ? 'grip' : undefined; mira = 'joia';
-    const u = tk(t, [[35.4, 0], [35.9, 1], [38.4, 1], [38.9, 0]]); P.mCurve = .9 * u; P.mTorto = .6 * u; P.mLarg = 1 + .3 * u; P.browArco = .5 * u; P.browArcoK = 1; P.roll = .12 * u; P.eyeOpen = Math.max(.6, P.eyeOpen);
+    const u = tk(t, [[35.4, 0], [35.9, 1], [38.4, 1], [38.9, 0]]); P.mCurve = .3 * u; P.mTorto = -1.0 * u; P.mLarg = 1 + .2 * u; P.browArco = .2 * u; P.browUpL = 1.0 * tk(t, [[36.4, 0], [36.9, 1], [38.4, 1], [38.9, 0]]); P.browK = 1.8; /* achado 11: sorriso torto de um lado + sobrancelha do mesmo lado */ P.browArcoK = 1; P.roll = .12 * u; P.eyeOpen = Math.max(.6, P.eyeOpen);
     P.slouch = .45 * f * (1 - .5 * u); }
   // ----- b8 torrada: reage tarde
   if (bk === 7) { const tb = torradaEm(t); olhar = V(0, .9, .07);
@@ -363,7 +368,7 @@ const C = {
   TOR: { p: V(.15, 1.4, 1.95), a: V(.25, .95, -.2), f: 50 },  // achado 2: subiu e recuou (cabeça inteira com folga)
   TORC: { p: V(1.35, 1.15, 1.5), a: V(.55, .5, .42), f: 52 },   // achado 6: insert da torrada caindo no chão
   JOIA: { p: V(.45, 1.25, .8), a: V(.12, 1.0, -.3), f: 52 }, // achado 5: close do joinha + sorriso torto
-  CAMA3: { p: V(1.55, 1.35, -1.5), a: V(.15, .65, -2.7), f: 55 }, // achado 9: perto da cama para a queda
+  CAMA3: { p: V(1.6, 1.5, -1.4), a: V(.35, .85, -2.5), f: 78 }, // achado 9: perto da cama para a queda; achado 12: recuou (cabeça inteira, ele chega de perfil)
   CAMA: { p: V(1.85, 1.7, -1.3), a: V(.45, .62, -2.6), f: 60 },
   CAMA2: { p: V(1.8, 1.4, -1.3), a: V(.6, .92, -2.45), f: 50 } };
 const PL = [ // [início, plano] — no máximo 1 corte dentro de cada batida
@@ -375,7 +380,7 @@ const PL = [ // [início, plano] — no máximo 1 corte dentro de cada batida
   [29.0, 'CLOSE'],            // b6 microssono (mesmo plano do fim do b5: sem corte)
   [35.0, 'COZ'], [36.2, 'JOIA'], // b7 joinha → close do joinha (36,2–39,5)
   [39.5, 'TOR'], [40.35, 'TORC'], [41.85, 'TOR'], // b8 torrada → insert da torrada no chão 40,35–41,85 (1,5 s) → reação dele
-  [47.0, 'COZ'], [54.0, 'CAMA3'], // b9 olha a cama, vai; perto da cama para sentar e cair
+  [47.0, 'COZ'], [53.0, 'CAMA3'], // achado 12: corte antes de ele ficar de costas grande; b9 olha a cama, vai; perto da cama para sentar e cair
   [56.0, 'CAMA2'],            // b10 acorda e fala
   [62.8, 'COZ']];             // b11 = quadro 0
 const CORTES = PL.slice(1).filter((p, i) => PL[i][1] !== p[1]).map(p => p[0]);
@@ -388,8 +393,10 @@ const LEG = []; for (const [a, d, , txt] of FALAS) { const ws = txt.split(' '), 
 const leg = document.getElementById('leg'); let legChave = '', cardChave = '', relChave = '';
 function legenda(t) { const b = LEG.find((b, i) => t >= b.a && t < Math.min(DUR - .25, LEG[i + 1] && LEG[i + 1].a - b.f < .35 ? LEG[i + 1].a : b.f + .25));
   if (!b) { if (legChave) { leg.innerHTML = ''; legChave = ''; } return; }
-  let k = b.pal.findIndex(p => t < p.f); if (k < 0) k = b.pal.length - 1; const ch = b.a + ':' + k;
-  if (ch !== legChave) { leg.innerHTML = b.pal.map((p, i) => i === k ? `<span class="on">${p.w}</span>` : p.w).join(' '); legChave = ch; }
+  let k = b.pal.findIndex(p => t < p.f); if (k < 0) k = b.pal.length - 1; const comCard = CARDS.some(c => t >= c[0] - .05 && t < c[1] + .05), ch = b.a + ':' + k + ':' + comCard;
+  if (ch !== legChave) { leg.innerHTML = b.pal.map((p, i) => i === k ? `<span class="on">${p.w}</span>` : p.w).join(' '); legChave = ch;
+    /* achado 10: com cartão na tela a legenda fica em 1 linha (encolhe para caber), nunca encosta no cartão */
+    leg.style.whiteSpace = comCard ? 'nowrap' : ''; leg.style.fontSize = ''; if (comCard) { const w = leg.clientWidth, sw = leg.scrollWidth; if (sw > w) leg.style.fontSize = (8.6 * w / sw * .97).toFixed(2) + 'vw'; } }
   const u = Math.min(1, (t - b.a) / .18); leg.style.transform = `translateY(${(-1.2 * Math.sin(u * Math.PI)).toFixed(2)}vw) scale(${(.9 + .1 * sm(u) + .04 * Math.sin(u * Math.PI)).toFixed(3)})`; }
 function cartao(t) { const c = CARDS.find(c => t >= c[0] && t < c[1]); if (!c) { card.style.opacity = 0; return; }
   const ch = c[2]; if (ch !== cardChave) { card.innerHTML = `<div class="n">${c[2]}</div><div class="t">${c[3]}</div>`; cardChave = ch; }
@@ -405,7 +412,7 @@ window.renderAt = T => {
   const S = estado(t); aplica(S, t);
   const ti = tk(t, [[0, 1], [3.6, 1], [4.1, 0]]); tit.style.opacity = t < 4.1 ? ti.toFixed(3) : sm((t - (DUR - .25)) / .2).toFixed(3); // título volta no fim: último quadro = quadro 0
   const rc = BAT[bk][1] + BAT[bk][2]; if (rc !== relChave) { relH.textContent = BAT[bk][1]; relX.textContent = BAT[bk][2]; relChave = rc; }
-  legenda(t); cartao(t);
+  legenda(t); cartao(t); sobrPorCima(t >= 36.2 && t < 39.5);
   r.render(cena, cam);
 };
 window.__cena = { THREE, cena, camera: cam, renderer: r, personagens: { tito }, cortes: CORTES, soCortes: true,

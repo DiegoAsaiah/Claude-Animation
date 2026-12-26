@@ -139,6 +139,7 @@ function nCorte(x){for(const c of cortes())if(c>x+1e-4)return c;return 1e9;}
 function pCorte(x){let p=-1e9;for(const c of cortes())if(c<=x+1e-4)p=c;return p;}
 // camada por cima (edição ADITIVA): canais com k.o (original no tempo da chave) guardam o DESVIO; k.sub lista os que o Asaiah quis "Substituir" (pose fixa)
 const kSoma=(k,c)=>!!(k.o&&c in k.o)&&!(k.sub||[]).includes(c);
+function subC(c){return chaves.some(k=>k.v&&c in k.v&&(k.sub||[]).includes(c));}
 function somaC(c){const ks=chaves.filter(k=>k.v&&c in k.v);return ks.every(k=>kSoma(k,c));}
 const kv=(k,c,s)=>s?k.v[c]:(kSoma(k,c)?k.v[c]+k.o[c]:k.v[c]);
 function valor(c,t,o,s){ // valor editado do canal c no tempo t (null = sem edição: vale a cena original); s = espaço do desvio (o=0)
@@ -214,9 +215,9 @@ function gancho(){
  W.__edicao={
  antes(S,t){S.P={...S.P};const P=S.P;S.olhar=S.olhar.clone();
   for(const[c,,,,,,ti]of CAN){
-   if(ti==="p"){const o=P[c]!=null?+P[c]:(c==="eyeOpen"||c==="mLarg"||c==="pupEsc"?1:0);const v=valor(c,t,o);atual[c]=v??o;if(v!=null)P[c]=v;}
+   if(ti==="p"){const o=P[c]!=null?+P[c]:(c==="eyeOpen"||c==="mLarg"||c==="pupEsc"?1:0);const v=valor(c,t,o);atual[c]=v??o;if(v!=null){P[c]=v;if(c==='eyeOpen'&&!somaC(c))P.semPiscar=true;}}
    else if(ti==="polo"){const s=c==="poloR"?1:-1,pv=P[c],o=pv?pv.x:s;const v=valor(c,t,o);atual[c]=v??o;if(v!=null)P[c]=V(v,-.5,-.1);}
-   else if(ti==="grip"){const m=c==="gripR"?"modeR":"modeL",o=P[m]==="grip"?1:0;const v=valor(c,t,o);atual[c]=v??o;if(v!=null)P[m]=v>.5?"grip":undefined;}
+   else if(ti==="grip"){const m=c==="gripR"?"modeR":"modeL",o=P[m]==="grip"?1:0;const v=valor(c,t,o);atual[c]=v??o;if(v!=null)P[m]=v>.5?"grip":"solta";} /* "solta" (não undefined): a cena não volta a fechar a mão sozinha */
    else if(ti==="olhar"){const e=c.slice(3),o=S.olhar[e];const v=valor(c,t,o);atual[c]=v??o;if(v!=null)S.olhar[e]=v;}}},
  depois(S,t){const g=T.grupo;SNAP=[];g.traverse(o=>SNAP.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]));g.updateMatrixWorld(true);/* matrizes do quadro atual (sem isso a mão "original" vinha do quadro anterior) */let re=false;
   // objeto na mão: a mão editada leva junto o que ela segura na cena original (contatos com mao+alvo, sem "min" = não é "errar")
@@ -233,14 +234,14 @@ function gancho(){
     const b=P.b;b.mao.quaternion.copy(b.mao.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(P.q));
     [...b.dedos,b.pol].forEach((d,i)=>{d.rotation.copy(P.dd[i][0]);d.userData.segs.forEach((j,k)=>j.rotation.copy(P.dd[i][1][k]));});}}
   rots(t);
-  for(const L of["mR","mL"]){const b=T.bracos.find(b=>(b.s>0)===(L==="mR"));[...b.dedos,b.pol].forEach((d,i)=>{const k="d"+L[1]+i,c=valor(k+".c",t,0),a=valor(k+".a",t,0),gr=valor(k+".g",t,0);atual[k+".c"]=c??0;atual[k+".a"]=a??0;atual[k+".g"]=gr??0;if(i===4){const f1=valor(k+".f1",t,0),f2=valor(k+".f2",t,0),gv=valor("grip"+L[1],t,0);atual[k+".f1"]=f1??0;atual[k+".f2"]=f2??0;const gp=gv!=null&&gv>.5;polegarAplica(b,{c:(c||0)+(gp?.6:0),a:(a||0)+(gp?.5:0),g:gr||0,f1:f1||0,f2:f2||0});return;}if(gr)d.rotation.y+=gr;
+  for(const L of["mR","mL"]){const b=T.bracos.find(b=>(b.s>0)===(L==="mR"));[...b.dedos,b.pol].forEach((d,i)=>{const k="d"+L[1]+i;if(["c","a","g","f1","f2","f3"].some(e=>subC(k+"."+e))){/* Substituir: o dedo parte do repouso (ignora digitar/grip/copo da cena) */d.rotation.set(0,0,i===4?b.s*.6:0);d.userData.segs.forEach(j=>j.rotation.set(0,0,0));}const c=valor(k+".c",t,0),a=valor(k+".a",t,0),gr=valor(k+".g",t,0);atual[k+".c"]=c??0;atual[k+".a"]=a??0;atual[k+".g"]=gr??0;if(i===4){const f1=valor(k+".f1",t,0),f2=valor(k+".f2",t,0),gv=valor("grip"+L[1],t,0);atual[k+".f1"]=f1??0;atual[k+".f2"]=f2??0;const gp=gv!=null&&gv>.5;polegarAplica(b,{c:(c||0)+(gp?.6:0),a:(a||0)+(gp?.5:0),g:gr||0,f1:f1||0,f2:f2||0});return;}if(gr)d.rotation.y+=gr;
    const fs=[1,2,3].slice(0,1+d.userData.segs.length).map(n=>{const v=valor(k+".f"+n,t,0);atual[k+".f"+n]=v??0;return v||0;});if(fs[0])d.rotation.x+=fs[0];d.userData.segs.forEach((j,n)=>{if(fs[n+1])j.rotation.x+=fs[n+1];}); // falanges uma a uma (colar pose exata)
    if(c<0){const f=Math.min(1,-c/.8);d.rotation.x*=1-f;d.userData.segs.forEach(j=>j.rotation.x*=1-f);} /* esticar cancela o fechamento da cena (grip/aponta/aperta) */if(c<0){const f=Math.min(1,-c/.8);d.rotation.x*=1-f;d.userData.segs.forEach(j=>j.rotation.x*=1-f);} /* esticar cancela o fechamento da cena (grip/aponta/aperta): −0,8 = dedo reto */if(c>0){d.rotation.x-=c*.55;d.userData.segs.forEach(j=>j.rotation.x-=c*1.15);}if(a)d.rotation.z+=a*b.s;d.rotation.x=Math.min(d.rotation.x,DEDO_TRAS);d.userData.segs.forEach(j=>j.rotation.x=Math.min(j.rotation.x,DEDO_TRAS));});} // dedos: abrem e esticam livres; para trás no máximo ~17° (dedo quebrado)
   for(const ld in pega){const P=pega[ld],o=P.obj;if(!o)continue;P.b.mao.updateMatrixWorld(true);const D=P.b.mao.matrixWorld.clone().multiply(P.M0.clone().invert());
    if(D.elements.every((v,i)=>Math.abs(v-(i%5===0?1:0))<1e-7))continue;o.updateMatrixWorld(true);const Mw=D.multiply(o.matrixWorld),Ml=o.parent.matrixWorld.clone().invert().multiply(Mw);
    Ml.decompose(o.position,o.quaternion,new THREE.Vector3());o.updateMatrixWorld(true);}
   for(const k in OBJS){const o=OBJS[k];if(!o)continue;
-   for(const e of["x","y","z","ry","rx","rz"]){const c=k+"."+e,pr=e[0]==="r"?o.rotation:o.position,ax=e[0]==="r"?e[1]:e,orig=pr[ax];const v=valor(c,t,orig);atual[c]=v??orig;if(v!=null)pr[ax]=v;}{const os=o.scale.x,vs=valor(k+".s",t,os);atual[k+".s"]=vs??os;if(vs!=null)o.scale.multiplyScalar(vs/(os||1));const ov=o.visible?1:0,vv=valor(k+".vis",t,ov);atual[k+".vis"]=vv??ov;if(vv!=null)o.visible=vv>.5;}
+   for(const e of["x","y","z","ry","rx","rz"]){const c=k+"."+e,pr=e[0]==="r"?o.rotation:o.position,ax=e[0]==="r"?e[1]:e,orig=pr[ax];const v=valor(c,t,orig);atual[c]=v??orig;if(v!=null)pr[ax]=v;}{const os=o.scale.x,vs=valor(k+".s",t,os);atual[k+".s"]=vs??os;if(vs!=null)o.scale.multiplyScalar(vs/(os||1));const ov=o.visible?1:0,vv=valor(k+".vis",t,ov);atual[k+".vis"]=vv??ov;if(vv!=null)o.visible=vv>.5;if(o.isLight){const oi=o.intensity,vi=valor(k+'.int',t,oi);atual[k+'.int']=vi??oi;if(vi!=null)o.intensity=Math.max(0,vi);}}
    o.updateMatrixWorld(true);}
   if(camE.on)poeCam();
  }};}
@@ -253,21 +254,24 @@ function camGira(dx,dy){camIni();camE.az-=dx*.008;camE.el=Math.max(-1.4,Math.min
 function camZoom(f){camIni();camE.d=Math.max(.25,Math.min(12,camE.d*f));desenha(tAt);}
 function camDesloca(dx,dy){camIni();const c=W.dbg.cam,k=camE.d*.0015,r=new TH.Vector3(1,0,0).applyQuaternion(c.quaternion),u=new TH.Vector3(0,1,0).applyQuaternion(c.quaternion);camE.alvo.addScaledVector(r,-dx*k).addScaledVector(u,dy*k);desenha(tAt);}
 function raizDe(m){for(let o=m;o;o=o.parent)if(DONO.has(o))return o;return null;}
+function semLimCAN(){if(!SEMLIM)return;for(const c of CAN){if(c[6]==='obj'&&!/\.(r[xyz])$/.test(c[0]))continue;const ang=['rot','seg','palma','dedo','polo'].includes(c[6])||/\.r[xyz]$/.test(c[0]);if(ang){c[4]=Math.min(c[4],-12.6);c[5]=Math.max(c[5],12.6);}else{const sp=c[5]-c[4];c[4]-=sp;c[5]+=sp;}}}
 function achaObjs(){const D=W.dbg,T=D.tito;for(const k in D.objetos)if(D.objetos[k])OBJS[k]=D.objetos[k];const ja=new Set(Object.values(OBJS));
  // todo grupo/peça com nome (móveis inteiros: cama, mesa, abajur...; dentro deles colchão, tampa...) vira objeto; sem nome e pequeno = "Peça N"
  const Mai=s=>s.charAt(0).toUpperCase()+s.slice(1);let n=0;
- const ok=o=>{if(o.isLight||o.isCamera||!(o.isMesh||o.isGroup||o.isBone||o.isObject3D))return false;return true;}; // controle total: toda peça (corpo, olhos, cabelo, tampa do notebook, chão, paredes) vira peça
- (function vai(pai,pn){for(const o of pai.children){if(o.isLight||o.isCamera)continue;
+ const ok=o=>{if(!(o.isLight||o.isCamera)&&!(o.isMesh||o.isGroup||o.isBone||o.isObject3D))return false;return true;}; // controle total: toda peça (corpo, olhos, cabelo, tampa do notebook, chão, paredes) vira peça
+ (function vai(pai,pn){for(const o of pai.children){if(o.isLight&&!o.name)o.name=(o.isHemisphereLight?'Luz ambiente':o.isDirectionalLight?'Luz do sol':o.isPointLight?'Luz pontual':o.isSpotLight?'Spot':'Luz')+' '+(++n);
   const nm=o.name?Mai(o.name):(pn?pn+" · ":"")+"peça "+(++n);
   if(!ja.has(o)&&ok(o)){let k=chaveObj(o);while(OBJS[k])k+="_";OBJS[k]=o;OBJ[k]=(o===T.grupo?"Tito (inteiro)":nm);canObj(k);}
   vai(o,o.name?Mai(o.name):pn);}})(D.cena,"");
+ if(D.cam&&!DONO.has(D.cam)&&!Object.values(OBJS).includes(D.cam)){OBJS.o_camera=D.cam;OBJ.o_camera='Câmera do vídeo';canObj('o_camera');}
+ for(const k in OBJS){const o=OBJS[k];if(o.isLight)CAN.push([k+'.int','Intensidade (força da luz)','objetos',OBJ[k],0,Math.max(10,o.intensity*4),'obj']);}
  for(const k in OBJS)DONO.set(OBJS[k],k);
  // cada quadro começa da pose original dos objetos (senão uma edição ou o "objeto na mão" ficaria grudado depois de desfeito); a cena reanima os que se mexem
- const ori=[...DONO.keys()].map(o=>[o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]),rA=W.renderAt;W.renderAt=t=>{if(SNAP){for(const[o,p,q,e]of SNAP){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(e);}SNAP=null;}/* desfaz a edição do quadro anterior antes da cena animar: nada acumula (girar sem parar) */for(const[o,p,q,e]of ori){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(e);}return rA(t);};
+ const ori=[...DONO.keys()].map(o=>[o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.isLight?o.intensity:null]),rA=W.renderAt;W.renderAt=t=>{if(SNAP){for(const[o,p,q,e]of SNAP){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(e);}SNAP=null;}/* desfaz a edição do quadro anterior antes da cena animar: nada acumula (girar sem parar) */for(const[o,p,q,e,I]of ori){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(e);if(I!=null)o.intensity=I;}return rA(t);};
  for(const k in D.objetos)if(OBJS[k]&&OBJS[k].name)OBJ[k]=Mai(OBJS[k].name);
  CAN.forEach(c=>{if(c[6]==="obj"){const k=c[0].split(".")[0];c[3]=OBJ[k];}});
  for(const k in OBJS){const o=OBJS[k];for(const[e,v]of[["x",o.position.x],["y",o.position.y],["z",o.position.z]]){const c=CM[k+"."+e]||CAN.find(x=>x[0]===k+"."+e);c[4]=Math.min(c[4],v-1.5);c[5]=Math.max(c[5],v+1.5);}}
- CM=Object.fromEntries(CAN.map(c=>[c[0],c]));}
+ semLimCAN();CM=Object.fromEntries(CAN.map(c=>[c[0],c]));}
 // ===== desenho
 function desenha(t){tAt=t;try{if(pronto)W.renderAt(Math.min(t,DUR-.001));}catch(e){console.error(e);}
  $("barra").value=t;$("tempo").textContent=fmt(t)+" / "+fmt(DUR,1)+" s";$("tch").textContent=fmt(t);if(!tocando)mostra();if(pronto&&!tocando)gizmo();else $("giz").innerHTML="";}
@@ -382,7 +386,7 @@ function rotulo(s){if(!s)return DICA0;const lado=s.l?(s.l==="mR"?" direito(a)":"
  braco:"Braço"+lado+": a mão segue o mouse; Shift: gira no ombro; anéis = girar no ombro (3 eixos)",antebraco:"Antebraço"+lado+": a mão segue o mouse; Shift: gira no cotovelo; anéis = girar no cotovelo (3 eixos)",
  mao:"Mão"+lado+": segue o mouse; Shift: ↔ virar a palma, ↕ dobrar punho; anéis: vermelho dobra, azul para os lados, amarelo vira a palma",dedo:(s.nome||"")+": ↕ dobrar (as 3 falanges juntas), ↔ abrir de lado; anel vermelho dobra, azul abre",coxa:"Coxa: ↕ sentar no chão; Shift: gira no quadril; anéis = quadril (3 eixos)",perna:"Perna: ↕ dobrar joelhos; Shift: gira no joelho; anéis = joelho (3 eixos)",pe:"Pé: arraste = levar o pé (a perna segue, IK); Shift = girar no tornozelo; setas movem, anéis giram",quadril:"Quadril: arraste = descer/subir e para os lados (pés ficam no chão); Shift ↔ girar",
  boca:"Boca: ↑ sorriso, ↓ abrir, ↔ torto",olho:"Olho: arraste = para onde olha; roda do mouse = abrir/fechar",obj:(s.nome||"")+": arraste = mover no chão/mesa; Shift = altura; Alt+arrastar ou anéis = girar"}[s.k];}
-const cl=(c,v)=>Math.max(CM[c][4],Math.min(CM[c][5],v));
+const cl=(c,v)=>SEMLIM?v:Math.max(CM[c][4],Math.min(CM[c][5],v)); // Sem limites: nenhum canal trava (punho, joelho, cotovelo, palma, pé, tronco, cabeça...)
 function ini(c){return c in vivo?vivo[c]:(atual[c]??0);}
 ar.addEventListener("contextmenu",e=>e.preventDefault());ar.addEventListener("mousedown",e=>{if(e.button===1)e.preventDefault();});
 const toques=new Map();let gesto=null;
@@ -707,11 +711,21 @@ function pecasLista(){if(!W)return[];const T=W.dbg.tito,L=[],B=s=>T.bracos.find(
  return L;}
 function canSel(x){const cs=new Set(canaisDe(x));if(x.k==="mao")for(const c of CAN)if(c[0].startsWith("d"+x.l[1])&&c[6]==="dedo")cs.add(c[0]);return cs;} // mão inclui os dedos dela
 function temChave(s){const cs=canSel(s);return chaves.some(k=>[...cs].some(c=>c in k.v));}
-function janPecas(){const el=$("pLista");if(!el||!W)return;const q=slugObj($("pBusca").value||""),ja=new Set(todos().map(chaveSel));let obj=false;
- el.innerHTML=pecasLista().map(([n,s,o],i)=>{const nm=nomeDe(s),ch=chaveSel(s);if(q&&!slugObj(nm).includes(q))return"";const tit=o&&!obj?(obj=true,'<div style="font-weight:900;margin-top:6px">Objetos</div>'):(i===0?'<div style="font-weight:900">Tito</div>':"");
-  return tit+`<div class="pc${ja.has(ch)?" sel":""}" data-i="${i}" style="padding-left:${n*10}px"><i class="dot${temChave(s)?"":" v"}" title="tem chave"></i><span class="n">${esc(nm)}</span><button data-oc="${i}" class="${OCULTA.has(ch)?"on":""}" title="esconder os raios desta peça">${OCULTA.has(ch)?"🙈":"👁"}</button><button data-tr="${i}" class="${TRAVA.has(ch)?"on":""}" title="travar: clique na cena não pega">${TRAVA.has(ch)?"🔒":"🔓"}</button></div>`;}).join("");}
-$("pBusca").oninput=janPecas;
-$("pLista").onclick=e=>{const L=pecasLista(),b=e.target.closest("button");if(b){const s=L[+(b.dataset.oc??b.dataset.tr)][1],ch=chaveSel(s),S=b.dataset.oc!=null?OCULTA:TRAVA;S.has(ch)?S.delete(ch):S.add(ch);jSalva();gizmo();janPecas();return;}
+// Peças: grupos recolhíveis (Tito / Objetos / Cenário / Luzes / Câmera), busca e lista VIRTUAL (só desenha as linhas visíveis: leve com 1400+ peças)
+let _PL=null;function pecasL(){if(!_PL&&pronto)_PL=pecasLista();return _PL||pecasLista();}
+function grupoDe(s){if(s.k!=="obj")return"Tito";const o=OBJS[s.o],D=W.dbg;if(!o)return"Cenário";if(o.isCamera)return"Câmera";if(o.isLight)return"Luzes";if(sobe(o,D.tito.grupo))return"Tito";const ob=Object.values(D.objetos||{});for(let y=o;y;y=y.parent)if(ob.includes(y))return"Objetos";return"Cenário";}
+const GRS=["Tito","Objetos","Cenário","Luzes","Câmera"],LH=22;JST.pg=JST.pg||{Cenário:1};let _lin=[];
+function janPecas(){const el=$("pLista");if(!el||!W)return;const q=slugObj($("pBusca").value||""),L=pecasL(),por={};GRS.forEach(g=>por[g]=[]);
+ L.forEach(([n,s],i)=>{if(q&&!slugObj(nomeDe(s)).includes(q))return;por[grupoDe(s)].push([n,s,i]);});
+ _lin=[];for(const g of GRS){if(!por[g].length)continue;const fe=!q&&JST.pg[g];_lin.push({g,n:por[g].length,fe});if(!fe)for(const x of por[g])_lin.push(x);}
+ el.style.position="relative";if(!el._sc){el._sc=1;el.addEventListener("scroll",()=>{if(!el._raf)el._raf=requestAnimationFrame(()=>{el._raf=0;pecasDesenha();});});}pecasDesenha();}
+function pecasDesenha(){const el=$("pLista"),ja=new Set(todos().map(chaveSel)),i0=Math.max(0,Math.floor(el.scrollTop/LH)-10),i1=Math.min(_lin.length,i0+Math.ceil((el.clientHeight||600)/LH)+20);let h=`<div style="height:${_lin.length*LH}px"></div>`;
+ for(let j=i0;j<i1;j++){const x=_lin[j],top=`position:absolute;left:0;right:0;top:${j*LH}px;height:${LH}px`;
+  if(x.g){h+=`<div class="pg" data-g="${x.g}" style="${top};font-weight:900;cursor:pointer">${x.fe?"▸":"▾"} ${esc(x.g)} <small style="opacity:.6">(${x.n})</small></div>`;continue;}
+  const[n,s,i]=x,ch=chaveSel(s);h+=`<div class="pc${ja.has(ch)?" sel":""}" data-i="${i}" style="${top};padding-left:${Math.min(n,8)*10}px"><i class="dot${temChave(s)?"":" v"}" title="tem chave"></i><span class="n">${esc(nomeDe(s))}</span><button data-oc="${i}" class="${OCULTA.has(ch)?"on":""}" title="esconder os raios desta peça">${OCULTA.has(ch)?"🙈":"👁"}</button><button data-tr="${i}" class="${TRAVA.has(ch)?"on":""}" title="travar: clique na cena não pega">${TRAVA.has(ch)?"🔒":"🔓"}</button></div>`;}
+ el.innerHTML=h;}
+$("pBusca").oninput=()=>{$("pLista").scrollTop=0;janPecas();};
+$("pLista").onclick=e=>{const L=pecasL(),gr=e.target.closest(".pg");if(gr){const g=gr.dataset.g;JST.pg[g]=JST.pg[g]?0:1;jSalva();janPecas();return;}const b=e.target.closest("button");if(b){const s=L[+(b.dataset.oc??b.dataset.tr)][1],ch=chaveSel(s),S=b.dataset.oc!=null?OCULTA:TRAVA;S.has(ch)?S.delete(ch):S.add(ch);jSalva();gizmo();janPecas();return;}
  const r=e.target.closest(".pc");if(!r)return;pecaClique(L[+r.dataset.i][1],e.ctrlKey||e.metaKey||e.shiftKey);};
 function pecaClique(s,mod){const ja=sel&&todos().some(x=>chaveSel(x)===chaveSel(s));if((mod&&sel)||ja){/* peça já selecionada: o clique (com ou sem Ctrl) tira ela da seleção */const t=todos(),i=t.findIndex(x=>chaveSel(x)===chaveSel(s));if(i>=0)t.splice(i,1);else t.push(s);sel=t[0]||null;selX=t.slice(1);destaca(sel);dica(rotulo(sel));escolhe(sel);gizmo();}
  else{selX=[];sel=s;destaca(s);dica(rotulo(s));escolhe(s);gizmo();}marcas();janPecas();janChaves();}
@@ -734,7 +748,7 @@ $("kLista").onchange=e=>{const x=e.target,d=x.dataset;
  else if(d.kpq!=null)kMuda(()=>{kAch(d.kpq).porque=x.value.trim()||null;});
  else if(d.kv){const[id,c]=d.kv.split("|"),n=parseFloat(String(x.value).replace(",","."));if(!isFinite(n))return janChaves();kMuda(()=>{kAch(id).v[c]=+(rotC(c)?n*Math.PI/180:n).toFixed(4);});}
  else if(d.km){const[id,c]=d.km.split("|");kMuda(()=>{const k=kAch(id),so=kSoma(k,c);if(x.value==="f"&&so){k.v[c]=+(k.v[c]+k.o[c]).toFixed(4);(k.sub=k.sub||[]).push(c);}else if(x.value==="s"&&!so&&k.o&&c in k.o){k.v[c]=+(k.v[c]-k.o[c]).toFixed(4);k.sub=(k.sub||[]).filter(y=>y!==c);}});}};
-window.__ed={punhoReto,pecasLista,pecaClique,janChaves,janPecas,OCULTA,TRAVA,objLegado,raios,get gzOff(){return gzOff},trocaEixo,get modoEixo(){return modoEixo},locQ,get selX(){return selX},kSet:()=>kSet,todos,resumo,pega(s,mais){if(mais&&sel&&s)selX=todos();else selX=[];sel=s;destaca(s);dica(rotulo(s));escolhe(s);gizmo();},gzPerto,valor,cortes,get kSel(){return kSel},apagaChave,marcas,desfazer,refazer,get filtro(){return filtro},get sel(){return sel},nomeSel:()=>nomeDe(sel),nomeDe,candidatos,px,get chaves(){return chaves},gravar,camE,acha,atual:()=>atual,gzDe,pivo,eixos,scr,CAN,OBJ,OBJS,muda,vivo:()=>vivo,zera(){vivo={};desenha(tAt);},vai:t=>desenha(t)};
+window.__ed={punhoReto,pecasLista,pecasL,grupoDe,pecaClique,janChaves,janPecas,OCULTA,TRAVA,objLegado,raios,get gzOff(){return gzOff},trocaEixo,get modoEixo(){return modoEixo},locQ,get selX(){return selX},kSet:()=>kSet,todos,resumo,pega(s,mais){if(mais&&sel&&s)selX=todos();else selX=[];sel=s;destaca(s);dica(rotulo(s));escolhe(s);gizmo();},gzPerto,valor,cortes,get kSel(){return kSel},apagaChave,marcas,desfazer,refazer,get filtro(){return filtro},get sel(){return sel},nomeSel:()=>nomeDe(sel),nomeDe,candidatos,px,get chaves(){return chaves},gravar,camE,acha,atual:()=>atual,gzDe,pivo,eixos,scr,CAN,OBJ,OBJS,muda,vivo:()=>vivo,zera(){vivo={};desenha(tAt);},vai:t=>desenha(t)};
 const espera=setInterval(()=>{try{const w=fr.contentWindow;if(w&&w.pronto&&w.renderAt&&w.dbg&&w.__cena){W=w;TH=w.__cena.THREE;achaObjs();gancho();pronto=true;$("esp").hidden=true;$("expr").innerHTML="<b style='align-self:center'>Rosto:</b>"+PRE.rosto.map((p,i)=>`<button class="s" data-ex="${i}">${esc(p[0])}</button>`).join("");clearInterval(espera);painel();marcas();desenha(0);}}catch(e){console.error(e);}},300);
 if(self.claude&&claude.use)claude.use("db").then(d=>{if(!d)return;db=d;
  db.collection("edicoes").onSnapshot(s=>{if(salvando&&carregou){return;} /* durante um salvamento o estado local manda (senão um Ctrl+Z logo depois de gravar era desfeito pelo eco do banco) */salvos={};const n=s.docs.filter(x=>x.id!=="_resumo").map(x=>{const d=x.data();const k={id:x.id,t:+d.t||0,ease:d.ease||"suave",v:JSON.parse(JSON.stringify(d.v||{}))};/* data() vem congelado: sem cópia, mexer de novo numa chave que já existe era ignorado */if(d.fim!=null)k.fim=+d.fim;if(d.o)k.o={...d.o};if(d.porque)k.porque=d.porque;if(d.sub)k.sub=[...d.sub];k.u=d.u||d.updatedAt||null;objLegado(k);delete k.u;salvos[x.id]=JSON.stringify(k);return k;});chaves=n;marcas();if(aba==="chaves")lista();if(!tocando)desenha(tAt);if((!s.metadata||!s.metadata.fromCache)&&!carregou){carregou=1;ok("Carregado do banco ✓ ("+n.length+" chaves)");}},e=>{erro("Não deu para carregar as chaves: "+(e&&e.message||e));});}).catch(()=>{});

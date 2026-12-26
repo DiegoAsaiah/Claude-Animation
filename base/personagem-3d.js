@@ -212,8 +212,8 @@ export function criaPersonagem3D(atuacao, opts = {}) {
   const HR = .19;
   const cabecaPiv = new THREE.Group(); cabecaPiv.position.set(0, .55, 0); tronco.add(cabecaPiv);
   const cabeca = new THREE.Group(); cabeca.position.set(0, .17, .01); cabecaPiv.add(cabeca);
-  malha(esf(HR, 40, 28), M.pele, cabeca, { ol: .008 });
-  if (!TEO) for (const s of [-1, 1]) { const o = malha(esf(.045, 16, 12), M.pele, cabeca, { ol: .005 }); o.scale.set(.6, 1, .8); o.position.set(s * HR * .98, -.005, -.01); }
+  malha(esf(HR, 40, 28), M.pele, cabeca, { ol: .008 }).name = 'Rosto (pele da cabeça)';
+  if (!TEO) for (const s of [-1, 1]) { const o = malha(esf(.045, 16, 12), M.pele, cabeca, { ol: .005 }); o.scale.set(.6, 1, .8); o.position.set(s * HR * .98, -.005, -.01); o.name = s > 0 ? 'Orelha direita' : 'Orelha esquerda'; }
   const naris = malha(esf(TEO ? .014 : .022, 16, 12), M.pele, cabeca, { ol: .004 }); naris.position.set(0, -.035, HR * .99); naris.scale.set(1, .85, .8);
   // bochecha: false = sem as manchas de blush (Tito no Sono: o Asaiah viu como 2 bolas roxas no rosto, 26/12)
   if (C.bochecha !== false) for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CircleGeometry(.032, 20), M.bochecha); b.position.set(s * .105, -.055, Math.sqrt(HR * HR - .105 * .105 - .055 * .055) + .003); b.lookAt(b.position.clone().multiplyScalar(2)); cabeca.add(b); }
@@ -224,7 +224,7 @@ export function criaPersonagem3D(atuacao, opts = {}) {
     const ponte = malha(new THREE.CylinderGeometry(.004, .004, .03, 6), om, cabeca, { ol: 0 }); ponte.rotation.z = Math.PI / 2; ponte.position.set(0, .02, HR * 1.01); }
   const cabeloTeo = toon(C.cabelo); let cabFundo = null; const fiosMov = [];
   if (TEO) {
-    const cab = new THREE.Group(); cabeca.add(cab);
+    const cab = new THREE.Group(); cab.name = 'Cabelo'; cabeca.add(cab);
     const tipo = opts.cabelo || C.cabeloForma || 'fios'; const estiloFio = C.cabeloTipo || 'liso';
     const corFundo = C.cabeloFundo || '#121216';
     const calota = (r, ang = .47, rx = -.22) => { const c = malha(new THREE.SphereGeometry(HR * r, 40, 20, 0, Math.PI * 2, 0, Math.PI * ang), cabeloTeo, cab, { ol: .007 }); c.rotation.x = rx; return c; };
@@ -435,32 +435,33 @@ export function criaPersonagem3D(atuacao, opts = {}) {
     // pálpebra fechada: linha escura fina (sem branco aparecendo)
     const fech = new THREE.Mesh(new THREE.CapsuleGeometry(.0042, .068, 4, 8), new THREE.MeshBasicMaterial({ color: C.contorno || '#0d0d10' }));
     fech.rotation.z = Math.PI / 2; fech.position.set(0, -.004, .03); fech.visible = false; piv.add(fech);
+    { const L = s > 0 ? ' direito' : ' esquerdo', A = s > 0 ? ' direita' : ' esquerda'; piv.name = 'Órbita do olho' + L; olho.name = 'Olho' + L; branco.name = 'Branco do olho' + L; pup.name = 'Pupila' + A; pp.name = 'Pupila' + A + ' (disco)'; br.name = 'Brilho do olho' + L; anel.name = 'Anel do olho' + L; sob.name = 'Sobrancelha' + A; so.name = 'Sobrancelha' + A + ' (fio)'; fech.name = 'Pálpebra' + A + ' (fechada)'; }
     return { s, olho, pup, sob, branco, anel, fech };
   });
   // boca (tubo refeito a cada quadro) + boca aberta
-  let bocaM = null;
+  let bocaM = null; const bocaG = new THREE.Group(); bocaG.name = 'Boca'; { const y = -.09; bocaG.position.set(0, y, Math.sqrt(HR * HR - y * y)); } cabeca.add(bocaG); // pivô no centro da boca (só nome/pivô: visual igual)
   // boca aberta (gosto do Asaiah, 26/12): interior vermelho escuro com fileira fina de dentes brancos em cima.
   // bocaAb = elipse branca (dentes) atrás; bocaIn = elipse vermelha um pouco menor e descida na frente -> sobra só
   // uma faixa branca de ~15% da altura seguindo a curva do lábio de cima. Filhas da bocaAb: escalam com a abertura
   // e somem com ela (boca fechada = igual a antes).
-  const bocaAb = malha(esf(1, 40, 28), new THREE.MeshBasicMaterial({ color: C.dentes || '#f4f1ea' }), cabeca, { ol: 0 });
+  const bocaAb = malha(esf(1, 40, 28), new THREE.MeshBasicMaterial({ color: C.dentes || '#f4f1ea' }), bocaG, { ol: 0 }); bocaAb.name = 'Boca aberta (dentes)';
   M.boca.color.set(C.bocaInt || '#7e1a1f');
-  const bocaIn = malha(esf(1, 40, 28), M.boca, bocaAb, { ol: 0, sombra: false });
+  const bocaIn = malha(esf(1, 40, 28), M.boca, bocaAb, { ol: 0, sombra: false }); bocaIn.name = 'Boca por dentro';
   bocaIn.position.set(0, -.15, .12); bocaIn.scale.set(.985, .85, 1);
   const bocaLinha = new THREE.MeshBasicMaterial({ color: NE ? NE.batom : C.contorno });
   if (NE) M.boca.color.set(C.bocaInt || '#7a1f30');
   // opcionais em P: mLarg (largura, 1 = padrão), mTorto (-1..1: um canto sobe, sorriso torto), mTreme (0..1: lábio tremendo), mO (0..1: boca aberta redonda "O")
   function boca(curv, ab, P = {}, t = 0) {
-    if (bocaM) { cabeca.remove(bocaM); bocaM.geometry.dispose(); }
     const pts = [], lg = P.mLarg ?? 1, tor = P.mTorto || 0, tr = P.mTreme || 0;
     for (let i = 0; i <= 12; i++) {
       const u = i / 6 - 1, x = u * .042 * lg, y = -.085 - curv * .022 * (1 - u * u) + curv * .006 + tor * .012 * u * Math.abs(u) + tr * .004 * Math.sin(u * 9 + t * 40);
       pts.push(new THREE.Vector3(x, y, Math.sqrt(HR * HR - x * x - y * y) + .002));
     }
-    bocaM = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .0055, 6, false), bocaLinha);
-    bocaM.visible = ab < .12; cabeca.add(bocaM);
+    const gB = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .0055, 6, false); // malha fixa (só troca a geometria): a peça "Lábios" continua a mesma no Estúdio
+    if (!bocaM) { bocaM = new THREE.Mesh(gB, bocaLinha); bocaM.name = 'Lábios (boca fechada)'; bocaM.position.copy(bocaG.position).negate(); bocaG.add(bocaM); } else { bocaM.geometry.dispose(); bocaM.geometry = gB; }
+    bocaM.visible = ab < .12;
     const y = -.09, z = Math.sqrt(HR * HR - y * y);
-    bocaAb.visible = ab >= .12; bocaAb.position.set(0, y, z - .006); const mo = P.mO || 0; bocaAb.scale.set((.022 + ab * .008) * lg * (1 - .3 * mo), (.008 + ab * .03) * (1 + .25 * mo) * (1 + tr * .15 * Math.sin(t * 37)), .012);
+    bocaAb.visible = ab >= .12; bocaAb.position.set(0, y, z - .006).sub(bocaG.position); const mo = P.mO || 0; bocaAb.scale.set((.022 + ab * .008) * lg * (1 - .3 * mo), (.008 + ab * .03) * (1 + .25 * mo) * (1 + tr * .15 * Math.sin(t * 37)), .012);
     bocaAb.rotation.z = -tor * .25;
   }
 
@@ -692,6 +693,21 @@ export function criaPersonagem3D(atuacao, opts = {}) {
       });
     }
     if (extraAnima) extraAnima(t, P);
+  }
+  // NOMES das peças (Estúdio de edição: cada uma aparece pelo nome em Peças). Só nomes: nada muda no visual.
+  { const nm = (o, n) => { if (o && !o.name) o.name = n; };
+    nm(corpo, 'Corpo'); nm(tronco, 'Tronco'); nm(torso, 'Moletom (peito)'); nm(barra, 'Barra do moletom'); nm(bolso, 'Bolso'); nm(bolsoFundo, 'Fundo do bolso');
+    nm(pescoco, 'Pescoço'); nm(gola, 'Gola'); cordoes.forEach((c, i) => { nm(c, i ? 'Cordão esquerdo' : 'Cordão direito'); c.children.forEach(p => nm(p, 'Ponta do ' + (i ? 'cordão esquerdo' : 'cordão direito'))); });
+    nm(cabecaPiv, 'Pescoço (pivô da cabeça)'); nm(cabeca, 'Cabeça'); nm(naris, 'Nariz'); nm(capuzPiv, 'Capuz (pivô)'); nm(capuz, 'Capuz'); nm(capFora, 'Capuz (fora)'); nm(capDentro, 'Capuz (dentro)'); nm(borda, 'Borda do capuz');
+    for (const p of pernas) { const A = p.s > 0 ? ' direita' : ' esquerda', L = p.s > 0 ? ' direito' : ' esquerdo'; nm(p.coxa, 'Coxa' + A); nm(p.canela, 'Canela' + A); nm(p.joelho, 'Joelho' + L); nm(p.pe, 'Pé' + L);
+      p.pe.children.forEach((c, i) => nm(c, i === 0 ? 'Tênis' + L : i === 1 ? 'Sola' + L : 'Cadarço' + L + ' ' + (i - 1))); }
+    for (const b of bracos) { const L = b.s > 0 ? ' direito' : ' esquerdo', A = b.s > 0 ? ' direita' : ' esquerda'; nm(b.sup, 'Braço' + L); nm(b.ant, 'Antebraço' + L); nm(b.ombro, 'Ombro' + L); nm(b.cot, 'Cotovelo' + L); nm(b.punho, 'Punho' + L); nm(b.mao, 'Mão' + A);
+      nm(b.mao.children[0], 'Palma' + A); const DN = ['Mínimo', 'Anelar', 'Médio', 'Indicador'];
+      b.dedos.forEach((d, i) => { const n = DN[b.s > 0 ? i : 3 - i] + L; nm(d, n); let k = 0; d.traverse(o => { if (o !== d && o.isGroup) nm(o, n + ' · junta ' + (++k)); }); let f = 0; d.traverse(o => { if (o.isMesh && o.parent && o.parent.userData.ol !== o) nm(o, n + ' · falange ' + (++f)); }); });
+      nm(b.pol, 'Polegar' + L); nm(b.pol.userData.segs[0], 'Polegar' + L + ' · junta 2'); let f = 0; b.pol.traverse(o => { if (o.isMesh && o.parent && o.parent.userData.ol !== o) nm(o, 'Polegar' + L + ' · falange ' + (++f)); }); }
+    // cabelo (fios/cachos), contornos e o que sobrar: nome da parte de cima + o que é
+    grupo.traverse(o => { if (o === grupo || o.name) return; const pai = o.parent; if (pai && pai.userData.ol === o) { o.name = (pai.name || 'Peça') + ' · contorno'; return; }
+      let a = pai; while (a && a !== grupo && !a.name) a = a.parent; const base = a && a.name ? a.name : 'Corpo'; o.name = base + (/^Cabelo/.test(base) ? ' · mecha ' : ' · parte ') + (pai.children.indexOf(o) + 1); });
   }
   // mãos para segurar objetos: maos.dir (s>0) / maos.esq (s<0) são os grupos das mãos
   return { grupo, anima, bracos, pernas, olhos, cabeca, tronco, maos: { dir: bracos.find(b => b.s > 0).mao, esq: bracos.find(b => b.s < 0).mao }, ...((extraRet && extraRet.api) || {}) };

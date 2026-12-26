@@ -43,6 +43,10 @@
 - [x] Amarelo da seleção some ao desmarcar (materiais voltam ao original guardado, sem empilhar)
 - [ ] Já falhavam antes desta entrega (iguais no HEAD): "Setas Local" eixo y (0 px) e clique no indicador em 23 s dá a mão; 404 de recurso no console
 
+## Fechado nesta entrega (polegar anatômico, limites, objetos por nome)
+- [x] Polegar ainda "pedindo carona" em 19,6 s: causa = chaves dele dR4.a=+0,8 (abrir para fora, no máximo), dR4.c≈−0,5/−0,6 (dobrar PARA TRÁS) e dR4.g=−0,8; com o eixo de a9e9325 o c negativo jogava a ponta para cima/fora. Novo modelo anatômico (Dobrar = para a palma, Opor = frente da palma), limites ≥ −10° para trás em dedos e polegar, arrasto livre segue a ponta na tela, anéis nos eixos reais, Ctrl+V do polegar resolvido no mesmo modelo (provas/polegar2.png). Banco não mexido
+- [x] Objetos com chave por nome (o_mesa...), chaves antigas sNNNN traduzidas por tabela congelada (regra no base/ESTUDIO-EDICAO.md); teste com malha extra no personagem
+
 ## Ficou aberto (próximas entregas, uma por vez)
 - [ ] Anéis em modo Local de verdade para ombro/quadril/tornozelo/objetos (hoje só as setas)
 - [ ] Ctrl+Shift+V colar espelhado

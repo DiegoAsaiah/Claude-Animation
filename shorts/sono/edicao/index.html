@@ -101,7 +101,7 @@ const OBJS={};function canObj(k,o){CAN.push([k+".x","Lado","objetos",OBJ[k],-1.8
 for(const k in OBJ)canObj(k);
 // dedos: d{R|L}{0..3} (4 dedos) e d{R|L}4 (polegar); .c = dobrar (as 3 falanges juntas), .a = abrir de lado
 const NDED=(L,i)=>(i===4?"Polegar":["Mínimo","Anelar","Médio","Indicador"][L==="mR"?i:3-i])+(L==="mR"?" direito":" esquerdo");
-for(const L of["mR","mL"])for(let i=0;i<5;i++){const d="d"+L[1]+i;CAN.push([d+".c","Dobrar","corpo",NDED(L,i),-.6,2,"dedo"],[d+".a","Abrir de lado","corpo",NDED(L,i),-.8,.8,"dedo"],[d+".g","Girar","corpo",NDED(L,i),-.8,.8,"dedo"],...[1,2,3].slice(0,i===4?2:3).map(n=>[d+".f"+n,"Falange "+n+" (ajuste)","corpo",NDED(L,i),-2.5,2.5,"dedo"]));}
+for(const L of["mR","mL"])for(let i=0;i<5;i++){const d="d"+L[1]+i;CAN.push(i===4?[d+".c","Dobrar","corpo",NDED(L,i),-.17,1.5,"dedo"]:[d+".c","Dobrar","corpo",NDED(L,i),-.15,2,"dedo"],i===4?[d+".a","Opor (cruzar a palma)","corpo",NDED(L,i),-.17,.9,"dedo"]:[d+".a","Abrir de lado","corpo",NDED(L,i),-.8,.8,"dedo"],[d+".g","Girar","corpo",NDED(L,i),-.8,.8,"dedo"],...[1,2,3].slice(0,i===4?2:3).map(n=>[d+".f"+n,"Falange "+n+" (ajuste)","corpo",NDED(L,i),-2.5,2.5,"dedo"]));}
 let CM=Object.fromEntries(CAN.map(c=>[c[0],c]));
 const PRE={corpo:[
  ["Braços para cima",{"mR.x":.28,"mR.y":1.55,"mR.z":.12,"mL.x":-.28,"mL.y":1.55,"mL.z":.12}],
@@ -146,6 +146,30 @@ function valor(c,t,o,s){ // valor editado do canal c no tempo t (null = sem edi�
 const tipo=c=>CM[c][6];const ORI={};let SNAP=null;
 // ===== gancho na cena (window.__edicao): antes() mexe no estado; depois() mexe nos ossos e objetos
 const PS=1; // sentido do polegar (dobrar = para dentro da palma, rumo ao mindinho)
+// OBJETOS POR NOME ESTÁVEL (igual em index.html e aplicar.js): a chave do objeto é o caminho de nomes na cena ("o_mesa", "o_cama_lencol"), nunca o id interno do three.js
+// (o id muda quando o personagem ganha uma malha: a boca com dentes, e25ea04, empurrou todos +1 e "Lençol" passou a mexer o colchão).
+// Chaves ANTIGAS "sNNNN.*": traduzidas na carga por tabela congelada. Regra: chave com marca de tempo (campo u/updatedAt, senão o número do id "k<ms>")
+// ANTES de 1798321544000 (publicação da versão 1798321544-32d6, a primeira com a boca nova) usa a numeração ORIGINAL (OBJ_LEG_A, gerada em e25ea04^); depois, a numeração +1 (OBJ_LEG_B).
+const OBJ_LEG_A={"s48":"o_lua_sol","s109":"o_notebook_tampa_do_notebook","s155":"o_porta","s1439":"o_batente_da_porta","s1440":"o_janela","s47":"o_janela_ceu_da_janela","s49":"o_janela_predios","s1441":"o_geladeira","s1442":"o_bancada_com_pia","s1443":"o_prateleira_com_potes","s1444":"o_luminaria","s1445":"o_mesa","s1446":"o_torradeira","s1447":"o_criado_mudo","s1448":"o_quadro","s1449":"o_cama","s133":"o_cama_estrutura_da_cama","s139":"o_cama_cabeceira","s1450":"o_cama_colchao","s1451":"o_cama_lencol","s1452":"o_cama_travesseiro"},OBJ_LEG_B={"s48":"o_lua_sol","s109":"o_notebook_tampa_do_notebook","s155":"o_porta","s1440":"o_batente_da_porta","s1441":"o_janela","s47":"o_janela_ceu_da_janela","s49":"o_janela_predios","s1442":"o_geladeira","s1443":"o_bancada_com_pia","s1444":"o_prateleira_com_potes","s1445":"o_luminaria","s1446":"o_mesa","s1447":"o_torradeira","s1448":"o_criado_mudo","s1449":"o_quadro","s1450":"o_cama","s133":"o_cama_estrutura_da_cama","s139":"o_cama_cabeceira","s1451":"o_cama_colchao","s1452":"o_cama_lencol","s1453":"o_cama_travesseiro"},OBJ_LEG_T=1798321544000;
+function slugObj(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");}
+function chaveObj(o){const p=[];for(let y=o;y&&y.parent;y=y.parent)p.unshift(y.name||("#"+y.parent.children.indexOf(y)));return "o_"+slugObj(p.join(" "));}
+function objLegado(k){const ts=+(k.u||k.updatedAt||0)||+(String(k.id||"").match(/^k(\d{13})/)||[])[1]||0,T=ts&&ts<OBJ_LEG_T?OBJ_LEG_A:OBJ_LEG_B;
+ const tr=c=>{const m=/^(s\d+)(\..*)?$/.exec(c);return m&&T[m[1]]?T[m[1]]+(m[2]||""):c;};const ren=o=>{if(!o)return o;const r={};for(const c in o)r[tr(c)]=o[c];return r;};
+ if(!Object.keys(k.v||{}).some(c=>/^s\d+\./.test(c))&&!Object.keys(k.o||{}).some(c=>/^s\d+\./.test(c)))return k;
+ k.v=ren(k.v);if(k.o)k.o=ren(k.o);if(k.sub)k.sub=k.sub.map(tr);return k;}
+// POLEGAR ANATÔMICO (igual em index.html e aplicar.js). No espaço da mão: y = ao longo da mão (dedos em -y), z = frente da palma, polegar do lado +s·x.
+// "Abrir de lado" do polegar = OPOSIÇÃO: o polegar gira na base (CMC) para a FRENTE da palma e atravessa rumo aos dedos (nunca para trás do dorso).
+// "Dobrar" = base (45%) e ponta (100%) dobram para o CENTRO DA PALMA / mindinho, num eixo recalculado a cada quadro (dobrar sempre vai para dentro).
+// "Falange 1 (ajuste)" do polegar = ajuste livre da base (CMC é sela, gira em vários sentidos; usado pelo Ctrl+V para colar a pose exata); "Falange 2 (ajuste)" = desvio de lado da ponta (nunca para trás).
+// Limite anatômico: nenhuma articulação de dedo/polegar vai mais que ~10° para trás (DOBRA_MIN).
+const DOBRA_MIN=-.1745;
+function polegarQ(b,q0,qs0,p){const s=b.s,V=TH.Vector3,Q=TH.Quaternion,d=b.pol;
+ const O=new V(0,-s,-.4*s).normalize(),a=Math.max(DOBRA_MIN,p.a),q1=new Q().setFromAxisAngle(O,a).multiply(new Q().setFromAxisAngle(new V(1,0,0),p.f1)).multiply(q0).multiply(new Q().setFromAxisAngle(new V(0,1,0),p.g));
+ const v=new V(0,-1,0).applyQuaternion(q1),D=new V(-s*.012,-.05,.03).sub(d.position);D.addScaledVector(v,-D.dot(v));const F=new V().crossVectors(v,D);if(F.lengthSq()<1e-12)F.set(-1,0,0);F.normalize();
+ const fb=Math.max(DOBRA_MIN,.45*p.c),fi=Math.max(DOBRA_MIN,p.c),qp=new Q().setFromAxisAngle(F,fb).multiply(q1),qs=new Q().setFromAxisAngle(F.clone().applyQuaternion(qp.clone().invert()),fi).multiply(new Q().setFromAxisAngle(new V(0,0,1),Math.max(-.6,Math.min(.6,p.f2)))).multiply(qs0);
+ return{qp,qs,F,O,Y:new V(0,1,0).applyQuaternion(q1)};}
+function polegarAplica(b,p){const d=b.pol,j=d.userData.segs[0];d.userData.q0=d.quaternion.clone();d.userData.qs0=j.quaternion.clone();
+ const r=polegarQ(b,d.userData.q0,d.userData.qs0,p);d.quaternion.copy(r.qp);j.quaternion.copy(r.qs);d.userData.ed={F:r.F,O:r.O,Y:r.Y};}
 function gancho(){
  const D=W.dbg,T=D.tito,THREE=TH,V=(x,y,z)=>new THREE.Vector3(x,y,z);
  const rotOsso={};
@@ -198,9 +222,9 @@ function gancho(){
     const b=P.b;b.mao.quaternion.copy(b.mao.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(P.q));
     [...b.dedos,b.pol].forEach((d,i)=>{d.rotation.copy(P.dd[i][0]);d.userData.segs.forEach((j,k)=>j.rotation.copy(P.dd[i][1][k]));});}}
   rots(t);
-  for(const L of["mR","mL"]){const b=T.bracos.find(b=>(b.s>0)===(L==="mR"));[...b.dedos,b.pol].forEach((d,i)=>{const k="d"+L[1]+i,c=valor(k+".c",t,0),a=valor(k+".a",t,0),gr=valor(k+".g",t,0);atual[k+".c"]=c??0;atual[k+".a"]=a??0;atual[k+".g"]=gr??0;if(gr)d.rotation.y+=gr;
+  for(const L of["mR","mL"]){const b=T.bracos.find(b=>(b.s>0)===(L==="mR"));[...b.dedos,b.pol].forEach((d,i)=>{const k="d"+L[1]+i,c=valor(k+".c",t,0),a=valor(k+".a",t,0),gr=valor(k+".g",t,0);atual[k+".c"]=c??0;atual[k+".a"]=a??0;atual[k+".g"]=gr??0;if(i===4){const f1=valor(k+".f1",t,0),f2=valor(k+".f2",t,0),gv=valor("grip"+L[1],t,0);atual[k+".f1"]=f1??0;atual[k+".f2"]=f2??0;const gp=gv!=null&&gv>.5;polegarAplica(b,{c:(c||0)+(gp?.6:0),a:(a||0)+(gp?.5:0),g:gr||0,f1:f1||0,f2:f2||0});return;}if(gr)d.rotation.y+=gr;
    const fs=[1,2,3].slice(0,1+d.userData.segs.length).map(n=>{const v=valor(k+".f"+n,t,0);atual[k+".f"+n]=v??0;return v||0;});if(fs[0])d.rotation.x+=fs[0];d.userData.segs.forEach((j,n)=>{if(fs[n+1])j.rotation.x+=fs[n+1];}); // falanges uma a uma (colar pose exata)
-   if(c){if(i===4){d.rotation.z-=PS*b.s*c*.55;d.rotation.x-=c*.9;d.userData.segs.forEach(j=>j.rotation.z-=PS*b.s*c*.5);}else{d.rotation.x-=c*.55;d.userData.segs.forEach(j=>j.rotation.x-=c*1.15);}}if(a)d.rotation.z+=a*b.s;if(i===4){const gv=valor("grip"+L[1],t,0);if(gv!=null&&gv>.5){d.rotation.z-=PS*b.s*.55;d.userData.segs.forEach(j=>j.rotation.z-=PS*b.s*.7);}}});}
+   if(c){d.rotation.x-=c*.55;d.userData.segs.forEach(j=>j.rotation.x-=c*1.15);}if(a)d.rotation.z+=a*b.s;d.rotation.x=Math.min(d.rotation.x,-DOBRA_MIN);d.userData.segs.forEach(j=>j.rotation.x=Math.min(j.rotation.x,-DOBRA_MIN));});} // dedos: no máximo ~10° para trás
   for(const ld in pega){const P=pega[ld],o=P.obj;if(!o)continue;P.b.mao.updateMatrixWorld(true);const D=P.b.mao.matrixWorld.clone().multiply(P.M0.clone().invert());
    if(D.elements.every((v,i)=>Math.abs(v-(i%5===0?1:0))<1e-7))continue;o.updateMatrixWorld(true);const Mw=D.multiply(o.matrixWorld),Ml=o.parent.matrixWorld.clone().invert().multiply(Mw);
    Ml.decompose(o.position,o.quaternion,new THREE.Vector3());o.updateMatrixWorld(true);}
@@ -224,8 +248,8 @@ function achaObjs(){const D=W.dbg,T=D.tito;for(const k in D.objetos)if(D.objetos
  const ok=o=>{if(o.isLight||o.isCamera||!(o.isMesh||o.isGroup)||!o.visible)return false;const bx=new TH.Box3().setFromObject(o),sz=bx.getSize(new TH.Vector3());return !bx.isEmpty()&&Math.max(sz.x,sz.y,sz.z)<=2.4;}; // chão, paredes e fundo ficam de fora
  (function vai(pai,raiz){for(const o of pai.children){if(o===T.grupo||o.isLight||o.isCamera)continue;
   if(ja.has(o)){vai(o,false);continue;}
-  if(o.name&&ok(o)){const k="s"+o.id;OBJS[k]=o;OBJ[k]=Mai(o.name);canObj(k);vai(o,false);continue;}
-  if(raiz&&!o.name&&ok(o)){const k="s"+o.id;OBJS[k]=o;OBJ[k]="Peça "+(++n);canObj(k);continue;}
+  if(o.name&&ok(o)){let k=chaveObj(o);while(OBJS[k])k+="_";OBJS[k]=o;OBJ[k]=Mai(o.name);canObj(k);vai(o,false);continue;}
+  if(raiz&&!o.name&&ok(o)){let k=chaveObj(o);while(OBJS[k])k+="_";OBJS[k]=o;OBJ[k]="Peça "+(++n);canObj(k);continue;}
   if(o.name)vai(o,false);}})(D.cena,true);
  for(const k in OBJS)DONO.set(OBJS[k],k);
  // cada quadro começa da pose original dos objetos (senão uma edição ou o "objeto na mão" ficaria grudado depois de desfeito); a cena reanima os que se mexem
@@ -384,6 +408,20 @@ ar.addEventListener("pointermove",e=>{
  const oo=livre(s,e,dx,dy,sh,v0,false);if(!oo)return;Object.assign(o,oo);const wd=wdDe(s,o,v0);for(const x of selX){if(wd&&(x.k==='obj'||!sh)&&poeW(x,wd,v0,o))continue;Object.assign(o,livre(x,e,dx,dy,sh,v0,true)||{});} // mesmo deslocamento no mundo (mão por IK e copo por posição ficam juntos)
  junta(o);if(caixa)caixa.update();});
 // arrasto livre de UMA peça (a principal ou outra da multisseleção: mesmo arrasto, cada uma no seu pivô)
+// Ctrl+V do polegar: acha Dobrar/Opor/Girar/falanges que reproduzem o giro copiado (base e ponta), no mesmo modelo do gancho
+function polCola(b,k,dd){const d=b.pol,Q=TH.Quaternion,E=TH.Euler;if(!d.userData.q0)return{};const[r,sx,sz,sy]=dd,qpT=new Q().setFromEuler(new E(r[0],r[1],r[2])),qsT=new Q().setFromEuler(new E(sx[0],(sy||[0])[0]||0,sz[0]));
+ const ang=(x,y)=>2*Math.acos(Math.min(1,Math.abs(x.dot(y))));const gv=valor("grip"+(b.s>0?"R":"L"),tAt,0),gp=gv!=null&&gv>.5;const er=p=>{const q=polegarQ(b,d.userData.q0,d.userData.qs0,{...p,c:p.c+(gp?.6:0),a:p.a+(gp?.5:0)});return ang(q.qp,qpT)+ang(q.qs,qsT);};
+ const L={c:[-.17,3],a:[-.17,3],g:[-3.2,3.2],f1:[-3,3],f2:[-.6,.6]};let p=null,e0=1e9;
+ for(const g0 of[0,1.5,-1.5,3,-3])for(const a0 of[0,1,2]){const q={c:0,a:a0,g:g0,f1:0,f2:0};let e1=er(q); // vários começos (evita mínimo local)
+  for(let st=.4;st>2e-4;st/=2)for(let it=0,mel=true;mel&&it<40;it++){mel=false;for(const x in q)for(const sg of[1,-1]){const v=Math.max(L[x][0],Math.min(L[x][1],q[x]+sg*st));if(v===q[x])continue;const o=q[x];q[x]=v;const e=er(q);if(e<e1-1e-9){e1=e;mel=true;}else q[x]=o;}}
+  if(e1<e0){e0=e1;p=q;}if(e0<1e-4)break;}
+ return{[k+".c"]:p.c,[k+".a"]:p.a,[k+".g"]:p.g,[k+".f1"]:p.f1,[k+".f2"]:p.f2};}
+// polegar: direção NA TELA em que a ponta anda com +Dobrar e +Opor (arrastar segue a ponta, de qualquer câmera)
+function polTela(s,v0){const b=W.dbg.tito.bracos.find(b=>(b.s>0)===(s.l==="mR")),d=b.pol,cam=W.dbg.cam,V=TH.Vector3;if(!d.userData.q0)return{c:[0,1],a:[1,0]};
+ const k=s.d,p0={c:v0[k+".c"]||0,a:v0[k+".a"]||0,g:v0[k+".g"]||0,f1:v0[k+".f1"]||0,f2:v0[k+".f2"]||0};
+ const tela=p=>{const r=polegarQ(b,d.userData.q0,d.userData.qs0,p),j=d.userData.segs[0];const tip=new V(0,-.016,0).applyQuaternion(r.qs).add(j.position).applyQuaternion(r.qp).add(d.position);b.mao.updateMatrixWorld(true);const q=b.mao.localToWorld(tip).project(cam);return[q.x/2,-q.y/2];};
+ const t0=tela(p0),un=e=>{const p={...p0};p[e]+=.05;const t=tela(p),x=t[0]-t0[0],y=t[1]-t0[1],L=Math.hypot(x,y);return L>1e-6?[x/L,y/L]:null;};
+ return{c:un("c")||[0,1],a:un("a")||[1,0]};}
 function livre(s,e,dx,dy,sh,v0,extra){const o={};
  const g=(c,d,k)=>{o[c]=cl(c,v0[c]+d*k);};
  const mm=l=>{maoD(e,l,v0,o);return o;}; // mão anda o MESMO tanto que o mouse a partir de onde estava (nunca pula para o cursor ao clicar)
@@ -396,7 +434,7 @@ function livre(s,e,dx,dy,sh,v0,extra){const o={};
  case"coxa":if(sh)g("cox"+s.l[1]+".y",dx,3);else{g("cox"+s.l[1]+".x",dy,3);g("cox"+s.l[1]+".z",dx*(s.l==="mR"?1:-1),3);}break;case"perna":if(sh)g("can"+s.l[1]+".y",dx,3);else g("can"+s.l[1]+".x",-dy,3);break;case"pe":{const p="p"+s.l[1];if(sh){g("pe"+s.l[1]+".y",dx,3);g("pe"+s.l[1]+".x",dy,3);}else{g(p+".x",dx,1.5);g(p+".y",-dy,1.5);}break;}case"quadril":if(sh)g("quad.ry",dx,4);else{g("quad.x",dx,1.2);g("quad.y",-dy,1.2);}break;
  case"mao":if(sh){g(s.l==="mR"?"palmaR":"palmaL",dx,5);g(s.l==="mR"?"maoRx":"maoLx",dy,5);}else return mm(s.l);break;
  case"antebraco":if(sh){g("ant"+s.l[1]+".y",dx,4);g("ant"+s.l[1]+".x",dy,4);}else return mm(s.l);break;
- case"dedo":g(s.d+".c",dy,5);g(s.d+".a",dx,3);break;
+ case"dedo":if(s.i===4){const u=polTela(s,v0);g(s.d+".c",dx*u.c[0]+dy*u.c[1],5);g(s.d+".a",dx*u.a[0]+dy*u.a[1],3);}else{g(s.d+".c",dy,5);g(s.d+".a",dx,3);}break;
  case"braco":if(sh){g("bra"+s.l[1]+".y",dx,4);g("bra"+s.l[1]+".x",dy,4);}else return mm(s.l);break;
  case"obj":{const k=s.o;if(ptr.gira||(e.altKey&&!ptr.semAlt)){g(k+".ry",dx,6);g(k+".rx",dy,6);}
   else if(sh){g(k+".y",-dy,2.5);}
@@ -443,7 +481,7 @@ const GZ={ // [canal, fator] por eixo; fator: seta = canal por unidade do mundo;
  quadril:{a:{x:["quad.x",1],y:["quad.y",1],z:["quad.z",1]},r:{y:["quad.ry",1]}},
  boca:{a:{x:["mTorto",10],y:["mCurve",10]},r:{z:["mOpen",1]}},
  olho:{a:{x:["ol.x",8],y:["ol.y",8],z:["ol.z",8]},r:{x:["eyeOpen",1]}},
- dedo:d=>({r:{x:[d+".c",-1],y:[d+".g",1],z:[d+".a",d[1]==="R"?1:-1]}}), // polegar: "Dobrar" atravessa a palma (eixo novo no gancho), anel vermelho segue a dobra
+ dedo:d=>(d[2]==="4"?{r:{x:[d+".c",1],y:[d+".g",1],z:[d+".a",1]}}:{r:{x:[d+".c",-1],y:[d+".g",1],z:[d+".a",d[1]==="R"?1:-1]}}), // polegar: anéis nos eixos anatômicos (x = dobrar para a palma, z = opor, y = girar no próprio eixo), ver eixos()
  obj:k=>({a:{x:[k+".x",1],y:[k+".y",1],z:[k+".z",1]},r:{x:[k+".rx",1],y:[k+".ry",1],z:[k+".rz",1]}})};
 function gzDe(s){if(!s)return null;const g=GZ[s.k];return typeof g==="function"?g(s.k==="obj"?s.o:s.k==="dedo"?s.d:s.l):g;}
 function pivo(s){const T=W.dbg.tito,v=new TH.Vector3();
@@ -453,6 +491,7 @@ function pivo(s){const T=W.dbg.tito,v=new TH.Vector3();
  if(s.k==="cabeca")return T.cabeca.getWorldPosition(v);if(s.k==="quadril")return T.tronco.getWorldPosition(v);if(s.k==="tronco")return T.tronco.getWorldPosition(v);return s.pl?T.grupo.localToWorld(s.pl.clone()):s.p?s.p.clone():(Array.isArray(s.raiz)?s.raiz[0]:s.raiz).getWorldPosition(v);}
 function eixos(s){if(s.k==="obj")return{x:new TH.Vector3(1,0,0),y:new TH.Vector3(0,1,0),z:new TH.Vector3(0,0,1)};const T0=W.dbg.tito,PN=(T0.pernas||[]).find(x=>(x.s>0)===(s.l==="mR")),q=(s.k==="dedo"?s.raiz.parent:(s.k==="braco"||s.k==="antebraco")?T0.tronco:(s.k==="tronco"||s.k==="quadril")?T0.tronco.parent:(PN&&["coxa","perna","pe"].includes(s.k))?PN.coxa.parent:T0.grupo).getWorldQuaternion(new TH.Quaternion());
  const E={x:new TH.Vector3(1,0,0).applyQuaternion(q),y:new TH.Vector3(0,1,0).applyQuaternion(q),z:new TH.Vector3(0,0,1).applyQuaternion(q)};
+ if(s.k==="dedo"&&s.i===4&&s.raiz.userData.ed){const ed=s.raiz.userData.ed;return{x:ed.F.clone().applyQuaternion(q).normalize(),y:ed.Y.clone().applyQuaternion(q).normalize(),z:ed.O.clone().applyQuaternion(q).normalize()};} // polegar: eixos reais do gancho
  if(s.k==="mao"){const qm=(s.l==="mR"?T0.maos.dir:T0.maos.esq).getWorldQuaternion(new TH.Quaternion());E.p=new TH.Vector3(0,1,0).applyQuaternion(qm);E.x=new TH.Vector3(1,0,0).applyQuaternion(qm);E.z=new TH.Vector3(0,0,1).applyQuaternion(qm);} // anéis do punho no espaço da mão (seguem o antebraço em qualquer pose); setas continuam no corpo // eixo do antebraço (virar a palma)
  return E;}
 // setas no modo LOCAL (padrão, como o Local do Blender): apontam nos eixos atuais do osso/objeto (pose ao vivo); arrastar move exatamente nessa direção
@@ -572,7 +611,7 @@ function copia(){if(!sel){$("estado").textContent="Selecione as peças antes de 
  // objeto: guardado no espaço da mão MAIS PERTO entre as selecionadas (duas mãos + copo: o copo vai com a mão que o segura), posição E giro
  const rel=ls.length?ts.filter(x=>x.k==="obj").map(x=>{const ob=OBJS[x.o],wp=ob.getWorldPosition(new TH.Vector3()),l=ls.slice().sort((a,b)=>maoObj(a).getWorldPosition(new TH.Vector3()).distanceTo(wp)-maoObj(b).getWorldPosition(new TH.Vector3()).distanceTo(wp))[0];ob.updateMatrixWorld(true);return{o:x.o,l,M:maoObj(l).matrixWorld.clone().invert().multiply(ob.matrixWorld)};}):[];
  // mão: guarda a ROTAÇÃO FINAL no mundo e a posição final (colar reproduz a pose vista, não o desvio)
- const braco=l=>W.dbg.tito.bracos.find(b=>(b.s>0)===(l==="mR")),maos=ls.map(l=>({l,q:maoObj(l).getWorldQuaternion(new TH.Quaternion()),p:maoObj(l).getWorldPosition(new TH.Vector3()),dd:[...braco(l).dedos,braco(l).pol].map(d=>[d.rotation.toArray(),d.userData.segs.map(j=>j.rotation.x),d.userData.segs.map(j=>j.rotation.z)])}));
+ const braco=l=>W.dbg.tito.bracos.find(b=>(b.s>0)===(l==="mR")),maos=ls.map(l=>({l,q:maoObj(l).getWorldQuaternion(new TH.Quaternion()),p:maoObj(l).getWorldPosition(new TH.Vector3()),dd:[...braco(l).dedos,braco(l).pol].map(d=>[d.rotation.toArray(),d.userData.segs.map(j=>j.rotation.x),d.userData.segs.map(j=>j.rotation.z),d.userData.segs.map(j=>j.rotation.y)])}));
  clip={t:tAt,ch,rel,maos,n:ts.length,nomes:ts.map(nomeDe)};$("estado").textContent="Pose copiada ("+ts.length+" peça"+(ts.length>1?"s":"")+" em "+fmt(tAt)+" s). Vá para outro tempo e Ctrl+V.";}
 function cola(){if(!clip){$("estado").textContent="Nada copiado: selecione e Ctrl+C.";return;}if(tocando)pausa();vivo={};const obj=new Set(clip.rel.map(r=>r.o)),o={};
  for(const c in clip.ch)if(!obj.has(c.split(".")[0]))o[c]=clip.ch[c];muda(o);
@@ -586,7 +625,7 @@ function cola(){if(!clip){$("estado").textContent="Nada copiado: selecione e Ctr
  for(const h of clip.maos||[]){const L=h.l[1],b=W.dbg.tito.bracos.find(b=>(b.s>0)===(h.l==="mR")),z0={};for(let i=0;i<5;i++)for(const e of["c","a","g","f1","f2","f3"])if(CM["d"+L+i+"."+e])z0["d"+L+i+"."+e]=0;muda(z0);const o2={};
   [...b.dedos,b.pol].forEach((d,i)=>{const[r,sx,sz]=h.dd[i],k="d"+L+i,dx=r[0]-d.rotation.x,dy=r[1]-d.rotation.y,dz=r[2]-d.rotation.z,gx=d.userData.segs.map((j,n)=>sx[n]-j.rotation.x),gz=d.userData.segs.map((j,n)=>sz[n]-j.rotation.z);let c,a;
    // dobra igual à copiada, falange por falange: polegar usa "Dobrar" para o lado da palma (z) e o ajuste das falanges para o resto; dedos só os ajustes
-   if(i===4){const w=PS*b.s;c=gz.length?-gz[0]/(.5*w):0;a=(dz+.55*w*c)/b.s;o2[k+".f1"]=dx+.9*c;}else{c=0;a=dz/b.s;o2[k+".f1"]=dx;}
+   if(i===4){Object.assign(o2,polCola(b,k,h.dd[4]));return;}c=0;a=dz/b.s;o2[k+".f1"]=dx;
    gx.forEach((v,n)=>o2[k+".f"+(n+2)]=v);o2[k+".c"]=c;o2[k+".a"]=a;o2[k+".g"]=dy;});muda(o2);}
  for(let it=0;it<3;it++)for(const r of clip.rel){G.updateMatrixWorld(true);const ob=OBJS[r.o],Mw=maoObj(r.l).matrixWorld.clone().multiply(r.M),Ml=ob.parent.matrixWorld.clone().invert().multiply(Mw),p=new TH.Vector3(),q=new TH.Quaternion();Ml.decompose(p,q,new TH.Vector3());const e=new TH.Euler().setFromQuaternion(q,ob.rotation.order),d={};
   for(const[a,v]of[["x",p.x],["y",p.y],["z",p.z],["rx",e.x],["ry",e.y],["rz",e.z]])d[r.o+"."+a]=cl(r.o+"."+a,v);muda(d);}
@@ -634,10 +673,10 @@ document.querySelector(".abas").onclick=e=>{const b=e.target.closest("[data-aba]
 $("gaveta").onclick=()=>{const c=$("gaveta").parentElement,a=c.classList.toggle("aberta");$("gaveta").setAttribute("aria-expanded",a);$("gaveta").textContent=(a?"▼ Fechar painel":"▲ Painel de edição");};
 const tela=document.querySelector(".tela");new ResizeObserver(()=>{fr.style.transform="scale("+(tela.clientWidth/540)+")";}).observe(tela);
 $("raios").onclick=()=>raios();raios(gzOff);
-window.__ed={raios,get gzOff(){return gzOff},trocaEixo,get modoEixo(){return modoEixo},locQ,get selX(){return selX},kSet:()=>kSet,todos,resumo,pega(s,mais){if(mais&&sel&&s)selX=todos();else selX=[];sel=s;destaca(s);dica(rotulo(s));escolhe(s);gizmo();},gzPerto,valor,cortes,get kSel(){return kSel},apagaChave,marcas,desfazer,refazer,get filtro(){return filtro},get sel(){return sel},nomeSel:()=>nomeDe(sel),nomeDe,candidatos,px,get chaves(){return chaves},gravar,camE,acha,atual:()=>atual,gzDe,pivo,eixos,scr,CAN,OBJ,OBJS,muda,vivo:()=>vivo,zera(){vivo={};desenha(tAt);},vai:t=>desenha(t)};
+window.__ed={objLegado,raios,get gzOff(){return gzOff},trocaEixo,get modoEixo(){return modoEixo},locQ,get selX(){return selX},kSet:()=>kSet,todos,resumo,pega(s,mais){if(mais&&sel&&s)selX=todos();else selX=[];sel=s;destaca(s);dica(rotulo(s));escolhe(s);gizmo();},gzPerto,valor,cortes,get kSel(){return kSel},apagaChave,marcas,desfazer,refazer,get filtro(){return filtro},get sel(){return sel},nomeSel:()=>nomeDe(sel),nomeDe,candidatos,px,get chaves(){return chaves},gravar,camE,acha,atual:()=>atual,gzDe,pivo,eixos,scr,CAN,OBJ,OBJS,muda,vivo:()=>vivo,zera(){vivo={};desenha(tAt);},vai:t=>desenha(t)};
 const espera=setInterval(()=>{try{const w=fr.contentWindow;if(w&&w.pronto&&w.renderAt&&w.dbg&&w.__cena){W=w;TH=w.__cena.THREE;achaObjs();gancho();pronto=true;$("esp").hidden=true;$("expr").innerHTML="<b style='align-self:center'>Rosto:</b>"+PRE.rosto.map((p,i)=>`<button class="s" data-ex="${i}">${esc(p[0])}</button>`).join("");clearInterval(espera);painel();marcas();desenha(0);}}catch(e){console.error(e);}},300);
 if(self.claude&&claude.use)claude.use("db").then(d=>{if(!d)return;db=d;
- db.collection("edicoes").onSnapshot(s=>{if(salvando&&carregou){return;} /* durante um salvamento o estado local manda (senão um Ctrl+Z logo depois de gravar era desfeito pelo eco do banco) */salvos={};const n=s.docs.filter(x=>x.id!=="_resumo").map(x=>{const d=x.data();const k={id:x.id,t:+d.t||0,ease:d.ease||"suave",v:JSON.parse(JSON.stringify(d.v||{}))};/* data() vem congelado: sem cópia, mexer de novo numa chave que já existe era ignorado */if(d.fim!=null)k.fim=+d.fim;if(d.o)k.o={...d.o};if(d.porque)k.porque=d.porque;if(d.sub)k.sub=[...d.sub];salvos[x.id]=JSON.stringify(k);return k;});chaves=n;marcas();if(aba==="chaves")lista();if(!tocando)desenha(tAt);if((!s.metadata||!s.metadata.fromCache)&&!carregou){carregou=1;ok("Carregado do banco ✓ ("+n.length+" chaves)");}},e=>{erro("Não deu para carregar as chaves: "+(e&&e.message||e));});}).catch(()=>{});
+ db.collection("edicoes").onSnapshot(s=>{if(salvando&&carregou){return;} /* durante um salvamento o estado local manda (senão um Ctrl+Z logo depois de gravar era desfeito pelo eco do banco) */salvos={};const n=s.docs.filter(x=>x.id!=="_resumo").map(x=>{const d=x.data();const k={id:x.id,t:+d.t||0,ease:d.ease||"suave",v:JSON.parse(JSON.stringify(d.v||{}))};/* data() vem congelado: sem cópia, mexer de novo numa chave que já existe era ignorado */if(d.fim!=null)k.fim=+d.fim;if(d.o)k.o={...d.o};if(d.porque)k.porque=d.porque;if(d.sub)k.sub=[...d.sub];k.u=d.u||d.updatedAt||null;objLegado(k);delete k.u;salvos[x.id]=JSON.stringify(k);return k;});chaves=n;marcas();if(aba==="chaves")lista();if(!tocando)desenha(tAt);if((!s.metadata||!s.metadata.fromCache)&&!carregou){carregou=1;ok("Carregado do banco ✓ ("+n.length+" chaves)");}},e=>{erro("Não deu para carregar as chaves: "+(e&&e.message||e));});}).catch(()=>{});
 }
 </script>
 </body>

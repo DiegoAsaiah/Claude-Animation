@@ -55,12 +55,12 @@ Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px no
 | maoL | clique | r:y | poloL | 1.379 | -1.000 | passou |
 | maoL | clique | r:z | maoLz | 0.824 | -0.824 | passou |
 | maoL | clique | r:p | palmaL | 0.936 | -0.936 | passou |
-| dedoR3 | programa | r:x | dR3.c | -0.600 | 0.730 | passou |
+| dedoR3 | programa | r:x | dR3.c | -0.150 | 0.730 | passou |
 | dedoR3 | programa | r:y | dR3.g | 0.745 | -0.745 | passou |
 | dedoR3 | programa | r:z | dR3.a | 0.800 | -0.800 | passou |
-| polL | clique | r:x | dL4.c | -0.600 | 0.938 | passou |
-| polL | clique | r:y | dL4.g | 0.737 | -0.737 | passou |
-| polL | clique | r:z | dL4.a | -0.800 | 0.800 | passou |
+| polL | clique | r:x | dL4.c | 0.751 | -0.170 | passou |
+| polL | clique | r:y | dL4.g | 0.728 | -0.728 | passou |
+| polL | clique | r:z | dL4.a | 0.737 | -0.170 | passou |
 | coxaR | clique | r:x | coxR.x | 0.902 | -0.902 | passou |
 | coxaR | clique | r:y | coxR.y | 0.861 | -0.861 | passou |
 | coxaR | clique | r:z | coxR.z | 0.794 | -0.794 | passou |
@@ -98,12 +98,12 @@ Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px no
 | copo | clique | r:x | copo.rx | 0.820 | -0.820 | passou |
 | copo | clique | r:y | copo.ry | 0.775 | -0.775 | passou |
 | copo | clique | r:z | copo.rz | 0.727 | -0.727 | passou |
-| notebook | clique | a:x | s109.x | 0.128 | -0.128 | passou |
-| notebook | clique | a:y | s109.y | 0.136 | -0.136 | passou |
-| notebook | clique / painel | a:z | s109.z | 0.200 | -0.200 | passou |
-| notebook | clique | r:x | s109.rx | 0.898 | -0.898 | passou |
-| notebook | clique | r:y | s109.ry | 0.842 | -0.842 | passou |
-| notebook | clique | r:z | s109.rz | 0.737 | -0.737 | passou |
+| notebook | programa | a:x | notebook.x | 0.136 | -0.136 | passou |
+| notebook | programa | a:y | notebook.y | 0.137 | -0.137 | passou |
+| notebook | programa / painel | a:z | notebook.z | 0.200 | -0.200 | passou |
+| notebook | programa | r:x | notebook.rx | 0.898 | -0.898 | passou |
+| notebook | programa | r:y | notebook.ry | 0.842 | -0.842 | passou |
+| notebook | programa | r:z | notebook.rz | 0.737 | -0.737 | passou |
 | cadeira | clique / painel | a:x | cadeira.x | 0.200 | -0.200 | passou |
 | cadeira | clique / painel | a:y | cadeira.y | 0.200 | -0.200 | passou |
 | cadeira | clique / painel | a:z | cadeira.z | 0.200 | -0.200 | passou |
@@ -116,7 +116,7 @@ Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px no
 | ferramenta | resultado | prova |
 |---|---|---|
 | Auditoria: 106 alças × 2 sentidos (0 falhas) | passou | AUDITORIA.md |
-| Seleção por clique (12/13) | FALHOU | dedoR3→mao/mR/@400,389 |
+| Seleção por clique (11/13) | FALHOU | dedoR3→mao/mR/@400,389,notebook→obj//o_notebook_tampa_do_notebook@329,383 |
 | Clique na cabeça → cabeça; depois no olho → olho | passou | cabeca / olho |
 | Copo na mão: clique seleciona o copo | passou |  |
 | Mão no teclado: clique dá a mão | passou | Mão direita / Mão esquerda |
@@ -132,7 +132,7 @@ Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px no
 | Rosto: ol.x | passou |  |
 | Braço → notebook → dedo no mesmo tempo | passou | [1.1,0.4,1] |
 | Mesma parte 3× no mesmo tempo (fica a última) | passou |  |
-| Tudo no mesmo tempo (173 controles) | passou | todos valem |
+| Tudo no mesmo tempo (299 controles) | passou | todos valem |
 | Mudar o tempo e tocar mantém | passou | [[1.1,1.1],[0.4,0.4],[1,1],[0.35,0.35]] [[30,0.155,0.945,[],null],[31,0.135,0.945,[],null]] |
 | Recarregar a página mantém (banco) | passou | [[1.1,1.1],[0.4,0.4],[1,1],[0.35,0.35]] |
 | Ctrl+Z / Ctrl+Y | passou | 3→4→3→4 |
@@ -156,13 +156,18 @@ Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px no
 | Ctrl+C/Ctrl+V de pose (mão + copo, fim de um plano → começo do próximo): mão-copo igual, Ctrl+Z desfaz | passou | corte 17.4 s · 17.2→17.5 s · mão-copo 125.9 mm → antes de colar 110.8 → colado 125.9 mm · Ctrl+Z 110.8 mm · chaves 4→5→4 |
 | Setas do teclado: → ×5 = 5 quadros com a mão selecionada, sem editar a mão; Shift+← = 1 s | passou | 20.000 → 20.170 s · chaves 4→4 · mexidas 0 · Shift+← 19.170 |
 | Parado não gira: 30 redesenhos + tocar + ir e voltar com 14 partes/objetos editados (variação 0) | passou | variação máx 3.3e-15 em 1285 peças; coxa 4.2e-8 |
-| Só mexer a câmera (zoom, deslocar, girar) não muda a pose da peça selecionada | passou | peR:1.9e-16 dedoR3:6.2e-17 coxaR:1.1e-16 bracoR:4.3e-18 |
+| Só mexer a câmera (zoom, deslocar, girar) não muda a pose da peça selecionada | passou | peR:1.9e-16 dedoR3:6.2e-17 coxaR:1.1e-16 bracoR:2.7e-18 |
 | Perna: girar coxa/dobrar joelho/arrastar pé/quadril não mudam comprimento (sentado e em pé) | passou | diferença máx 0.0000 m · provas/pernas.png (original, levantar, dobrar, abrir/cruzar, levantar+dobrar) |
-| Multisseleção mista: mão + Ctrl+clique no copo, arrastar 10 cm: mão-copo constante, 1 chave, 1 Ctrl+Z volta os dois | passou | seleção objcopo+maomR, arrasto em obj (candidatos no clique: objcopo,objs1446) · mão-copo 89.2 mm, desvio máx 0.03 mm durante/depois · copo andou 8.7 cm, mão 8.7 cm · chaves 0→1→0 · Ctrl+Z copo 0.00 mm, mão 0.00 mm · provas/multisselecao_objeto.png |
+| Multisseleção mista: mão + Ctrl+clique no copo, arrastar 10 cm: mão-copo constante, 1 chave, 1 Ctrl+Z volta os dois | passou | seleção objcopo+maomR, arrasto em obj (candidatos no clique: objcopo,objo_mesa) · mão-copo 89.2 mm, desvio máx 0.03 mm durante/depois · copo andou 8.7 cm, mão 8.7 cm · chaves 0→1→0 · Ctrl+Z copo 0.00 mm, mão 0.00 mm · provas/multisselecao_objeto.png |
 | Seleção mista: linha do tempo mostra a chave; "Voltar ao original" tira mão e copo | passou | filtro Copo · Braço direito · losangos 1 · depois: copo 0.00 mm do original |
-| Polegar: dobrar 0/50/100% aproxima a ponta do centro da palma (as duas mãos) | passou | R 0% 68 mm · R 50% 53 mm · R 100% 30 mm · L 0% 68 mm · L 50% 53 mm · L 100% 30 mm · provas/polegar.png |
-| Ctrl+C/Ctrl+V: giro da mão e dedos voltam como copiados (< 1°, < 2 mm), em 3 pares de tempos | passou | R 20→23 s: antes 118°, colado 0.01°, dedos 0.0 mm · L 23→45 s: antes 48°, colado 0.00°, dedos 0.0 mm · R 45→12 s: antes 43°, colado 0.00°, dedos 0.0 mm |
+| Polegar: dobrar 0/50/100% aproxima a ponta do centro da palma (as duas mãos) | passou | R: 62 mm→44 mm→25 mm · L: 62 mm→44 mm→25 mm · provas/polegar2.png |
+| Polegar: opor 0/50/100% leva a ponta para a FRENTE da palma (as duas mãos) | passou | R: z 18 mm→24 mm→26 mm · L: z 18 mm→24 mm→26 mm |
+| Polegar: a ponta nunca fica atrás do dorso da mão (acima do plano de cima) ao dobrar/opor | passou | z mínimo da ponta no espaço da mão 17.6 mm (dorso em -24 mm, palma em +24 mm) |
+| Polegar e dedos: arrastar para trás (livre, 4 direções, e valor fora do limite) fica ≥ −10° para trás | passou | polegar (ponta) pior -6.6° · dedos pior 10.0° para trás · 32 tentativas |
+| Ctrl+C/Ctrl+V: giro da mão e dedos voltam como copiados (< 1°, < 2 mm), em 3 pares de tempos | passou | R 20→23 s: antes 118°, colado 0.01°, dedos 1.8 mm · L 23→45 s: antes 48°, colado 0.00°, dedos 0.0 mm · R 45→12 s: antes 43°, colado 0.00°, dedos 0.0 mm |
 | Tecla H / botão "Raios": esconde setas e anéis, seleção e arrasto livre continuam, não dispara digitando, fica salvo ao recarregar | passou | 11111 |
 | Amarelo some ao desmarcar (mão + dedo + cabeça + copo; Esc, vazio, trocar, mudar tempo): materiais iguais aos originais | passou | 11111 |
 | Celular iPhone 13: toque seleciona | passou | provas/iphone13.png (tronco) |
+| Objetos por nome: com uma malha a mais no personagem, mesmas chaves e "Lençol"/"Mesa" mexem o mesmo objeto | passou | 27 objetos, chaves iguais: true · normal: lençol +30 cm, colchão 0.0 cm, mesa 30 cm · com malha extra: lençol +30 cm, colchão 0.0 cm, mesa 30 cm |
+| Chaves antigas sNNNN: antes de 1798321544000 numeração original, depois +1 | passou | k1798317406047 s1451.y → o_cama_lencol.y · k1798317203875 s1445.x → o_mesa.x · k1798323417417 s1446.x → o_mesa.x · k1798323355940 s1445.x → o_luminaria.x · k1798323355940 s1451.y → o_cama_colchao.y |
 | Sem erros no console | FALHOU | Failed to load resource: the server responded with a status of 404 (Not Found) / Failed to load resource: the server responded with a status of 404 (Not Found) / Failed to load resource: the server responded with a status of 404 (Not Found) |

@@ -6,6 +6,7 @@ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader',
 async function abre(opts){const c=CTX||(CTX=await b.newContext(opts));const p=await c.newPage();await p.addInitScript(MOCK);
  p.on('console',m=>{if(m.type()==='error')erros.push(m.text());});p.on('pageerror',e=>erros.push(e.message));
  await c.route('http://local/**',r=>{const f=path.join(dir,decodeURIComponent(new URL(r.request().url()).pathname));const ext=f.split('.').pop();
+  if(globalThis.MALHA_EXTRA&&f.endsWith('personagem-3d.js')){const t=fs.readFileSync(f,'utf8').replace('pol.add(pol2); pol.userData.segs = [pol2];','pol.add(pol2); pol.userData.segs = [pol2]; mao.add(new THREE.Mesh(new THREE.BoxGeometry(.001,.001,.001)));');if(!t.includes('BoxGeometry(.001'))throw new Error('malha extra');return r.fulfill({body:t,contentType:'text/javascript'});}
   if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({path:f,contentType:{js:'text/javascript',html:'text/html',mp3:'audio/mpeg'}[ext]||'application/octet-stream'});});
  await c.route(/fonts\.(googleapis|gstatic)/,r=>r.fulfill({body:'',contentType:'text/css'}));
   await p.goto('http://local/index.html');await p.waitForFunction(()=>document.getElementById('esp').hidden&&window.__ed,null,{timeout:60000}).catch(e=>{console.log("ERR",erros);throw e;});
@@ -43,7 +44,7 @@ const tempos={coxaR:TP,coxaL:TP,pernaR:TP,pernaL:TP,peR:TP,peL:TP,quadril:TP,cop
 const pre=`const T=U.fr.dbg.tito,O=U.fr.dbg.objetos,B=s=>T.bracos.find(b=>(b.s>0)===(s>0)),Pn=s=>T.pernas.find(b=>(b.s>0)===(s>0));`;
 async function seleciona(n,t,clicar=true){await ev(t=>{__ed.vai(t);__ed.pega(null);},t);let modo='programa';
  if(clicar&&!['boca','olho','quadril'].includes(n)){const pt=await ev(`(()=>{${pre}const [r]=${S[n]};const b=T.bracos.find(b=>b.mao===r);return U.ponto(r,b?[...b.dedos,b.pol]:r===T.tronco?[T.cabeca,...T.bracos.flatMap(b=>[b.sup,b.ombro,b.cot,b.ant,b.punho,b.mao])]:[]);})()`);
-  if(pt){await p.mouse.click(pt[0],pt[1]);await p.waitForTimeout(150);const k=await ev(()=>__ed.sel&&[__ed.sel.k,__ed.sel.l||'',__ed.sel.o||'']);globalThis.ULT=k&&k.join('/')+'@'+pt.map(Math.round);const w=await ev(`(()=>{${pre}const s=${S[n]}[1];return[s.k,s.l||'',s.o||'']})()`);const fam={olho:'cabeca',boca:'cabeca',quadril:'tronco'};if(k&&(k.join()===w.join()||(fam[k[0]]===w[0])||(w[0]==='obj'&&k[0]==='obj'&&/^s\d/.test(k[2]))))modo='clique';}}
+  if(pt){await p.mouse.click(pt[0],pt[1]);await p.waitForTimeout(150);const k=await ev(()=>__ed.sel&&[__ed.sel.k,__ed.sel.l||'',__ed.sel.o||'']);globalThis.ULT=k&&k.join('/')+'@'+pt.map(Math.round);const w=await ev(`(()=>{${pre}const s=${S[n]}[1];return[s.k,s.l||'',s.o||'']})()`);const fam={olho:'cabeca',boca:'cabeca',quadril:'tronco'};if(k&&(k.join()===w.join()||(fam[k[0]]===w[0])||(w[0]==='obj'&&k[0]==='obj'&&/^(s\d|o_)/.test(k[2]))))modo='clique';}}
  if(modo!=='clique')await ev(`(()=>{${pre}__ed.pega(${S[n]}[1]);})()`);return modo;}
 async function alca(g){const i=await ev(g=>{const G=document.getElementById('giz')._geo;if(!G)return null;const h=G.hit.find(h=>h.g===g);const[tp0,ax0]=g.split(':');if(!h&&tp0==='a'&&(G.oculta||[]).includes(ax0))return{fora:true,oc:true,c:__ed.gzDe(__ed.sel)[tp0][ax0][0]};if(!h)return null;const r=document.getElementById('arrasto').getBoundingClientRect();
   let P,d;if(h.ponta){const a=h.pts[0],b=h.pts[1];P=[a[0]+(b[0]-a[0])*.85,a[1]+(b[1]-a[1])*.85];d=[b[0]-a[0],b[1]-a[1]];}else{let j=1,bd=-1;const ou=G.hit.filter(o=>o!==h).flatMap(o=>o.ponta?[o.pts[0],[(o.pts[0][0]+o.pts[1][0])/2,(o.pts[0][1]+o.pts[1][1])/2],o.pts[1]]:o.pts);for(let k=1;k<h.pts.length-1;k++){const q=h.pts[k];const dd=Math.min(...ou.map(o=>Math.hypot(o[0]-q[0],o[1]-q[1])))+.1*Math.hypot(q[0]-G.c[0],q[1]-G.c[1]);if(dd>bd){bd=dd;j=k;}}P=h.pts[j];d=[h.pts[j+1][0]-h.pts[j-1][0],h.pts[j+1][1]-h.pts[j-1][1]];}
@@ -311,14 +312,41 @@ await limpa();{const TC=20;await ev(`(()=>{${pre}__ed.vai(${TC});__ed.pega({k:"m
  const tl=await ev(()=>({f:__ed.filtro,m:document.querySelectorAll('#marcas i[data-k]').length}));await p.click('#original');await p.waitForTimeout(300);await ev(t=>__ed.vai(t),TC);const vo=await st();
  ok('Seleção mista: linha do tempo mostra a chave; "Voltar ao original" tira mão e copo',tl.m>=1&&tl.f.includes('Copo')&&tl.f.includes('Braço direito')&&Math.hypot(vo.c[0]-a.c[0],vo.c[1]-a.c[1],vo.c[2]-a.c[2])<1e-4&&Math.hypot(vo.m[0]-a.m[0],vo.m[1]-a.m[1],vo.m[2]-a.m[2])<1e-4,`filtro ${tl.f.join(' · ')} · losangos ${tl.m} · depois: copo ${(Math.hypot(vo.c[0]-a.c[0],vo.c[1]-a.c[1],vo.c[2]-a.c[2])*1000).toFixed(2)} mm do original`);
  await ev(()=>__ed.pega(null));await limpa();}
-// ===== polegar: "Dobrar" leva a ponta PARA DENTRO DA PALMA (rumo ao mindinho), as duas mãos espelhadas; folha 0/50/100% vista pela palma
-await limpa();{const pf=[],res=[];for(const L of['R','L'])for(const c of[0,1,2]){const r=await ev(([L,c])=>{__ed.camE.on=false;__ed.vai(23);__ed.zera();__ed.muda({['d'+L+'4.c']:c});const T=U.fr.dbg.tito,b=T.bracos.find(b=>(b.s>0)===(L==='R')),V=U.T.Vector3;
-  const tip=b.pol.userData.segs[0].localToWorld(new V(0,-.02,0)),pc=b.mao.localToWorld(new V(0,-.035,0)),loc=b.mao.worldToLocal(tip.clone());
-  const n=new V(0,0,1).transformDirection(b.mao.matrixWorld);__ed.camE.on=true;__ed.camE.alvo=pc.clone();__ed.camE.d=.28;__ed.camE.az=Math.atan2(n.x,n.z);__ed.camE.el=Math.asin(Math.max(-1,Math.min(1,n.y)));__ed.vai(23);
-  return{d:tip.distanceTo(pc),x:loc.x*b.s};},[L,c]);res.push([L,c,r]);const f=PV+`_p${pf.length}.png`;await p.locator('.tela').screenshot({path:f});pf.push(f);}
- execSync(`montage ${pf.join(' ')} -tile 3x2 -geometry 220x390+2+2 ${PV}polegar.png && rm ${pf.join(' ')}`);await ev(()=>{__ed.camE.on=false;__ed.zera();});
- const okP=['R','L'].every(L=>{const r=res.filter(x=>x[0]===L).map(x=>x[2]);return r[1].d<r[0].d&&r[2].d<r[1].d&&r[2].x<r[0].x;});
- ok('Polegar: dobrar 0/50/100% aproxima a ponta do centro da palma (as duas mãos)',okP,res.map(x=>x[0]+' '+(x[1]*50)+'% '+(x[2].d*1000).toFixed(0)+' mm').join(' · ')+' · provas/polegar.png');}
+// ===== polegar ANATÔMICO: dobrar 0/50/100% vai para o centro da palma, opor 0/50/100% vai para a frente da palma; nunca para trás do dorso; as duas mãos;
+// vistas: palma, lado e a câmera do plano "se eu tivesse" (19,6 s). Folha provas/polegar2.png. Depois: arrastar para trás (livre e anel) não passa de ~10° para trás (polegar e dedos)
+await limpa();{const TPL=19.6,pf=[],res=[];const cols=[['c',0],['c',.75],['c',1.5],['a',.45],['a',.9]];
+ const mede=L=>ev(L=>{const T=U.fr.dbg.tito,b=T.bracos.find(b=>(b.s>0)===(L==='R')),V=U.T.Vector3,d=b.pol,j=d.userData.segs[0];T.grupo.updateMatrixWorld(true);
+  const tipW=j.localToWorld(new V(0,-.016,0)),loc=b.mao.worldToLocal(tipW.clone()),pc=new V(0,-.035,.015);
+  const vb=new V(0,-1,0).applyQuaternion(d.quaternion),vt=new V(0,-1,0).applyQuaternion(j.quaternion).applyQuaternion(d.quaternion),F=d.userData.ed.F;
+  const ip=Math.atan2(new V().crossVectors(vb,vt).dot(F),vb.dot(vt));
+  const dedos=Math.max(...b.dedos.flatMap(x=>[x.rotation.x,...x.userData.segs.map(s=>s.rotation.x)]));
+  return{z:loc.z,d:loc.distanceTo(pc),ip:ip*180/Math.PI,dedoTras:dedos*180/Math.PI};},L);
+ const vista=(L,v)=>ev(([L,v,TPL])=>{const T=U.fr.dbg.tito,b=T.bracos.find(b=>(b.s>0)===(L==='R')),V=U.T.Vector3;__ed.camE.on=false;if(v==='cam')return;
+  const pc=b.mao.localToWorld(new V(0,-.04,0)),q=b.mao.getWorldQuaternion(new U.T.Quaternion()),n=(v==='palma'?new V(0,0,1):new V(b.s,0,.25).normalize()).applyQuaternion(q);
+  __ed.camE.on=true;__ed.camE.alvo=pc;__ed.camE.d=.3;__ed.camE.az=Math.atan2(n.x,n.z);__ed.camE.el=Math.asin(Math.max(-1,Math.min(1,n.y)));__ed.vai(TPL);},[L,v,TPL]);
+ for(const[L,v]of[['R','palma'],['R','lado'],['L','palma'],['L','lado'],['R','cam']])for(const[e,x]of cols){
+  await ev(([L,e,x,TPL])=>{__ed.camE.on=false;__ed.zera();__ed.vai(TPL);__ed.muda({['d'+L+'4.'+e]:x});},[L,e,x,TPL]);await vista(L,v);const m=await mede(L);res.push({L,v,e,x,...m});
+  const f=PV+`_q${pf.length}.png`;await p.locator('.tela').screenshot({path:f});execSync(`convert ${f} -resize 200x -gravity South -background white -splice 0x16 -pointsize 13 -annotate +0+1 "${L==='R'?'dir':'esq'} ${v} ${e==='c'?'dobrar':'opor'} ${Math.round(x/(e==='c'?1.5:.9)*100)}%" ${f}`);pf.push(f);}
+ execSync(`montage ${pf.join(' ')} -tile 5x -geometry +2+2 ${PV}polegar2.png && rm ${pf.join(' ')}`);await ev(()=>{__ed.camE.on=false;__ed.zera();});
+ const por=(L,e)=>res.filter(r=>r.L===L&&r.v==='palma'&&r.e===e);
+ const okD=['R','L'].every(L=>{const c=[res.find(r=>r.L===L&&r.v==='palma'&&r.e==='c'&&r.x===0),...por(L,'c').slice(1)];return c[1].d<c[0].d&&c[2].d<c[1].d;});
+ const okO=['R','L'].every(L=>{const a=[res.find(r=>r.L===L&&r.v==='palma'&&r.x===0),...por(L,'a')];return a[1].z>a[0].z&&a[2].z>a[1].z;});
+ const zmin=Math.min(...res.map(r=>r.z));
+ ok('Polegar: dobrar 0/50/100% aproxima a ponta do centro da palma (as duas mãos)',okD,['R','L'].map(L=>L+': '+res.filter(r=>r.L===L&&r.v==='palma'&&r.e==='c').map(r=>(r.d*1000).toFixed(0)+' mm').join('→')).join(' · ')+' · provas/polegar2.png');
+ ok('Polegar: opor 0/50/100% leva a ponta para a FRENTE da palma (as duas mãos)',okO,['R','L'].map(L=>L+': z '+[res.find(r=>r.L===L&&r.v==='palma'&&r.x===0),...por(L,'a')].map(r=>(r.z*1000).toFixed(0)+' mm').join('→')).join(' · '));
+ ok('Polegar: a ponta nunca fica atrás do dorso da mão (acima do plano de cima) ao dobrar/opor',zmin>-.012,`z mínimo da ponta no espaço da mão ${(zmin*1000).toFixed(1)} mm (dorso em -24 mm, palma em +24 mm)`);
+ // arrastar PARA TRÁS: livre (4 direções) e anel; ângulos finais ≥ −10°
+ const tras=[];for(const L of['R','L']){const tt=L==='R'?TPL:23;
+  for(const[n,sel]of[['polegar',`{k:"dedo",l:"m${L}",i:4,d:"d${L}4",nome:"Polegar",raiz:B(${L==='R'?1:-1}).pol}`],['indicador',`{k:"dedo",l:"m${L}",i:${L==='R'?3:0},d:"d${L}${L==='R'?3:0}",nome:"Indicador",raiz:B(${L==='R'?1:-1}).dedos[${L==='R'?3:0}]}`]])
+   for(const[dx,dy]of[[0,-1],[0,1],[1,0],[-1,0]]){await ev(`(()=>{${pre}__ed.camE.on=false;__ed.zera();__ed.vai(${tt});__ed.pega(${sel});})()`);
+    const pt=await ev(`(()=>{${pre}const s=${sel};return U.ponto(s.raiz,[]);})()`)||await ev(()=>{const r=document.getElementById('arrasto').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];});
+    await ev(`(()=>{${pre}const s=${sel};const ch={};for(const e of['c','a','f1','f2','f3'])if(__ed.CAN.find(x=>x[0]===s.d+'.'+e)){const m=__ed.CAN.find(x=>x[0]===s.d+'.'+e);ch[s.d+'.'+e]=e==='c'?m[4]*4:0;}__ed.muda(Object.fromEntries(Object.entries(ch).map(([k,v])=>[k,v])));})()`); // valor absurdo para trás (como se viesse de chave antiga)
+    const m=await mede(L);tras.push([L,n,'valor -4×limite',m.ip,m.dedoTras]);
+    await ev(()=>__ed.zera());await p.mouse.move(pt[0],pt[1]);await p.mouse.down();await p.mouse.move(pt[0]+dx*400,pt[1]+dy*400,{steps:8});await p.mouse.up();await p.waitForTimeout(200);
+    const m2=await mede(L);tras.push([L,n,`arrasto ${dx},${dy}`,m2.ip,m2.dedoTras]);await p.keyboard.press('Control+z');await p.waitForTimeout(150);}}
+ const piorIP=Math.min(...tras.filter(x=>x[1]==='polegar').map(x=>x[3])),piorD=Math.max(...tras.map(x=>x[4]));
+ ok('Polegar e dedos: arrastar para trás (livre, 4 direções, e valor fora do limite) fica ≥ −10° para trás',piorIP>=-10.5&&piorD<=10.5,`polegar (ponta) pior ${piorIP.toFixed(1)}° · dedos pior ${piorD.toFixed(1)}° para trás · ${tras.length} tentativas`);
+ await ev(()=>{__ed.pega(null);__ed.zera();});}
 // ===== Ctrl+C/Ctrl+V: a ROTAÇÃO final da mão volta (palma/punho/IK), não o desvio; dedos iguais em relação ao antebraço
 await limpa();{const res=[];for(const[L,A,Bt] of[['R',20,23],['L',23,45],['R',45,12]]){const r0=await ev(([L,A])=>{const T=U.fr.dbg.tito,b=T.bracos.find(b=>(b.s>0)===(L==='R'));__ed.vai(A);__ed.pega({k:"mao",l:"m"+L,raiz:b.mao});__ed.muda({['palma'+L]:.7,['mao'+L+'x']:-.5,['d'+L+'1.c']:.8});return 1;},[L,A]);
   const foto=L=>ev(L=>{const T=U.fr.dbg.tito,b=T.bracos.find(b=>(b.s>0)===(L==='R')),V=U.T.Vector3;T.grupo.updateMatrixWorld(true);const ai=b.ant.matrixWorld.clone().invert();return{q:b.mao.getWorldQuaternion(new U.T.Quaternion()).toArray(),tips:[...b.dedos,b.pol].map(d=>{const s=d.userData.segs.at(-1);return s.localToWorld(new V(0,-.012,0)).applyMatrix4(b.mao.matrixWorld.clone().invert()).toArray();})};},L);
@@ -350,6 +378,21 @@ CTX=await b.newContext({...devices['iPhone 13']});const m=await abre({});await m
 await m.evaluate(()=>__ed.vai(23));const mp=await m.evaluate(()=>U.ponto(U.fr.dbg.tito.tronco));if(mp)await m.touchscreen.tap(mp[0],mp[1]);await m.waitForTimeout(300);
 const ms=await m.evaluate(()=>__ed.sel&&__ed.sel.k);await m.screenshot({path:PV+'iphone13.png'});
 ok('Celular iPhone 13: toque seleciona',ms==='tronco'||ms==='quadril','provas/iphone13.png ('+ms+')');
+// ===== OBJETOS POR NOME: chave estável mesmo se o personagem ganhar malhas (antes era o id do three.js: a boca com dentes empurrou tudo +1); chaves antigas sNNNN traduzidas
+{const lista=pg=>pg.evaluate(()=>Object.keys(__ed.OBJS).sort());const k0=await lista(p);
+ const mede=pg=>pg.evaluate(()=>{const O=__ed.OBJS,res={};const y=k=>O[k].getWorldPosition(new U.T.Vector3()).y;__ed.zera();__ed.vai(5.58);const a={l:y('o_cama_lencol'),c:y('o_cama_colchao'),m:y('o_mesa'),lu:y('o_luminaria')};
+  __ed.muda({'o_cama_lencol.y':__ed.atual()['o_cama_lencol.y']+.3,'o_mesa.x':__ed.atual()['o_mesa.x']+.3});__ed.vai(5.58);const b={l:y('o_cama_lencol'),c:y('o_cama_colchao')};const mx=O['o_mesa'].getWorldPosition(new U.T.Vector3()).x;__ed.zera();__ed.vai(5.58);const mx0=O['o_mesa'].getWorldPosition(new U.T.Vector3()).x;
+  return{nomeL:O['o_cama_lencol'].name,nomeM:O['o_mesa'].name,dl:b.l-a.l,dc:b.c-a.c,dm:mx-mx0};});
+ const r0=await mede(p);
+ // página nova com UMA MALHA A MAIS no personagem (todos os ids do three.js andam)
+ globalThis.MALHA_EXTRA=true;CTX=null;const p2=await abre({viewport:{width:1366,height:768}});await p2.waitForTimeout(1500);const k1=await lista(p2);const r1=await mede(p2);
+ globalThis.MALHA_EXTRA=false;await p2.close();
+ const igual=JSON.stringify(k0)===JSON.stringify(k1),bom=r=>r.nomeL==='lençol'&&r.nomeM==='mesa'&&Math.abs(r.dl-.3)<.02&&Math.abs(r.dc)<1e-4&&Math.abs(r.dm)>.2;
+ ok('Objetos por nome: com uma malha a mais no personagem, mesmas chaves e "Lençol"/"Mesa" mexem o mesmo objeto',igual&&bom(r0)&&bom(r1),`${k0.length} objetos, chaves iguais: ${igual} · normal: lençol +${(r0.dl*100).toFixed(0)} cm, colchão ${(r0.dc*100).toFixed(1)} cm, mesa ${(r0.dm*100).toFixed(0)} cm · com malha extra: lençol +${(r1.dl*100).toFixed(0)} cm, colchão ${(r1.dc*100).toFixed(1)} cm, mesa ${(r1.dm*100).toFixed(0)} cm`);
+ // tradução das chaves antigas (mesma função em aplicar.js)
+ const tr=await p.evaluate(()=>[["k1798317406047","s1451.y"],["k1798317203875","s1445.x"],["k1798323417417","s1446.x"],["k1798323355940","s1445.x"],["k1798323355940","s1451.y"]].map(([id,c])=>{const k=__ed.objLegado({id,v:{[c]:1}});return id+' '+c+' → '+Object.keys(k.v)[0];}));
+ const esp=['o_cama_lencol','o_mesa','o_mesa','o_luminaria','o_cama_colchao'];
+ ok('Chaves antigas sNNNN: antes de 1798321544000 numeração original, depois +1',tr.every((x,i)=>x.endsWith(esp[i]+'.'+x.split('.').pop())),tr.join(' · '));}
 ok('Sem erros no console',!erros.length,erros.slice(0,3).join(' / '));
 console.table(R);
 const md=['# Auditoria dos controles do estúdio (gerada por teste-completo.mjs)','','Cada alça do gizmo de cada parte (articulação × eixo) foi arrastada 40 px nos dois sentidos com o mouse de verdade (Ctrl+Z entre um e outro). "seleção" = a parte foi pega por clique na tela ou pelo programa (sem ponto visível naquele tempo). Tempos: 25 s (sentado, mãos no teclado), 45 s (pernas/quadril/cadeira), 20 s (copo).','',

@@ -20,11 +20,12 @@ function objLegado(k){const ts=+(k.u||k.updatedAt||0)||+(String(k.id||"").match(
 // "Dobrar" = base (45%) e ponta (100%) dobram para o CENTRO DA PALMA / mindinho, num eixo recalculado a cada quadro (dobrar sempre vai para dentro).
 // "Falange 1 (ajuste)" do polegar = ajuste livre da base (CMC é sela, gira em vários sentidos; usado pelo Ctrl+V para colar a pose exata); "Falange 2 (ajuste)" = desvio de lado da ponta (nunca para trás).
 // Limite anatômico: nenhuma articulação de dedo/polegar vai mais que ~10° para trás (DOBRA_MIN).
-const DOBRA_MIN=-.1745,DEDO_TRAS=.3,ABD=-1; // ABD: sentido de abrir o polegar para fora (Opor negativo)
+const SEMLIM=(typeof localStorage!=="undefined"&&localStorage.getItem("semLimites")==="0")?false:true; // "Sem limites" (padrão ligado): sem trava anatômica
+const DOBRA_MIN=SEMLIM?-9:-.1745,DEDO_TRAS=SEMLIM?9:.3,ABD=-1; // ABD: sentido de abrir o polegar para fora (Opor negativo)
 function polegarQ(b,q0,qs0,p){const s=b.s,V=TH.Vector3,Q=TH.Quaternion,d=b.pol;
  const O=new V(0,-s,-.4*s).normalize(),a=Math.max(-1.2,p.a),q1=(a>=0?new Q().setFromAxisAngle(O,a):new Q().setFromAxisAngle(new V(0,0,-s),-a*ABD)).multiply(new Q().setFromAxisAngle(new V(1,0,0),p.f1)).multiply(q0).multiply(new Q().setFromAxisAngle(new V(0,1,0),p.g));
  const v=new V(0,-1,0).applyQuaternion(q1),D=new V(-s*.012,-.05,.03).sub(d.position);D.addScaledVector(v,-D.dot(v));const F=new V().crossVectors(v,D);if(F.lengthSq()<1e-12)F.set(-1,0,0);F.normalize();
- const fb=p.c<0?Math.max(-.6,p.c):.45*p.c,fi=Math.max(DOBRA_MIN,p.c),qp=new Q().setFromAxisAngle(F,fb).multiply(q1),qs=new Q().setFromAxisAngle(F.clone().applyQuaternion(qp.clone().invert()),fi).multiply(new Q().setFromAxisAngle(new V(0,0,1),Math.max(-.6,Math.min(.6,p.f2)))).multiply(qs0);
+ const LM=SEMLIM?9:.6,fb=p.c<0?Math.max(-LM,p.c):.45*p.c,fi=Math.max(DOBRA_MIN,p.c),qp=new Q().setFromAxisAngle(F,fb).multiply(q1),qs=new Q().setFromAxisAngle(F.clone().applyQuaternion(qp.clone().invert()),fi).multiply(new Q().setFromAxisAngle(new V(0,0,1),Math.max(-LM,Math.min(LM,p.f2)))).multiply(qs0);
  return{qp,qs,F,O,Y:new V(0,1,0).applyQuaternion(q1)};}
 function polegarAplica(b,p){const d=b.pol,j=d.userData.segs[0];d.userData.q0=d.quaternion.clone();d.userData.qs0=j.quaternion.clone();
  const r=polegarQ(b,d.userData.q0,d.userData.qs0,p);d.quaternion.copy(r.qp);j.quaternion.copy(r.qs);d.userData.ed={F:r.F,O:r.O,Y:r.Y};}
@@ -47,7 +48,7 @@ for(const sg in SEGN)for(const ld of["R","L"])for(const e of["x","y","z"])CAN.pu
 CAN.push(["quad.x","Quadril: lado","corpo","Quadril",-.5,.5,"ik"],["quad.y","Quadril: altura (sentar/agachar)","corpo","Quadril",-.6,.3,"ik"],["quad.z","Quadril: frente/trás","corpo","Quadril",-.5,.5,"ik"],["quad.ry","Quadril: girar","corpo","Quadril",-1.6,1.6,"ik"]);
 for(const ld of["R","L"])for(const[e,n]of[["x","lado"],["y","altura"],["z","frente"]])CAN.push(["p"+ld+"."+e,"Pé: "+n+" (arrastar)","corpo",ld==="R"?"Perna direita":"Perna esquerda",-.7,.7,"ik"]);
 const OBJ={copo:"Copo",celular:"Celular",torrada:"Torrada",notebook:"Notebook",despertador:"Despertador",cadeira:"Cadeira"};const DONO=new Map(); // objeto 3D → chave em OBJS
-const OBJS={};function canObj(k,o){CAN.push([k+".x","Lado","objetos",OBJ[k],-1.8,1.8,"obj"],[k+".y","Altura","objetos",OBJ[k],0,2.2,"obj"],[k+".z","Frente","objetos",OBJ[k],-3.4,2,"obj"],[k+".ry","Girar","objetos",OBJ[k],-12.6,12.6,"obj"],[k+".rx","Tombar","objetos",OBJ[k],-12.6,12.6,"obj"],[k+".rz","Inclinar","objetos",OBJ[k],-12.6,12.6,"obj"]);}
+const OBJS={};function canObj(k,o){CAN.push([k+".x","Lado","objetos",OBJ[k],-1.8,1.8,"obj"],[k+".y","Altura","objetos",OBJ[k],0,2.2,"obj"],[k+".z","Frente","objetos",OBJ[k],-3.4,2,"obj"],[k+".ry","Girar","objetos",OBJ[k],-12.6,12.6,"obj"],[k+".rx","Tombar","objetos",OBJ[k],-12.6,12.6,"obj"],[k+".rz","Inclinar","objetos",OBJ[k],-12.6,12.6,"obj"],[k+".s","Tamanho","objetos",OBJ[k],0,5,"obj"],[k+".vis","Mostrar (1) / ocultar (0)","objetos",OBJ[k],0,1,"obj"]);}
 for(const k in OBJ)canObj(k);
 // dedos: d{R|L}{0..3} (4 dedos) e d{R|L}4 (polegar); .c = dobrar (as 3 falanges juntas), .a = abrir de lado
 const NDED=(L,i)=>(i===4?"Polegar":["Mínimo","Anelar","Médio","Indicador"][L==="mR"?i:3-i])+(L==="mR"?" direito":" esquerdo");
@@ -131,12 +132,12 @@ function gancho(){
   rots(t);
   for(const L of["mR","mL"]){const b=T.bracos.find(b=>(b.s>0)===(L==="mR"));[...b.dedos,b.pol].forEach((d,i)=>{const k="d"+L[1]+i,c=valor(k+".c",t,0),a=valor(k+".a",t,0),gr=valor(k+".g",t,0);atual[k+".c"]=c??0;atual[k+".a"]=a??0;atual[k+".g"]=gr??0;if(i===4){const f1=valor(k+".f1",t,0),f2=valor(k+".f2",t,0),gv=valor("grip"+L[1],t,0);atual[k+".f1"]=f1??0;atual[k+".f2"]=f2??0;const gp=gv!=null&&gv>.5;polegarAplica(b,{c:(c||0)+(gp?.6:0),a:(a||0)+(gp?.5:0),g:gr||0,f1:f1||0,f2:f2||0});return;}if(gr)d.rotation.y+=gr;
    const fs=[1,2,3].slice(0,1+d.userData.segs.length).map(n=>{const v=valor(k+".f"+n,t,0);atual[k+".f"+n]=v??0;return v||0;});if(fs[0])d.rotation.x+=fs[0];d.userData.segs.forEach((j,n)=>{if(fs[n+1])j.rotation.x+=fs[n+1];}); // falanges uma a uma (colar pose exata)
-   if(c){d.rotation.x-=c*.55;d.userData.segs.forEach(j=>j.rotation.x-=c*1.15);}if(a)d.rotation.z+=a*b.s;d.rotation.x=Math.min(d.rotation.x,DEDO_TRAS);d.userData.segs.forEach(j=>j.rotation.x=Math.min(j.rotation.x,DEDO_TRAS));});} // dedos: abrem e esticam livres; para trás no máximo ~17° (dedo quebrado)
+   if(c<0){const f=Math.min(1,-c/.8);d.rotation.x*=1-f;d.userData.segs.forEach(j=>j.rotation.x*=1-f);} /* esticar cancela o fechamento da cena (grip/aponta/aperta) */if(c<0){const f=Math.min(1,-c/.8);d.rotation.x*=1-f;d.userData.segs.forEach(j=>j.rotation.x*=1-f);} /* esticar cancela o fechamento da cena (grip/aponta/aperta): −0,8 = dedo reto */if(c>0){d.rotation.x-=c*.55;d.userData.segs.forEach(j=>j.rotation.x-=c*1.15);}if(a)d.rotation.z+=a*b.s;d.rotation.x=Math.min(d.rotation.x,DEDO_TRAS);d.userData.segs.forEach(j=>j.rotation.x=Math.min(j.rotation.x,DEDO_TRAS));});} // dedos: abrem e esticam livres; para trás no máximo ~17° (dedo quebrado)
   for(const ld in pega){const P=pega[ld],o=P.obj;if(!o)continue;P.b.mao.updateMatrixWorld(true);const D=P.b.mao.matrixWorld.clone().multiply(P.M0.clone().invert());
    if(D.elements.every((v,i)=>Math.abs(v-(i%5===0?1:0))<1e-7))continue;o.updateMatrixWorld(true);const Mw=D.multiply(o.matrixWorld),Ml=o.parent.matrixWorld.clone().invert().multiply(Mw);
    Ml.decompose(o.position,o.quaternion,new THREE.Vector3());o.updateMatrixWorld(true);}
   for(const k in OBJS){const o=OBJS[k];if(!o)continue;
-   for(const e of["x","y","z","ry","rx","rz"]){const c=k+"."+e,pr=e[0]==="r"?o.rotation:o.position,ax=e[0]==="r"?e[1]:e,orig=pr[ax];const v=valor(c,t,orig);atual[c]=v??orig;if(v!=null)pr[ax]=v;}
+   for(const e of["x","y","z","ry","rx","rz"]){const c=k+"."+e,pr=e[0]==="r"?o.rotation:o.position,ax=e[0]==="r"?e[1]:e,orig=pr[ax];const v=valor(c,t,orig);atual[c]=v??orig;if(v!=null)pr[ax]=v;}{const os=o.scale.x,vs=valor(k+".s",t,os);atual[k+".s"]=vs??os;if(vs!=null)o.scale.multiplyScalar(vs/(os||1));const ov=o.visible?1:0,vv=valor(k+".vis",t,ov);atual[k+".vis"]=vv??ov;if(vv!=null)o.visible=vv>.5;}
    o.updateMatrixWorld(true);}
   if(camE.on)poeCam();
  }};}
@@ -144,12 +145,11 @@ function raizDe(m){for(let o=m;o;o=o.parent)if(DONO.has(o))return o;return null;
 function achaObjs(){const D=W.dbg,T=D.tito;for(const k in D.objetos)if(D.objetos[k])OBJS[k]=D.objetos[k];const ja=new Set(Object.values(OBJS));
  // todo grupo/peça com nome (móveis inteiros: cama, mesa, abajur...; dentro deles colchão, tampa...) vira objeto; sem nome e pequeno = "Peça N"
  const Mai=s=>s.charAt(0).toUpperCase()+s.slice(1);let n=0;
- const ok=o=>{if(o.isLight||o.isCamera||!(o.isMesh||o.isGroup)||!o.visible)return false;const bx=new TH.Box3().setFromObject(o),sz=bx.getSize(new TH.Vector3());return !bx.isEmpty()&&Math.max(sz.x,sz.y,sz.z)<=2.4;}; // chão, paredes e fundo ficam de fora
- (function vai(pai,raiz){for(const o of pai.children){if(o===T.grupo||o.isLight||o.isCamera)continue;
-  if(ja.has(o)){vai(o,false);continue;}
-  if(o.name&&ok(o)){let k=chaveObj(o);while(OBJS[k])k+="_";OBJS[k]=o;OBJ[k]=Mai(o.name);canObj(k);vai(o,false);continue;}
-  if(raiz&&!o.name&&ok(o)){let k=chaveObj(o);while(OBJS[k])k+="_";OBJS[k]=o;OBJ[k]="Peça "+(++n);canObj(k);continue;}
-  if(o.name)vai(o,false);}})(D.cena,true);
+ const ok=o=>{if(o.isLight||o.isCamera||!(o.isMesh||o.isGroup||o.isBone||o.isObject3D))return false;return true;}; // controle total: toda peça (corpo, olhos, cabelo, tampa do notebook, chão, paredes) vira peça
+ (function vai(pai,pn){for(const o of pai.children){if(o.isLight||o.isCamera)continue;
+  const nm=o.name?Mai(o.name):(pn?pn+" · ":"")+"peça "+(++n);
+  if(!ja.has(o)&&ok(o)){let k=chaveObj(o);while(OBJS[k])k+="_";OBJS[k]=o;OBJ[k]=(o===T.grupo?"Tito (inteiro)":nm);canObj(k);}
+  vai(o,o.name?Mai(o.name):pn);}})(D.cena,"");
  for(const k in OBJS)DONO.set(OBJS[k],k);
  // cada quadro começa da pose original dos objetos (senão uma edição ou o "objeto na mão" ficaria grudado depois de desfeito); a cena reanima os que se mexem
  const ori=[...DONO.keys()].map(o=>[o,o.position.clone(),o.quaternion.clone(),o.scale.clone()]),rA=W.renderAt;W.renderAt=t=>{if(SNAP){for(const[o,p,q,e]of SNAP){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(e);}SNAP=null;}/* desfaz a edição do quadro anterior antes da cena animar: nada acumula (girar sem parar) */for(const[o,p,q,e]of ori){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(e);}return rA(t);};

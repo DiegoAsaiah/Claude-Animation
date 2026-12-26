@@ -61,6 +61,7 @@ Tempo global = tempo da página revisao/. Inícios: Gancho 0 · P1 12 · P2 52 �
 - Efeito falso · sangue do nariz como bola vermelha · escorrer fino, real, com brilho.
 
 ## Como ele anima (aprendido das edições dele no Estúdio de edição)
+- Boca aberta: interior vermelho escuro com fileira fina de dentes brancos em cima (faixa ~15% da altura da abertura, segue o lábio de cima, escala com a abertura, nunca aparece de boca fechada). Vale para fala, sorriso, bocejo e sorriso irônico. Feito em base/personagem-3d.js (bocaAb branca + bocaIn vermelha; cores opcionais C.dentes e C.bocaInt).
 Regra (Asaiah, 26/12/2026): TODA mudança que ele faz no Estúdio de edição é lida pelo Claude e vira lição aqui, para as próximas animações já saírem assim. Fluxo: ler a coleção `edicoes` do estúdio (db_list) → comparar com a animação original → anotar abaixo o detalhe (parte, o que mudou, em que tipo de cena e por quê) → aplicar na cena com prova de antes e depois e revisor → nas próximas animações o animador já faz igual.
 - Digitar no notebook: braços na direção do teclado, palma da mão PARA BAIXO, e a animação de teclar (mãos subindo/descendo, dedos) continua por cima da correção. (26/12)
 - Mão: ele vira a palma (pronação/supinação) conforme a ação; nunca deixar a palma numa direção neutra que não combina com o que a mão faz. (26/12)

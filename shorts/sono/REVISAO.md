@@ -90,3 +90,11 @@ Quadros próprios: 1 fps em 64 s, closes 1280 px (18 tempos), folha 15 fps em 7,
 
 ## Nota do animador (rodada 1 de correções)
 Os arquivos N_antes não batem todos com o número do achado: 5_antes é o microssono (32,5), 6_antes é o joinha (36,5), 7_antes é a queda vista de longe (~55,9) e 1_antes é 25,9 s (b5). Cada N_depois foi feito no MESMO tempo, câmera e tamanho do N_antes do mesmo número; o status acima diz qual lado prova qual achado. Detectores do vídeo inteiro: LEIA.md.
+
+## Achado: boca aberta vermelha com dentes (pedido do Asaiah, 26/12) — APROVADO com prova
+- Pedido: interior da boca vermelho escuro + faixa fina branca em cima (dentes), em todas as bocas.
+- Prova: provas/boca_antes_depois.png (close no mesmo tempo e câmera: fechada 8,0; pequena 8,7; média 9,4; larga 10,0; bocejo 60; sorriso irônico 20,9) e provas/boca_falas_antes_depois.png (quadros de fala 2,0; 9,8; 26,0).
+- Conferido: faixa branca ~15% da altura, segue o lábio de cima, cresce com a abertura; sem contorno novo, estilo toon mantido.
+- Boca fechada: quadros 8,0, 18,5, 40 e 50 s idênticos pixel a pixel antes/depois (diferença = nenhuma). Diferenças só na região da boca nos quadros de boca aberta.
+- Observação pequena: alguns pixels serrilhados na borda inferior da boca larga (encontro com a pele), invisível no tamanho do vídeo.
+- base/personagem-3d.js = shorts/sono/edicao/base/personagem-3d.js (cmp idêntico).

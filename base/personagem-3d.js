@@ -438,9 +438,16 @@ export function criaPersonagem3D(atuacao, opts = {}) {
   });
   // boca (tubo refeito a cada quadro) + boca aberta
   let bocaM = null;
-  const bocaAb = malha(esf(1, 20, 14), M.boca, cabeca, { ol: 0 });
+  // boca aberta (gosto do Asaiah, 26/12): interior vermelho escuro com fileira fina de dentes brancos em cima.
+  // bocaAb = elipse branca (dentes) atrás; bocaIn = elipse vermelha um pouco menor e descida na frente -> sobra só
+  // uma faixa branca de ~15% da altura seguindo a curva do lábio de cima. Filhas da bocaAb: escalam com a abertura
+  // e somem com ela (boca fechada = igual a antes).
+  const bocaAb = malha(esf(1, 40, 28), new THREE.MeshBasicMaterial({ color: C.dentes || '#f4f1ea' }), cabeca, { ol: 0 });
+  M.boca.color.set(C.bocaInt || '#7e1a1f');
+  const bocaIn = malha(esf(1, 40, 28), M.boca, bocaAb, { ol: 0, sombra: false });
+  bocaIn.position.set(0, -.15, .12); bocaIn.scale.set(.985, .85, 1);
   const bocaLinha = new THREE.MeshBasicMaterial({ color: NE ? NE.batom : C.contorno });
-  if (NE) M.boca.color.set('#7a1f30');
+  if (NE) M.boca.color.set(C.bocaInt || '#7a1f30');
   // opcionais em P: mLarg (largura, 1 = padrão), mTorto (-1..1: um canto sobe, sorriso torto), mTreme (0..1: lábio tremendo), mO (0..1: boca aberta redonda "O")
   function boca(curv, ab, P = {}, t = 0) {
     if (bocaM) { cabeca.remove(bocaM); bocaM.geometry.dispose(); }

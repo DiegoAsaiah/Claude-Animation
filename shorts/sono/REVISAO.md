@@ -1,4 +1,15 @@
-# REVISÃO · sono · rodada 2 (cena.html, sem som)
+# REVISÃO · sono · rodada 3 (cena.html, sem som)
+
+**Veredito rodada 3: REPROVADO** — 1 achado aberto (11, leve). 10 e 12 **corrigidos com prova**.
+Detectores rodados por mim no vídeo inteiro: checa-colisao 0 · checa-velocidade 3 (7,00–7,77 · 55,10–55,77 · 57,33–58,00, os mesmos já aceitos). Folha 1 q/s (provas/r3_folha_1qps.jpg): nada quebrou. Loop 64,27 x 0: diferença média 0,15/255 (ok).
+
+## Rodada 3
+10. Legenda x cartão: **corrigido com prova** — provas/10_r3_todos_cartoes.jpg: os 6 cartões (19,9–46,6) no começo/meio/fim; legenda sempre em 1 linha, legível, sem encostar no cartão nem no rosto.
+11. Sorriso torto/sobrancelha (close JOIA 36,2–39,5): **reprovado** — sorriso e sobrancelha erguida leem, MAS as sobrancelhas só existem nesse close: no close do microssono (34 s), no FREIO FRACO (26–28 s) e no plano aberto logo depois (40 s) ele não tem sobrancelha. Mudança de visual entre planos ("Ele sempre pega"). Prova: provas/11_r3_vizinhos.jpg (34 | 36,6 | 40 s) e r3_joinha_b9.jpg. Correção: sobrancelha por cima da franja no vídeo TODO (todos os planos, mesma espessura/cor), com expressão neutra fora do joinha; refazer a folha 1 q/s para conferir. Alternativa se ficar estranho nos planos abertos: tirar a sobrancelha e fazer a ironia só com a boca torta + cabeça inclinada + pálpebra meio baixa de um lado.
+12. b9 53 s: **corrigido com prova** — provas/r3_joinha_b9.jpg (53,0–55,0): cabeça inteira com folga; de costas 53,0–53,6 lê como "chega na cama", vira 3/4 de frente em 54,0 e senta. Aceito.
+
+---
+# Rodada 2 (histórico)
 
 **Veredito rodada 2: REPROVADO** — os 9 achados da rodada 1 estão **corrigidos com prova**; 3 achados novos (0 graves · 1 médio · 2 leves).
 Detectores rodados por mim no vídeo inteiro: checa-colisao 0 · checa-velocidade 3 (7,00–7,77 cabeça 2,40 · 55,10–55,77 3 juntas 4,00 · 57,33–58,00 cabeça 2,14). As 3 explicações do LEIA.md **aceitas**: deitado→sentado em 2,0 s com easing (b2/b10) e queda de exausto de costas com antecipação (folha 9_lado lisa, sem salto de pose).

@@ -19,3 +19,18 @@ Ligações MAS/ENTÃO em cada batida. Algo novo a cada 2–3 s.
 
 Regras a cumprir: legenda nas falas (palavra falada em amarelo); boca mexe em toda fala; olhos dos dois Titos sempre no outro/no espelho; mão segurando a escova com palma no cabo e polegar por cima (base/pegada.js); nada atravessa a pia; pálpebra ≥ 50%; cada reação 0,8–1,5 s.
 Reflexo: render espelhado real (câmera espelho), mesmo Tito, mesma roupa; diferença só no TEMPO (atuacao(t−1) e depois atuacao(t+1)), mais o sorrisinho da batida 5.
+
+## v2 — RITMO MAIS LENTO (nota do Asaiah 26/12: "muito rápido, mal dá pra entender") · ~51 s
+Regra: cada batida = CAUSA (segura ≥1 s) → Tito OLHA (≥1 s) → REAÇÃO no rosto (1,5 s, duas batidas) → CONSEQUÊNCIA. Câmera calma: no máximo 1 corte por batida; nenhum movimento de câmera junto com a ação principal. Falas não mudam (só os tempos).
+| # | Novo tempo | O que precisa dar tempo de ver |
+|---|---|---|
+| 1 | 0,0–4,0 | Gancho: Tito parado com a escova, reflexo ainda escovando (≥2 s); título lido inteiro (≥3 s); "...Ué?" em ~2,2 |
+| 2 | 4,0–9,0 | Olha a escova (1,2 s) → olha o espelho (1,2 s) → reflexo para 1 s depois → espanto em 2 batidas (1,5 s) |
+| 3 | 9,0–14,5 | Levanta a mão devagar e SEGURA; reflexo levanta 1 s depois e segura; Tito olha mão ↔ espelho; "Tá… atrasado?" em ~12,5 |
+| 4 | 14,5–19,5 | Careta segura 1,5 s → volta sério → reflexo faz a careta (segura 1,5 s) → Tito reage |
+| 5 | 19,5–25,5 | Piscadinha → reflexo pisca com sorriso malicioso SEGURADO 2 s → Tito congela 2 s (respira, olhos mexem) |
+| 6 | 25,5–31,0 | Aproxima devagar, desconfiado; reflexo aproxima atrasado; "Você tá… me imitando?" em ~28,0 |
+| 7 | 31,0–37,0 | Sai do quadro do espelho (1,5 s); plano segura o espelho: reflexo FICA, olha para fora, acena 2 s |
+| 8 | 37,0–44,0 | Tito volta (1,5 s), vê, aponta (segura 1 s); reflexo agora antes; "Bom dia!" ~40,0 → pausa 1 s → "...Bom dia?" ~41,8 → medo 1,5 s |
+| 9 | 44,0–48,5 | Vira para a câmera (0,8 s) e fala a chamada (~44,8, 3,7 s) |
+| 10 | 48,5–51,0 | Volta ao espelho; reflexo escova; "E se o seu reflexo…" ~49,2; último quadro = quadro 0 |

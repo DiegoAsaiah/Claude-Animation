@@ -47,6 +47,8 @@
 - [x] Polegar ainda "pedindo carona" em 19,6 s: causa = chaves dele dR4.a=+0,8 (abrir para fora, no máximo), dR4.c≈−0,5/−0,6 (dobrar PARA TRÁS) e dR4.g=−0,8; com o eixo de a9e9325 o c negativo jogava a ponta para cima/fora. Novo modelo anatômico (Dobrar = para a palma, Opor = frente da palma), limites ≥ −10° para trás em dedos e polegar, arrasto livre segue a ponta na tela, anéis nos eixos reais, Ctrl+V do polegar resolvido no mesmo modelo (provas/polegar2.png). Banco não mexido
 - [x] Objetos com chave por nome (o_mesa...), chaves antigas sNNNN traduzidas por tabela congelada (regra no base/ESTUDIO-EDICAO.md); teste com malha extra no personagem
 
+- [x] Janelas laterais "Peças" e "Chaves" (Chaves segue a seleção; editar valor, modo, ease, porquê; apagar chave/controle; 👁/🔒; recolher e largura salvos) — provas/janelas.png
+
 ## Ficou aberto (próximas entregas, uma por vez)
 - [ ] Anéis em modo Local de verdade para ombro/quadril/tornozelo/objetos (hoje só as setas)
 - [ ] Ctrl+Shift+V colar espelhado

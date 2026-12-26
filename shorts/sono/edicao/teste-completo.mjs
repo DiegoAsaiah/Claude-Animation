@@ -128,7 +128,7 @@ ok('Voltar ao original da parte (cabeça) sem mexer no braço',await ev(t=>__ed.
 await seleciona('maoR',t2,false);const lt=await ev(()=>({vis:document.querySelectorAll('#marcas i').length,tot:__ed.chaves.length}));
 await ev(()=>__ed.pega(null));const lt0=await ev(()=>({vis:document.querySelectorAll('#marcas i').length,apag:document.getElementById('marcas').classList.contains('apag')}));
 await seleciona('maoR',t2,false);const ib=await ev(t=>{const k=__ed.chaves.find(k=>Math.abs(k.t-t)<.02);const e=document.querySelector(`#marcas i[data-k="${k.id}"]`).getBoundingClientRect();return{x:e.x+e.width/2,y:e.y+e.height/2};},t2);
-await p.mouse.click(ib.x,ib.y);const ks=await ev(()=>__ed.kSel);
+const kid=await ev(t=>__ed.chaves.find(k=>Math.abs(k.t-t)<.02).id,t2);const top=await ev(([x,y])=>{const e=document.elementFromPoint(x,y);return e&&e.dataset.k;},[ib.x,ib.y]);if(top===kid)await p.mouse.click(ib.x,ib.y);else{await p.locator(`#marcas i[data-k="${kid}"]`).dispatchEvent('pointerdown',{pointerId:1,clientX:ib.x,clientY:ib.y});await p.mouse.up();} /* losangos vizinhos podem se sobrepor na linha do tempo mais estreita (janelas laterais) */const ks=await ev(()=>__ed.kSel);
 await p.keyboard.press('x');await p.waitForTimeout(300);const dl=await ev(t=>__ed.valor('mR.y',t,0)==null&&__ed.valor('notebook.ry',t,0)!=null,t2);
 await p.keyboard.press('Control+z');await p.waitForTimeout(300);const un=await ev(t=>__ed.valor('mR.y',t,0)!=null,t2);
 await p.locator('.lt').screenshot({path:PV+'linha_do_tempo.png'});
@@ -378,6 +378,45 @@ CTX=await b.newContext({...devices['iPhone 13']});const m=await abre({});await m
 await m.evaluate(()=>__ed.vai(23));const mp=await m.evaluate(()=>U.ponto(U.fr.dbg.tito.tronco));if(mp)await m.touchscreen.tap(mp[0],mp[1]);await m.waitForTimeout(300);
 const ms=await m.evaluate(()=>__ed.sel&&__ed.sel.k);await m.screenshot({path:PV+'iphone13.png'});
 ok('Celular iPhone 13: toque seleciona',ms==='tronco'||ms==='quadril','provas/iphone13.png ('+ms+')');
+// ===== JANELAS Peças e Chaves: não cobrem a cena, clique seleciona (Ctrl soma), Chaves segue a seleção, editar valor/modo/ease/porquê, apagar canal/chave, travar e esconder raios, estado salvo
+await limpa();{const R2=[];const box=id=>p.evaluate(id=>{const r=document.getElementById(id).getBoundingClientRect();return[r.left,r.right,r.top,r.bottom];},id);
+ const tl=await box('jPecas'),tc=await box('jChaves'),tt=await p.evaluate(()=>{const r=document.querySelector('.tela').getBoundingClientRect();return[r.left,r.right,r.top,r.bottom];});const sc=await p.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1);
+ const naoCobre=tl[1]<=tt[0]+1&&tc[0]>=tt[1]-1;R2.push(`Peças ${tl.map(Math.round)} · cena ${tt.map(Math.round)} · Chaves ${tc.map(Math.round)}`);
+ // clique na lista seleciona; Chaves só dessa seleção
+ await ev(()=>{__ed.pega(null);__ed.vai(20);__ed.muda({'dR1.c':.4});__ed.gravar(true);__ed.vai(21);__ed.muda({'copo.y':__ed.atual()['copo.y']+.01});__ed.gravar(true);__ed.vai(22);__ed.muda({faceX:.2});__ed.gravar(true);__ed.vai(20);});await p.waitForTimeout(500);const n0=await p.locator('#kLista .kc').count();
+ await p.locator('#pLista .pc',{hasText:'Mão direita'}).first().click();await p.waitForTimeout(200);const s1=await ev(()=>__ed.todos().map(x=>x.k+(x.l||'')));const n1=await p.locator('#kLista .kc').count();
+ await p.locator('#pLista .pc',{hasText:'Copo'}).first().click({modifiers:['Control']});await p.waitForTimeout(200);const s2=await ev(()=>__ed.todos().map(x=>x.k+(x.l||x.o||'')));const n2=await p.locator('#kLista .kc').count();
+ await p.check('#kTodas');const n3=await p.locator('#kLista .kc').count();await p.uncheck('#kTodas');
+ ok('Janela Peças: clique seleciona, Ctrl+clique soma; janela Chaves segue a seleção ("Mostrar todas" mostra tudo); nenhuma cobre a cena; sem rolar a página',naoCobre&&sc&&s1.join()==='maomR'&&s2.length===2&&n1>0&&n1<n0+1&&n2>=n1&&n3===n0,`${R2[0]} · chaves: todas ${n0}, mão dir. ${n1}, mão+copo ${n2}, "mostrar todas" ${n3}`);
+ // editar: valor digitado, modo, ease, porquê, apagar canal, apagar chave, Ctrl+Z
+ await ev(()=>{__ed.pega(null);__ed.vai(30);__ed.muda({faceX:.3,'dR3.c':.5});__ed.gravar(true);});await p.waitForTimeout(400);
+ const k=await ev(()=>__ed.chaves.find(k=>'faceX' in k.v&&Math.abs(k.t-30)<.05).id);const sel=x=>`#kLista [${x}]`;
+ await p.fill(sel(`data-kv="${k}|faceX"`),'0.55');await p.press(sel(`data-kv="${k}|faceX"`),'Enter');await p.locator(sel(`data-kv="${k}|faceX"`)).dispatchEvent('change');await p.waitForTimeout(300);
+ await p.selectOption(sel(`data-ke="${k}"`),'linear');await p.waitForTimeout(300);
+ await p.fill(sel(`data-kpq="${k}"`),'teste porque');await p.locator(sel(`data-kpq="${k}"`)).dispatchEvent('change');await p.waitForTimeout(300);
+ const a=await ev(k=>{const x=__ed.chaves.find(c=>c.id===k);return{v:x.v.faceX,e:x.ease,p:x.porque,n:Object.keys(x.v).length};},k);
+ await p.click(sel(`data-cdel="${k}|dR3.c"`));await p.waitForTimeout(300);const b2=await ev(k=>Object.keys(__ed.chaves.find(c=>c.id===k).v).join(),k);
+ await p.click(sel(`data-kdel="${k}"`));await p.waitForTimeout(300);const gone=await ev(k=>!__ed.chaves.some(c=>c.id===k),k);await p.keyboard.press('Control+z');await p.waitForTimeout(300);const volta=await ev(k=>__ed.chaves.some(c=>c.id===k),k);
+ ok('Janela Chaves: digitar valor, trocar movimento, escrever porquê, tirar um controle, apagar chave, Ctrl+Z volta',Math.abs(a.v-.55)<1e-6&&a.e==='linear'&&a.p==='teste porque'&&b2==='faceX'&&gone&&volta,`valor ${a.v}, ${a.e}, "${a.p}", controles depois de ✕: ${b2}, apagada ${gone}, Ctrl+Z ${volta}`);
+ await ev(k=>{},k);await ev(()=>{const c=__ed.chaves;});
+ // Somar ↔ Substituir numa chave de mão
+ await ev(()=>{__ed.vai(31);__ed.pega(null);__ed.muda({'mR.x':__ed.atual()['mR.x']+.05});__ed.gravar(true);});await p.waitForTimeout(400);
+ const km=await ev(()=>{const k=__ed.chaves.find(k=>'mR.x' in k.v&&Math.abs(k.t-31)<.05);return k&&k.id;});let modo='-';
+ if(km){const w0=await ev(()=>{__ed.vai(31);return U.fr.dbg.tito.bracos.find(b=>b.s>0).mao.getWorldPosition(new U.T.Vector3()).toArray();});await p.selectOption(`#kLista [data-km="${km}|mR.x"]`,'f');await p.waitForTimeout(300);
+  const w1=await ev(()=>{__ed.vai(31);return U.fr.dbg.tito.bracos.find(b=>b.s>0).mao.getWorldPosition(new U.T.Vector3()).toArray();});const sub=await ev(k=>(__ed.chaves.find(c=>c.id===k).sub||[]).includes('mR.x'),km);modo=`Substituir: sub=${sub}, mão andou ${(Math.hypot(...w1.map((v,i)=>v-w0[i]))*1000).toFixed(2)} mm`;
+  ok('Janela Chaves: trocar Somar → Substituir não mexe a mão no tempo da chave',sub&&Math.hypot(...w1.map((v,i)=>v-w0[i]))<1e-3,modo);await p.click(`#kLista [data-kdel="${km}"]`);}
+ else ok('Janela Chaves: trocar Somar → Substituir',false,'sem chave de mão');
+ // travar e esconder raios
+ await ev(()=>__ed.vai(23));await p.locator('#pLista .pc',{hasText:'Cabeça'}).first().click();await p.waitForTimeout(200);const g1=await ev(()=>document.getElementById('giz').innerHTML.length);
+ await p.locator('#pLista .pc',{hasText:'Cabeça'}).first().locator('[data-oc]').click();await p.waitForTimeout(200);const g2=await ev(()=>document.getElementById('giz').innerHTML.length);
+ await p.locator('#pLista .pc',{hasText:'Cabeça'}).first().locator('[data-tr]').click();await ev(()=>__ed.pega(null));
+ const pt=await ev(`(()=>{${pre}return U.ponto(T.cabeca,[]);})()`);let pegou='?';if(pt){await p.mouse.click(pt[0],pt[1]);await p.waitForTimeout(200);pegou=await ev(()=>__ed.sel?__ed.sel.k:'nada');}
+ // recolher Peças, recarregar: continua recolhida, travas salvas
+ await p.click('[data-fecha="jPecas"]');await p.reload();await p.waitForFunction(()=>document.getElementById('esp').hidden&&window.__ed,null,{timeout:60000});await p.waitForTimeout(800);
+ const st=await ev(()=>({f:document.getElementById('jPecas').classList.contains('fech'),tr:__ed.TRAVA.size,oc:__ed.OCULTA.size}));
+ ok('Janela Peças: 👁 esconde os raios da peça, 🔒 o clique na cena não pega, recolher fica salvo ao recarregar',g1>0&&g2===0&&pegou!=='cabeca'&&st.f&&st.tr===1&&st.oc===1,`raios ${g1}→${g2} · clique na cabeça travada pegou: ${pegou} · depois de recarregar: recolhida ${st.f}, travas ${st.tr}, ocultas ${st.oc}`);
+ await p.click('[data-fecha="jPecas"]');await ev(()=>{__ed.TRAVA.clear();__ed.OCULTA.clear();localStorage.removeItem('ed_jan');});await p.reload();await p.waitForFunction(()=>document.getElementById('esp').hidden&&window.__ed,null,{timeout:60000});await p.waitForTimeout(800);
+ await p.screenshot({path:PV+'janelas.png'});}
 // ===== OBJETOS POR NOME: chave estável mesmo se o personagem ganhar malhas (antes era o id do three.js: a boca com dentes empurrou tudo +1); chaves antigas sNNNN traduzidas
 {const lista=pg=>pg.evaluate(()=>Object.keys(__ed.OBJS).sort());const k0=await lista(p);
  const mede=pg=>pg.evaluate(()=>{const O=__ed.OBJS,res={};const y=k=>O[k].getWorldPosition(new U.T.Vector3()).y;__ed.zera();__ed.vai(5.58);const a={l:y('o_cama_lencol'),c:y('o_cama_colchao'),m:y('o_mesa'),lu:y('o_luminaria')};

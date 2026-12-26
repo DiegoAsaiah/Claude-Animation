@@ -1,4 +1,29 @@
-# REVISÃO · sono · rodada 1 (cena.html, sem som)
+# REVISÃO · sono · rodada 2 (cena.html, sem som)
+
+**Veredito rodada 2: REPROVADO** — os 9 achados da rodada 1 estão **corrigidos com prova**; 3 achados novos (0 graves · 1 médio · 2 leves).
+Detectores rodados por mim no vídeo inteiro: checa-colisao 0 · checa-velocidade 3 (7,00–7,77 cabeça 2,40 · 55,10–55,77 3 juntas 4,00 · 57,33–58,00 cabeça 2,14). As 3 explicações do LEIA.md **aceitas**: deitado→sentado em 2,0 s com easing (b2/b10) e queda de exausto de costas com antecipação (folha 9_lado lisa, sem salto de pose).
+Quadros próprios: 1 fps no vídeo todo (provas/r2_folha_1qps.jpg), cortes do joinha e da torrada (provas/r2_cortes_joinha_torrada.jpg: 36,15 · 36,25 · 37,5 · 40,3 · 40,4 · 41,8 · 41,9), 43/45/55,0/55,6, 720 px nos achados novos.
+
+## Rodada 2 · status dos achados da rodada 1
+1. Rosto branco: **corrigido com prova** — 1_lado (25,9 s): pele marrom, sem lavado; 5_lado mostra o mesmo no b6. Folha 1 q/s: pele marrom em b1, b4–b7 e b11.
+2. Cabeça cortada b8: **corrigido com prova** — 2_lado (40,3 s): cabeça inteira com folga.
+3. Cartões no rosto: **corrigido com prova** — 5_lado (MICROSSONO embaixo), 43/45 s e 36,25 (ELE NÃO ESTÁ) embaixo, rosto livre. (Ver achado novo 10: legenda de 2 linhas encosta no cartão.)
+4. Chamada b10: **corrigido com prova** — 4_lado (61,8 s): olhos na lente, corpo 3/4, boca visível; folha 1 q/s 58–62 mostra mudança de expressão.
+5. Joinha: **corrigido com prova** — 6_lado (36,5 s): close JOIA, polegar legível. Corte 36,15→36,25 sem salto de olhar (olhos na câmera nos dois).
+6. Torrada: **corrigido com prova** — 3_lado (41,0 s) insert com a torrada no chão; continuidade 40,3 (torrada na torradeira) → 40,4 (torrada saltando) → 41,8 chão → 41,9 volta com reação. Lê.
+7. Microssono olhos: **corrigido com prova** — 5_lado (32,5 s): pupilas iguais, mesmo alvo; 7_folha_depois esquerda→direita ≥1 s.
+8. Cama: **corrigido com prova** — 8_lado (6,5 s) ao comprido, cabeça no travesseiro; 8_folha_depois gira as pernas por cima do colchão (colisão 0); espreguiçar em V (b2_espreguica_folha_depois, folha 1 q/s 10 s).
+9. Queda b9: **corrigido com prova** — 9_lado: CAMA3 perto, cai de costas, lisa; 55,0/55,6 conferidos.
+
+## Rodada 2 · achados novos
+10. **27,5 e 45 (b5, b8) · média · texto** — legenda de 2 linhas ("freio do cérebro / enfraquece.", "reflexo até cinquenta / por") cai em cima do cartão (FREIO FRACO, ≈0,10%/ATÉ 50%): a 2ª linha encosta/entra no cartão e fica ilegível. Correção: limitar a legenda a 1 linha nesses trechos ou subir os cartões para não cruzar a legenda (nem o rosto). · Prova: provas/10_antes (27,5 | 45 s) · status: aberto
+11. **37,5 (b7, close JOIA) · leve · rosto** — pendência do animador: o sorriso é simétrico/fino, não "torto" (convencido); a ironia do "tô ótimo" não se lê. Correção: canto da boca de um lado só mais alto + sobrancelha do mesmo lado sobe ≥0,5 s. · Prova: provas/11_antes (37,5 s) · status: aberto
+12. **53,0 (b9, antes da CAMA3) · leve · câmera** — Tito de costas grande no quadro com a cabeça cortada pelo topo, sem rosto (folha 1 q/s, 53 s). Correção: recuar/subir a câmera ou cortar para CAMA3 com a cabeça inteira. · Prova: provas/12_antes (53 s) · status: aberto
+
+Conferido sem problema na rodada 2: loop 64,28 x 0 diferença média 0,17/255 (ok); colisão 0 no giro das pernas e na queda; relógio legível; olhos na câmera no b10.
+
+---
+# Rodada 1 (histórico)
 
 **Veredito: REPROVADO** — 9 achados: 2 graves · 5 médios · 2 leves.
 Detectores rodados por mim: checa-colisao 0 · checa-velocidade 3 (7,30 · 55,30 · 57,50; o 10,27 não aparece mais).

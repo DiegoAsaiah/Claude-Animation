@@ -345,7 +345,7 @@ function aplica(S, t) {
   if (t > 35.3 && t < 39.0) { const pj = poseMao(V(0, 0, 0), V(0, 1, 0), V(-1, 0, 0), V(0, 0, 1)); const m = tito.maos.dir, q0 = m.getWorldQuaternion(new THREE.Quaternion()); ajustaMao(m, q0.slerp(pj.q, tk(t, [[35.2, 0], [36.0, 1], [38.4, 1], [39.2, 0]]))); } // punho de lado, polegar para cima
   if (t > 35.7 && t < 38.6) { const b = braco(1); b.pol.rotation.x = .2; b.pol.rotation.z = .15; b.pol.userData.segs.forEach(j => j.rotation.x = 0); }
   // cansaço: olheiras e cabelo
-  olheiraM.opacity = .12 + .62 * S.f; olheiras.forEach(m => m.scale.set(1.2 + .5 * S.f, .42 + .3 * S.f, 1));
+  olheiraM.opacity = 0; // olheiras removidas: o Asaiah viu como roxo no rosto (26/12) olheiras.forEach(m => m.scale.set(1.2 + .5 * S.f, .42 + .3 * S.f, 1));
   rebeldes.visible = S.f > .05; rebeldes.children.forEach((pv, i) => { const L = (.015 + .075 * S.f) * pv.userData.k; pv.children[0].scale.y = L; pv.children[0].position.y = L / 2; pv.rotation.z = .02 * Math.sin(t * 1.7 + i); });
 }
 

@@ -76,3 +76,5 @@ Vale para TODAS as animações e vídeos, de qualquer tema. Regras de um projeto
 - **Erros nunca repetir:** ler a seção "Ele sempre pega" de base/GOSTO-ASAIAH.md e o ranking §0 de base/LICOES-ANIMACAO.md antes de animar; cada item vira checagem.
 - **Modelos no main:** revisao/ (player do último projeto, usar como modelo) e modelos/som/ (stem.py e exemplos sfx/stem). Projeto completo de referência: ramo animacao/telecinese.
 - **Atualizar ou criar:** melhoria nova entra no arquivo existente certo (este skill, GOSTO, LICOES, FLUXO, modelo do estúdio); assunto sem arquivo → um arquivo novo em base/, registrado em base/LEIA-PRIMEIRO.md. Ler tudo inteiro, palavra por palavra, em toda conversa nova.
+
+- **GitHub na hora:** toda atualização é salva no GitHub (commit + push) no momento em que fica pronta. Nunca acumular.

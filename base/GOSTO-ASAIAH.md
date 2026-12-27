@@ -60,6 +60,36 @@ Tempo global = tempo da página revisao/. Inícios: Gancho 0 · P1 12 · P2 52 �
 - Memória desconexa · 23,6 (P1) · explicar a lembrança (legenda, transição, fala).
 - Efeito falso · sangue do nariz como bola vermelha · escorrer fino, real, com brilho.
 
+## Como ele anima (aprendido das edições dele no Estúdio de edição)
+- Boca aberta: interior vermelho escuro com fileira fina de dentes brancos em cima (faixa ~15% da altura da abertura, segue o lábio de cima, escala com a abertura, nunca aparece de boca fechada). Vale para fala, sorriso, bocejo e sorriso irônico. Feito em base/personagem-3d.js (bocaAb branca + bocaIn vermelha; cores opcionais C.dentes e C.bocaInt).
+Regra (Asaiah, 26/12/2026): TODA mudança que ele faz no Estúdio de edição é lida pelo Claude e vira lição aqui, para as próximas animações já saírem assim. Fluxo: ler a coleção `edicoes` do estúdio (db_list) → comparar com a animação original → anotar abaixo o detalhe (parte, o que mudou, em que tipo de cena e por quê) → aplicar na cena com prova de antes e depois e revisor → nas próximas animações o animador já faz igual.
+- Digitar no notebook: braços na direção do teclado, palma da mão PARA BAIXO, e a animação de teclar (mãos subindo/descendo, dedos) continua por cima da correção. (26/12)
+- Acordar (cama, plano aberto): ele deita o Tito de COSTAS em cima do lençol, mãos cruzadas no peito e pernas soltas; ao acordar, um braço empurra o colchão e as pernas giram para fora antes de sentar. Regra: pessoa deitada fica EM CIMA da roupa de cama (nunca dentro), e sentar começa com apoio de mão. (26/12)
+- Espreguiçar (sentado na cama): braço esquerdo sobe bem alto, esticado e um pouco à frente, punho girado; dedos se abrem. Regra: espreguiçar = braço todo esticado acima da cabeça ≥1 s, nunca meio levantado. (26/12)
+- Pegar o copo (close na mesa): ele refaz a pegada chave a chave — dedos abertos ao chegar, polegar por fora, copo vai junto com a mão e fica na mão depois. Regra: objeto pego anda com a mão; dedos abrem antes do contato e fecham só no contato. (26/12)
+- Fala sobre o cérebro (close): ele trocou "mexer no celular" por dedo indicador na têmpora. Regra: gesto ilustra a palavra falada (cérebro → dedo na cabeça) em vez de ação genérica. (26/12)
+- Cair na cama exausto: mãos vão para o peito enquanto tomba. Regra: queda de cansaço termina em pose de descanso, não braços largados. (26/12)
+- Chamada final (close): mão direita fechada que bate de leve várias vezes (chaves a cada ~0,1 s). Regra: final com gesto ritmado acompanhando a fala. (26/12)
+- Loop: a pose do último quadro tem que ser igual à do primeiro (ele não percebe sozinho; o animador garante com chave no fim). (26/12)
+- Mão: ele vira a palma (pronação/supinação) conforme a ação; nunca deixar a palma numa direção neutra que não combina com o que a mão faz. (26/12)
+
+### Regras tiradas das 129 chaves do Sono (26/12, lidas no fim da animação; ele não escreveu nenhum "por quê", então a regra vem do que ele fez + a fala na hora). Aplicar ANTES dele editar:
+- Ele SEMPRE usa "suave" e nunca "Substituir": corrige por cima da animação (aditivo). Animar já com curvas suaves, sem trechos lineares.
+- Palma é o que ele mais corrige (≈40 chaves): mão apoiada na mesa/cochilando = palma virada ~70–75° (palma ±1,25–1,32 rad) para a mão deitar de lado; teclar = palma para baixo (±1,4–1,5 rad); mão aberta mostrando/explicando = palma para cima/frente (+0,6 a +0,9). Nunca palma neutra.
+- Mão na mesa cochilando: mãos ~13–15 cm mais para dentro (perto do rosto), dedos levemente curvos (Dobrar 0,06–0,11). Objeto perto do braço (torradeira) ele afasta ~10 cm para não encostar.
+- Espreguiçar (8,5–11 s, "Sete da manhã"): mão sobe até ~1,3–1,7 m acima da pose de sentado, em 3 chaves de ~0,5 s; no topo as DUAS mãos FECHAM em punho (grip 0,93–1,0) e o braço todo estica (ombro + antebraço girados); desce em ~0,4 s.
+- Pegar o copo (17,6–21,5 s): mão aproxima em passos de 2–7 cm a cada ~0,3 s (busca), polegar abre bem (Abrir 0,63) antes, dedos fecham por falange (f1 ≈1,0, f2/f3 ≈ −0,5: base dobra, pontas ficam retas abraçando o copo), copo vai junto com chave própria. Soltar (22,4 s): dedos abrem para trás (−0,6) e o copo fica ~10 cm ao lado.
+- Celular na irritação (25,3–31,5 s, "Tudo me irrita"): mão sobe ~1,25 m até a altura do rosto, dedos TODOS fechados (Dobrar 2,0) segurando o celular, celular com chave própria na mão; punho gira de um lado a outro (desviar −0,3 → +0,4) a cada 0,5–0,9 s = rolar a tela irritado.
+- "Eu apaguei" (31,4–34,4 s): susto → mão na cabeça: dedos esticam (−0,8) e a mão sobe até o topo da cabeça em ~0,1 s, fica 3 s parada com micro chaves (±1 cm). Susto = reação rápida (≤0,2 s), depois segura.
+- Joinha "Eu tô ótimo!" (36,2–39 s): polegar todo aberto para fora (Abrir −1,7) e relaxa aos poucos em ~2,8 s (−1,0 → −0,2): o gesto murcha junto com a mentira.
+- Explicar número (41,9–43,5 s): palma para cima/frente e dedos abrindo aos poucos (Dobrar −0,06 → −0,6 em 1,6 s).
+- "A cura é uma só" (48,6–51,8 s): gesto de contar com a mão (dedos fechados e um destacado), braço vem para a frente do peito; depois palma aberta para cima no "uma só".
+- Cair exausto (55–56,5 s): as duas mãos vão ao peito; braço esquerdo dobra (antebraço até 1,4 rad) — pose de descanso.
+- Chamada final (59–62,2 s): tronco gira ~14° para a câmera (troncoY 0,25) e curva um pouco (slouch 0,1); mão direita em punho fechado (Dobrar 2,0) batendo ±3 cm a cada 0,08–0,14 s no ritmo da fala.
+- Acordar na cama (5–8,5 s): pernas e pés soltos e girados (pé até −1,0 rad, coxa abre ±0,2–0,5), mexe o travesseiro junto com a cabeça. Deitado nada fica reto.
+- Densidade: gestos de fala têm chave a cada 0,3–0,6 s; contato com objeto a cada 0,03–0,1 s; poses paradas ganham micro chaves de 1 cm (nunca congelar).
+- Ele NÃO escondeu nem apagou nenhuma peça neste vídeo: só moveu objetos que a mão toca (copo, celular, torradeira, travesseiro).
+
 ## Estilo visual
 - Movimento vivo, tremor e zoom moderados; olhos vivos (piscar, olhar).
 - Rosto bem iluminado mesmo em cena escura (soldado no visor).
@@ -117,3 +147,5 @@ Fonte completa: branch claude/ecstatic-albattani-iyohiv, base/APRENDIZADOS.md.
 ## Sobre o projeto (dito por ele, 25/12)
 - O canal Recorte em Cena é um **canal dark** pessoal: ele produz, mas não aparece nem usa a própria voz (vozes da biblioteca).
 - **Não tem ligação com a Um Sucesso Digital** (lá ele é gestor de tráfego). Nunca misturar os dois nem sugerir vender pela agência.
+- Bochechas (blush) em pele escura viram 'bolas roxas': Tito sem blush (bochecha: false), 26/12.
+- Olheiras: só bem embaixo do olho e disfarçadas (cor de pele escura, opacidade baixa), nunca manchas roxas no rosto.

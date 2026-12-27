@@ -2,6 +2,8 @@
 
 Vale para toda conversa nova, animação nova, short, episódio ou ajuste.
 Leia todos os arquivos abaixo, inteiros, antes de começar e siga-os o tempo todo.
+
+**OBRIGATÓRIO EM TODO VÍDEO NOVO OU CONVERSA SOBRE ANIMAÇÃO (Asaiah, 26/12/2026, sem exceção):** antes de animar, ler inteiros base/GOSTO-ASAIAH.md, base/LICOES-ANIMACAO.md, base/ESTUDIO-EDICAO.md, base/estudio-edicao/COMO-CONSTRUIR.md e .claude/skills/animar-cena/SKILL.md. Depois construir os 2 estúdios (visualização + edição) do mesmo jeito do Sono e seguir o fluxo inteiro: roteiro → cena → estúdio de visualização → estúdio de edição → o Asaiah anima → aprender as edições (GOSTO "Como ele anima") → render bonito (path tracing ou fallback) → exportar → agendar só com "pode publicar".
 Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 
 | Arquivo | O que tem |
@@ -17,6 +19,8 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 | `ESTRATEGIA-SHORTS.md` | Gancho, retenção, final e checklist de Shorts |
 | `ESTRATEGIA-VIDEO-LONGO.md` | Gancho e retenção para vídeos longos (~12 min) |
 | `CABELO.md` | Como fazer o cabelo dos personagens |
+| `BLENDER.md` | Levar uma cena para o Blender (o Asaiah anima lá) e trazer de volta — ferramentas em `ferramentas/blender/` |
+| `ESTUDIO-EDICAO.md` | Estúdio de edição (o Asaiah anima no navegador): o que ele tem que ter, fluxo até a exportação, testes — usar em TODO vídeo. Construção passo a passo: `estudio-edicao/COMO-CONSTRUIR.md` |
 | `fontes/` | Notas brutas da pesquisa (só consulta, não precisa ler) |
 
 ## Como atualizar

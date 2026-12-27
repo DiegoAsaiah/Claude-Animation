@@ -2,6 +2,7 @@
 // Uso: const P = criaPersonagem3D(atuacao, {estilo:'stick'}); scene.add(P.grupo); P.anima(t);
 // A mesma atuacao(t, tk) do personagem 2D serve aqui (mesmos nomes de pose).
 import * as THREE from 'three';
+import { ESTILOS_LIMITE } from './limite-pecas.js';
 
 const sm = x => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
 export function tk(t, keys) {
@@ -98,12 +99,15 @@ const CORES = {
     tenis: '#1a1612', sola: '#0c0a08', contorno: '#0d0d10', pupila: '#1e1a16', boca: '#3a1a14', bochecha: '#d08a6c', toon: true, cabeloTipo: 'militar',
     vargas: { perfil: [[0, -.08], [.15, -.08], [.158, -.05], [.152, .1], [.158, .28], [.166, .4], [.138, .475], [.07, .5], [0, .505]],
       cab: [1.0, 1.0, 1.0], rosto: 'jovem', cabelo: 'raspado', bigode: null, sob: '#2a2622', farda: 'campanha', regata: '#3a3f28',
-      cinto: '#2a2a22', botao: '#4a5034', oculos: null, armacao: '#222', lente: '#111', fita: false, quepe: '#3a4a2a', faixa: '#3a4a2a', boina: '#2f3a22', rest: .21 } }
+      cinto: '#2a2a22', botao: '#4a5034', oculos: null, armacao: '#222', lente: '#111', fita: false, quepe: '#3a4a2a', faixa: '#3a4a2a', boina: '#2f3a22', rest: .21 } },
+  // episódio LIMITE: kaua1..3, jussara1..3, iara1..3, nina1..3 (peças em base/limite-pecas.js, via C.extra)
+  ...ESTILOS_LIMITE
 };
 
 export function criaPersonagem3D(atuacao, opts = {}) {
   const C = opts.cores ? { ...CORES[opts.estilo || 'stick'], ...opts.cores } : CORES[opts.estilo || 'stick']; // opts.cores: paleta própria (figurantes)
   const OL = opts.contorno ?? 0.007;
+  const DED = opts.dedos ?? 1; // opts.dedos: escala do comprimento/grossura dos dedos (1 = padrão)
   const TEO = !!C.toon;
   const NE = C.neide || null; // Dona Neide: corpo redondo, roupão, bobs, lenço, óculos na corrente
   const VA = C.vargas || null; // Coronel Vargas: farda, quepe, óculos escuros
@@ -238,10 +242,11 @@ export function criaPersonagem3D(atuacao, opts = {}) {
   const HR = .19;
   const cabecaPiv = new THREE.Group(); cabecaPiv.position.set(0, .55, 0); tronco.add(cabecaPiv);
   const cabeca = new THREE.Group(); cabeca.position.set(0, .17, .01); cabecaPiv.add(cabeca);
-  malha(esf(HR, 40, 28), M.pele, cabeca, { ol: .008 });
-  if (!TEO || VA) for (const s of [-1, 1]) { const o = malha(esf(.045, 16, 12), M.pele, cabeca, { ol: .005 }); o.scale.set(.6, 1, .8); o.position.set(s * HR * .98, -.005, -.01); }
+  malha(esf(HR, 40, 28), M.pele, cabeca, { ol: .008 }).name = 'Rosto (pele da cabeça)';
+  if (!TEO || VA) for (const s of [-1, 1]) { const o = malha(esf(.045, 16, 12), M.pele, cabeca, { ol: .005 }); o.scale.set(.6, 1, .8); o.position.set(s * HR * .98, -.005, -.01); o.name = s > 0 ? 'Orelha direita' : 'Orelha esquerda'; }
   const naris = malha(esf(TEO ? .014 : .022, 16, 12), M.pele, cabeca, { ol: .004 }); naris.position.set(0, -.035, HR * .99); naris.scale.set(1, .85, .8);
-  for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CircleGeometry(.032, 20), M.bochecha); b.position.set(s * .105, -.055, Math.sqrt(HR * HR - .105 * .105 - .055 * .055) + .003); b.lookAt(b.position.clone().multiplyScalar(2)); cabeca.add(b); }
+  // bochecha: false = sem as manchas de blush (Tito no Sono: o Asaiah viu como 2 bolas roxas no rosto, 26/12)
+  if (C.bochecha !== false) for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.CircleGeometry(.032, 20), M.bochecha); b.position.set(s * .105, -.055, Math.sqrt(HR * HR - .105 * .105 - .055 * .055) + .003); b.lookAt(b.position.clone().multiplyScalar(2)); cabeca.add(b); }
   const poderM = new THREE.MeshBasicMaterial({ color: C.poder || '#47c8ff' });
   let topZig = null;
   if (C.oculos) { const om = toon('#2a2a30');
@@ -277,8 +282,8 @@ export function criaPersonagem3D(atuacao, opts = {}) {
         const o = new THREE.Mesh(out, cm); o.castShadow = false; m.add(o); m.userData.ol = o; } }
     fiosJ.length = 0; }
   if (TEO) {
-    const cab = new THREE.Group(); cabeca.add(cab);
-    const tipo = opts.cabelo || (C.cabeloTipo ? 'fios' : 'fios'); const estiloFio = C.cabeloTipo || 'liso';
+    const cab = new THREE.Group(); cab.name = 'Cabelo'; cabeca.add(cab);
+    const tipo = opts.cabelo || C.cabeloForma || 'fios'; const estiloFio = C.cabeloTipo || 'liso';
     const corFundo = C.cabeloFundo || '#121216';
     const calota = (r, ang = .47, rx = -.22) => { const c = malha(new THREE.SphereGeometry(HR * r, 40, 20, 0, Math.PI * 2, 0, Math.PI * ang), cabeloTeo, cab, { ol: .007 }); c.rotation.x = rx; return c; };
     // mecha cônica presa na superfície da cabeça (ang = volta, elev = altura), apontando para (rx, rz)
@@ -599,24 +604,37 @@ export function criaPersonagem3D(atuacao, opts = {}) {
     const sob = new THREE.Group(); piv.add(sob);
     const so = malha(new THREE.CapsuleGeometry(NE ? .0115 : VA ? .0105 : .008, NE ? .06 : VA ? .056 : .05, 4, 10), NE ? toon(NE.sob || '#6c6a74') : VA ? toon(VA.sob) : M.cabelo, sob, { ol: .003 }); so.rotation.z = Math.PI / 2;
     sob.position.set(0, .085, .03);
-    return { s, olho, pup, sob, branco, anel };
+    // pálpebra fechada: linha escura fina (sem branco aparecendo)
+    const fech = new THREE.Mesh(new THREE.CapsuleGeometry(.0042, .068, 4, 8), new THREE.MeshBasicMaterial({ color: C.contorno || '#0d0d10' }));
+    fech.rotation.z = Math.PI / 2; fech.position.set(0, -.004, .03); fech.visible = false; piv.add(fech);
+    { const L = s > 0 ? ' direito' : ' esquerdo', A = s > 0 ? ' direita' : ' esquerda'; piv.name = 'Órbita do olho' + L; olho.name = 'Olho' + L; branco.name = 'Branco do olho' + L; pup.name = 'Pupila' + A; pp.name = 'Pupila' + A + ' (disco)'; br.name = 'Brilho do olho' + L; anel.name = 'Anel do olho' + L; sob.name = 'Sobrancelha' + A; so.name = 'Sobrancelha' + A + ' (fio)'; fech.name = 'Pálpebra' + A + ' (fechada)'; }
+    return { s, olho, pup, sob, branco, anel, fech };
   });
   // boca (tubo refeito a cada quadro) + boca aberta
-  let bocaM = null;
-  const bocaAb = malha(esf(1, 20, 14), M.boca, cabeca, { ol: 0 });
+  let bocaM = null; const bocaG = new THREE.Group(); bocaG.name = 'Boca'; { const y = -.09; bocaG.position.set(0, y, Math.sqrt(HR * HR - y * y)); } cabeca.add(bocaG); // pivô no centro da boca (só nome/pivô: visual igual)
+  // boca aberta (gosto do Asaiah, 26/12): interior vermelho escuro com fileira fina de dentes brancos em cima.
+  // bocaAb = elipse branca (dentes) atrás; bocaIn = elipse vermelha um pouco menor e descida na frente -> sobra só
+  // uma faixa branca de ~15% da altura seguindo a curva do lábio de cima. Filhas da bocaAb: escalam com a abertura
+  // e somem com ela (boca fechada = igual a antes).
+  const bocaAb = malha(esf(1, 40, 28), new THREE.MeshBasicMaterial({ color: C.dentes || '#f4f1ea' }), bocaG, { ol: 0 }); bocaAb.name = 'Boca aberta (dentes)';
+  M.boca.color.set(C.bocaInt || '#7e1a1f');
+  const bocaIn = malha(esf(1, 40, 28), M.boca, bocaAb, { ol: 0, sombra: false }); bocaIn.name = 'Boca por dentro';
+  bocaIn.position.set(0, -.15, .12); bocaIn.scale.set(.985, .85, 1);
   const bocaLinha = new THREE.MeshBasicMaterial({ color: NE ? NE.batom : C.contorno });
-  if (NE) M.boca.color.set('#7a1f30');
-  function boca(curv, ab) {
-    if (bocaM) { cabeca.remove(bocaM); bocaM.geometry.dispose(); }
-    const pts = [];
+  if (NE) M.boca.color.set(C.bocaInt || '#7a1f30');
+  // opcionais em P: mLarg (largura, 1 = padrão), mTorto (-1..1: um canto sobe, sorriso torto), mTreme (0..1: lábio tremendo), mO (0..1: boca aberta redonda "O")
+  function boca(curv, ab, P = {}, t = 0) {
+    const pts = [], lg = P.mLarg ?? 1, tor = P.mTorto || 0, tr = P.mTreme || 0;
     for (let i = 0; i <= 12; i++) {
-      const u = i / 6 - 1, x = u * .042, y = -.085 - curv * .022 * (1 - u * u) + curv * .006;
+      const u = i / 6 - 1, x = u * .042 * lg, y = -.085 - curv * .022 * (1 - u * u) + curv * .006 + tor * .012 * u * Math.abs(u) + tr * .004 * Math.sin(u * 9 + t * 40);
       pts.push(new THREE.Vector3(x, y, Math.sqrt(HR * HR - x * x - y * y) + .002));
     }
-    bocaM = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .0055, 6, false), bocaLinha);
-    bocaM.visible = ab < .12; cabeca.add(bocaM);
+    const gB = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, .0055, 6, false); // malha fixa (só troca a geometria): a peça "Lábios" continua a mesma no Estúdio
+    if (!bocaM) { bocaM = new THREE.Mesh(gB, bocaLinha); bocaM.name = 'Lábios (boca fechada)'; bocaM.position.copy(bocaG.position).negate(); bocaG.add(bocaM); } else { bocaM.geometry.dispose(); bocaM.geometry = gB; }
+    bocaM.visible = ab < .12;
     const y = -.09, z = Math.sqrt(HR * HR - y * y);
-    bocaAb.visible = ab >= .12; bocaAb.position.set(0, y, z - .006); bocaAb.scale.set(.022 + ab * .008, .008 + ab * .03, .012);
+    bocaAb.visible = ab >= .12; bocaAb.position.set(0, y, z - .006).sub(bocaG.position); const mo = P.mO || 0; bocaAb.scale.set((.022 + ab * .008) * lg * (1 - .3 * mo), (.008 + ab * .03) * (1 + .25 * mo) * (1 + tr * .15 * Math.sin(t * 37)), .012);
+    bocaAb.rotation.z = -tor * .25;
   }
 
   // capuz (vai para a cabeça)
@@ -642,16 +660,16 @@ export function criaPersonagem3D(atuacao, opts = {}) {
     for (let i = 0; i < 4; i++) {
       const d = new THREE.Group(); d.position.set((i - 1.5) * .019, -.064, 0); mao.add(d);
       // 3 falanges, cada uma com articulação própria (dobra em gancho)
-      const Ls = [.021, .015, .012].map(l => l * (1 - Math.abs(i - 1.3) * .08)); let pai = d; d.userData.segs = [];
+      const Ls = [.021, .015, .012].map(l => l * DED * (1 - Math.abs(i - 1.3) * .08)); let pai = d; d.userData.segs = [];
       Ls.forEach((L, k) => { const j = k === 0 ? d : new THREE.Group(); if (k) { j.position.y = -Ls[k - 1]; pai.add(j); d.userData.segs.push(j); }
-        const f = malha(new THREE.CapsuleGeometry(.0075 - k * .0006, L, 4, 8), M.pele, j, { ol: .0035 }); f.position.y = -L / 2; pai = j; });
+        const f = malha(new THREE.CapsuleGeometry((.0075 - k * .0006) * (1 + (DED - 1) * .35), L, 4, 8), M.pele, j, { ol: .0035 }); f.position.y = -L / 2; pai = j; });
       dedos.push(d);
     }
     const pol = new THREE.Group(); pol.position.set(-.036, -.03, .008); mao.add(pol);
-    const pm = malha(new THREE.CapsuleGeometry(.0085, .014, 4, 8), M.pele, pol, { ol: .0035 }); pm.position.y = -.009;
-    const pol2 = new THREE.Group(); pol2.position.y = -.017; pol.add(pol2); pol.userData.segs = [pol2];
-    const pm2 = malha(new THREE.CapsuleGeometry(.0078, .011, 4, 8), M.pele, pol2, { ol: .0035 }); pm2.position.y = -.007;
-    return { s, sup, ant, cot, punho, mao, dedos, pol };
+    const pm = malha(new THREE.CapsuleGeometry(.0085, .014 * DED, 4, 8), M.pele, pol, { ol: .0035 }); pm.position.y = -.009;
+    const pol2 = new THREE.Group(); pol2.position.y = -.017 - .014 * (DED - 1); pol.add(pol2); pol.userData.segs = [pol2];
+    const pm2 = malha(new THREE.CapsuleGeometry(.0078, .011 * DED, 4, 8), M.pele, pol2, { ol: .0035 }); pm2.position.y = -.007;
+    return { s, sup, ant, cot, punho, mao, dedos, pol, ombro };
   });
 
   // vapor e gota
@@ -661,6 +679,10 @@ export function criaPersonagem3D(atuacao, opts = {}) {
   const gota = new THREE.Mesh(esf(.012, 12, 10), gotaM); gota.scale.y = 1.6; grupo.add(gota);
   const respingos = [...Array(6)].map(() => { const m = new THREE.Mesh(esf(.005, 8, 6), gotaM); grupo.add(m); return m; });
 
+  // C.extra(kit): peças extras do estilo (capacete, prótese, fones...). Pode devolver uma função (t, P) chamada a cada quadro.
+  const extraRet = C.extra ? C.extra({ THREE, malha, toon, esf, cabeca, tronco, bracos, pernas, M, HR, osso, grupo, matContorno, torso, barra, bolso, bolsoFundo, gola, olhos, cordoes }) : null;
+  // extra pode devolver uma função (anima) ou { anima, api } (api entra no objeto do personagem: ex. P.pulseira('R$ 9,00'))
+  const extraAnima = typeof extraRet === 'function' ? extraRet : (extraRet && extraRet.anima) || null;
   grupo.traverse(o => { if (o.isMesh && o.material && o.material.isMeshToonMaterial) o.receiveShadow = true; });
 
   // ---------- alvos das mãos (no espaço do tronco) ----------
@@ -675,6 +697,8 @@ export function criaPersonagem3D(atuacao, opts = {}) {
       case 'boch': return new THREE.Vector3(Hc.x + s * .175, Hc.y - .04, Hc.z + .1);
       case 'frente': return new THREE.Vector3(s * .1, .55, .44);
       case 'tempora': return new THREE.Vector3(Hc.x + s * .17, Hc.y + .03, Hc.z + .06);
+      case 'agita': return new THREE.Vector3(s * .46, .6, .04); // susto: braços sacudindo no alto
+      case 'abre': return new THREE.Vector3(s * .4, .42, .14); // susto: braços abertos para cima
       case 'bolso': return new THREE.Vector3(s * .055, .06, .1);
     }
   }
@@ -700,6 +724,7 @@ export function criaPersonagem3D(atuacao, opts = {}) {
     tronco.rotation.z = -P.roll * .15;
     tronco.rotation.y = P.giro || 0; // opcional: girar só o tronco (sentado, virar para o lado sem girar o quadril)
     const br = 1 + P.breathe; torso.scale.set(br, 1 + P.breathe * .5, .72 * br);
+    { const q = P.squash || 0; corpo.scale.set(1 + q * .5, 1 - q, 1 + q * .5); } // P.squash (opcional, -.1..+.1): achata (+) ou estica (-) o corpo inteiro (take de susto)
     const sh = P.shrug * .035;
     // cabeça
     cabecaPiv.position.y = .55 + sh * .5 - P.slouch * .02 + P.breathe * .25; // a cabeça sobe junto com o peito
@@ -716,9 +741,14 @@ export function criaPersonagem3D(atuacao, opts = {}) {
     gx = Math.max(-1, Math.min(1, gx)); gy = Math.max(-1, Math.min(1, gy));
     // piscar: automático e irregular; extra em P.piscar (lista de tempos); nunca quando P.semPiscar
     const fe = P.semPiscar ? 0 : Math.max(fechamento(t, PISC), P.piscar ? fechamento(t, P.piscar) : 0);
-    const ab = Math.max(.08, P.eyeOpen * (1 - .93 * fe));
+    const ab0 = Math.max(C.olhoMin || 0, P.eyeOpen) * (1 - .93 * fe); // C.olhoMin: abertura mínima fora da piscada
     for (const o of olhos) {
-      o.olho.scale.set(1, ab, 1);
+      // P.eyeOpenL / P.eyeOpenR (opcionais) multiplicam um olho só (abrir um olho de cada vez)
+      const lado = o.s < 0 ? P.eyeOpenL : P.eyeOpenR;
+      const ab = ab0 * (lado ?? 1);
+      const fechado = ab < .14;
+      o.olho.visible = !fechado; o.fech.visible = fechado;
+      o.olho.scale.set(1, Math.max(.14, ab), 1);
       // pupila presa na superfície do olho (elipsoide .05 x .062 x .03).
       // Com câmera: o deslocamento é a MESMA fração da largura/altura que cada olho tem NA TELA (máx. 45% do raio),
       // então os dois olhos andam igual em 2D (sem vesgo/divergente de qualquer ângulo).
@@ -740,14 +770,16 @@ export function criaPersonagem3D(atuacao, opts = {}) {
       const nrm = new THREE.Vector3(px / (ax * ax), py / (ay * ay), pz / (az * az)).normalize();
       o.pup.position.set(px, py, pz).addScaledVector(nrm, .0012);
       o.pup.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nrm);
-      o.pup.visible = ab > .2;
+      o.pup.visible = ab > .2; o.pup.scale.setScalar(P.pupEsc ?? 1); // P.pupEsc (opcional): tamanho da pupila (susto < 1)
       const s = o.s;
       const sk = NE ? NE.sobK : 1; // Neide: sobrancelhas bem mais expressivas
-      o.sob.position.y = .074 + (P.browUp * .02 - P.browDet * .008) * sk + (1 - ab) * -.01 + (NE ? .006 : 0);
-      o.sob.rotation.z = (-s * P.browSad * .38 + s * P.browDet * .32) * (NE ? sk * .8 : 1) + (NE ? s * (P.browArco || 0) * .3 : 0);
+      // opcionais: P.browK (força das sobrancelhas, 1 = padrão), P.browUpL/R (sobe uma só), P.browArcoK (arco também fora da Neide)
+      const bk = P.browK ?? 1, bU = (s < 0 ? P.browUpL : P.browUpR) || 0;
+      o.sob.position.y = .074 + ((P.browUp * .02 - P.browDet * .008) * sk + bU * .02) * bk + (1 - ab) * -.01 + (NE ? .006 : 0);
+      o.sob.rotation.z = (-s * P.browSad * .38 + s * P.browDet * .32) * (NE ? sk * .8 : 1) * bk + (NE ? s * (P.browArco || 0) * .3 : s * (P.browArco || 0) * .3 * (P.browArcoK || 0)) - s * bU * .25;
       if (VA) { o.sob.position.y -= .005; o.sob.rotation.z += s * .1; } // Vargas: sobrancelha baixa e reta (olhar frio)
     }
-    boca(P.mCurve, P.mOpen);
+    boca(P.mCurve, P.mOpen, P, t);
     if (TEO) {
       const pw = P.poder || 0;
       for (const o of olhos) { o.anel.material.opacity = 1; o.anel.scale.setScalar(.6 + .4 * pw); }
@@ -783,12 +815,15 @@ export function criaPersonagem3D(atuacao, opts = {}) {
       b.mao.position.copy(Wr);
       const PD = s > 0 ? P.palmaR : P.palmaL; // opcional: direção da palma (espaço do tronco), dedos para cima — ex. mão espalmada num vidro
       const EMP = modo === 'empurra' || !!PD; // palma para a frente, dedos para cima, gancho leve (agarrar com o poder)
-      const Y = EMP ? new THREE.Vector3(0, -1, PD ? 0 : -.15).normalize() : dir.clone().negate();
-      let Z = PD ? PD.clone().normalize() : EMP ? new THREE.Vector3(0, 0, 1) : modo === 'palma' ? new THREE.Vector3(0, 1, 0) : modo === 'grip' ? Hc.clone().sub(Wr).normalize() : modo === 'aperto' ? new THREE.Vector3(-s, .15, .05) : new THREE.Vector3(-s, 0, .25);
+      // 'aperta': palma para baixo, dedos para a frente e um pouco para baixo, indicador esticado (apertar botão)
+      // 'aponta': segue o antebraço, indicador esticado e os outros dedos fechados
+      const APE = modo === 'aperta', APO = modo === 'aponta';
+      const Y = EMP ? new THREE.Vector3(0, -1, PD ? 0 : -.15).normalize() : APE ? new THREE.Vector3(dir.x, 0, dir.z).normalize().multiplyScalar(-1).add(new THREE.Vector3(0, .55, 0)).normalize() : dir.clone().negate();
+      let Z = PD ? PD.clone().normalize() : EMP ? new THREE.Vector3(0, 0, 1) : APE ? new THREE.Vector3(0, -1, 0) : APO ? new THREE.Vector3(0, -1, 0) : modo === 'palma' ? new THREE.Vector3(0, 1, 0) : modo === 'grip' ? Hc.clone().sub(Wr).normalize() : modo === 'aperto' ? new THREE.Vector3(-s, .15, .05) : new THREE.Vector3(-s, 0, .25);
       Z.addScaledVector(Y, -Z.dot(Y)).normalize(); const X = new THREE.Vector3().crossVectors(Y, Z);
       m4.makeBasis(X, Y, Z); b.mao.quaternion.setFromRotationMatrix(m4);
       const curl = EMP ? .2 : modo === 'grip' ? 1.25 : modo === 'aperto' ? (P.apertoCurl ?? .95) : modo === 'palma' ? -.1 : .45;
-      b.dedos.forEach((d, i) => { const cc = curl + i * .05; d.userData.segs.forEach((j, k) => j.rotation.x = -cc * (k ? 1.1 : 1.3)); d.rotation.x = -cc * .55; d.rotation.z = (i - 1.5) * (EMP ? .2 : modo === 'palma' ? .12 : .04); });
+      b.dedos.forEach((d, i) => { const cc = (APE || APO) ? (i === (s > 0 ? 3 : 0) ? .05 : 1.35) : curl + i * .05; d.userData.segs.forEach((j, k) => j.rotation.x = -cc * (k ? 1.1 : 1.3)); d.rotation.x = -cc * .55; d.rotation.z = (i - 1.5) * (EMP ? .2 : modo === 'palma' ? .12 : .04); });
       b.pol.position.x = s * .036; b.pol.rotation.z = s * (EMP ? .9 : modo === 'aperto' ? .25 : .6); b.pol.rotation.x = -curl * .4; b.pol.userData.segs[0].rotation.x = -curl * .6;
       if (s > 0 && modo === 'palma') { palmaMundo = b.mao.localToWorld(new THREE.Vector3(0, -.03, .03)); }
     }
@@ -802,15 +837,17 @@ export function criaPersonagem3D(atuacao, opts = {}) {
       // sentado no chão (opcional): P.senta = 0..1. Quem chama baixa o grupo ~.47 (em escala 1); os pés vão para a frente com os joelhos para cima
       const se = P.senta || 0;
       if (se) A.lerp(new THREE.Vector3(s * .13, .56, .4), se);
-      // sentado em banco/cadeira (opcional): P.cadeira = 0..1 junto com P.senta: o pé desce até o assoalho na frente do banco, joelho dobrado
-      const cd = P.cadeira || 0;
-      if (se && cd) A.lerp(new THREE.Vector3(s * .12, .24, .3), cd);
+      // sentado (opcional), dois jeitos: P.cadeira = 0..1 com P.senta (pé desce até o assoalho na frente do banco)
+      // ou P.cadeira = { y, z, k } → tornozelo em (s*.1, y, z) local, k = 0..1 (cadeira/sofá)
+      const cd = P.cadeira && P.cadeira.k ? P.cadeira : null;
+      if (typeof P.cadeira === 'number') { if (se && P.cadeira) A.lerp(new THREE.Vector3(s * .12, .24, .3), P.cadeira); }
+      else if (cd) A.lerp(new THREE.Vector3(s * .1, cd.y, cd.z), cd.k);
       // agachar (opcional): P.agacha = 0..1. Quem chama baixa o grupo .22×agacha (em escala 1); o pé fica no chão e o joelho dobra para a frente
       const ag = P.agacha || 0;
       if (ag) { A.y += .22 * ag; A.z += .02 * ag; }
-      const [K] = ik(H, A, .26, .26, new THREE.Vector3(s * .1, se * 1.2, 1).normalize());
+      const [K] = ik(H, A, .26, .26, new THREE.Vector3(s * .1, se * 1.2 + (cd ? cd.k * 1.2 : 0), 1).normalize());
       osso(L.coxa, H, K); osso(L.canela, K, A); L.joelho.position.copy(K);
-      L.pe.position.set(s * .085 + (se ? (A.x - s * .085) : 0), (pa || se || ag) ? A.y - .09 : 0, (pa || se || ag) ? A.z - .005 : 0); L.pe.rotation.y = s * .12;
+      L.pe.position.set(s * .085 + (se ? (A.x - s * .085) : 0), (pa || se || ag || cd) ? A.y - .09 : 0, (pa || se || ag || cd) ? A.z - .005 : 0); L.pe.rotation.y = s * .12;
     }
 
     // vapor (sai da boca)
@@ -834,7 +871,23 @@ export function criaPersonagem3D(atuacao, opts = {}) {
         r.scale.setScalar(1 - u * .7);
       });
     }
+    if (extraAnima) extraAnima(t, P);
+  }
+  // NOMES das peças (Estúdio de edição: cada uma aparece pelo nome em Peças). Só nomes: nada muda no visual.
+  { const nm = (o, n) => { if (o && !o.name) o.name = n; };
+    nm(corpo, 'Corpo'); nm(tronco, 'Tronco'); nm(torso, 'Moletom (peito)'); nm(barra, 'Barra do moletom'); nm(bolso, 'Bolso'); nm(bolsoFundo, 'Fundo do bolso');
+    nm(pescoco, 'Pescoço'); nm(gola, 'Gola'); cordoes.forEach((c, i) => { nm(c, i ? 'Cordão esquerdo' : 'Cordão direito'); c.children.forEach(p => nm(p, 'Ponta do ' + (i ? 'cordão esquerdo' : 'cordão direito'))); });
+    nm(cabecaPiv, 'Pescoço (pivô da cabeça)'); nm(cabeca, 'Cabeça'); nm(naris, 'Nariz'); nm(capuzPiv, 'Capuz (pivô)'); nm(capuz, 'Capuz'); nm(capFora, 'Capuz (fora)'); nm(capDentro, 'Capuz (dentro)'); nm(borda, 'Borda do capuz');
+    for (const p of pernas) { const A = p.s > 0 ? ' direita' : ' esquerda', L = p.s > 0 ? ' direito' : ' esquerdo'; nm(p.coxa, 'Coxa' + A); nm(p.canela, 'Canela' + A); nm(p.joelho, 'Joelho' + L); nm(p.pe, 'Pé' + L);
+      p.pe.children.forEach((c, i) => nm(c, i === 0 ? 'Tênis' + L : i === 1 ? 'Sola' + L : 'Cadarço' + L + ' ' + (i - 1))); }
+    for (const b of bracos) { const L = b.s > 0 ? ' direito' : ' esquerdo', A = b.s > 0 ? ' direita' : ' esquerda'; nm(b.sup, 'Braço' + L); nm(b.ant, 'Antebraço' + L); nm(b.ombro, 'Ombro' + L); nm(b.cot, 'Cotovelo' + L); nm(b.punho, 'Punho' + L); nm(b.mao, 'Mão' + A);
+      nm(b.mao.children[0], 'Palma' + A); const DN = ['Mínimo', 'Anelar', 'Médio', 'Indicador'];
+      b.dedos.forEach((d, i) => { const n = DN[b.s > 0 ? i : 3 - i] + L; nm(d, n); let k = 0; d.traverse(o => { if (o !== d && o.isGroup) nm(o, n + ' · junta ' + (++k)); }); let f = 0; d.traverse(o => { if (o.isMesh && o.parent && o.parent.userData.ol !== o) nm(o, n + ' · falange ' + (++f)); }); });
+      nm(b.pol, 'Polegar' + L); nm(b.pol.userData.segs[0], 'Polegar' + L + ' · junta 2'); let f = 0; b.pol.traverse(o => { if (o.isMesh && o.parent && o.parent.userData.ol !== o) nm(o, 'Polegar' + L + ' · falange ' + (++f)); }); }
+    // cabelo (fios/cachos), contornos e o que sobrar: nome da parte de cima + o que é
+    grupo.traverse(o => { if (o === grupo || o.name) return; const pai = o.parent; if (pai && pai.userData.ol === o) { o.name = (pai.name || 'Peça') + ' · contorno'; return; }
+      let a = pai; while (a && a !== grupo && !a.name) a = a.parent; const base = a && a.name ? a.name : 'Corpo'; o.name = base + (/^Cabelo/.test(base) ? ' · mecha ' : ' · parte ') + (pai.children.indexOf(o) + 1); });
   }
   // mãos para segurar objetos: maos.dir (s>0) / maos.esq (s<0) são os grupos das mãos
-  return { grupo, anima, vargas: VA ? { oculos: vaOc, quepe: vaQp } : null, maos: { dir: bracos.find(b => b.s > 0).mao, esq: bracos.find(b => b.s < 0).mao } };
+  return { grupo, anima, bracos, pernas, olhos, cabeca, tronco, vargas: VA ? { oculos: vaOc, quepe: vaQp } : null, maos: { dir: bracos.find(b => b.s > 0).mao, esq: bracos.find(b => b.s < 0).mao }, ...((extraRet && extraRet.api) || {}) };
 }

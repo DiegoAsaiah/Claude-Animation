@@ -7,11 +7,16 @@ const mapa = { [P + 'index.html']: E + 'estudio.html', [P + 'cena.html']: E + 'm
 const tipos = { js: 'text/javascript', html: 'text/html', png: 'image/png' }, erros = [];
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const ctx = await b.newContext({ viewport: { width: 1500, height: 1000 } });
+/* AVISO (27/12): sem 3D (WebGL/SwiftShader) a cena nunca fica pronta e a prova parecia travada. Checa antes e para com mensagem clara. */
+{ const t = await ctx.newPage(); const gl = await t.evaluate(() => { const c = document.createElement('canvas'); const g = c.getContext('webgl2') || c.getContext('webgl'); return g ? (g.getParameter(g.RENDERER) || 'ok') : null; }); await t.close();
+  if (!gl) { console.error('AVISO: este navegador não tem 3D (WebGL). A prova não roda aqui.\nUse o Chromium do Playwright com SwiftShader (args --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader) ou rode numa sessão na nuvem.'); await b.close(); process.exit(2); }
+  console.log('3D ok:', gl, '| carregando a cena (até ~1 min; avisa a cada 15 s)'); }
+const _tic = setInterval(() => console.log('... ainda carregando'), 15000); _tic.unref();
 await ctx.route('http://local/**', r => { let u = decodeURIComponent(new URL(r.request().url()).pathname); u = mapa[u] || u; const f = path.join(root, u);
   if (!fs.existsSync(f)) { console.log('404:', u); return r.fulfill({ status: 404, body: '' }); } r.fulfill({ path: f, contentType: tipos[f.split('.').pop()] || 'text/plain' }); });
 const nova = async url => { const p = await ctx.newPage(); p.on('pageerror', e => erros.push('ERRO: ' + e.message)); p.on('console', m => { if (m.type() === 'error') erros.push('console: ' + m.text().slice(0, 200)); }); await p.goto('http://local' + url); return p; };
 const fr = p => p.frame({ url: /cena\.html/ });
-const espera = p => p.waitForFunction(() => { const w = document.getElementById('cena').contentWindow; return w.pronto && w.__cena && document.getElementById('esp').hidden; }, null, { timeout: 300000 }).then(() => p.waitForTimeout(500));
+const espera = p => p.waitForFunction(() => { const w = document.getElementById('cena').contentWindow; return w.pronto && w.__cena && document.getElementById('esp').hidden; }, null, { timeout: 120000 }).then(() => p.waitForTimeout(500));
 const quadro = (p, t) => fr(p).evaluate(t => { window.renderAt(t); return document.querySelector('canvas').toDataURL('image/png'); }, t);
 async function lado(p, a, c, saida, rot) { const r = await p.evaluate(async ([a, c, rot]) => { const im = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = s; });
   const [A, B] = await Promise.all([im(a), im(c)]), w = A.width, h = A.height, k = document.createElement('canvas'); k.width = w * 2 + 10; k.height = h + 30; const g = k.getContext('2d');

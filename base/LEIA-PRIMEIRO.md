@@ -24,6 +24,7 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 | `ESTUDIO-EDICAO.md` | Estúdio de edição (o Asaiah anima no navegador): o que ele tem que ter, fluxo até a exportação, testes — usar em TODO vídeo. Construção passo a passo: `estudio-edicao/COMO-CONSTRUIR.md` |
 | `RENDER-FINAL.md` | Render da exportação: path tracing ou substituto, sombras que já bugaram e como evitar |
 | `PUBLICACAO.md` | Título, descrição, hashtags e onde/quando programar (Buffer, Taisly, 8h, 1/dia no YouTube) |
+| `../.claude/skills/prever-short/SKILL.md` + `metricas/` | Previsão em faixa de views/engajamento com os números reais do canal (Buffer) e aprendizado 48 h depois |
 | `fontes/` | Notas brutas da pesquisa (só consulta, não precisa ler) |
 
 ## Como atualizar

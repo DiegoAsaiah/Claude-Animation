@@ -167,3 +167,4 @@ Fonte completa: branch claude/ecstatic-albattani-iyohiv, base/APRENDIZADOS.md.
 
 - Estúdio abria em 0 s com a legenda 'Igual à do atum.' (fala de um trecho cortado): `novo(a)+dv` com novo()=null virava 0. Checar null ANTES de somar deslocamento. Revisão não viu porque só olhou quadros depois de 1 s; agora conferir sempre o quadro 0,00 s.
 - Estúdio também vai como UM arquivo .html (cena em srcdoc, texturas/voz em base64) quando o Asaiah pedir 'html'.
+- (27/12/2026, abraços) "fazer um texto só para economizar cota": todas as falas num único pedido multi-speaker ao Gemini, sempre. A regra estava só em APRENDIZADOS como dica e o agente da voz tratou como preferência; agora é obrigatória na skill e no FLUXO.

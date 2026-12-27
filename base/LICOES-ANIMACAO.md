@@ -128,6 +128,8 @@ Modelo pronto: revisao/index.html + revisao/montar.sh (copiar e trocar as tabela
 
 **Estúdio de edição — referência completa:** base/ESTUDIO-EDICAO.md (requisitos) e base/estudio-edicao/COMO-CONSTRUIR.md (construção). Lições técnicas: objetos por NOME (id do three muda); pose do zero a cada quadro (nunca +=); camada aditiva; snapshot no pointerdown; dados do banco congelados; aplicar.js = cópia exata do editor.
 
+- **Estúdio "só carregando" (lobo-orca, 27/12):** o servidor de artefatos recusa .gltf/.glb/.bin (415) e o CSP bloqueia buffer em data: URI. Teste local passa e engana. Solução: converter para GLB e embrulhar em módulo .js (`export default "<base64>"`) e carregar com `GLTFLoader().parseAsync(bytes)` (ver shorts/lobo-orca/edicao/para_glb.py e troca_modelo.py). SEMPRE conferir o estúdio no visualizador real (skill artifact-emulator) antes de mandar o link.
+
 ## 8b. Do Estúdio de edição ao vídeo final (Sono, 26/12)
 - Congelar: db_list `edicoes` limit 1000 as_file → para cada doc (menos `_resumo`) copiar data, `k.u=data.u||data.updatedAt`, rodar `objLegado` (copiado de edicao/aplicar.js, OBJ_LEG_A antes de 1798321544000, senão OBJ_LEG_B), apagar k.u, ordenar por t → edicoes.json. No Sono: 129 chaves, 1 com id antigo (s1446 = torradeira).
 - Prova: shorts/sono/edicao/teste-export.mjs semeia o banco falso do editor com os dados CRUS (o editor traduz sozinho) e compara o canvas do iframe com cena.html+edicoes.json em 8 tempos: 0 px.

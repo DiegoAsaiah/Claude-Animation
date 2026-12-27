@@ -150,3 +150,4 @@ Fonte completa: branch claude/ecstatic-albattani-iyohiv, base/APRENDIZADOS.md.
 - **Não tem ligação com a Um Sucesso Digital** (lá ele é gestor de tráfego). Nunca misturar os dois nem sugerir vender pela agência.
 - Bochechas (blush) em pele escura viram 'bolas roxas': Tito sem blush (bochecha: false), 26/12.
 - Olheiras: só bem embaixo do olho e disfarçadas (cor de pele escura, opacidade baixa), nunca manchas roxas no rosto.
+- Estúdio que fica só em "Carregando a cena…" (lobo-orca, 27/12): o modelo .gltf era recusado pelo servidor do estúdio. A revisão não viu porque testou só local; agora o estúdio é aberto no visualizador real antes do link.

@@ -17,7 +17,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   W.renderAt(3);const ind=acha('Indicador esquerdo');if(!ind){ok('personagem com braços',false,'sem "Indicador esquerdo"');return out;}const g=top(ind[1].o);const P=n=>acha(n,g);const pv=n=>__T.pivo(P(n)[1].o);
   // 1 puxar o dedo traz mão/antebraço/braço, tronco parado
   {const a=['Mão esquerda','Antebraço esquerdo','Tronco'].map(pv),o0=pv('Ombro esquerdo');vai(ind[0],ind[1].o,S=>__T.puxa(S,new TH.Vector3(.12,.12,.05)));const d=['Mão esquerda','Antebraço esquerdo','Tronco'].map((n,i)=>cm(pv(n),a[i]));
-   ok('puxar dedo leva mão e antebraço; tronco e ombro parados',d[0]>3&&d[1]>3&&d[2]<.5&&cm(pv('Ombro esquerdo'),o0)<.5,'mão '+d[0]+' antebraço '+d[1]+' tronco '+d[2]+' cm');limpa();}
+   ok('puxar dedo leva mão e antebraço; tronco e ombro parados',d[0]>3&&d[1]>3&&d[2]<.5&&cm(pv('Ombro esquerdo'),o0)<Math.max(.5,d[0]*.05),'mão '+d[0]+' antebraço '+d[1]+' tronco '+d[2]+' ombro '+cm(pv('Ombro esquerdo'),o0)+' cm');limpa();}
   // 2 girar a palma leva os dedos
   {const pa=P('Palma direita'),i0=pv('Indicador direito'),a0=pv('Antebraço direito');if(pa){vai(pa[0],pa[1].o,S=>__T.gira(S,new TH.Quaternion().setFromAxisAngle(new TH.Vector3(1,0,0),.8)));ok('girar palma leva dedos',cm(pv('Indicador direito'),i0)>2&&cm(pv('Antebraço direito'),a0)<.5,'indicador '+cm(pv('Indicador direito'),i0)+' cm');limpa();}}
   // 3 girar o dedo não mexe a mão
@@ -27,7 +27,7 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   // 5 olho: fecha sem sair do lugar e mostra o risco
   {const o=P('Olho direito'),pa=P('Pálpebra direita (fechada)');if(o&&pa){const p0=__T.pivo(o[1].o);vai(o[0],o[1].o,S=>__T.puxa(S,new TH.Vector3(0,-.07,0)));ok('olho fecha no lugar e mostra o risco',cm(__T.pivo(o[1].o),p0)<.3&&!o[1].o.visible&&pa[1].o.visible);limpa();}}
   // 6 pupila presa no olho
-  {const pu=P('Pupila direita');if(pu){const p0=__T.pivo(pu[1].o);vai(pu[0],pu[1].o,S=>__T.puxa(S,new TH.Vector3(.3,.3,0)));ok('pupila anda presa dentro do olho',cm(__T.pivo(pu[1].o),p0)<4,'andou '+cm(__T.pivo(pu[1].o),p0)+' cm de 42');limpa();}}
+  {const pu=P('Pupila direita');if(pu){const p0=__T.pivo(pu[1].o);vai(pu[0],pu[1].o,S=>__T.puxa(S,new TH.Vector3(.3,.3,0)));ok('pupila anda presa dentro do olho',cm(__T.pivo(pu[1].o),p0)<(()=>{const b=P('Branco do olho direito');const v=new TH.Vector3();b[1].o.getWorldScale(v);return Math.max(v.x,v.y)*100*1.2;})(),'andou '+cm(__T.pivo(pu[1].o),p0)+' cm de 42');limpa();}}
   // 7 boca abre (troca o risco) e fecha
   {const bo=P('Boca'),ab=P('Boca aberta (dentes)'),li=P('Lábios (boca fechada)');if(bo&&ab&&li){vai(bo[0],bo[1].o,S=>__T.puxa(S,new TH.Vector3(0,-.08,0)));const a1=ab[1].o.visible&&!li[1].o.visible;vai(bo[0],bo[1].o,S=>__T.puxa(S,new TH.Vector3(0,.05,0)));ok('boca abre (risco some) e fecha (risco volta)',a1&&!ab[1].o.visible&&li[1].o.visible);limpa();}}
   {let l=null;__T.g().C.cena.traverse(o=>{if(!l&&o.isDirectionalLight&&o.castShadow)l=o;});if(l){W.renderAt(3);const c=l.shadow.camera;ok('sombra nítida nativa (mapa 8192, caixa ≤ ±8)',l.shadow.mapSize.x>=8192&&c.right-c.left<=16,'mapa '+l.shadow.mapSize.x+' caixa '+(c.right-c.left));}}

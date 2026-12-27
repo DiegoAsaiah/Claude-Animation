@@ -10,7 +10,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;height:100vh;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.45 "Nunito",system-ui,sans-serif}
-main{height:100vh;padding:8px;display:grid;gap:10px;grid-template-columns:auto auto auto minmax(300px,1fr);max-width:1900px;margin:0 auto}
+main>*{min-height:0;overflow-y:auto}main{height:100vh;padding:8px;display:grid;gap:10px;grid-template-columns:auto auto auto minmax(300px,1fr);max-width:1900px;margin:0 auto}
 section{min-height:0;display:flex;flex-direction:column}
 .jan{background:var(--card);border:3px solid #000;border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden;resize:horizontal;width:240px;min-width:150px;max-width:520px;font-size:13px}
 .jan>header{display:flex;align-items:center;gap:6px;padding:4px 6px;border-bottom:2px solid #0002}.jan>header b{flex:1;font-size:14px}
@@ -318,7 +318,8 @@ function cadPuxa(st,dW){const alvo=st.E0.clone().add(dW),js=st.s===0?[0]:[...Arr
  cadAplica(st);}
 function cadGira(st,dqW){for(const q of st.dq)q.identity();st.dq[st.s].copy(dqW);cadAplica(st);}
 function cadDe(S){if(!dr)return null;dr.cad=dr.cad||new Map();if(!dr.cad.has(S.s.k))dr.cad.set(S.s.k,cadIni(S.s.o));return dr.cad.get(S.s.k);}
-function gira(S,dqW){const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c)return cadGira(c,dqW);poeGiro(S,dqW);}
+function ehDedo(o){for(let y=o;y&&y.parent;y=y.parent){const P=PECAS.get(chaveObj(y)),n=P?P.nome:(y.name||"");if(/^Mão /.test(n))return false;if(/Polegar|Indicador|Médio|Medio|Anelar|Mínimo|Minimo|Dedo|junta|falange/i.test(n))return true;}return false;}
+function gira(S,dqW){const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c&&!ehDedo(S.s.o))return cadGira(c,dqW);poeGiro(S,dqW);}
 function puxa(S,dW){{const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c)return cadPuxa(c,dW);}if(/^(Tronco|Cabeça)$/.test(PECAS.get(S.s.k).nome)&&dr){const top=topoDe(S.s.o),k=chaveObj(top);if(PECAS.has(k)){dr.ext=dr.ext||{};if(!dr.ext[k])dr.ext[k]=snapDe({k,o:top});return poeMove(dr.ext[k],dW);}}if(!presa(S))return poeMove(S,dW);dr.ext=dr.ext||{};
  const js=juntasDe(S.s.o);
  if(!js.length){const top=topoDe(S.s.o),k=chaveObj(top);if(!PECAS.has(k))return;if(!dr.ext[k])dr.ext[k]=snapDe({k,o:top});return poeMove(dr.ext[k],dW);}

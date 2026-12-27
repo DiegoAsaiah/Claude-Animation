@@ -8,6 +8,8 @@ description: Regras obrigatórias do Asaiah (Diego) para QUALQUER conversa neste
 Vale para TODAS as animações e vídeos, de qualquer tema. Regras de um projeto só ficam em animacoes/<projeto>/GOSTO-PROJETO.md e PASSAGEM.md. Prioridade: este skill + base/ (geral) > arquivos do projeto.
 
 
+- **Zona vermelha (27/12):** nenhum texto no topo 0–220 px, base 1480–1920 px e lateral direita 900–1080 px (900–1700) de um quadro 1080×1920; nada de texto sobreposto; cartelas de tempo/lugar leves, sem caixa vermelha gigante. Detalhe em base/GOSTO-ASAIAH.md.
+
 ## Resumo para agentes (leitura obrigatória de todo subagente — economia de tokens)
 - **OBRIGATÓRIO EM TODO VÍDEO NOVO OU CONVERSA SOBRE ANIMAÇÃO (Asaiah, 26/12/2026, sem exceção):** antes de animar, ler inteiros base/GOSTO-ASAIAH.md, base/LICOES-ANIMACAO.md, base/ESTUDIO-EDICAO.md, base/estudio-edicao/COMO-CONSTRUIR.md e .claude/skills/animar-cena/SKILL.md. Depois construir os 2 estúdios (visualização + edição) do mesmo jeito do Sono e seguir o fluxo inteiro: roteiro → cena → estúdio de visualização → estúdio de edição → o Asaiah anima → aprender as edições (GOSTO "Como ele anima") → render bonito (path tracing ou fallback) → exportar → agendar só com "pode publicar".
 - Tudo que é geral (serve para vídeos futuros) vai para `base/` e entra na tabela do `base/LEIA-PRIMEIRO.md`, que é leitura obrigatória. Exportação segue `base/RENDER-FINAL.md`; título, descrição e programação seguem `base/PUBLICACAO.md`.

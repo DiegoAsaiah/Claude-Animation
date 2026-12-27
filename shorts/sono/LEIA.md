@@ -72,3 +72,9 @@ Sumiram: 8,77 (arranque dos cotovelos no espreguiçar), 10,9 (braços voltando r
 - db `sons/{musica,despertador,microssono,torrada}` {escolha:null até ele escolher}; a página toca a escolhida (ou a 1, com aviso "sem escolha").
 
 - **Estúdio de edição** (o Asaiah anima): shorts/sono/edicao/ · artifact slug a912fb05-427d-48f9-9148-4a3eabf01a51 · https://claude.ai/artifact/MsvaYfgVEmY1iyGKpwy8Hv (db edicoes). Atualizar: `sh shorts/sono/edicao/montar.sh` e publish_files patch.
+
+## Estado final (27/12/2026)
+- Pronto e exportado: `saida/sono_final.mp4` (fora do git), sombras corrigidas, olheiras sutis, editor "Sem limites".
+- Estúdio de edição (artifact): a912fb05-427d-48f9-9148-4a3eabf01a51.
+- Programado no Buffer: Instagram (Reels) e TikTok, 01/01/2027 08:00. YouTube: o Asaiah programa, 28/12 12h.
+- Tudo juntado no main. Falta: nada, só acompanhar a publicação.

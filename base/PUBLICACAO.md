@@ -26,3 +26,8 @@ Nunca publicar ou programar sem o Asaiah dizer "pode publicar". "Pode fazer" nã
   - O próximo dia livre às 8h é a sugestão.
   - Ele também pode programar o YouTube sozinho, em outro horário: perguntar.
 - Antes de programar, confirmar com ele: o vídeo, os textos, as redes, o dia e a hora.
+
+## O que funcionou (Sono, 27/12/2026)
+- Buffer com vídeo local: `upload_asset` com `file {name, size exato em bytes (stat -c %s)}` → `curl -X PUT --data-binary @arquivo` na URL devolvida (vem `status: ready`) → `create_post` por rede com o id do asset, `customScheduled` + `dueAt` com -03:00. Instagram: `metadata.instagram {type: reel, shouldShareToFeed: true}`.
+- Mesmo com o aviso "10 agendados no plano", o Buffer aceitou mais posts.
+- Antes de agendar, ver o próximo dia livre às 8h em cada rede (o YouTube pode estar em outro dia).

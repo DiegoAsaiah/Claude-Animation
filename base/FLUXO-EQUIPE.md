@@ -116,3 +116,8 @@ Página: "Estúdio ao vivo · Telecinese" (artifact a52b7502-81bc-4b9d-8919-4d58
 - Toda revisão usa o subagente revisor-asaiah (.claude/agents/revisor-asaiah.md), que pensa como o Asaiah a partir de base/GOSTO-ASAIAH.md.
 - Toda nota do Asaiah corrigida entra em "Ele sempre pega" de base/GOSTO-ASAIAH.md no mesmo commit da correção.
 - Se a revisão tinha deixado passar, adicionar uma linha dizendo por quê.
+
+## Juntar um ramo de vídeo no main (aprendido 27/12/2026)
+- O main recebe o vídeo por squash (sem 2º pai), então o `git merge` dá conflito falso em quase tudo.
+- Solução: para cada arquivo em conflito, `git merge-file` de 3 vias usando como base o commit do ramo do vídeo mais próximo da data do squash (`git rev-list -1 --before=<data> ramo`). Saiu limpo sem perder nada dos dois lados. Depois checar sintaxe (`node --check`, `bash -n`).
+- No estúdio, o db_write para converter ids antigos foi bloqueado; não repetir, o `aplicar.js` já resolve.

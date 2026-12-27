@@ -271,3 +271,5 @@ Modelo pronto: revisao/index.html + revisao/montar.sh (copiar e trocar as tabela
 - Salto (orca, golfinho): parábola com emendas de velocidade contínua (Hermite) e inclinação = atan(vy/vz) suavizada em ±0,15 s; girar em volta do meio do corpo, não dos pés. Mesmo em câmera lenta passa do limite → fator no detector só nesse trecho, explicado no arquivo de provas.
 - Centro do bicho ≠ posição do grupo: medir com Box3 antes de mirar a câmera (o lobo estava 0,4 m fora do alvo).
 - Puxar regras do main (27/12): `git checkout origin/main -- base .claude` pode APAGAR linhas mais novas que só o ramo tem (aconteceu em GOSTO, regras-asaiah e previsoes). Sempre `git diff --cached` depois; se o main está atrás, voltar esses arquivos com `git checkout HEAD -- <arq>` e levar o que falta para o main.
+- Céu HDRI sumia no estúdio (lobo-orca, 27/12): o servidor do artifact recusa .hdr (415) igual ao .gltf. Embrulhar em .js base64 e `HDRLoader().parse(buffer)`; conferir no visualizador real (errors vazio).
+- Motion blur por acumulação com 5 sub-quadros deu pata em degraus (revisor, 27/12): usar 12 (`?mbn=N`).

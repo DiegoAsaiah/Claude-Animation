@@ -25,6 +25,7 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 | `RENDER-FINAL.md` | Render da exportação: path tracing ou substituto, sombras que já bugaram e como evitar |
 | `PUBLICACAO.md` | Título, descrição, hashtags e onde/quando programar (Buffer, Taisly, 8h, 1/dia no YouTube) |
 | `../.claude/skills/prever-short/SKILL.md` + `metricas/` | Previsão em faixa de views/engajamento com os números reais do canal (Buffer) e aprendizado 48 h depois |
+| `ANALISE-CANAL.md` | O que funcionou e não funcionou no canal, mercado de animação simples no BR e vídeo ideal (27/12) |
 | `fontes/` | Notas brutas da pesquisa (só consulta, não precisa ler) |
 
 ## Como atualizar

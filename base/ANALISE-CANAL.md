@@ -16,7 +16,7 @@ Dados: Buffer, 32 posts de 18 a 26/12 (base/metricas/historico.csv). Mercado: pe
 - **Mistério do dia a dia** (vizinho, regra, placa): foi o que rendeu os primeiros comentários no YouTube (3 no Vizinho 302).
 
 ### O que não funcionou
-- **YouTube oscila, mas não despencou** (corrigido em 27/12): os posts de 23–25/12 deram 1.100–1.350 views; antes eles não apareciam no Buffer. Os fracos foram os de 22/12 (376 e 72) e "Coisas se mexendo" (39, 26/12). **[opinião]** Ainda vale evitar 2–3 vídeos parecidos no mesmo dia.
+- **YouTube oscila, mas não despencou** (corrigido em 27/12): os posts de 23–25/12 deram 1.100–1.350 views; antes eles não apareciam no Buffer. Os fracos foram os de 22/12 (376 e 72) e "Coisas se mexendo" (140, 26/12). **[opinião]** Ainda vale evitar 2–3 vídeos parecidos no mesmo dia.
 - **TikTok praticamente zerado**: a conta é nova e tem vários vídeos com 0 view. **[opinião]** Pode ser a conta ainda em fase de teste ou um bloqueio por postagem automática. Vale abrir o app e conferir se algum vídeo está "em análise".
 - **Comentários quase zero**: foram só 8 em 32 posts. A chamada por escrito ou no fim não está fazendo as pessoas comentarem.
 - **No Instagram, ou vai bem ou vai mal**: o resultado fica perto de 1.200 ou perto de 150, sem meio-termo. Os que foram mal (Pausar o tempo, Salvar quem ama, Não olha pra trás) têm gancho abstrato ("E se você…") sem uma situação concreta logo na primeira imagem.

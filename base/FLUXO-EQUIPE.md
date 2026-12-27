@@ -118,3 +118,4 @@ Página: "Estúdio ao vivo · Telecinese" (artifact a52b7502-81bc-4b9d-8919-4d58
 - Toda revisão usa o subagente revisor-asaiah (.claude/agents/revisor-asaiah.md), que pensa como o Asaiah a partir de base/GOSTO-ASAIAH.md.
 - Toda nota do Asaiah corrigida entra em "Ele sempre pega" de base/GOSTO-ASAIAH.md no mesmo commit da correção.
 - Se a revisão tinha deixado passar, adicionar uma linha dizendo por quê.
+- (27/12/2026) Levar arquivo do ramo para o main: NUNCA copiar o arquivo inteiro por cima (apagou linhas que outro chat pôs no main). Antes, `git diff origin/main -- <arquivo>`; se o main tem linhas que o ramo não tem, juntar as duas versões.

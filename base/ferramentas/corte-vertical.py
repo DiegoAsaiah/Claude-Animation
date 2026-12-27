@@ -1,19 +1,13 @@
-# Corte vertical 9:16 do Telecinese (sem barra preta): recorte que segue o personagem,
-# legenda palavra por palavra (palavra falada em amarelo), gancho no topo, cartão final.
-# Uso: python3 corte.py 1   (lê CORTES[1]; precisa de fonte/telecinese.mp4 e fonte/c1_palavras.json)
+# Corte vertical 9:16 de vídeo deitado, SEM barra preta: recorte que segue o personagem plano a plano,
+# legenda palavra por palavra (palavra falada em amarelo), gancho no topo, cartão final com chamada falada.
+# Uso (rodar DENTRO da pasta do projeto): python3 ../../base/ferramentas/corte-vertical.py cortes.py 1
+# cortes.py define VIDEO e CORTES = {'1': dict(ini, fim, gancho, gancho_fim, final, rodape, final_dur, cta, palavras, troca, cam)}
+#   palavras: json [[ini, fim, palavra], ...] (faster-whisper); cam: [(t, centro_x), ..., None = corte de câmera]
+#   cta: mp3 da chamada (voz da biblioteca, ex. base/voz-gemini.py Puck). Fonte Anton instalada em ~/.fonts.
+# Exemplo real: shorts/telecinese-cortes/cortes.py (corte 1 publicado 27/12/2026).
 import json, subprocess, sys
-N = sys.argv[1]
-CORTES = {
- '1': dict(ini=0.0, fim=50.6, gancho=['ELE SEGURA UM ÔNIBUS', 'COM A MENTE'], gancho_fim=3.4,
-   final=['QUEM ME TRAIU?', 'COMENTA AQUI EMBAIXO'], rodape='PARTE 1 · VÍDEO COMPLETO NO CANAL', final_dur=3.2, cta='fonte/cta1.mp3',
-   palavras='fonte/c1_palavras.json',
-   troca={'tetelescinez,': 'telecinese,'},
-   # centro do recorte (px do vídeo 1920 de largura). None = corte de câmera (pulo seco).
-   cam=[(0,1120),(3.3,1050),None,(3.4,960),(7.0,940),(7.6,1450),(9.0,1330),(11.9,1330),None,(12.0,1000),(16.0,1000),None,
-        (16.1,920),(20.9,920),None,(21.0,1020),(24.0,1030),(25.5,1080),(26.3,800),(28.8,800),None,(28.9,1420),(31.6,1420),None,
-        (31.7,1080),(33.6,1080),None,(33.7,900),(35.5,900),(36.0,780),(37.0,700),(38.8,700),None,(38.9,800),(40.2,800),None,
-        (40.3,1020),(42.0,1300),(43.5,950),(45.0,1140),(46.5,1040),(48.0,1260),(50.6,1320)]),
-}
+cfgv = {}; exec(open(sys.argv[1]).read(), cfgv)
+N = sys.argv[2]; CORTES = cfgv['CORTES']; VIDEO = cfgv['VIDEO']
 C = CORTES[N]; W = 608  # largura do recorte (1080 * 9/16)
 
 def segs(cam):
@@ -79,7 +73,7 @@ vf = (f"crop={W}:1080:'{expr()}':0,scale=1080:1920:flags=lanczos,"
 fc = (f"[0:v]{vf}[v];[0:a]apad=pad_dur={C['final_dur']},afade=t=out:st={d-0.2}:d=0.5[a0];"
       f"[1:a]adelay={int((d+0.25)*1000)}|{int((d+0.25)*1000)},apad[a1];"
       f"[a0][a1]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]")
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(C['ini']), '-t', str(d), '-i', 'fonte/telecinese.mp4', '-i', C['cta'],
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(C['ini']), '-t', str(d), '-i', VIDEO, '-i', C['cta'],
                 '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p',
                 '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', f'saida/corte{N}.mp4'], check=True)
 print('ok', f'saida/corte{N}.mp4')

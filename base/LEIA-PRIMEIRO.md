@@ -26,6 +26,7 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 | `PUBLICACAO.md` | Título, descrição, hashtags e onde/quando programar (Buffer, Taisly, 8h, 1/dia no YouTube) |
 | `../.claude/skills/prever-short/SKILL.md` + `metricas/` | Previsão em faixa de views/engajamento com os números reais do canal (Buffer) e aprendizado 48 h depois |
 | `ANALISE-CANAL.md` | O que funcionou e não funcionou no canal, mercado de animação simples no BR e vídeo ideal (27/12) |
+| `ferramentas/corte-vertical.py` | Cortar vídeo longo deitado em shorts 9:16 sem barra preta (recorte segue o personagem, legenda palavra a palavra, gancho, chamada falada). Exemplo no ramo claude/previsao-shorts: `shorts/telecinese-cortes/cortes.py` |
 | `fontes/` | Notas brutas da pesquisa (só consulta, não precisa ler) |
 
 ## Como atualizar

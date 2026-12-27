@@ -10,6 +10,7 @@ Dados: Buffer, 32 posts de 18 a 26/12 (base/metricas/historico.csv). Mercado: pe
 | TikTok | 9 | 0 | Não olha pra trás 266 | ~0 |
 
 ### O que funcionou
+- **Recorde: "E se desse pra ver a BATERIA das pessoas?" teve 2,9 mil views no YouTube** (postado fora do Buffer, 27/12). Na capa, o avô aparece com uma bateria em 5% em cima da cabeça e o texto "MEU AVÔ ESTÁ EM 5%". Por que deu certo: uma ideia que se entende só de olhar (bateria = energia ou vida), afeto pela família, texto grande e um "E se" concreto. A pessoa pensa em alguém e manda o vídeo. **Formato a repetir: "E se desse pra ver X das pessoas?" com uma metáfora visual em cima de alguém querido.**
 - **Histórias de afeto e de escolha no Instagram**: Varinha (9,4% de engajamento e 66 s assistidos em média), Carregador (8,1%, 65 s) e Dona Neide (8,2%, 3 compartilhamentos). O público assiste até o fim quando existe uma relação entre personagens.
 - **Personagem fixo (Tito)**: os posts com o Tito no Instagram ficaram entre 1.100 e 1.700 views.
 - **Mistério do dia a dia** (vizinho, regra, placa): foi o que rendeu os primeiros comentários no YouTube (3 no Vizinho 302).

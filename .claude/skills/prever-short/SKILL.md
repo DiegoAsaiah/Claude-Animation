@@ -37,7 +37,7 @@ Cada item vale 1 ponto (base/ESTRATEGIA-SHORTS.md e GOSTO-ASAIAH):
 | Rede | Posts | Views mediana | Faixa típica (p25–p75) | Máx | Engaj. mediano |
 |---|---|---|---|---|---|
 | Instagram | 13 | 1.270 | 157–1.467 | 1.688 (Dona Neide) | 5,8% |
-| YouTube | 11 | 1.038 | 72–1.240 | 1.333 (Vila Avessa) | 1,1% |
+| YouTube | 12 | 1.100 | 72–1.240 | 2.900 (Bateria das pessoas) | 1,1% |
 | TikTok | 9 | 0 | 0–60 | 266 (Não olha pra trás) | 0% |
 - Instagram é bimodal: ou ~1.100–1.700 (alcance ~1.100) ou ~130–260. Os altos: varinha, carregador, Dona Neide, regra, Tito invisível.
 - Mais engajamento/retenção no IG: varinha (9,4%, 66 s vistos), carregador (8,1%, 65 s), Dona Neide (8,2%) = histórias de afeto/escolha.

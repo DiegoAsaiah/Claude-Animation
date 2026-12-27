@@ -10,13 +10,13 @@ Dados: Buffer, 32 posts de 18 a 26/12 (base/metricas/historico.csv). Mercado: pe
 | TikTok | 9 | 0 | Não olha pra trás 266 | ~0 |
 
 ### O que funcionou
-- **Recorde: "E se desse pra ver a BATERIA das pessoas?" teve 2,9 mil views no YouTube** (postado fora do Buffer, 27/12). Na capa, o avô aparece com uma bateria em 5% em cima da cabeça e o texto "MEU AVÔ ESTÁ EM 5%". Por que deu certo: uma ideia que se entende só de olhar (bateria = energia ou vida), afeto pela família, texto grande e um "E se" concreto. A pessoa pensa em alguém e manda o vídeo. **Formato a repetir: "E se desse pra ver X das pessoas?" com uma metáfora visual em cima de alguém querido.**
+- **Recorde: "E se desse pra ver a BATERIA das pessoas?" teve 2.920 views e 4 comentários no YouTube** (postado em 19/12; o Buffer passou a mostrar em 27/12). Na capa, o avô aparece com uma bateria em 5% em cima da cabeça e o texto "MEU AVÔ ESTÁ EM 5%". Por que deu certo: uma ideia que se entende só de olhar (bateria = energia ou vida), afeto pela família, texto grande e um "E se" concreto. A pessoa pensa em alguém e manda o vídeo. **Formato a repetir: "E se desse pra ver X das pessoas?" com uma metáfora visual em cima de alguém querido.**
 - **Histórias de afeto e de escolha no Instagram**: Varinha (9,4% de engajamento e 66 s assistidos em média), Carregador (8,1%, 65 s) e Dona Neide (8,2%, 3 compartilhamentos). O público assiste até o fim quando existe uma relação entre personagens.
 - **Personagem fixo (Tito)**: os posts com o Tito no Instagram ficaram entre 1.100 e 1.700 views.
 - **Mistério do dia a dia** (vizinho, regra, placa): foi o que rendeu os primeiros comentários no YouTube (3 no Vizinho 302).
 
 ### O que não funcionou
-- **YouTube despencou depois de 22/12**: caiu de cerca de 1.200 para 0–100 views por vídeo. A mudança coincide com a época em que passaram a sair 2 ou 3 vídeos no mesmo dia, todos com "E se…" e a mesma voz. **[opinião]** O algoritmo pode ter achado tudo parecido demais, e isso tem a ver com a regra de "conteúdo inautêntico" que o YouTube usa desde julho de 2025.
+- **YouTube oscila, mas não despencou** (corrigido em 27/12): os posts de 23–25/12 deram 1.100–1.350 views; antes eles não apareciam no Buffer. Os fracos foram os de 22/12 (376 e 72) e "Coisas se mexendo" (39, 26/12). **[opinião]** Ainda vale evitar 2–3 vídeos parecidos no mesmo dia.
 - **TikTok praticamente zerado**: a conta é nova e tem vários vídeos com 0 view. **[opinião]** Pode ser a conta ainda em fase de teste ou um bloqueio por postagem automática. Vale abrir o app e conferir se algum vídeo está "em análise".
 - **Comentários quase zero**: foram só 8 em 32 posts. A chamada por escrito ou no fim não está fazendo as pessoas comentarem.
 - **No Instagram, ou vai bem ou vai mal**: o resultado fica perto de 1.200 ou perto de 150, sem meio-termo. Os que foram mal (Pausar o tempo, Salvar quem ama, Não olha pra trás) têm gancho abstrato ("E se você…") sem uma situação concreta logo na primeira imagem.

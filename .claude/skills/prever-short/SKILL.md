@@ -33,17 +33,17 @@ Cada item vale 1 ponto (base/ESTRATEGIA-SHORTS.md e GOSTO-ASAIAH):
    `Instagram: 900–1.600 views · 40–90 curtidas · 0–3 comentários · engaj. 5–8% (confiança baixa, parecido com: Dona Neide, Varinha)`
 5. Anotar a previsão em `base/metricas/previsoes.md` (data, short, faixa por rede, nota).
 
-## 4. Base atual (27/12/2026, 32 posts, 18–26/12)
+## 4. Base atual (27/12/2026, 38 posts, 18–26/12, todos do Buffer)
 | Rede | Posts | Views mediana | Faixa típica (p25–p75) | Máx | Engaj. mediano |
 |---|---|---|---|---|---|
 | Instagram | 13 | 1.270 | 157–1.467 | 1.688 (Dona Neide) | 5,8% |
-| YouTube | 12 | 1.100 | 72–1.240 | 2.900 (Bateria das pessoas) | 1,1% |
+| YouTube | 16 | 1.166 | 144–1.267 | 2.920 (Bateria das pessoas, 19/12, 4 comentários) | 2,0% |
 | TikTok | 9 | 0 | 0–60 | 266 (Não olha pra trás) | 0% |
 - Instagram é bimodal: ou ~1.100–1.700 (alcance ~1.100) ou ~130–260. Os altos: varinha, carregador, Dona Neide, regra, Tito invisível.
 - Mais engajamento/retenção no IG: varinha (9,4%, 66 s vistos), carregador (8,1%, 65 s), Dona Neide (8,2%) = histórias de afeto/escolha.
-- YouTube caiu de ~1.100–1.300 (18–21/12) para 0–100 (desde 22/12), quando passaram a sair vários por dia. Causa provável (inferência): excesso de posts/dia ou parecidos demais.
+- YouTube: a "queda desde 22/12" era em boa parte falta de dados (o Buffer só passou a trazer em 27/12 os posts de 23–25/12, que deram 1.100–1.350). Os baixos de verdade: 22/12 (376 e 72) e "Coisas se mexendo" (39). Os de 26/12 tarde ainda têm < 48 h. Padrão real: YouTube também é bimodal (~1.100–1.350 ou < 400).
 - TikTok: conta nova, quase tudo 0 view (provável fase de teste/restrição da conta nova).
-- Comentários ~0 em tudo: a chamada final ainda não converte.
+- Comentários ~0 em tudo: a chamada final ainda não converte (exceção: Bateria, 4 no YouTube).
 
 ## 5. Aprender (48 h depois de publicar)
 1. Atualizar o CSV (§1) e comparar com `previsoes.md`: acertou a faixa? Anotar o erro.

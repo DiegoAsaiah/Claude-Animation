@@ -61,7 +61,7 @@ h2{margin:0 0 4px;font-size:17px}h3{margin:10px 0 2px;font-size:14px}
 <aside class="jan" id="jPecas" aria-label="Peças"><header><button class="s" data-fecha="jPecas" title="Recolher/abrir">◧</button><b>Peças</b></header><div class="so" style="padding:4px 6px"><input id="pBusca" placeholder="buscar peça..." style="width:100%"></div><div class="corpo" id="pLista"></div></aside>
 <section>
 <div class="tela" id="tela"><iframe id="cena" src="cena.html?w=540&h=960&parado=1" title="Cena 3D"></iframe>
-<div id="arrasto"><svg id="giz"></svg><div id="dica">Clique em qualquer parte e arraste (Alt+clique = peça de trás, Ctrl/Shift = somar). Setas movem, anéis giram (L = Local/Global, H = raios). Na "Visão livre": roda = zoom, direito = girar, meio = deslocar.</div><div id="tip" hidden></div></div>
+<div id="arrasto"><svg id="giz"></svg><div id="dica">Clique em qualquer parte e arraste: peça presa não descola, puxar dobra as juntas de cima e girar leva junto o que está preso nela (Alt+clique = peça de trás, Ctrl/Shift = somar). Setas movem, anéis giram (L = Local/Global, H = raios). Na "Visão livre": roda = zoom, direito = girar, meio = deslocar.</div><div id="tip" hidden></div></div>
 <div class="esp" id="esp">Carregando a cena…</div></div>
 <div class="lt"><div id="marcas"></div><div id="ktip" hidden></div><input type="range" id="barra" min="0" max="70.6" step="0.0333" value="0" aria-label="Linha do tempo"></div>
 <div class="ctl"><button id="play">▶ Tocar</button><button class="s" id="qv">◀ quadro</button><button class="s" id="qa">quadro ▶</button><span class="t" id="tempo">0,00 s</span><button class="s" id="mudo">Som: ligado</button><button class="s" id="livre">Visão livre: não</button><button class="s" id="camvid">🎥 Câmera do vídeo</button></div>
@@ -290,6 +290,18 @@ function poeGiro(S,dqW){const P=PECAS.get(S.s.k),O=ORIG.get(S.s.k)||{q:S.q0,p:[S
  const v=modoSub?qEuler(q1):qEuler(O.q.clone().invert().multiply(q1));["rx","ry","rz"].forEach((e,i)=>{const c=S.s.k+"."+e;mex[c]=Math.round(v[i]*10)/10;modoSub?mexSub.add(c):mexSub.delete(c);});}
 function poeMove(S,dW){const inv=S.PM.clone().invert(),a=S.P.clone().applyMatrix4(inv),b=S.P.clone().add(dW).applyMatrix4(inv),d=b.sub(a),O=ORIG.get(S.s.k)||{p:[S.p0.x,S.p0.y,S.p0.z]};
  const n=S.p0.clone().add(d);["px","py","pz"].forEach((e,i)=>{const c=S.s.k+"."+e,v=modoSub?n.getComponent(i):n.getComponent(i)-O.p[i];mex[c]=Math.round(v*10000)/10000;modoSub?mexSub.add(c):mexSub.delete(c);});}
+// ===== peças grudadas (27/12, nota do Asaiah): peça presa num personagem/objeto não descola.
+// Puxar uma peça presa gira as juntas de cima (até 2, como cotovelo e ombro) para ela seguir o mouse; peça logo abaixo do topo move o conjunto todo.
+// Girar continua girando a peça no próprio pivô, e tudo que está preso nela vai junto (hierarquia).
+function topoDe(o){let y=o;while(y.parent&&y.parent!==C.cena&&!y.parent.isScene)y=y.parent;return y;}
+function juntasDe(o){const top=topoDe(o),js=[];for(let y=o.parent;y&&y!==top&&js.length<2;y=y.parent){const k=chaveObj(y);if(PECAS.has(k)&&!trava.has(k))js.push({k,o:y});}return js;}
+function presa(S){const p=PECAS.get(S.s.k);return p&&p.tipo==="obj"&&S.s.o!==topoDe(S.s.o);}
+function puxa(S,dW){if(!presa(S))return poeMove(S,dW);dr.ext=dr.ext||{};
+ const js=juntasDe(S.s.o);
+ if(!js.length){const top=topoDe(S.s.o),k=chaveObj(top);if(!PECAS.has(k))return;if(!dr.ext[k])dr.ext[k]=snapDe({k,o:top});return poeMove(dr.ext[k],dW);}
+ const alvo=S.P.clone().add(dW);for(const j of js){if(!dr.ext[j.k])dr.ext[j.k]=Object.assign(snapDe(j),{dq:new TH.Quaternion()});else dr.ext[j.k].dq.identity();poeGiro(dr.ext[j.k],dr.ext[j.k].dq);}
+ for(let it=0;it<4;it++)for(const j of js){ren();const J=dr.ext[j.k],jp=pivo(j.o),a=pivo(S.s.o).sub(jp),b=alvo.clone().sub(jp);if(a.lengthSq()<1e-8||b.lengthSq()<1e-8)continue;
+  J.dq.premultiply(new TH.Quaternion().setFromUnitVectors(a.normalize(),b.normalize()));poeGiro(J,J.dq);}}
 let dr=null;
 const AR=$("arrasto");
 AR.addEventListener("contextmenu",e=>e.preventDefault());
@@ -310,14 +322,14 @@ AR.addEventListener("pointermove",e=>{
  if(!dr.anda&&Math.hypot(dx,dy)<3)return;dr.anda=true;$("tip").hidden=true;
  const S0=dr.snaps[0];if(!S0)return;const pp=ppm(S0.P);
  if(dr.al&&dr.al.tipo==="seta"){const a=dr.al.pts,sx=a[1][0]-a[0][0],sy=a[1][1]-a[0][1],l=Math.hypot(sx,sy)||1,px=(dx*sx+dy*sy)/l,m=px/l*(100/pp);
-  const dW=dr.al.eixo.clone().multiplyScalar(m);for(const S of dr.snaps)if(PECAS.get(S.s.k).tipo!=="osso"||!(S.s.o.parent&&S.s.o.parent.isBone))poeMove(S,dW);}
+  const dW=dr.al.eixo.clone().multiplyScalar(m);for(const S of dr.snaps)if(PECAS.get(S.s.k).tipo!=="osso"||!(S.s.o.parent&&S.s.o.parent.isBone))puxa(S,dW);}
  else if(dr.al&&dr.al.tipo==="anel"){const c=tela(S0.P),r=rect(),a0=Math.atan2(dr.y-r.top-c.y,dr.x-r.left-c.x),a1=Math.atan2(e.clientY-r.top-c.y,e.clientX-r.left-c.x);
   let da=a1-a0;const vd=S0.P.clone().sub(C.camera.getWorldPosition(V3(0,0,0))),sg=dr.al.eixo.dot(vd)>0?1:-1;
   const dqW=new TH.Quaternion().setFromAxisAngle(dr.al.eixo,da*sg);for(const S of dr.snaps)poeGiro(S,dqW);}
  else{const tp=PECAS.get(S0.s.k).tipo;
   if(tp==="osso"){const up=V3(0,1,0).applyQuaternion(dr.cq),rt=V3(1,0,0).applyQuaternion(dr.cq),fw=V3(0,0,-1).applyQuaternion(dr.cq);
    const dqW=dr.shift?new TH.Quaternion().setFromAxisAngle(fw,dx*.01):new TH.Quaternion().setFromAxisAngle(up,dx*.01).multiply(new TH.Quaternion().setFromAxisAngle(rt,dy*.01));for(const S of dr.snaps)poeGiro(S,dqW);}
-  else{const k=1/pp,dW=V3(dx*k,-dy*k,0).applyQuaternion(dr.cq);if(dr.shift){const dqW=new TH.Quaternion().setFromAxisAngle(V3(0,1,0),dx*.01);for(const S of dr.snaps)poeGiro(S,dqW);}else for(const S of dr.snaps)poeMove(S,dW);}}
+  else{const k=1/pp,dW=V3(dx*k,-dy*k,0).applyQuaternion(dr.cq);if(dr.shift){const dqW=new TH.Quaternion().setFromAxisAngle(V3(0,1,0),dx*.01);for(const S of dr.snaps)poeGiro(S,dqW);}else for(const S of dr.snaps)puxa(S,dW);}}
  ren();});
 const solta=()=>{if(!dr)return;const anda=dr.anda,orb0=dr.orb!=null;dr=null;if(anda&&!orb0)gravar(true);};
 ["pointerup","pointercancel","lostpointercapture"].forEach(x=>AR.addEventListener(x,solta));addEventListener("blur",solta);

@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/base/node_modules/three/build/three.module.js","three/addons/":"/base/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+// Cena mínima SEM efeitos próprios: prova que o estudio.html injeta base/estudio-edicao/efeitos.js sozinho.
+import * as THREE from 'three';
+const Q = new URLSearchParams(location.search), W = +Q.get('w') || innerWidth, H = +Q.get('h') || innerHeight;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setPixelRatio(1);
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; document.body.appendChild(r.domElement);
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#8fb8d8'); cena.fog = new THREE.Fog('#8fb8d8', 12, 40);
+const cam = new THREE.PerspectiveCamera(45, W / H, .1, 100); cam.name = 'camera';
+cena.add(new THREE.HemisphereLight('#cfe6ff', '#8a7a60', .6));
+const sol = new THREE.DirectionalLight('#fff0d8', 2.4); sol.name = 'sol'; sol.position.set(-3, 3, -14); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.radius = 4; sol.shadow.bias = -.0004;
+Object.assign(sol.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: .5, far: 30 }); cena.add(sol);
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), new THREE.MeshStandardMaterial({ color: '#d9c39a', roughness: .9 })); chao.name = 'chao';
+chao.rotation.x = -Math.PI / 2; chao.position.z = 3; chao.receiveShadow = true; cena.add(chao);
+const agua = new THREE.Mesh(new THREE.PlaneGeometry(60, 14), new THREE.MeshStandardMaterial({ color: '#2b8ea3', roughness: .2, metalness: .05, transparent: true, opacity: .85 })); agua.name = 'agua';
+agua.rotation.x = -Math.PI / 2; agua.position.set(0, .02, -10); cena.add(agua);
+const cubo = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#e8202a', roughness: .35, metalness: .1, emissive: '#ffcc66', emissiveIntensity: 0 })); cubo.name = 'cubo';
+cubo.castShadow = true; cena.add(cubo);
+const DUR = 6, CORTES = [3];
+window.renderAt = t => { t = Math.min(DUR, Math.max(0, t));
+  cubo.position.set(Math.sin(t * 1.3) * 1.6, .5 + Math.abs(Math.sin(t * 2.6)) * .8, -1.5); cubo.rotation.set(t * .7, t * 1.1, 0); cubo.material.emissiveIntensity = t > 4 ? 1.5 : 0;
+  if (t < 3) { cam.position.set(Math.sin(t * .4) * 1.5, 2.2, 8); cam.lookAt(0, 1.2, -4); } else { cam.position.set(4, 1.4, 5); cam.lookAt(cubo.position.x * .5, 1.4, -6); }
+  window.__edicao?.cam?.(t); window.__edicao?.depois?.(t); r.render(cena, cam); };
+window.DUR = DUR; window.CORTES = CORTES;
+window.__cena = { THREE, cena, camera: cam, renderer: r, agua: [agua], chao: [chao], hdri: '/shorts/lobo-orca/texturas/ceu_kloofendal_1k.hdr', foco: cubo };
+window.renderAt(+(Q.get('t') || 0)); window.pronto = true;
+if (!Q.get('w') && !Q.get('parado')) { const t0 = performance.now(); const loop = () => { window.renderAt(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); }
+</script></body></html>

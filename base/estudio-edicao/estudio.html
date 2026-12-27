@@ -80,6 +80,7 @@ h2{margin:0 0 4px;font-size:17px}h3{margin:10px 0 2px;font-size:14px}
 <div class="ctl"><input type="text" id="nota" placeholder="ex.: aqui o lobo devia tremer mais" maxlength="300" style="flex:1"><button class="s" id="addNota">Anotar em <span id="tnota">0,00</span> s</button></div>
 <div id="notas"></div>
 <div class="ctl"><button class="s" id="resumo">Resumo das minhas mudanças</button></div>
+<details id="fxBox" style="margin-top:6px"><summary style="font-weight:900;cursor:pointer">Efeitos gráficos</summary><p class="p" id="fxInfo">Carregando…</p><div id="fxLista" style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:13px"></div></details>
 <p class="p" id="salvo" role="status" style="font-weight:800"></p>
 <p class="p">Grava sozinho ao soltar o mouse. Atalhos: ←/→ quadro · Shift+←/→ 1 s · ↑/↓ chave · espaço tocar · Del apaga chave · Ctrl+Z/Y · Ctrl+C/V pose · Esc limpa · L setas · H raios.</p>
 </section>
@@ -393,7 +394,27 @@ addEventListener("keydown",e=>{const a=document.activeElement;if(a&&/INPUT|SELEC
  else if(ct&&k.toLowerCase()==="v"){e.preventDefault();cola();}
  else if(!ct&&k.toLowerCase()==="h"){$("raios").click();}
  else if(!ct&&k.toLowerCase()==="l"){$("local").click();}});
-const espera=setInterval(()=>{try{const w=fr.contentWindow;if(w&&w.pronto&&w.__cena){clearInterval(espera);liga();}}catch(e){}},150);
+// ===== EFEITOS GRÁFICOS (27/12/2026): todo vídeo sai com eles. Cena sem efeitos próprios (sem window.__efeitos) => o estúdio injeta efeitos.js.
+const FXN=["fx","env","ao","bloom","dof","scat","mblur","grade","refl","ruido"],FXR={fx:"Todos",env:"Céu HDRI",ao:"Sombra de contato (AO)",bloom:"Brilho",dof:"Foco",scat:"Raios de sol",mblur:"Desfoque de movimento",grade:"Cor + vinheta",refl:"Reflexo na água",ruido:"Ruído no chão"};
+const FXK="ed_fx:"+location.pathname,FXP=FXK+":propria",FXD=n=>n!=="ao";let fxF=LS.get(FXK,{}),FXC=null;
+const fxV=n=>n in fxF?fxF[n]:FXD(n);
+// cena com efeitos próprios: as flags vão na URL da cena (só se diferentes do padrão, então o padrão fica igual ao de antes)
+if(LS.get(FXP,false)){const q=FXN.filter(n=>fxV(n)!==FXD(n)).map(n=>n==="ao"?"ao=1":n+"=0").join("&");if(q)fr.src="cena.html?w=540&h=960&parado=1&"+q;}
+async function ligaFx(){const C=W.__cena;
+ if(W.__efeitos){LS.set(FXP,true);fxPainel("A cena tem efeitos próprios. Mudar recarrega a página.");return;}
+ LS.set(FXP,false);$("fxInfo").textContent="Ligando efeitos…";
+ try{const d=fr.contentDocument,sc=d.createElement("script");sc.type="module";
+  sc.textContent="import * as M from "+JSON.stringify(new URL("efeitos.js",location.href).href)+";window.__fxMod=M;";d.head.appendChild(sc);
+  for(let i=0;i<200&&!W.__fxMod;i++)await new Promise(r=>setTimeout(r,50));if(!W.__fxMod)throw new Error("efeitos.js não carregou");
+  let hdri=C.hdri||null;if(!hdri)try{hdri=(await import(new URL("texturas/ceu.js",location.href).href)).default;}catch(e){}
+  const fl={};FXN.forEach(n=>fl[n]=fxV(n));
+  FXC=await W.__fxMod.ligaEfeitos({THREE:C.THREE,renderer:C.renderer,cena:C.cena,camera:C.camera,hdri,foco:C.foco||(L&&L.lobo)||null,flags:fl,janela:W});
+  W.__efeitos="estudio";W.renderAt(t);fxPainel("Efeitos do estúdio (efeitos.js). Valem ao vivo.");}
+ catch(e){console.warn(e);$("fxInfo").textContent="Efeitos não ligaram: "+e.message;}}
+function fxPainel(info){$("fxInfo").textContent=info;$("fxLista").innerHTML=FXN.map(n=>`<label><input type="checkbox" data-fx="${n}" ${fxV(n)?"checked":""}> ${FXR[n]}</label>`).join("");}
+$("fxLista").onchange=e=>{const n=e.target.dataset.fx;if(!n)return;fxF[n]=e.target.checked;LS.set(FXK,fxF);
+ if(FXC){FXC.liga(n,e.target.checked);W.renderAt(t);}else location.reload();};
+const espera=setInterval(()=>{try{const w=fr.contentWindow;if(w&&w.pronto&&w.__cena){clearInterval(espera);liga();ligaFx();}}catch(e){}},150);
 }
 </script>
 </body>

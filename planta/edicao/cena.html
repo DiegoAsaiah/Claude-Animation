@@ -1,20 +1,21 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><style>
 body{margin:0;background:#000;overflow:hidden}
 canvas{display:block}
-#tit{position:fixed;left:0;right:0;top:5.5%;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;opacity:1;z-index:5;
- text-shadow:0 0 .14em rgba(0,0,0,.85),0 .07em 0 #000,.06em .06em 0 #000,-.06em .06em 0 #000,0 .1em .18em rgba(0,0,0,.6)}
-#tit .a{font-size:5.2vw;letter-spacing:.05em;-webkit-text-stroke:.09em #000;paint-order:stroke fill}
-#tit .b{font-size:9.8vw;line-height:1.02;margin-top:.5vw;color:#ffe14a;-webkit-text-stroke:.085em #000;paint-order:stroke fill}
-#leg{position:fixed;left:3%;right:3%;top:68%;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;z-index:5;font-size:8.4vw;line-height:1.1;
- -webkit-text-stroke:.16em #000;paint-order:stroke fill;text-shadow:0 .08em 0 #000,0 0 .12em rgba(0,0,0,.7);transform-origin:50% 50%}
-#leg .on{color:#ffd84a}
-#card{position:fixed;left:9%;right:9%;top:79%;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;z-index:6;opacity:0;
- background:#e3262e;border:.6vw solid #000;border-radius:4vw;padding:1.8vw 2.4vw 2.2vw;box-shadow:0 1vw 0 #000;-webkit-text-stroke:.07em #000;paint-order:stroke fill;text-shadow:0 .06em 0 #000;transform-origin:50% 50%}
-#card .n{font-size:7.6vw;line-height:1.05;color:#ffe14a}#card .t{font-size:4.4vw;line-height:1.15}
+#tit{position:fixed;left:6%;right:14%;top:9.5%;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:900;color:#fff;pointer-events:none;opacity:1;z-index:5;
+ text-shadow:0 .4vw 1.6vw rgba(0,0,0,.75),0 .25vw 0 rgba(0,0,0,.85)}
+#tit .a{display:inline-block;font-size:3.2vw;letter-spacing:.12em;text-transform:uppercase;background:rgba(14,16,24,.72);border:1.5px solid rgba(255,224,71,.7);border-radius:999px;padding:.6vw 2.8vw;color:#ffe047;margin-bottom:.8vw}
+#tit .b{font-size:7.6vw;line-height:1.04;color:#fff;letter-spacing:-.02em}
+#leg{position:fixed;left:6%;right:14%;top:56%;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:800;color:#fff;pointer-events:none;z-index:5;font-size:5.8vw;line-height:1.22;transform-origin:50% 50%}
+#leg:not(:empty){display:inline-block;width:auto;max-width:80%;margin:0 auto;left:6%;right:14%;background:rgba(12,14,22,.64);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:2.8vw;padding:1.2vw 3.2vw;box-shadow:0 .8vw 2.4vw rgba(0,0,0,.38);text-shadow:0 .2vw .5vw rgba(0,0,0,.7)}
+#leg .on{color:#ffe047}
+#card{position:fixed;left:6%;right:14%;top:13%;text-align:center;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-weight:800;color:#fff;pointer-events:none;z-index:6;opacity:0;transform-origin:50% 50%;display:flex;justify-content:center}
+#card .pill{display:inline-flex;align-items:center;gap:1.8vw;white-space:nowrap;background:rgba(14,16,24,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1.5px solid rgba(255,224,71,.75);border-radius:999px;padding:1.2vw 3.6vw;box-shadow:0 .7vw 2vw rgba(0,0,0,.38)}
+#card .n{font-size:3.8vw;line-height:1.1;color:#ffe047;letter-spacing:.04em;text-transform:uppercase}
+#card .t{font-size:3.3vw;line-height:1.1;color:rgba(255,255,255,.92);font-weight:700}
 </style>
 <script type="importmap">{"imports":{"three":"./base/node_modules/three/build/three.module.js","three/addons/":"./base/node_modules/three/examples/jsm/"}}</script>
 </head><body>
-<div id="tit"><div class="a">TITO &amp; DONA NEIDE</div><div class="b">A PLANTA<br>RESPONDEU?!</div></div>
+<div id="tit"><div class="a">Tito &amp; Dona Neide</div><div class="b">A planta respondeu?!</div></div>
 <div id="card"></div>
 <div id="leg"></div>
 <script type="module">
@@ -39,10 +40,10 @@ const FALAS = [
   [46.00, 5.59, 'tito',   'E você, guardava esse segredo ou contava pra Dona Neide? Comenta: guardo ou conto!'],
 ];
 const DUR = 52.04; window.DUR = DUR;
-// Cartões no terço inferior (nunca sobre o rosto)
+// Selos discretos no TOPO seguro (top: 13%) — NUNCA na zona vermelha inferior nem sobrepondo a legenda (top: 56%)!
 const CARDS = [
-  [5.20,  7.40, '5 MINUTOS ANTES', 'na varanda da Dona Neide'],
-  [49.10, 51.90, 'COMENTA 👇', 'GUARDO ou CONTO?'],
+  [5.20,  7.60, '⏱ 5 MIN ANTES', ''],
+  [49.10, 51.90, 'Comenta:', 'GUARDO ou CONTO?'],
 ];
 
 const Q = new URLSearchParams(location.search), W = +Q.get('w') || 540, H = +Q.get('h') || 960;
@@ -883,23 +884,21 @@ function atualizaLegenda(t) {
   const b = LEG.find((b, i) => t >= b.a && t < Math.min(DUR - .05, LEG[i + 1] && LEG[i + 1].a - b.f < .35 ? LEG[i + 1].a : b.f + .22));
   if (!b) { if (legChave) { leg.innerHTML = ''; legChave = ''; } return; }
   let k = b.pal.findIndex(p => t < p.f); if (k < 0) k = b.pal.length - 1;
-  const comCard = CARDS.some(c => t >= c[0] - .05 && t < c[1] + .05), ch = b.a + ':' + k + ':' + comCard;
+  const ch = b.a + ':' + k;
   if (ch !== legChave) {
     leg.innerHTML = b.pal.map((p, i) => i === k ? `<span class="on">${p.w}</span>` : p.w).join(' ');
     legChave = ch;
-    leg.style.whiteSpace = comCard ? 'nowrap' : ''; leg.style.fontSize = '';
-    if (comCard) { const w = leg.clientWidth, sw = leg.scrollWidth; if (sw > w && sw > 0) leg.style.fontSize = (8.4 * w / sw * .96).toFixed(2) + 'vw'; }
   }
-  const u = Math.min(1, (t - b.a) / .16);
-  leg.style.transform = `translateY(${(-1.0 * Math.sin(u * Math.PI)).toFixed(2)}vw) scale(${(.92 + .08 * sm(u)).toFixed(3)})`;
+  const u = Math.min(1, (t - b.a) / .14);
+  leg.style.transform = `translateY(${(-.7 * Math.sin(u * Math.PI)).toFixed(2)}vw) scale(${(.95 + .05 * sm(u)).toFixed(3)})`;
 }
 function atualizaCartao(t) {
   const c = CARDS.find(c => t >= c[0] && t < c[1]);
   if (!c) { card.style.opacity = 0; return; }
-  if (c[2] !== cardChave) { card.innerHTML = `<div class="n">${c[2]}</div><div class="t">${c[3]}</div>`; cardChave = c[2]; }
+  if (c[2] !== cardChave) { card.innerHTML = `<div class="pill"><span class="n">${c[2]}</span><span class="t">${c[3]}</span></div>`; cardChave = c[2]; }
   const u = sm((t - c[0]) / .18), v = sm((c[1] - t) / .18);
   card.style.opacity = Math.min(u, v).toFixed(3);
-  card.style.transform = `scale(${(.88 + .12 * u).toFixed(3)})`;
+  card.style.transform = `scale(${(.92 + .08 * u).toFixed(3)})`;
 }
 
 // ======================================================================= RENDER PRINCIPAL

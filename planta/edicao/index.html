@@ -144,8 +144,9 @@ let olho=new Set(LS.get("ed_olho",[])),trava=new Set(LS.get("ed_trava",[]));
 function slug(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");}
 function chaveObj(o){const p=[];for(let y=o;y&&y.parent;y=y.parent)p.unshift(y.name||("#"+y.parent.children.indexOf(y)));return"o_"+slug(p.join(" "));}
 const ehOsso=o=>!!(o&&o.isBone);
-const COMP_O=["px","py","pz","rx","ry","rz","s","vis"],COMP_B=["rx","ry","rz","px","py","pz"],COMP_C=["px","py","pz","rx","ry","rz","fov"];
-const compsDe=p=>p.tipo==="cam"?COMP_C:p.tipo==="osso"?COMP_B:COMP_O;
+const COMP_O=["px","py","pz","rx","ry","rz","s","vis"],COMP_B=["rx","ry","rz"],COMP_IK=["px","py","pz","rx","ry","rz"],COMP_C=["px","py","pz","rx","ry","rz","fov"];
+const compsDe=p=>p.tipo==="cam"?COMP_C:p.tipo==="ik"?COMP_IK:(p.tipo==="osso"||p.tipo==="junta")?COMP_B:COMP_O;
+const podeMover=p=>!!p&&(p.tipo==="cam"||p.tipo==="ik"||(p.tipo==="obj"&&!p.preso)||(p.tipo==="osso"&&!(p.o.parent&&p.o.parent.isBone)));
 const canaisDe=k=>{const p=PECAS.get(k);return p?compsDe(p).map(e=>k+"."+e):[];};
 const NOMEC={px:"mover: lado",py:"mover: altura",pz:"mover: frente",rx:"girar X",ry:"girar Y",rz:"girar Z",s:"tamanho",vis:"ocultar",fov:"zoom"};
 const FAIXA=c=>/\.r[xyz]$/.test(c)?[-180,180,1]:/fov$/.test(c)?[-30,30,.5]:/\.s$/.test(c)?[-.9,3,.01]:/\.vis$/.test(c)?[-1,0,1]:[-3,3,.01];
@@ -156,7 +157,7 @@ const plano=x=>{const b=[0,...cortes,DUR+1];for(let i=0;i<b.length-1;i++)if(x>=b
 const D2R=Math.PI/180;
 function eulerQ(x,y,z){return new TH.Quaternion().setFromEuler(new TH.Euler(x*D2R,y*D2R,z*D2R));}
 function qEuler(q){const e=new TH.Euler().setFromQuaternion(q);return[e.x/D2R,e.y/D2R,e.z/D2R];}
-function desvioDe(k,c,vv){ // valor da chave k no canal c em espaço de desvio (vv = valores da própria chave)
+function desvioDe(k,c,vv){
  if(!(k.sub||[]).includes(c))return vv[c];
  const pk=pecaDe(c),e=compDe(c),O=ORIG.get(pk);if(!O)return 0;
  if(e[0]==="r"){const a=["rx","ry","rz"].map(x=>vv[pk+"."+x]??0),q=O.q.clone().invert().multiply(eulerQ(...a));return qEuler(q)["xyz".indexOf(e[1])];}
@@ -170,19 +171,57 @@ function valor(c,x){const[a,b]=plano(x),ks=chaves.filter(k=>c in k.v&&k.t>=a-1e-
  if(p.fim!=null&&x>p.fim)return x>p.fim+MIX?0:V(p)*(1-sm((x-p.fim)/MIX));
  return V(p);}
 function valAgora(c){if(c in mex){if(mexSub.has(c))return desvioDe({sub:[c]},c,mex);return mex[c];}return valor(c,t);}
-function mostrado(c){const v=c in mex?mex[c]:null;if(v!=null)return v;return valor(c,t);} // painel: o que o Asaiah vê/digita (desvio ou final)
+function mostrado(c){const v=c in mex?mex[c]:null;if(v!=null)return v;return valor(c,t);}
+// ===== cinemática articulada para personagens 3D (braços/pernas NUNCA desgrudam!)
+function ligaCil(m,A,B){m.position.copy(A);const d=B.clone().sub(A),L=d.length();if(L<1e-5)return;m.scale.set(1,L,1);m.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());}
+function salvaOrig(o){if(!APLIC.some(a=>a[0]===o))APLIC.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.isCamera?o.fov:null]);}
+function ik2Local(S,T,a,b,pole){
+ const d=T.clone().sub(S);let L=d.length();const dir=L>1e-5?d.clone().normalize():V3(0,-1,0);
+ L=Math.min(L,(a+b)*.999);L=Math.max(L,Math.abs(a-b)+1e-3);
+ const al=(a*a-b*b+L*L)/(2*L),h=Math.sqrt(Math.max(0,a*a-al*al));
+ const perp=pole.clone().addScaledVector(dir,-pole.dot(dir));if(perp.lengthSq()<1e-6)perp.set(1,0,0);perp.normalize();
+ const E=S.clone().addScaledVector(dir,al).addScaledVector(perp,h),W=S.clone().addScaledVector(dir,L);
+ return[E,W];}
+function giraCadeia(oPiv,filhos,dq){
+ const P=oPiv.position.clone();
+ for(const f of filhos){salvaOrig(f);f.position.sub(P).applyQuaternion(dq).add(P);f.quaternion.premultiply(dq);}}
 // ===== gancho: desfaz o quadro anterior, a cena anima, soma as chaves (sempre do zero; nada gira sozinho)
 function desfaz(){for(const[o,p,q,s,v,f]of APLIC){o.position.copy(p);o.quaternion.copy(q);o.scale.copy(s);o.visible=v;if(f!=null){o.fov=f;o.updateProjectionMatrix();}}APLIC=[];}
 function aplica(){const us=new Set();for(const k of chaves)for(const c in k.v)us.add(pecaDe(c));for(const c in mex)us.add(pecaDe(c));
- for(const pk of us){const P=PECAS.get(pk);if(!P||P.tipo==="cam")continue;aplicaPeca(pk,P.o);}}
+ // ordem hierárquica: pai antes de filho (prof crescente) para que girar tronco leve braços e IK/mão aplique em cima!
+ const ord=[...us].filter(pk=>PECAS.has(pk)&&PECAS.get(pk).tipo!=="cam").sort((a,b)=>(PECAS.get(a).prof||0)-(PECAS.get(b).prof||0));
+ for(const pk of ord)aplicaPeca(pk,PECAS.get(pk).o);}
 function aplicaPeca(pk,o,ehCam){
+ const P=PECAS.get(pk);
  ORIG.set(pk,{p:[o.position.x,o.position.y,o.position.z],q:o.quaternion.clone(),s:o.scale.clone()});
  const g=e=>valAgora(pk+"."+e);
  const r=[g("rx"),g("ry"),g("rz")],p=[g("px"),g("py"),g("pz")],s=ehCam?0:g("s"),vis=ehCam?0:g("vis"),f=ehCam?g("fov"):0;
  if(!r[0]&&!r[1]&&!r[2]&&!p[0]&&!p[1]&&!p[2]&&!s&&!vis&&!f)return;
- APLIC.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,ehCam?o.fov:null]);
- o.position.x+=p[0];o.position.y+=p[1];o.position.z+=p[2];if(r[0]||r[1]||r[2])o.quaternion.multiply(eulerQ(...r));
- if(s)o.scale.multiplyScalar(Math.max(.05,1+s));if(vis<=-.5)o.visible=false;if(f){o.fov+=f;o.updateProjectionMatrix();}}
+ // 1) Peça com cadeia articulada (braço/antebraço/coxa/canela de personagem-3d.js): SÓ GIRA levando os filhos grudados!
+ if(P&&P.cadeia){
+  const dq=eulerQ(...r);
+  if(P.cadeia.modo==="gira")giraCadeia(P.cadeia.piv,P.cadeia.filhos,dq);
+  else if(P.cadeia.modo==="ik"){
+   // Mão/Pé com IK de 2 segmentos: puxar a mão dobra ombro + cotovelo mantendo comprimentos 100% fixos!
+   const{S,E,W,seg1,seg2,ext,sinal,ehPerna}=P.cadeia;
+   const pS=S.position.clone(),pE0=E.position.clone(),pW0=W.position.clone();
+   const L1=Math.max(.05,pE0.distanceTo(pS)),L2=Math.max(.05,pW0.distanceTo(pE0));
+   const alvo=pW0.clone().add(V3(p[0],p[1],p[2]));
+   const pole=ehPerna?V3(0,0,1):V3(sinal,-.5,-.25);
+   const[pE,pW]=ik2Local(pS,alvo,L1,L2,pole);
+   [seg1,E,seg2,W,...(ext||[])].forEach(salvaOrig);
+   ligaCil(seg1,pS,pE);E.position.copy(pE);ligaCil(seg2,pE,pW);
+   if(ext&&ext[0])ligaCil(ext[0],pE.clone().lerp(pW,.88),pW); // punho grudado no antebraço
+   W.position.copy(pW);
+   if(r[0]||r[1]||r[2])W.quaternion.multiply(dq);
+  }
+  return;}
+ // 2) Peça padrão (grupo raiz, osso glTF, luz, câmera, ou junta hierárquica como tronco/cabeça/cabeça da planta)
+ salvaOrig(o);
+ if(podeMover(P)){o.position.x+=p[0];o.position.y+=p[1];o.position.z+=p[2];}
+ if(r[0]||r[1]||r[2])o.quaternion.multiply(eulerQ(...r));
+ if(s&&P&&P.tipo==="obj"&&!P.preso)o.scale.multiplyScalar(Math.max(.05,1+s));
+ if(vis<=-.5)o.visible=false;if(f){o.fov+=f;o.updateProjectionMatrix();}}
 let orb={az:0,el:0,d:0,px:0,py:0};
 function liga(){W=fr.contentWindow;DUR=W.DUR||DUR;$("barra").max=DUR;TH=W.__cena.THREE;L=W.__lobo;C=W.__cena;cortes=W.CORTES||C.cortes||[];
  const r0=W.renderAt;W.renderAt=x=>{desfaz();r0(x);desenha();};
@@ -192,15 +231,56 @@ function liga(){W=fr.contentWindow;DUR=W.DUR||DUR;$("barra").max=DUR;TH=W.__cena
    if(!APLIC.some(a=>a[0]===k))APLIC.push([k,k.position.clone(),k.quaternion.clone(),k.scale.clone(),k.visible,k.fov]);
    k.position.copy(al).add(new TH.Vector3().setFromSpherical(sph));k.lookAt(al);}}};
  achaPecas();lista();janelas();painel();marcas();vai(0);$("esp").hidden=true;ajusta();}
-// todas as peças: ossos dos bichos, malhas, grupos, luzes e a câmera
-function achaPecas(){PECAS=new Map();const raiz=C.cena,G=o=>{let y=o;while(y.parent&&y.parent!==raiz)y=y.parent;return y;};
- const nomeTopo=y=>PTO[y.name]||(L&&y===L.lobo?"Lobo":y.name?y.name.replace(/_/g," "):(y.type));
+// ===== mapa de malha → peça articulada (para que clicar em qualquer parte pegue a articulação/objeto inteiro, NUNCA uma malha solta!)
+let MALHA_MAP=new Map();
+function mapSub(o,k){o.traverse(m=>{if(m.isMesh)MALHA_MAP.set(m,k);});}
+function achaPecas(){PECAS=new Map();MALHA_MAP=new Map();const raiz=C.cena,G=o=>{let y=o;while(y.parent&&y.parent!==raiz)y=y.parent;return y;};
+ const persSet=new Set();
+ // 1) Personagens articulados (criaPersonagem3D: Tito, Dona Neide, Téo, etc.) — TUDO GRUDADO COM HIERARQUIA E IK!
+ if(C.personagens){
+  for(const[pn,pr]of Object.entries(C.personagens)){
+   if(!pr||!pr.grupo)continue;
+   persSet.add(pr.grupo);
+   const gNome=pr.grupo.name||pn.charAt(0).toUpperCase()+pn.slice(1);
+   const add=(suf,o,nome,tipo,profV,cadeia=null,preso=false)=>{
+    const k="p_"+slug(pn+"_"+suf);
+    PECAS.set(k,{o,nome,grupo:gNome,tipo,prof:profV,cadeia,preso});return k;};
+   const kRoot=add("corpo",pr.grupo,gNome+" (mover inteiro)","obj",0,null,false);
+   if(pr.tronco){const kTr=add("tronco",pr.tronco,"Tronco (girar)","junta",1,null,true);mapSub(pr.tronco,kTr);}
+   if(pr.cabeca){const kCb=add("cabeca",pr.cabeca,"Cabeça (girar)","junta",2,null,true);mapSub(pr.cabeca,kCb);}
+   if(pr.bracos){for(const b of pr.bracos){
+    const ld=b.s>0?"D":"E";
+    const kBr=add("braco_"+ld,b.sup,"Braço "+ld+" (girar)","junta",2,{modo:"gira",piv:b.ombro,filhos:[b.sup,b.cot,b.ant,b.punho,b.mao]},true);
+    const kAn=add("antebraco_"+ld,b.ant,"Antebraço "+ld+" (girar)","junta",3,{modo:"gira",piv:b.cot,filhos:[b.ant,b.punho,b.mao]},true);
+    const kMa=add("mao_"+ld,b.mao,"Mão "+ld+" (puxar IK / girar)","ik",4,{modo:"ik",S:b.ombro,E:b.cot,W:b.mao,seg1:b.sup,seg2:b.ant,ext:[b.punho],sinal:b.s,ehPerna:false},true);
+    mapSub(b.sup,kBr);mapSub(b.ombro,kBr);mapSub(b.ant,kAn);mapSub(b.cot,kAn);mapSub(b.punho,kAn);mapSub(b.mao,kMa);
+   }}
+   if(pr.pernas){for(const p of pr.pernas){
+    const ld=p.s>0?"D":"E";
+    const kCx=add("coxa_"+ld,p.coxa,"Coxa "+ld+" (girar)","junta",1,{modo:"gira",piv:p.coxa,filhos:[p.coxa,p.joelho,p.canela,p.pe]},true);
+    const kCn=add("canela_"+ld,p.canela,"Canela "+ld+" (girar)","junta",2,{modo:"gira",piv:p.joelho,filhos:[p.canela,p.pe]},true);
+    const kPe=add("pe_"+ld,p.pe,"Pé "+ld+" (puxar IK / girar)","ik",3,{modo:"ik",S:p.coxa,E:p.joelho,W:p.pe,seg1:p.coxa,seg2:p.canela,ext:[],sinal:p.s,ehPerna:true},true);
+    mapSub(p.coxa,kCx);mapSub(p.joelho,kCn);mapSub(p.canela,kCn);mapSub(p.pe,kPe);
+   }}
+   // qualquer malha restante do personagem aponta para o tronco/raiz
+   pr.grupo.traverse(m=>{if(m.isMesh&&!MALHA_MAP.has(m))MALHA_MAP.set(m,kRoot);});
+  }
+ }
+ // 2) Ossos glTF (ex. lobo), luzes e OBJETOS INTEIROS NOMEADOS (sem listar malhas soltas anônimas!)
+ const nomeTopo=y=>PTO[y.name]||(L&&y===L.lobo?"Lobo":y.name?y.name.replace(/_/g," "):y.type);
  raiz.traverse(o=>{if(o===raiz||o.isScene)return;const top=G(o);
-  let tipo=o.isBone?"osso":o.isLight?"luz":"obj";if(o.isPoints&&!o.name)return;
-  const nome=o.isBone?PTB(o.name):(PTO[o.name]||(o.name?o.name.replace(/_/g," "):(o.isMesh?"malha":o.type)+" "+(o.parent?o.parent.children.indexOf(o):"")));
-  const grupo=o.isLight?"Luzes":nomeTopo(top);
-  PECAS.set(chaveObj(o),{o,nome,grupo,tipo,prof:prof(o,top)});});
- PECAS.set("o_camera",{o:C.camera,nome:"Câmera do vídeo",grupo:"Câmera",tipo:"cam",prof:0});}
+  if(persSet.has(top))return; // já mapeado como personagem articulado!
+  if(o.isBone){const k=chaveObj(o);PECAS.set(k,{o,nome:PTB(o.name),grupo:nomeTopo(top),tipo:"osso",prof:prof(o,top),preso:!!(o.parent&&o.parent.isBone)});return;}
+  if(o.isLight){const k=chaveObj(o);PECAS.set(k,{o,nome:PTO[o.name]||(o.name?o.name.replace(/_/g," "):o.type),grupo:"Luzes",tipo:"luz",prof:0,preso:false});return;}
+  if(!o.name)return; // NUNCA expor "malha 0 / malha 3" soltas que se separam do objeto!
+  const k=chaveObj(o),prV=prof(o,top),ehFilho=o!==top;
+  // Subgrupo nomeado (ex.: cabeça/corpo da planta) fica PRESO ao pai (só gira no pivô, nunca desgruda!)
+  PECAS.set(k,{o,nome:PTO[o.name]||o.name.replace(/_/g," "),grupo:nomeTopo(top),tipo:ehFilho?"junta":"obj",prof:prV,preso:ehFilho});
+ });
+ // Mapear todas as malhas de objetos para o grupo nomeado mais próximo (nunca solta sub-malhas!)
+ raiz.traverse(m=>{if(!m.isMesh||m.isSkinnedMesh||MALHA_MAP.has(m))return;
+  let y=m;while(y&&y!==raiz){const k=chaveObj(y);if(PECAS.has(k)){MALHA_MAP.set(m,k);break;}y=y.parent;}});
+ PECAS.set("o_camera",{o:C.camera,nome:"Câmera do vídeo",grupo:"Câmera",tipo:"cam",prof:0,preso:false});}
 function prof(o,top){let n=0;for(let y=o;y&&y!==top;y=y.parent)n++;return Math.min(n,8);}
 function ajusta(){const r=$("tela").getBoundingClientRect();fr.style.transform=`scale(${(r.width-8)/540})`;desenha();}
 addEventListener("resize",ajusta);
@@ -215,7 +295,7 @@ let gFech=new Set(LS.get("ed_gfech",["Mar","Luzes"]));
 const temChave=k=>chaves.some(x=>Object.keys(x.v).some(c=>pecaDe(c)===k));
 function lista(){const q=slug($("pBusca").value||""),gs=new Map();
  for(const[k,p]of PECAS){if(q&&!slug(p.nome+" "+p.grupo).includes(q))continue;if(!gs.has(p.grupo))gs.set(p.grupo,[]);gs.get(p.grupo).push(k);}
- const ordem=[...gs.keys()].sort((a,b)=>(a==="Lobo"?-1:b==="Lobo"?1:a==="Câmera"?1:b==="Câmera"?-1:0));
+ const ordem=[...gs.keys()].sort((a,b)=>(a==="Lobo"||a==="Tito"?-1:b==="Lobo"||b==="Tito"?1:a==="Câmera"?1:b==="Câmera"?-1:0));
  let h="";for(const g of ordem){const ab=q||!gFech.has(g);h+=`<div class="gr" data-g="${esc(g)}">${ab?"▾":"▸"} ${esc(g)} <small>(${gs.get(g).length})</small></div>`;
   if(ab)h+=gs.get(g).map(k=>{const p=PECAS.get(k);return`<div class="pc${sel.some(s=>s.k===k)?" sel":""}" data-k="${esc(k)}" style="padding-left:${4+p.prof*8}px"><span class="dot${temChave(k)?"":" v"}"></span><span class="n">${esc(p.nome)}</span><button data-olho class="${olho.has(k)?"on":""}" title="esconder os raios desta peça">👁</button><button data-trava class="${trava.has(k)?"on":""}" title="travar (o clique passa para a peça de trás)">🔒</button></div>`;}).join("");}
  $("pLista").innerHTML=h||'<p class="p">Nada encontrado.</p>';}
@@ -226,7 +306,7 @@ $("pLista").onclick=e=>{const g=e.target.closest(".gr");if(g){const n=g.dataset.
  if(e.target.dataset.trava!==undefined){trava.has(k)?trava.delete(k):trava.add(k);LS.set("ed_trava",[...trava]);lista();return;}
  clica(k,e.ctrlKey||e.metaKey||e.shiftKey);};
 function clica(k,soma){const ja=sel.some(s=>s.k===k);if(soma)sel=ja?sel.filter(s=>s.k!==k):[...sel,{k,o:PECAS.get(k).o}];else sel=ja&&sel.length===1?[]:[{k,o:PECAS.get(k).o}];mudouSel();}
-function mudouSel(){realca();const n=sel.length;$("selNome").textContent=!n?"Nada selecionado. Clique no bicho, num objeto ou numa peça da lista.":n===1?"Selecionado: "+PECAS.get(sel[0].k).nome+" ("+PECAS.get(sel[0].k).grupo+")":n+" peças selecionadas: "+sel.map(s=>PECAS.get(s.k).nome).join(", ");
+function mudouSel(){realca();const n=sel.length;$("selNome").textContent=!n?"Nada selecionado. Clique no personagem, num objeto ou numa peça da lista.":n===1?"Selecionado: "+PECAS.get(sel[0].k).nome+" ("+PECAS.get(sel[0].k).grupo+")":n+" peças selecionadas: "+sel.map(s=>PECAS.get(s.k).nome).join(", ");
  $("orig").disabled=!n;lista();painel();kLista();marcas();desenha();}
 // destaque amarelo: guarda o material original e sempre restaura (nunca empilha)
 let realceM=new Map();
@@ -236,12 +316,12 @@ function realca(){for(const[m,mat]of realceM)m.material=mat;realceM.clear();
  if(W)W.renderAt(t);}
 // ===== Painel (controles da seleção; com várias peças, mexe todas)
 function painel(){if(!sel.length){$("painel").innerHTML="";return;}const p0=PECAS.get(sel[0].k);
- $("painel").innerHTML=compsDe(p0).map(e=>{const c=sel[0].k+"."+e,[a,b,st]=FAIXA(c);return`<label class="row" data-e="${e}"><span>${NOMEC[e]}</span><input type="range" min="${a}" max="${b}" step="${st}"><b></b></label>`;}).join("")+(p0.tipo==="osso"?'<p class="p">Giros no espaço do osso. Arraste na cena: lado/cima = girar, Shift = torcer.</p>':"");painelVal();}
+ const dica=p0.tipo==="ik"?'<p class="p">Puxe a mão/pé na tela: o braço/perna acompanha junto sem desgrudar (IK). Anéis giram o punho.</p>':(p0.tipo==="junta"||p0.tipo==="osso")?'<p class="p">Peça articulada grudada no corpo: só gira no pivô levando tudo que está ligado nela.</p>':"";
+ $("painel").innerHTML=compsDe(p0).map(e=>{const c=sel[0].k+"."+e,[a,b,st]=FAIXA(c);return`<label class="row" data-e="${e}"><span>${NOMEC[e]}</span><input type="range" min="${a}" max="${b}" step="${st}"><b></b></label>`;}).join("")+dica;painelVal();}
 function painelVal(){if(!sel.length)return;for(const r of $("painel").querySelectorAll(".row")){const c=sel[0].k+"."+r.dataset.e,v=mostrado(c);r.querySelector("input").value=v;r.querySelector("b").textContent=unid(c,v);r.classList.toggle("vivo",c in mex);}}
 $("painel").oninput=e=>{const r=e.target.closest(".row");if(!r)return;const e2=r.dataset.e,v=+e.target.value;for(const s of sel){const c=s.k+"."+e2;if(canaisDe(s.k).includes(c)){mex[c]=v;modoSub?mexSub.add(c):mexSub.delete(c);}}ren();};
 $("painel").onchange=()=>gravar(true);
 $("modo").onclick=()=>{modoSub=!modoSub;$("modo").textContent=modoSub?"Substituir (pose fixa)":"Somar à animação";$("modo").classList.toggle("on",modoSub);
- // converte o que está mexido sem mudar a pose na tela
  for(const s of sel){const O=ORIG.get(s.k),o=s.o;if(!O)continue;const cs=canaisDe(s.k).filter(c=>/\.(r|p)[xyz]$/.test(c));if(!cs.length)continue;
   const fin={p:[o.position.x,o.position.y,o.position.z],r:qEuler(o.quaternion)},dv={p:[0,1,2].map(i=>o.position.getComponent(i)-O.p[i]),r:qEuler(O.q.clone().invert().multiply(o.quaternion))};
   for(const c of cs){const e=compDe(c),i="xyz".indexOf(e[1]),v=modoSub?(e[0]==="r"?fin.r[i]:fin.p[i]):(e[0]==="r"?dv.r[i]:dv.p[i]);if(c in mex||modoSub){mex[c]=Math.round(v*1000)/1000;modoSub?mexSub.add(c):mexSub.delete(c);}}}
@@ -254,18 +334,19 @@ const V3=(x,y,z)=>new TH.Vector3(x,y,z);
 function rect(){return $("arrasto").getBoundingClientRect();}
 function tela(p){const r=rect(),v=p.clone().project(C.camera);return{x:(v.x+1)/2*r.width,y:(1-v.y)/2*r.height,z:v.z};}
 function ndc(e){const r=rect();return new TH.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);}
-function pivo(o){o.updateMatrixWorld(true);return o.getWorldPosition(V3(0,0,0));}
+function pivo(o,p){const alvo=(p&&p.cadeia&&p.cadeia.piv)||o;alvo.updateMatrixWorld(true);return alvo.getWorldPosition(V3(0,0,0));}
 function ppm(P){const cq=C.camera.getWorldQuaternion(new TH.Quaternion()),a=tela(P),b=tela(P.clone().add(V3(1,0,0).applyQuaternion(cq)));return Math.max(1e-3,Math.hypot(b.x-a.x,b.y-a.y));}
 const CORX=["#ff3b3b","#36d96b","#3b8bff"];
 let alcas=[],hot=null;
 function eixosDe(o,loc){const q=loc?o.getWorldQuaternion(new TH.Quaternion()):new TH.Quaternion();return[V3(1,0,0),V3(0,1,0),V3(0,0,1)].map(v=>v.applyQuaternion(q).normalize());}
 function desenha(){const g=$("giz");if(!g||!W||!C){return;}alcas=[];let h="";
- for(const s of sel){const p=PECAS.get(s.k);if(!p)continue;const P=pivo(s.o),c=tela(P);if(c.z>1)continue;
+ for(const s of sel){const p=PECAS.get(s.k);if(!p)continue;const P=pivo(s.o,p),c=tela(P);if(c.z>1)continue;
   if(p.tipo==="osso"&&s.o.parent&&s.o.parent.isBone){const q=tela(pivo(s.o.parent));h+=`<line x1="${q.x}" y1="${q.y}" x2="${c.x}" y2="${c.y}" stroke="#ffd23f" stroke-width="3" opacity=".8"/>`;}
+  if(p.cadeia&&p.cadeia.modo==="ik"){const qS=tela(pivo(p.cadeia.S)),qE=tela(pivo(p.cadeia.E));h+=`<line x1="${qS.x}" y1="${qS.y}" x2="${qE.x}" y2="${qE.y}" stroke="#ffd23f" stroke-width="3" opacity=".85"/><line x1="${qE.x}" y1="${qE.y}" x2="${c.x}" y2="${c.y}" stroke="#ffd23f" stroke-width="3" opacity=".85"/>`;}
   h+=`<circle cx="${c.x}" cy="${c.y}" r="5" fill="#ffd23f" stroke="#000" stroke-width="1.5"/>`;}
- const s0=sel[0];if(s0&&raiosOn&&!olho.has(s0.k)&&PECAS.get(s0.k)){const p=PECAS.get(s0.k),o=s0.o,P=pivo(o),c=tela(P);
-  if(c.z<1){const Lm=100/ppm(P),ax=eixosDe(o,local),axR=eixosDe(o,p.tipo==="osso"||local);
-   if(p.tipo!=="osso"||!(o.parent&&o.parent.isBone)){const ls=ax.map(a=>{const q=tela(P.clone().addScaledVector(a,Lm));return Math.hypot(q.x-c.x,q.y-c.y);}),mx=Math.max(...ls);
+ const s0=sel[0];if(s0&&raiosOn&&!olho.has(s0.k)&&PECAS.get(s0.k)){const p=PECAS.get(s0.k),o=s0.o,P=pivo(o,p),c=tela(P);
+  if(c.z<1){const Lm=100/ppm(P),ax=eixosDe(o,local),axR=eixosDe(o,p.tipo==="osso"||p.tipo==="junta"||local);
+   if(podeMover(p)){const ls=ax.map(a=>{const q=tela(P.clone().addScaledVector(a,Lm));return Math.hypot(q.x-c.x,q.y-c.y);}),mx=Math.max(...ls);
     ax.forEach((a,i)=>{if(ls[i]<mx*.28)return;const q=tela(P.clone().addScaledVector(a,Lm)),id="s"+i;alcas.push({id,tipo:"seta",i,eixo:a,pts:[[c.x,c.y],[q.x,q.y]],P});
      h+=`<line data-g="${id}" class="${hot===id?"hot":""}" x1="${c.x}" y1="${c.y}" x2="${q.x}" y2="${q.y}" stroke="${CORX[i]}"/><circle data-g="${id}" class="${hot===id?"hot":""}" cx="${q.x}" cy="${q.y}" r="6" fill="${CORX[i]}" stroke="${CORX[i]}"/>`;});}
    axR.forEach((a,i)=>{const u=Math.abs(a.y)<.9?V3(0,1,0):V3(1,0,0),b1=u.clone().cross(a).normalize(),b2=a.clone().cross(b1).normalize(),pts=[];
@@ -274,21 +355,28 @@ function desenha(){const g=$("giz");if(!g||!W||!C){return;}alcas=[];let h="";
  g.innerHTML=h;}
 function dSeg(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/l)):0;return Math.hypot(px-a[0]-u*dx,py-a[1]-u*dy);}
 function alcaPerto(e){const r=rect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=11;for(const a of alcas){for(let j=0;j<a.pts.length-1;j++){const d=dSeg(x,y,a.pts[j],a.pts[j+1]);if(d<bd){bd=d;best=a;}}}return best;}
-// seleção: superfície visível mais próxima; malha com pele → osso de maior peso no ponto; Alt = a de trás
+// seleção: superfície visível mais próxima; malha com pele → osso; qualquer outra malha → peça articulada / objeto inteiro (NUNCA sub-malha solta!)
 const ehIK=b=>/^(IK|Pole)/.test(b.name);
 function ossoDoPonto(h){const m=h.object,sk=m.skeleton,g=m.geometry,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;if(!sk||!si||!h.face)return null;const ac=new Map();
  for(const v of[h.face.a,h.face.b,h.face.c])for(let j=0;j<4;j++){const w=sw.getComponent(v,j);if(w<=0)continue;let b=sk.bones[si.getComponent(v,j)];while(b&&ehIK(b))b=b.parent&&b.parent.isBone?b.parent:null;if(!b)continue;ac.set(b,(ac.get(b)||0)+w);}
  let best=null,bw=0;for(const[b,w]of ac)if(w>bw){bw=w;best=b;}return best;}
 function candidatos(e){const rc=new TH.Raycaster();rc.setFromCamera(ndc(e),C.camera);const ms=[];C.cena.traverse(o=>{if(o.isMesh&&o.visible&&vis(o))ms.push(o);});
- const out=[];for(const h of rc.intersectObjects(ms,false)){let o=h.object.isSkinnedMesh?ossoDoPonto(h):h.object;if(!o)continue;let k=chaveObj(o);if(!PECAS.has(k))continue;if(trava.has(k))continue;if(!out.includes(k))out.push(k);}return out;}
+ const out=[];for(const h of rc.intersectObjects(ms,false)){
+  let k=null;
+  if(h.object.isSkinnedMesh){const b=ossoDoPonto(h);if(b)k=chaveObj(b);}
+  else if(MALHA_MAP.has(h.object))k=MALHA_MAP.get(h.object);
+  else k=chaveObj(h.object);
+  if(!k||!PECAS.has(k)||trava.has(k))continue;
+  if(!out.includes(k))out.push(k);}return out;}
 function vis(o){for(let y=o;y;y=y.parent)if(!y.visible)return false;return true;}
 // ===== manipulação: snapshot da pose exibida no pointerdown; só o delta muda (sem pulo); nada grava antes de ~3 px
-function snapDe(s){const o=s.o;o.updateMatrixWorld(true);const pw=o.parent?o.parent.getWorldQuaternion(new TH.Quaternion()):new TH.Quaternion();
- return{s,q0:o.quaternion.clone(),p0:o.position.clone(),pw,PM:o.parent?o.parent.matrixWorld.clone():new TH.Matrix4(),P:pivo(o)};}
+function snapDe(s){const o=s.o,p=PECAS.get(s.k);o.updateMatrixWorld(true);const pw=o.parent?o.parent.getWorldQuaternion(new TH.Quaternion()):new TH.Quaternion();
+ return{s,q0:o.quaternion.clone(),p0:o.position.clone(),pw,PM:o.parent?o.parent.matrixWorld.clone():new TH.Matrix4(),P:pivo(o,p)};}
 function poeGiro(S,dqW){const P=PECAS.get(S.s.k),O=ORIG.get(S.s.k)||{q:S.q0,p:[S.p0.x,S.p0.y,S.p0.z]};
  const q1=S.pw.clone().invert().multiply(dqW).multiply(S.pw).multiply(S.q0);
  const v=modoSub?qEuler(q1):qEuler(O.q.clone().invert().multiply(q1));["rx","ry","rz"].forEach((e,i)=>{const c=S.s.k+"."+e;mex[c]=Math.round(v[i]*10)/10;modoSub?mexSub.add(c):mexSub.delete(c);});}
-function poeMove(S,dW){const inv=S.PM.clone().invert(),a=S.P.clone().applyMatrix4(inv),b=S.P.clone().add(dW).applyMatrix4(inv),d=b.sub(a),O=ORIG.get(S.s.k)||{p:[S.p0.x,S.p0.y,S.p0.z]};
+function poeMove(S,dW){const P=PECAS.get(S.s.k);if(!podeMover(P))return;
+ const inv=S.PM.clone().invert(),a=S.P.clone().applyMatrix4(inv),b=S.P.clone().add(dW).applyMatrix4(inv),d=b.sub(a),O=ORIG.get(S.s.k)||{p:[S.p0.x,S.p0.y,S.p0.z]};
  const n=S.p0.clone().add(d);["px","py","pz"].forEach((e,i)=>{const c=S.s.k+"."+e,v=modoSub?n.getComponent(i):n.getComponent(i)-O.p[i];mex[c]=Math.round(v*10000)/10000;modoSub?mexSub.add(c):mexSub.delete(c);});}
 let dr=null;
 const AR=$("arrasto");
@@ -310,12 +398,12 @@ AR.addEventListener("pointermove",e=>{
  if(!dr.anda&&Math.hypot(dx,dy)<3)return;dr.anda=true;$("tip").hidden=true;
  const S0=dr.snaps[0];if(!S0)return;const pp=ppm(S0.P);
  if(dr.al&&dr.al.tipo==="seta"){const a=dr.al.pts,sx=a[1][0]-a[0][0],sy=a[1][1]-a[0][1],l=Math.hypot(sx,sy)||1,px=(dx*sx+dy*sy)/l,m=px/l*(100/pp);
-  const dW=dr.al.eixo.clone().multiplyScalar(m);for(const S of dr.snaps)if(PECAS.get(S.s.k).tipo!=="osso"||!(S.s.o.parent&&S.s.o.parent.isBone))poeMove(S,dW);}
+  const dW=dr.al.eixo.clone().multiplyScalar(m);for(const S of dr.snaps)poeMove(S,dW);}
  else if(dr.al&&dr.al.tipo==="anel"){const c=tela(S0.P),r=rect(),a0=Math.atan2(dr.y-r.top-c.y,dr.x-r.left-c.x),a1=Math.atan2(e.clientY-r.top-c.y,e.clientX-r.left-c.x);
   let da=a1-a0;const vd=S0.P.clone().sub(C.camera.getWorldPosition(V3(0,0,0))),sg=dr.al.eixo.dot(vd)>0?1:-1;
   const dqW=new TH.Quaternion().setFromAxisAngle(dr.al.eixo,da*sg);for(const S of dr.snaps)poeGiro(S,dqW);}
- else{const tp=PECAS.get(S0.s.k).tipo;
-  if(tp==="osso"){const up=V3(0,1,0).applyQuaternion(dr.cq),rt=V3(1,0,0).applyQuaternion(dr.cq),fw=V3(0,0,-1).applyQuaternion(dr.cq);
+ else{const P0=PECAS.get(S0.s.k);
+  if(!podeMover(P0)){const up=V3(0,1,0).applyQuaternion(dr.cq),rt=V3(1,0,0).applyQuaternion(dr.cq),fw=V3(0,0,-1).applyQuaternion(dr.cq);
    const dqW=dr.shift?new TH.Quaternion().setFromAxisAngle(fw,dx*.01):new TH.Quaternion().setFromAxisAngle(up,dx*.01).multiply(new TH.Quaternion().setFromAxisAngle(rt,dy*.01));for(const S of dr.snaps)poeGiro(S,dqW);}
   else{const k=1/pp,dW=V3(dx*k,-dy*k,0).applyQuaternion(dr.cq);if(dr.shift){const dqW=new TH.Quaternion().setFromAxisAngle(V3(0,1,0),dx*.01);for(const S of dr.snaps)poeGiro(S,dqW);}else for(const S of dr.snaps)poeMove(S,dW);}}
  ren();});

@@ -172,3 +172,4 @@ Fonte completa: branch claude/ecstatic-albattani-iyohiv, base/APRENDIZADOS.md.
 - (27/12/2026) Coisa de um vídeo só NÃO vai para main nem base/, a não ser que sirva para vídeos futuros (aí vira ferramenta/modelo em base/).
 - (27/12/2026) Cortes de vídeo longo: vertical 9:16 SEM barra preta, recorte seguindo o personagem, chamada final FALADA (voz da biblioteca).
 - 27/12: Regras também no HTML do estúdio, conferidas sozinhas (painel "Regras": ✅/❌ ao abrir; qualquer ❌ bloqueia o render final; texto em base/estudio-edicao/regras-resumo.md).
+- (27/12/2026) Publicação: NÃO marcar como feito por IA; vídeo no maior tamanho que o conector aceitar (não 35 MB fixo). Outro chat tinha posto o contrário; corrigido por ele.

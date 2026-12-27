@@ -1,0 +1,1040 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#000;overflow:hidden}
+canvas{display:block}
+#tit{position:fixed;left:0;right:0;top:5.5%;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;opacity:1;z-index:5;
+ text-shadow:0 0 .14em rgba(0,0,0,.85),0 .07em 0 #000,.06em .06em 0 #000,-.06em .06em 0 #000,0 .1em .18em rgba(0,0,0,.6)}
+#tit .a{font-size:5.2vw;letter-spacing:.05em;-webkit-text-stroke:.09em #000;paint-order:stroke fill}
+#tit .b{font-size:9.8vw;line-height:1.02;margin-top:.5vw;color:#ffe14a;-webkit-text-stroke:.085em #000;paint-order:stroke fill}
+#leg{position:fixed;left:3%;right:3%;top:68%;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;z-index:5;font-size:8.4vw;line-height:1.1;
+ -webkit-text-stroke:.16em #000;paint-order:stroke fill;text-shadow:0 .08em 0 #000,0 0 .12em rgba(0,0,0,.7);transform-origin:50% 50%}
+#leg .on{color:#ffd84a}
+#card{position:fixed;left:9%;right:9%;top:79%;text-align:center;font-family:'Arial Black',Arial,sans-serif;font-weight:900;color:#fff;pointer-events:none;z-index:6;opacity:0;
+ background:#e3262e;border:.6vw solid #000;border-radius:4vw;padding:1.8vw 2.4vw 2.2vw;box-shadow:0 1vw 0 #000;-webkit-text-stroke:.07em #000;paint-order:stroke fill;text-shadow:0 .06em 0 #000;transform-origin:50% 50%}
+#card .n{font-size:7.6vw;line-height:1.05;color:#ffe14a}#card .t{font-size:4.4vw;line-height:1.15}
+</style>
+<script type="importmap">{"imports":{"three":"./base/node_modules/three/build/three.module.js","three/addons/":"./base/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<div id="tit"><div class="a">TITO &amp; DONA NEIDE</div><div class="b">A PLANTA<br>RESPONDEU?!</div></div>
+<div id="card"></div>
+<div id="leg"></div>
+<script type="module">
+// SHORT "A Planta que Respondeu" (Série Tito & Dona Neide) — ver shorts/planta/PLANO.md
+// 15 efeitos gráficos obrigatórios (base/RENDER-FINAL.md §4) + Tito e Dona Neide (base/personagem-3d.js) + Zé Broto (planta 3D).
+import * as THREE from 'three';
+import { criaPersonagem3D, tk } from './base/personagem-3d.js';
+import { poseMao, ajustaMao, fechaDedos } from './base/pegada.js';
+import { ligaEfeitos } from './efeitos.js';
+
+// ===== FALAS [início s, duração s, quem, texto] — exatas de shorts/planta/voz/falas.json
+const FALAS = [
+  [0.35,  2.08, 'planta', 'Ei! Água gelada não!'],
+  [5.80,  3.35, 'neide',  'Tito, rega minha plantinha? Mas só com água morna, tá?'],
+  [12.30, 2.60, 'tito',   'Relaxa, Dona Neide... água é tudo igual.'],
+  [17.20, 3.20, 'planta', 'Tá gelada, garoto! Quer me matar de gripe?!'],
+  [22.50, 1.14, 'tito',   'Você... fala?!'],
+  [24.30, 3.32, 'planta', 'Falo! E você não ouviu nada que a Neide disse!'],
+  [28.80, 5.44, 'planta', 'Mas ó... a Neide faz bolo de cenoura toda sexta. Só pra quem trata bem as plantas.'],
+  [37.60, 3.30, 'planta', 'Aí sim! Agora eu falo bem de você pra ela.'],
+  [42.20, 2.80, 'neide',  'Nossa, Tito! Ela nunca ficou tão bonita!'],
+  [46.00, 5.59, 'tito',   'E você, guardava esse segredo ou contava pra Dona Neide? Comenta: guardo ou conto!'],
+];
+const DUR = 52.04; window.DUR = DUR;
+// Cartões no terço inferior (nunca sobre o rosto)
+const CARDS = [
+  [5.20,  7.40, '5 MINUTOS ANTES', 'na varanda da Dona Neide'],
+  [49.10, 51.90, 'COMENTA 👇', 'GUARDO ou CONTO?'],
+];
+
+const Q = new URLSearchParams(location.search), W = +Q.get('w') || 540, H = +Q.get('h') || 960;
+const on = n => Q.get('fx') !== '0' && Q.get(n) !== '0', RENDER = Q.get('render') === '1';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H); r.setPixelRatio(1);
+r.shadowMap.enabled = true;
+r.shadowMap.type = on('sombra') ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.02;
+document.body.appendChild(r.domElement);
+const rrBase = r.render.bind(r);
+
+const cena = new THREE.Scene();
+cena.background = new THREE.Color('#9ad0f5');
+cena.fog = new THREE.Fog('#b7ddf5', 14, 42);
+const cam = new THREE.PerspectiveCamera(45, W / H, .05, 80); cam.name = 'camera';
+
+const hemi = new THREE.HemisphereLight('#e8f4ff', '#c9a678', 1.15); cena.add(hemi);
+const sol = new THREE.DirectionalLight('#fff1d2', 1.85); sol.name = 'sol';
+sol.position.set(7.5, 6.2, -4.5); sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = on('sombra') ? 4 : 1;
+sol.shadow.bias = -.0004; sol.shadow.normalBias = .03;
+Object.assign(sol.shadow.camera, { left: -4.2, right: 4.2, top: 4.2, bottom: -4.2, near: .5, far: 24 });
+cena.add(sol);
+const fill = new THREE.DirectionalLight('#ffdcb0', .45); fill.position.set(-3, 2.6, 4); cena.add(fill);
+
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const sm = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const quatY = y => new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), y);
+const gm = new THREE.DataTexture(new Uint8Array([125, 195, 255]), 3, 1, THREE.RedFormat); gm.minFilter = gm.magFilter = THREE.NearestFilter; gm.needsUpdate = true;
+const toon = (c, o = {}) => new THREE.MeshToonMaterial({ color: c, gradientMap: gm, ...o });
+const preto = new THREE.MeshBasicMaterial({ color: '#0d0d10', side: THREE.BackSide });
+function obj(geo, mat, pai = cena, ol = .01) {
+  const m = new THREE.Mesh(geo, typeof mat === 'string' ? toon(mat) : mat); pai.add(m);
+  if (ol) { const o = new THREE.Mesh(geo, preto); o.scale.setScalar(1 + ol / .12); o.userData.semColisao = true; m.add(o); }
+  return m;
+}
+const canvasTex = (w, h, f, rep = [1, 1], srgb = true) => {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
+};
+const texNorm = (w, h, alt, k = 1.4, rep = [4, 4]) => {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = alt((x + 1) % w, y) - alt((x + w - 1) % w, y), dy = alt(x, (y + 1) % h) - alt(x, (y + h - 1) % h);
+    const n = V(-dx * k, -dy * k, 1).normalize(), i = (y * w + x) * 4;
+    im.data[i] = (n.x * .5 + .5) * 255; im.data[i + 1] = (n.y * .5 + .5) * 255; im.data[i + 2] = (n.z * .5 + .5) * 255; im.data[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); return t;
+};
+
+const IGN = []; // objetos que não contam como colisão sólida (fundo distante, partículas, luz volumétrica, água)
+const SEM_AO = []; // escondidos do GTAO para evitar faixas escuras
+
+// ======================================================================= CENÁRIO: VARANDA ENSOLARADA DA DONA NEIDE
+// Piso cerâmico com normal map (2) + aspereza/roughness map (3) + ruído procedural (1)
+const pisoCor = canvasTex(256, 256, g => {
+  g.fillStyle = '#e5cfa8'; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = '#d9be92'; g.fillRect(0, 0, 128, 128); g.fillRect(128, 128, 128, 128);
+  g.strokeStyle = '#bfa278'; g.lineWidth = 4; g.strokeRect(2, 2, 124, 124); g.strokeRect(130, 2, 124, 124);
+  g.strokeRect(2, 130, 124, 124); g.strokeRect(130, 130, 124, 124);
+}, [6, 5], true);
+const pisoAlt = (x, y) => {
+  const gx = Math.min(x % 128, 128 - (x % 128)), gy = Math.min(y % 128, 128 - (y % 128));
+  const rej = (gx < 4 || gy < 4) ? -0.6 : 0;
+  return rej + Math.sin(x * .25) * Math.sin(y * .25) * .08;
+};
+const pisoN = texNorm(128, 128, pisoAlt, 1.3, [6, 5]);
+const pisoR = canvasTex(128, 128, g => {
+  for (let y = 0; y < 128; y += 2) for (let x = 0; x < 128; x += 2) {
+    const v = 165 + Math.round(45 * Math.sin(x * .19) * Math.cos(y * .23));
+    g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 2, 2);
+  }
+}, [6, 5], false);
+
+const pisoMat = new THREE.MeshStandardMaterial({ map: pisoCor, roughness: .82, metalness: .02, envMapIntensity: .25 });
+if (on('normal')) { pisoMat.normalMap = pisoN; pisoMat.normalScale.set(.45, .45); }
+if (on('aspereza')) pisoMat.roughnessMap = pisoR;
+const piso = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 3.8), pisoMat);
+piso.name = 'piso da varanda'; piso.rotation.x = -Math.PI / 2; piso.position.set(0, 0, .3); piso.receiveShadow = true; cena.add(piso);
+
+// Piso interno da sala da Dona Neide (atrás da porta aberta, z -3.6..-1.6)
+const pisoSala = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.2), new THREE.MeshStandardMaterial({ color: '#b58d63', roughness: .75, envMapIntensity: .2 }));
+pisoSala.name = 'piso da sala'; pisoSala.rotation.x = -Math.PI / 2; pisoSala.position.set(-.3, -.001, -2.65); pisoSala.receiveShadow = true; cena.add(pisoSala);
+
+// 7. Poça de água rasa no piso perto do vaso -> REFLEXO PLANAR (window.__cena.agua)
+const pocaAgua = new THREE.Mesh(
+  new THREE.CircleGeometry(.52, 32),
+  new THREE.MeshStandardMaterial({ color: '#5fb4d9', roughness: .12, metalness: .08, transparent: true, opacity: .78 })
+);
+pocaAgua.name = 'poça de água'; pocaAgua.rotation.x = -Math.PI / 2; pocaAgua.position.set(.52, .008, .28);
+pocaAgua.scale.set(1.25, .85, 1); pocaAgua.userData.semColisao = true; cena.add(pocaAgua); IGN.push(pocaAgua);
+
+// Parede de fundo da varanda (z = -1.6) com VÃO REAL DA PORTA (x -1.45..-0.55, y 0..2.05) e JANELA (x 0.35..1.55, y 0.95..1.85)
+const paredeMat = new THREE.MeshStandardMaterial({ color: '#f3e5cc', roughness: .9, envMapIntensity: .18 });
+if (on('normal')) { paredeMat.normalMap = pisoN; paredeMat.normalScale.set(.12, .12); }
+const paredesG = new THREE.Group(); paredesG.name = 'paredes'; cena.add(paredesG);
+const pBox = (w, h, d, x, y, z, mat = paredeMat) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.receiveShadow = true; m.castShadow = false; paredesG.add(m); return m;
+};
+pBox(.95, 2.8, .12, -1.925, 1.4, -1.6);     // esquerda da porta (x -2.4..-1.45)
+pBox(.90, .75, .12, -1.0, 2.425, -1.6);     // acima da porta (y 2.05..2.8)
+pBox(.90, 2.8, .12, -.10, 1.4, -1.6);       // entre porta e janela (x -0.55..0.35)
+pBox(1.20, .95, .12, .95, .475, -1.6);      // abaixo da janela (x 0.35..1.55)
+pBox(1.20, .95, .12, .95, 2.325, -1.6);     // acima da janela (y 1.85..2.8)
+pBox(.85, 2.8, .12, 1.975, 1.4, -1.6);      // direita da janela (x 1.55..2.4)
+pBox(.12, 2.8, 3.8, -2.34, 1.4, .3);        // parede lateral esquerda
+// Interior da sala atrás da porta (evita vazio atrás da porta)
+const salaMat = new THREE.MeshStandardMaterial({ color: '#e2d2ee', roughness: .9, envMapIntensity: .1 });
+pBox(4.4, 2.8, .1, -.3, 1.4, -3.7, salaMat);
+pBox(.1, 2.8, 2.2, -2.45, 1.4, -2.65, salaMat);
+pBox(.1, 2.8, 2.2, 1.85, 1.4, -2.65, salaMat);
+
+// Batente da porta + Folha da porta ABERTA para dentro da sala (sem bloquear passagem da Neide)
+const batenteG = new THREE.Group(); batenteG.name = 'porta e batente'; cena.add(batenteG);
+const madMat = new THREE.MeshStandardMaterial({ color: '#b87a4b', roughness: .65, envMapIntensity: .2 });
+for (const [w, h, x, y] of [[.07, 2.08, -1.45, 1.04], [.07, 2.08, -.55, 1.04], [.98, .07, -1.0, 2.08]]) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .16), madMat); m.position.set(x, y, -1.6); m.receiveShadow = true; batenteG.add(m);
+}
+const folhaPorta = new THREE.Group(); folhaPorta.name = 'folha da porta';
+folhaPorta.position.set(-1.42, 0, -1.68); folhaPorta.rotation.y = Math.PI * .52; batenteG.add(folhaPorta);
+{ const f = new THREE.Mesh(new THREE.BoxGeometry(.84, 2.02, .05), new THREE.MeshStandardMaterial({ color: '#c98d5a', roughness: .6 }));
+  f.position.set(.42, 1.01, 0); f.receiveShadow = true; folhaPorta.add(f);
+  const mac = new THREE.Mesh(new THREE.SphereGeometry(.03, 12, 8), new THREE.MeshStandardMaterial({ color: '#f2c94c', roughness: .25, metalness: .6 }));
+  mac.position.set(.74, .96, .04); folhaPorta.add(mac); }
+
+// Janela da sala com moldura, peitoril e cortina
+const janelaG = new THREE.Group(); janelaG.name = 'janela'; cena.add(janelaG);
+const janBr = new THREE.MeshStandardMaterial({ color: '#fbf7ee', roughness: .5 });
+for (const [w, h, x, y] of [[.06, .92, .35, 1.4], [.06, .92, 1.55, 1.4], [1.26, .06, .95, 1.85], [1.30, .07, .95, .94], [.04, .90, .95, 1.4]]) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .16), janBr); m.position.set(x, y, -1.6); m.receiveShadow = true; janelaG.add(m);
+}
+// Cortina lilás dentro da janela
+const cortMat = new THREE.MeshStandardMaterial({ color: '#d7b9f0', roughness: .85 });
+for (const sx of [-.42, .42]) {
+  const ct = new THREE.Mesh(new THREE.CylinderGeometry(.09, .14, .85, 10), cortMat);
+  ct.position.set(.95 + sx, 1.4, -1.72); janelaG.add(ct);
+}
+
+// 14. Luminária de parede (EMISSIVO)
+const lumG = new THREE.Group(); lumG.name = 'luminária'; lumG.position.set(-.10, 1.98, -1.52); cena.add(lumG);
+{ const baseL = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .05, 14), new THREE.MeshStandardMaterial({ color: '#3b3c44', roughness: .4, metalness: .5 }));
+  baseL.rotation.x = Math.PI / 2; lumG.add(baseL);
+  const globo = new THREE.Mesh(new THREE.SphereGeometry(.10, 20, 14), new THREE.MeshStandardMaterial({ color: '#fff2c2', roughness: .35 }));
+  globo.position.set(0, -.04, .09); globo.userData.emissivo = { cor: '#ffda7a', forca: 2.2 }; lumG.add(globo); }
+
+// Guarda-corpo metálico na lateral direita (x = 1.95) dando para o céu aberto da manhã
+const gradeG = new THREE.Group(); gradeG.name = 'guarda-corpo'; cena.add(gradeG);
+const ferroMat = new THREE.MeshStandardMaterial({ color: '#3b4a56', roughness: .4, metalness: .55 });
+{ const corrimao = new THREE.Mesh(new THREE.BoxGeometry(.09, .06, 3.6), madMat); corrimao.position.set(1.98, 1.05, .2); corrimao.castShadow = true; gradeG.add(corrimao);
+  const barraInf = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, 3.6), ferroMat); barraInf.position.set(1.98, .12, .2); gradeG.add(barraInf);
+  for (let z = -1.45; z <= 1.95; z += .28) {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(.016, .016, 1.02, 8), ferroMat); b.position.set(1.98, .54, z); b.castShadow = true; gradeG.add(b);
+  }
+}
+
+// 13. Folha com RECORTE POR ALPHA MAP (usada na planta e na trepadeira da varanda)
+const folhaAlphaTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = '#fff'; g.beginPath();
+  g.moveTo(64, 8);
+  g.bezierCurveTo(108, 32, 114, 84, 64, 120);
+  g.bezierCurveTo(14, 84, 20, 32, 64, 8);
+  g.closePath(); g.fill();
+  // pequenos recorte laterais orgânicos na borda
+  g.fillStyle = '#000'; g.beginPath(); g.arc(24, 52, 6, 0, 7); g.arc(104, 66, 6, 0, 7); g.fill();
+  return new THREE.CanvasTexture(c);
+})();
+const folhaCorTex = canvasTex(128, 128, g => {
+  const gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#58c448'); gr.addColorStop(1, '#26782a');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = '#7fe067'; g.lineWidth = 4; g.beginPath(); g.moveTo(64, 14); g.lineTo(64, 118); g.stroke();
+  g.lineWidth = 2.5; for (let y = 34; y <= 96; y += 18) { g.beginPath(); g.moveTo(64, y); g.lineTo(36, y - 12); g.moveTo(64, y); g.lineTo(92, y - 12); g.stroke(); }
+}, [1, 1], true);
+
+// Trepadeira decorativa no guarda-corpo (usa recorte por alpha map)
+const trepG = new THREE.Group(); trepG.name = 'trepadeira'; cena.add(trepG);
+for (let i = 0; i < 10; i++) {
+  const fm = new THREE.MeshStandardMaterial({ map: folhaCorTex, roughness: .55, side: THREE.DoubleSide });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(.24, .30), fm);
+  m.position.set(1.92 - (i % 2) * .05, .35 + (i % 4) * .20, -1.2 + i * .30);
+  m.rotation.set(.3 * Math.sin(i), -Math.PI / 2 + .35 * Math.cos(i), .4 * Math.sin(i * 1.7));
+  m.castShadow = true; m.userData.recorte = { mapa: folhaAlphaTex, limiar: .5 }; m.userData.semColisao = true;
+  trepG.add(m);
+}
+IGN.push(trepG);
+
+// Prédios e céu distantes fora da varanda (sem colisão)
+const fundoG = new THREE.Group(); fundoG.name = 'cidade ao fundo'; cena.add(fundoG);
+for (const [x, y, z, w, h, cor] of [
+  [8.5, 2.2, -5.0, 2.6, 7.5, '#d8c5b4'], [9.5, 3.0, -1.2, 2.4, 9.2, '#e2d4c2'],
+  [9.0, 1.8, 3.0, 2.8, 6.4, '#cfd8e4'], [6.0, 2.8, -8.5, 3.0, 8.6, '#d9d2e0']
+]) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 2.4), new THREE.MeshStandardMaterial({ color: cor, roughness: .9 }));
+  b.position.set(x, y, z); b.userData.semColisao = true; fundoG.add(b);
+}
+// Sol brilhante visível ao fundo (ativa raios de sol/espalhamento)
+const discoSol = new THREE.Mesh(new THREE.SphereGeometry(.65, 20, 16), new THREE.MeshBasicMaterial({ color: '#fff8d4' }));
+discoSol.position.set(13, 9.2, -8.2); discoSol.userData.semColisao = true; fundoG.add(discoSol);
+IGN.push(fundoG);
+
+// 10. LUZ VOLUMÉTRICA: feixes suaves de sol da manhã entrando pela varanda
+const feixeMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+  uniforms: { uT: { value: 0 } },
+  vertexShader: 'varying vec2 vU;varying float vS;attribute float semente;void main(){vU=uv;vS=semente;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `uniform float uT;varying vec2 vU;varying float vS;void main(){
+    float x=vU.x,y=vU.y;
+    float lad=smoothstep(0.,.35,x)*smoothstep(1.,.65,x);
+    float st=.55+.45*sin(x*8.+vS*6.+uT*.5)*sin(x*19.-uT*.7+vS*3.);
+    gl_FragColor=vec4(vec3(1.,.93,.76)*lad*st*smoothstep(0.,.45,y)*smoothstep(1.,.72,y)*.045,1.);}`
+});
+const feixes = new THREE.Group(); feixes.name = 'luz volumétrica'; feixes.visible = on('vol'); feixes.userData.semColisao = true;
+const s01 = (i, k) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453 % 1);
+for (let i = 0; i < 6; i++) {
+  const g = new THREE.PlaneGeometry(.45 + s01(i, 40) * .55, 3.8); g.translate(0, -1.9, 0);
+  g.setAttribute('semente', new THREE.Float32BufferAttribute(Array(g.attributes.position.count).fill(s01(i, 41)), 1));
+  const m = new THREE.Mesh(g, feixeMat);
+  m.position.set(1.5 - i * .35, 3.2, -1.0 + i * .38); m.rotation.set(0, -.35, -.52); m.renderOrder = 5;
+  m.userData.semColisao = true; feixes.add(m);
+}
+cena.add(feixes); IGN.push(feixes); SEM_AO.push(feixes);
+
+// ======================================================================= MÓVEIS & PROPS COM NOME (ESTÚDIO DE EDIÇÃO)
+// Banquinho da planta em (0.55, 0, -0.35), topo y = 0.58
+const BANCO_POS = V(.55, 0, -.35), BANCO_H = .58;
+const bancoG = new THREE.Group(); bancoG.name = 'banquinho'; bancoG.position.copy(BANCO_POS); cena.add(bancoG);
+{ const tampoB = obj(new THREE.CylinderGeometry(.24, .24, .045, 24), '#c4864b', bancoG, .006);
+  tampoB.position.y = BANCO_H - .0225; tampoB.castShadow = true; tampoB.receiveShadow = true;
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + Math.PI / 4;
+    const perna = obj(new THREE.CylinderGeometry(.024, .02, BANCO_H - .03, 10), '#9d6432', bancoG, .004);
+    perna.position.set(Math.cos(a) * .15, (BANCO_H - .03) / 2, Math.sin(a) * .15);
+    perna.rotation.set(Math.sin(a) * .08, 0, -Math.cos(a) * .08); perna.castShadow = true;
+  }
+}
+
+// Mesinha redonda do chá morno em (-0.98, 0, 0.42), topo y = 0.72
+const MESA_POS = V(-.98, 0, .42), MESA_H = .72;
+const mesinhaG = new THREE.Group(); mesinhaG.name = 'mesinha'; mesinhaG.position.copy(MESA_POS); cena.add(mesinhaG);
+{ const tampoM = obj(new THREE.CylinderGeometry(.32, .32, .04, 24), '#f3ece0', mesinhaG, .006);
+  tampoM.position.y = MESA_H - .02; tampoM.castShadow = true; tampoM.receiveShadow = true;
+  const peM = obj(new THREE.CylinderGeometry(.045, .06, MESA_H - .04, 14), '#d2b48c', mesinhaG, .004);
+  peM.position.y = (MESA_H - .04) / 2; peM.castShadow = true;
+  const baseM = obj(new THREE.CylinderGeometry(.22, .24, .035, 20), '#d2b48c', mesinhaG, .004);
+  baseM.position.y = .0175; baseM.receiveShadow = true;
+}
+
+// Caneca de chá morno (começa sobre a mesinha; Tito pega em b7) — 15. VERNIZ (clearcoat)
+const CANECA0 = V(MESA_POS.x + .12, MESA_H + .055, MESA_POS.z - .04);
+const canecaG = new THREE.Group(); canecaG.name = 'caneca de chá'; canecaG.position.copy(CANECA0); cena.add(canecaG);
+{ const corpo = new THREE.Mesh(new THREE.CylinderGeometry(.046, .042, .11, 20), new THREE.MeshStandardMaterial({ color: '#ffcb47', roughness: .35 }));
+  corpo.castShadow = true; corpo.userData.verniz = { forca: 1, aspereza: .06 }; canecaG.add(corpo);
+  const cha = new THREE.Mesh(new THREE.CircleGeometry(.042, 18), new THREE.MeshStandardMaterial({ color: '#8a4a18', roughness: .2 }));
+  cha.rotation.x = -Math.PI / 2; cha.position.y = .048; canecaG.add(cha);
+  const alca = new THREE.Mesh(new THREE.TorusGeometry(.034, .009, 8, 16, Math.PI), new THREE.MeshStandardMaterial({ color: '#ffcb47', roughness: .35 }));
+  alca.position.set(.044, 0, 0); alca.rotation.z = -Math.PI / 2; canecaG.add(alca);
+}
+
+// Regador Azul — 15. VERNIZ (clearcoat metálico)
+const regadorG = new THREE.Group(); regadorG.name = 'regador'; cena.add(regadorG);
+const regBicoPonta = new THREE.Object3D(); // ponta do bico para soltar gotas de água no ponto exato
+{ const regMat = new THREE.MeshStandardMaterial({ color: '#2b88d8', roughness: .32, metalness: .15 });
+  const corpoR = new THREE.Mesh(new THREE.CylinderGeometry(.088, .102, .20, 22), regMat);
+  corpoR.castShadow = true; corpoR.userData.verniz = { forca: 1, aspereza: .08 }; regadorG.add(corpoR);
+  const topoR = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, .012, 20), new THREE.MeshStandardMaterial({ color: '#1b63a3', roughness: .4 }));
+  topoR.position.set(0, .095, 0); regadorG.add(topoR);
+  const alcaR = new THREE.Mesh(new THREE.TorusGeometry(.085, .014, 10, 20, Math.PI * 1.15), regMat);
+  alcaR.position.set(-.06, .02, 0); alcaR.rotation.z = Math.PI * .55; alcaR.castShadow = true; regadorG.add(alcaR);
+  const bico = new THREE.Mesh(new THREE.CylinderGeometry(.015, .026, .22, 12), regMat);
+  bico.position.set(.15, .04, 0); bico.rotation.z = -Math.PI * .34; bico.castShadow = true; regadorG.add(bico);
+  const crivo = new THREE.Mesh(new THREE.CylinderGeometry(.042, .022, .035, 14), new THREE.MeshStandardMaterial({ color: '#ffd24a', roughness: .35, metalness: .3 }));
+  crivo.position.set(.25, .10, 0); crivo.rotation.z = -Math.PI * .34; crivo.castShadow = true; regadorG.add(crivo);
+  regBicoPonta.position.set(.27, .11, 0); regadorG.add(regBicoPonta);
+}
+
+// Sacola de mercado da Dona Neide (usada no retorno em b8)
+const sacolaG = new THREE.Group(); sacolaG.name = 'sacola'; cena.add(sacolaG);
+{ const sMat = new THREE.MeshStandardMaterial({ color: '#d89a5b', roughness: .8 });
+  const bag = new THREE.Mesh(new THREE.BoxGeometry(.16, .22, .11), sMat); bag.castShadow = true; sacolaG.add(bag);
+  const folhaS = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 10), toon('#52b848')); folhaS.position.set(-.03, .13, 0); sacolaG.add(folhaS);
+  const pao = new THREE.Mesh(new THREE.CapsuleGeometry(.026, .10, 6, 10), toon('#e2a556')); pao.position.set(.04, .14, 0); pao.rotation.z = -.22; sacolaG.add(pao);
+}
+
+// Vasos decorativos extras na prateleira/chão (lógica do mundo: a Dona Neide AMA plantas)
+const vasosExtras = new THREE.Group(); vasosExtras.name = 'vasos decorativos'; cena.add(vasosExtras);
+for (const [x, y, z, s, c] of [[1.45, 0, -1.15, 1.0, '#c8603c'], [1.55, 0, .85, .85, '#d47c48'], [-1.75, 0, -.95, .9, '#b85a38']]) {
+  const vg = new THREE.Group(); vg.position.set(x, y, z); vg.scale.setScalar(s); vasosExtras.add(vg);
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(.14, .10, .24, 16), new THREE.MeshStandardMaterial({ color: c, roughness: .5 }));
+  p.position.y = .12; p.castShadow = true; p.receiveShadow = true; vg.add(p);
+  for (let k = 0; k < 4; k++) {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(.22, .26), new THREE.MeshStandardMaterial({ map: folhaCorTex, roughness: .55, side: THREE.DoubleSide }));
+    const ang = k * Math.PI / 2 + .4;
+    f.position.set(Math.cos(ang) * .08, .31, Math.sin(ang) * .08);
+    f.rotation.set(.35, -ang + Math.PI / 2, .2);
+    f.userData.recorte = { mapa: folhaAlphaTex, limiar: .5 }; f.userData.semColisao = true; vg.add(f);
+  }
+}
+
+// ======================================================================= PERSONAGEM 3: ZÉ BROTO (A PLANTA FALANTE 3D)
+const plantaG = new THREE.Group(); plantaG.name = 'planta Zé Broto';
+plantaG.position.set(BANCO_POS.x, BANCO_H, BANCO_POS.z); cena.add(plantaG);
+const vasoMat = new THREE.MeshStandardMaterial({ color: '#cc5c34', roughness: .42, envMapIntensity: .3 });
+if (on('aspereza')) vasoMat.roughnessMap = pisoR;
+const vasoMesh = new THREE.Mesh(new THREE.CylinderGeometry(.145, .105, .26, 24), vasoMat);
+vasoMesh.name = 'vaso da planta'; vasoMesh.position.y = .13; vasoMesh.castShadow = true; vasoMesh.receiveShadow = true;
+vasoMesh.userData.verniz = { forca: 1, aspereza: .07 }; plantaG.add(vasoMesh);
+const bordaVaso = new THREE.Mesh(new THREE.CylinderGeometry(.16, .152, .048, 24), vasoMat);
+bordaVaso.position.y = .255; bordaVaso.castShadow = true; bordaVaso.userData.verniz = { forca: 1, aspereza: .07 }; plantaG.add(bordaVaso);
+const terraMesh = new THREE.Mesh(new THREE.CylinderGeometry(.138, .138, .02, 20), new THREE.MeshStandardMaterial({ color: '#4d321c', roughness: .95 }));
+terraMesh.position.y = .268; terraMesh.receiveShadow = true; plantaG.add(terraMesh);
+
+// Corpo/caule articulado da planta (dobra, arrepia, inclina e vira para quem fala)
+const plantaCorpo = new THREE.Group(); plantaCorpo.name = 'corpo da planta'; plantaCorpo.position.y = .27; plantaG.add(plantaCorpo);
+const cauleMat = toon('#44a83b');
+const caule = obj(new THREE.CylinderGeometry(.032, .042, .24, 14), cauleMat, plantaCorpo, .004);
+caule.position.y = .12; caule.castShadow = true;
+
+// 6 folhas na base do caule com RECORTE POR ALPHA MAP
+const folhasBase = [];
+for (let i = 0; i < 6; i++) {
+  const ang = i * Math.PI / 3 + .25;
+  const piv = new THREE.Group(); piv.position.set(0, .06, 0); piv.rotation.y = ang; plantaCorpo.add(piv);
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(.19, .24), new THREE.MeshStandardMaterial({ map: folhaCorTex, roughness: .52, side: THREE.DoubleSide }));
+  f.position.set(0, .08, .10); f.rotation.x = .68; f.castShadow = true;
+  f.userData.recorte = { mapa: folhaAlphaTex, limiar: .5 }; f.userData.semColisao = true;
+  piv.add(f); folhasBase.push({ piv, f, ang });
+}
+
+// Folhinhas-braço articuladas (esquerda e direita)
+const plantaBracoL = new THREE.Group(); plantaBracoL.position.set(-.038, .16, .01); plantaCorpo.add(plantaBracoL);
+const plantaBracoR = new THREE.Group(); plantaBracoR.position.set(.038, .16, .01); plantaCorpo.add(plantaBracoR);
+for (const [grp, s] of [[plantaBracoL, -1], [plantaBracoR, 1]]) {
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(.13, .22), new THREE.MeshStandardMaterial({ map: folhaCorTex, roughness: .48, side: THREE.DoubleSide }));
+  f.position.set(s * .09, .02, .02); f.rotation.z = -s * 1.1; f.castShadow = true;
+  f.userData.recorte = { mapa: folhaAlphaTex, limiar: .5 }; f.userData.semColisao = true; grp.add(f);
+}
+
+// Cabeça expressiva da planta (com olhos, pálpebras, sobrancelhas, boca com dentes e flor mágica no topo)
+const plantaCab = new THREE.Group(); plantaCab.name = 'cabeça da planta'; plantaCab.position.y = .28; plantaCorpo.add(plantaCab);
+const bulbo = obj(new THREE.SphereGeometry(.125, 24, 18), toon('#56c246'), plantaCab, .006);
+bulbo.scale.set(1.05, .96, .95); bulbo.castShadow = false; bulbo.receiveShadow = false; // cabeça sem sombra própria (regra do monóculo)
+
+// Olhos da planta (esquerda/direita com pálpebra e pupila)
+const pOlhos = [-1, 1].map(s => {
+  const piv = new THREE.Group(); piv.position.set(s * .044, .018, .108); plantaCab.add(piv);
+  const esc = new THREE.Mesh(new THREE.SphereGeometry(.032, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+  esc.scale.set(1, 1.12, .55); piv.add(esc);
+  const pup = new THREE.Mesh(new THREE.SphereGeometry(.016, 14, 10), new THREE.MeshBasicMaterial({ color: '#141418' }));
+  pup.position.set(0, 0, .016); piv.add(pup);
+  const brilho = new THREE.Mesh(new THREE.SphereGeometry(.0055, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+  brilho.position.set(.005, .006, .028); piv.add(brilho);
+  const sob = new THREE.Mesh(new THREE.BoxGeometry(.052, .011, .014), new THREE.MeshBasicMaterial({ color: '#1d4d18' }));
+  sob.position.set(s * .044, .062, .112); plantaCab.add(sob);
+  return { s, piv, pup, sob };
+});
+// Boca da planta (interior vermelho escuro + dentes brancos em cima — regra do Asaiah!)
+const pBocaG = new THREE.Group(); pBocaG.position.set(0, -.042, .114); plantaCab.add(pBocaG);
+const pBocaIn = new THREE.Mesh(new THREE.CircleGeometry(.036, 18), new THREE.MeshBasicMaterial({ color: '#5c141c' }));
+pBocaG.add(pBocaIn);
+const pBocaDente = new THREE.Mesh(new THREE.PlaneGeometry(.052, .013), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+pBocaDente.position.set(0, .022, .002); pBocaG.add(pBocaDente);
+const pBocaLinha = new THREE.Mesh(new THREE.BoxGeometry(.056, .009, .008), new THREE.MeshBasicMaterial({ color: '#1a3a14' }));
+pBocaLinha.position.set(0, 0, .003); pBocaG.add(pBocaLinha);
+
+// Flor dourada mágica no topo da planta (desabrocha e acende EMISSIVO em b7/b8!)
+const florG = new THREE.Group(); florG.name = 'flor mágica'; florG.position.set(0, .125, 0); plantaCab.add(florG);
+const florMat = new THREE.MeshStandardMaterial({ color: '#ffad14', roughness: .35, emissive: new THREE.Color('#ff8c00'), emissiveIntensity: .3 });
+const miolo = new THREE.Mesh(new THREE.SphereGeometry(.034, 16, 12), florMat);
+miolo.userData.emissivo = { cor: '#ff9800', forca: 1.5 }; florG.add(miolo);
+const petalas = [];
+for (let i = 0; i < 6; i++) {
+  const a = i * Math.PI / 3;
+  const pv = new THREE.Group(); pv.rotation.y = a; florG.add(pv);
+  const pt = new THREE.Mesh(new THREE.SphereGeometry(.036, 12, 10), florMat);
+  pt.scale.set(.70, 1.40, .35); pt.position.set(0, .038, .028); pt.rotation.x = .45;
+  pt.userData.emissivo = { cor: '#ffb81c', forca: 1.35 }; pv.add(pt); petalas.push(pv);
+}
+// Coroa de 2 folhinhas no topo da cabeça
+for (const s of [-1, 1]) {
+  const fc = new THREE.Mesh(new THREE.PlaneGeometry(.12, .16), new THREE.MeshStandardMaterial({ map: folhaCorTex, roughness: .48, side: THREE.DoubleSide }));
+  fc.position.set(s * .065, .135, -.02); fc.rotation.set(.15, 0, -s * .65);
+  fc.userData.recorte = { mapa: folhaAlphaTex, limiar: .5 }; fc.userData.semColisao = true; plantaCab.add(fc);
+}
+
+// ======================================================================= 9. PARTÍCULAS (GOTAS DE ÁGUA + PÓLEN/BRILHO MÁGICO)
+const NP = 260;
+const partG = new THREE.BufferGeometry();
+const partPos = new Float32Array(NP * 3), partCol = new Float32Array(NP * 3);
+partG.setAttribute('position', new THREE.BufferAttribute(partPos, 3));
+partG.setAttribute('color', new THREE.BufferAttribute(partCol, 3));
+const partMat = new THREE.PointsMaterial({ size: .028, vertexColors: true, transparent: true, opacity: .88, depthWrite: false });
+const particulas = new THREE.Points(partG, partMat);
+particulas.name = 'partículas'; particulas.frustumCulled = false; particulas.visible = on('part');
+particulas.userData.semColisao = true; cena.add(particulas); IGN.push(particulas); SEM_AO.push(particulas);
+
+// ======================================================================= PERSONAGENS: TITO & DONA NEIDE
+// Tito = mesmo visual do Sono/Reflexo (sem blush: bochecha: false)
+const COR_TITO = { cabeloTipo: 'cachos', cabeloFundo: '#2b1a0e', pele: '#8d5a3b', cabelo: '#7a4f2e', moletom: '#d8603c', moletomEsc: '#a8402a', calca: '#3a4a72', tenis: '#f2f2f2', sola: '#c2453c', bochecha: false, toon: true, contorno: '#0d0d10', pupila: '#120c08', boca: '#2a100a' };
+const BASE = { bodyX: 0, slouch: 0, shrug: 0, roll: 0, breathe: 0, faceY: 0, faceX: 0, nod: 0, eyeOpen: 1, pupX: 0, pupY: 0, mCurve: 0, mOpen: 0, browUp: 0, browArco: 0, browDet: 0, browSad: 0,
+  armL: [[0, 'rest']], armR: [[0, 'rest']], hood: 0, agacha: 0, senta: 0, passo: 0, passoAmp: 0, poder: 0, vapor: -1, gota: -1, gotaCai: -1 };
+let GT = { ...BASE }, GN = { ...BASE };
+const tito = criaPersonagem3D(() => GT, { estilo: 'stick', cabelo: 'fios', cores: COR_TITO, semente: 7, camPos: () => cam.position.clone(), dedos: 1.25 });
+tito.grupo.name = 'Tito'; cena.add(tito.grupo);
+const neide = criaPersonagem3D(() => GN, { estilo: 'neide', cabelo: 'fios', semente: 31, camPos: () => cam.position.clone() });
+neide.grupo.name = 'Dona Neide'; cena.add(neide.grupo);
+
+// Cabeças nunca fazem nem recebem sombra própria (regra do "monóculo"); corpo lança sombra suave no piso!
+for (const pers of [tito, neide]) {
+  const cab = new Set(); pers.cabeca.traverse(o => cab.add(o));
+  pers.grupo.traverse(o => {
+    if (!o.isMesh) return;
+    o.userData.semColisao = true;
+    const isOL = o.material && (o.material.side === THREE.BackSide || o.material.isMeshBasicMaterial);
+    if (isOL) SEM_AO.push(o);
+    o.castShadow = !isOL && !cab.has(o);
+    o.receiveShadow = !isOL && !cab.has(o);
+  });
+}
+
+// ======================================================================= FUNÇÕES DE FALA & ANIMAÇÃO
+const falaDe = (t, quem) => {
+  let m = 0;
+  for (const [a, d, q] of FALAS) {
+    if (q !== quem) continue;
+    if (t > a && t < a + d) {
+      const e = t - a;
+      m = Math.max(m, .16 + .34 * Math.abs(Math.sin(e * 13.5)) * (.55 + .45 * Math.sin(e * 5.7)));
+    }
+  }
+  return m;
+};
+
+// Folha de tempos (skill animar-cena):
+// b1 (0.0–5.2): Tito em (-0.18,0,-0.22), yaw=1.35 (3/4 para vaso e câmera), rega a planta -> planta grita (0.35–2.43) -> Tito assusta (1.6–2.6)
+// b2 (5.2–11.2): Neide na porta (-0.98,0,-1.10) yaw=0.65, Tito em (-0.32,0,-0.48) yaw=-2.35; Neide fala (5.8–9.15) e entrega regador; contato medido 8.0–8.6; Tito acena/joinha 9.2–11.0
+// b3 (11.2–16.8): Neide anda pela porta aberta para dentro da sala (11.2–13.6: z -1.10 -> -2.75); Tito caminha suave ao vaso (11.6–13.4: (-0.32,-0.48)->(-0.18,-0.22)); fala 12.3–14.9; inclina regador 14.8–15.6 -> água cai 15.5–16.8
+// b4 (16.8–22.4): Close planta 16.8–20.4 (grita 17.2–20.4); Close Tito 20.4–22.4 (arregala olhos, recua 20.4–21.3 para (-0.35,0,-0.12))
+// b5 (22.4–28.4): Plano DUO; Tito aponta (22.4–23.8, fala 22.5–23.64); planta cruza folhinhas e dá bronca (24.3–27.62); Tito abaixa mão 25.0–25.7
+// b6 (28.4–34.8): Close planta 28.4–32.2 (cochicha segredo 28.8–34.24, olha pros lados); Close Tito 32.2–34.8 (reação 2 batidas sério->sorrisão, olha a caneca 33.8–34.8)
+// b7 (34.8–41.2): Plano MESA 34.8–37.6 (Tito em (-0.54,0,0.28), alcança caneca 34.9–35.5, CONTATO 35.5–35.9, ergue 35.9–36.5, anda ao vaso 36.2–37.6); Plano DUO 37.6–41.2 (despeja chá morno 37.6–39.0; planta floresce e brilha 38.0–41.2, fala 37.6–40.9)
+// b8 (41.2–46.0): Neide entra andando pela porta (41.2–43.2: z -2.55 -> -0.92) com sacola; fala 42.2–45.0; planta pisca um olho 44.2–45.4; Tito segura riso
+// b9 (46.0–52.04): Close Tito 3/4 câmera; fala chamada 46.0–51.59 com gestos de palma aberta + punho ritmado no "Comenta: guardo ou conto!"; acaba seco em 52.04
+
+const POS_VASO_TITO = V(-.18, 0, -.22);
+const POS_PORTA_TITO = V(.02, 0, -.76);  // ao lado da Neide (lado direito) -> NUNCA bloqueia o rosto dela na câmera PORTA!
+const POS_RECUO_TITO = V(-.32, 0, -.14);
+const POS_MESA_TITO = V(-.54, 0, .28);
+const POS_NEIDE_PORTA = V(-.92, 0, -1.04);
+const POS_NEIDE_SALA = V(-.96, 0, -2.75);
+const POS_PLANTA_OLHO = V(BANCO_POS.x, BANCO_H + .56, BANCO_POS.z);
+const POS_REG_CHAO = V(.10, .10, .18); // onde o regador descansa a partir de b6
+
+// Planos de câmera (9:16 com folga lateral e topo da cabeça livre — sem cortar ninguém nas bordas!)
+const CAMS = {
+  VAR:          { p: V(.20, 1.36, 2.26),  a: V(.18, .96, -.28),  f: 50 }, // b1/b3: Tito + planta inteiros abaixo do título
+  PORTA:        { p: V(-.42, 1.36, 1.38), a: V(-.44, 1.00, -.88), f: 48 }, // b2: Neide à esquerda + Tito à direita, ambos 3/4 de frente!
+  PLANTA:       { p: V(.26, 1.15, .62),   a: V(.55, 1.00, -.35), f: 38 }, // b4/b6: close limpo da planta sem regador na frente
+  TITO_CLOSE:   { p: V(.48, 1.36, .95),   a: V(-.26, 1.15, -.16), f: 44 }, // b4/b6: close 3/4 com folga acima da cabeça
+  DUO:          { p: V(.14, 1.32, 2.18),  a: V(.12, .98, -.26),  f: 50 }, // b5/b7: Tito e planta inteiros sem cortar bordas
+  MESA:         { p: V(-1.26, 1.32, 1.56), a: V(-.68, .96, .32), f: 48 }, // b7: câmera à frente-esquerda mostra ROSTO 3/4 do Tito pegando a caneca!
+  PORTA_ABERTO: { p: V(-.06, 1.44, 2.52), a: V(-.12, .96, -.52), f: 52 }, // b8: Neide + Tito + planta brilhando cabem todos no 9:16!
+  CLOSE_TITO:   { p: V(.16, 1.34, 1.34),  a: V(-.12, 1.12, -.22), f: 44 }, // b9: close 3/4 com folga na cabeça e gestos de mão visíveis
+};
+const PL = [
+  [0.00,  'VAR'],
+  [5.20,  'PORTA'],
+  [11.20, 'VAR'],
+  [16.80, 'PLANTA'],
+  [20.40, 'TITO_CLOSE'],
+  [22.40, 'DUO'],
+  [28.40, 'PLANTA'],
+  [32.20, 'TITO_CLOSE'],
+  [34.80, 'MESA'],
+  [37.60, 'DUO'],
+  [41.20, 'PORTA_ABERTO'],
+  [46.00, 'CLOSE_TITO'],
+];
+const CORTES = PL.slice(1).map(p => p[0]); window.CORTES = CORTES;
+
+function camEm(t) {
+  let pl = PL[0]; for (const p of PL) if (t >= p[0]) pl = p;
+  const c = CAMS[pl[1]];
+  // leve respiração de câmera (muito sutil, dá vida sem enjoo e garante movimento contínuo)
+  const driftX = Math.sin(t * .65) * .018, driftY = Math.cos(t * .5) * .010;
+  cam.position.set(c.p.x + driftX, c.p.y + driftY, c.p.z);
+  cam.fov = c.f; cam.updateProjectionMatrix(); cam.lookAt(c.a); cam.updateMatrixWorld(true);
+  return pl[1];
+}
+
+// Coordenada no espaço do personagem (garante que mãos/objetos nunca cruzem o próprio tronco)
+const loc = (p, yaw, x, y, z) => p.clone().add(V(x, y, z).applyAxisAngle(V(0, 1, 0), yaw));
+
+// Estado da animação do Tito, Dona Neide, Planta e Props
+function estadoCena(t) {
+  const PT = { ...BASE, breathe: .012 * Math.sin(t * 2.4), poloL: V(-1, -.6, -.15), poloR: V(1, -.6, -.15) };
+  const PN = { ...BASE, breathe: .010 * Math.sin(t * 2.1 + 1), poloL: V(-1, -.6, -.15), poloR: V(1, -.6, -.15) };
+  let tPos = POS_VASO_TITO.clone(), tYaw = 1.22;
+  let nPos = POS_NEIDE_SALA.clone(), nYaw = .55, nVis = false;
+  let regPos = POS_REG_CHAO.clone(), regRot = V(0, 0, 0), regDono = 'chao', regBlend = 0;
+  let canPos = CANECA0.clone(), canRot = V(0, 0, 0), canDono = 'mesa';
+  let aguaJato = 0, aguaTipo = 'fria';
+
+  // ----- b1 (0.0–5.2): GANCHO — Tito regando, planta grita, Tito assusta
+  if (t < 5.2) {
+    tPos.copy(POS_VASO_TITO); tYaw = 1.22; regDono = 'tito';
+    const susto = tk(t, [[1.4, 0], [1.9, 1], [3.6, 1], [4.6, .6]]);
+    PT.olhar = POS_PLANTA_OLHO.clone();
+    PT.eyeOpen = 1 + .16 * susto; PT.pupEsc = 1 - .24 * susto; PT.browUp = .95 * susto; PT.shrug = .75 * susto;
+    PT.mO = .65 * tk(t, [[1.5, 0], [1.95, 1], [3.4, 1], [4.2, .3]]);
+    PT.squash = -.035 * tk(t, [[1.4, 0], [1.65, 1], [2.1, 0]]);
+    // Mão direita segura o regador inclinado para a planta (0..1.45), recua assustado (1.45..2.25)
+    const M_REGA = V(.16, 1.14, -.30), M_RECUA = loc(tPos, tYaw, .24, .98, .32);
+    PT.armR = [[0, M_REGA], [1.45, M_REGA], [2.25, M_RECUA]]; PT.modeR = 'grip';
+    PT.armL = [[0, 'rest'], [1.5, 'rest'], [2.2, 'abre']];
+    const incl = 1 - tk(t, [[1.35, 0], [1.95, 1]]);
+    regRot.set(0, .38, -.68 * incl); // bico aponta direto para o vaso da planta (+x)!
+    aguaJato = t < 1.5 ? 1 : Math.max(0, 1 - (t - 1.5) / .25); aguaTipo = 'fria';
+  }
+  // ----- b2 (5.2–11.2): 5 MINUTOS ANTES — Neide à esquerda e Tito à direita, AMBOS 3/4 de frente!
+  else if (t < 11.2) {
+    nVis = true; nPos.copy(POS_NEIDE_PORTA); nYaw = .92;   // Neide virada 3/4 para Tito e câmera
+    tPos.copy(POS_PORTA_TITO); tYaw = -1.12;               // Tito virado 3/4 para Neide e câmera (rosto 100% visível!)
+    const entN = V(-.55, .96, -.84);
+    const entT = V(-.32, .99, -.74);
+    const nIni = loc(nPos, nYaw, .22, .92, .26);
+    const nMid = loc(nPos, nYaw, .26, .84, .20);
+    const nFim = loc(nPos, nYaw, .24, .74, .10);
+    PN.olhar = tPos.clone().add(V(0, 1.25, 0));
+    PN.mCurve = .55; PN.browArco = .45; PN.faceX = .12;
+    PN.armR = [[5.2, nIni], [6.6, entN], [8.6, entN], [9.3, nMid], [10.0, nFim]];
+    PN.modeR = t < 8.7 ? 'grip' : undefined;
+    PN.armL = [[5.2, 'rest'], [6.4, 'palma'], [8.8, 'palma'], [9.8, 'rest']]; PN.modeL = t > 6.2 && t < 9.0 ? 'palma' : undefined;
+    const olReg = tk(t, [[7.0, 0], [7.4, 1], [9.1, 1], [9.6, 0]]);
+    PT.olhar = nPos.clone().add(V(0, 1.22, 0)).lerp(entT, olReg);
+    const tRest = loc(tPos, tYaw, .24, .76, .12);
+    const tHold = loc(tPos, tYaw, .26, .88, .32);
+    PT.armR = [[5.2, tRest], [7.2, tRest], [8.0, entT], [8.6, entT], [9.5, tHold]];
+    PT.modeR = t >= 7.95 ? 'grip' : undefined;
+    const ok = tk(t, [[9.2, 0], [9.9, 1], [10.5, 1], [11.1, 0]]);
+    const tLRest = loc(tPos, tYaw, -.24, .76, .10);
+    const tLUp   = loc(tPos, tYaw, -.28, 1.04, .28);
+    PT.armL = [[5.2, tLRest], [9.2, tLRest], [9.9, tLUp], [10.5, tLUp], [11.1, tLRest]];
+    PT.mCurve = .35 + .45 * ok; PT.nod = .22 * Math.sin(clamp((t - 9.2) * 5.2, 0, Math.PI * 2)) * ok;
+    regDono = 'entrega'; regBlend = sm((t - 8.0) / .6);
+    regRot.set(0, 0, 0);
+  }
+  // ----- b3 (11.2–16.8): Neide entra pela porta aberta (visível até o corte); Tito caminha suave ao vaso e rega
+  else if (t < 16.8) {
+    nVis = true;
+    const nAnd = sm((t - 11.2) / 2.6);
+    nPos.lerpVectors(POS_NEIDE_PORTA, POS_NEIDE_SALA, nAnd);
+    nYaw = .92 + (Math.PI - .92) * sm((t - 11.2) / .95);
+    PN.passo = (t - 11.2) * 6.0; PN.passoAmp = .6 * tk(t, [[11.2, 0], [11.5, 1], [13.4, 1], [13.9, 0]]);
+    PN.olhar = POS_NEIDE_SALA.clone().add(V(0, 1.2, -1));
+    // Tito vira suave de -1.12 -> +1.22 (2.34 rad em 1.8 s = calmo e natural!) e anda ao vaso
+    const tAnd = sm((t - 11.4) / 2.2);
+    tPos.lerpVectors(POS_PORTA_TITO, POS_VASO_TITO, tAnd);
+    tYaw = -1.12 + (1.22 + 1.12) * sm((t - 11.3) / 1.85);
+    PT.passo = (t - 11.4) * 5.8; PT.passoAmp = .55 * tk(t, [[11.4, 0], [11.8, 1], [13.2, 1], [13.7, 0]]);
+    const omb = tk(t, [[12.6, 0], [13.1, 1], [14.1, 1], [14.6, 0]]);
+    PT.shrug = .45 * omb; PT.mCurve = .45; PT.mTorto = .35 * omb; PT.browArco = .4 * omb;
+    PT.olhar = POS_PLANTA_OLHO.clone().lerp(cam.position.clone(), tk(t, [[12.8, 0], [13.3, 1], [14.4, 1], [14.9, 0]]));
+    regDono = 'tito';
+    const M_CAR = loc(tPos, tYaw, .26, .88, .32);
+    const M_REGA = V(.16, 1.14, -.30);
+    const uErg = sm((t - 14.5) / .95);
+    PT.armR = [[0, M_CAR.clone().lerp(M_REGA, uErg)]]; PT.modeR = 'grip';
+    PT.armL = [[11.2, 'rest'], [12.8, 'palma'], [14.2, 'palma'], [15.0, 'rest']]; PT.modeL = t > 12.7 && t < 14.4 ? 'palma' : undefined;
+    const incl = sm((t - 15.1) / .55);
+    regRot.set(0, .38, -.68 * incl);
+    aguaJato = t > 15.45 ? sm((t - 15.45) / .2) : 0; aguaTipo = 'fria';
+  }
+  // ----- b4 (16.8–22.4): Close Planta gritando (16.8–20.4) -> Close Tito recuando assustado (20.4–22.4)
+  else if (t < 22.4) {
+    const rec = sm((t - 20.45) / .9);
+    tPos.lerpVectors(POS_VASO_TITO, POS_RECUO_TITO, rec); tYaw = 1.22 - .25 * rec;
+    PT.passo = (t - 20.45) * 5.2; PT.passoAmp = .45 * tk(t, [[20.45, 0], [20.65, 1], [21.15, 1], [21.4, 0]]);
+    regDono = 'tito';
+    const M_REGA = V(.16, 1.14, -.30), M_PEITO = loc(tPos, tYaw, .22, .90, .24);
+    const uRec = sm((t - 17.0) / .75); // recua o regador logo no começo do grito para liberar o close da planta!
+    PT.armR = [[0, M_REGA.clone().lerp(M_PEITO, uRec)]]; PT.modeR = 'grip';
+    PT.armL = [[16.8, 'rest'], [20.4, 'abre'], [22.0, 'abre']];
+    PT.olhar = POS_PLANTA_OLHO.clone();
+    PT.eyeOpen = 1.16; PT.pupEsc = .74; PT.browUp = 1.0; PT.shrug = .8; PT.mO = .72;
+    const incl = 1 - sm((t - 17.0) / .5);
+    regRot.set(0, .38, -.68 * incl);
+    aguaJato = t < 17.4 ? 1 - sm((t - 17.0) / .4) : 0; aguaTipo = 'fria';
+  }
+  // ----- b5 (22.4–28.4): Confronto — Tito aponta trêmulo, planta dá bronca
+  else if (t < 28.4) {
+    tPos.copy(POS_RECUO_TITO); tYaw = 1.05;
+    regDono = 'chao'; regPos.copy(POS_REG_CHAO); regRot.set(0, .5, 0);
+    PT.olhar = POS_PLANTA_OLHO.clone();
+    const apontaAlvo = V(.16, 1.06, -.22);
+    const trem = t > 23.0 && t < 24.4 ? Math.sin(t * 20) * .011 : 0;
+    PT.armR = [[22.4, 'rest'], [23.1, apontaAlvo.clone().add(V(0, trem, 0))], [24.6, apontaAlvo.clone().add(V(0, trem, 0))], [25.5, 'rest']];
+    PT.modeR = t >= 22.8 && t <= 24.8 ? 'aponta' : undefined;
+    const semGraca = sm((t - 24.8) / .7);
+    PT.eyeOpen = 1.12 - .24 * semGraca; PT.browUp = .9 * (1 - semGraca); PT.browSad = .65 * semGraca;
+    PT.slouch = .22 * semGraca; PT.mCurve = -.25 * semGraca; PT.mO = .4 * (1 - semGraca);
+  }
+  // ----- b6 (28.4–34.8): Planta conta o segredo do bolo -> Tito abre um sorrisão e olha a caneca
+  else if (t < 34.8) {
+    tPos.copy(POS_RECUO_TITO); tYaw = 1.02;
+    regDono = 'chao'; regPos.copy(POS_REG_CHAO); regRot.set(0, .5, 0);
+    const sorriso = sm((t - 32.5) / .85);
+    const olhaCha = sm((t - 33.75) / .55);
+    PT.olhar = POS_PLANTA_OLHO.clone().lerp(CANECA0, olhaCha);
+    PT.faceX = -.32 * olhaCha;
+    PT.eyeOpen = 1.0 + .12 * sorriso; PT.browArco = .85 * sorriso; PT.browArcoK = 1;
+    PT.mCurve = -.1 + 1.05 * sorriso; PT.shrug = .2 * Math.sin(clamp((t - 32.5) * 3, 0, Math.PI));
+    PT.armR = [[28.4, 'rest'], [32.7, 'palma'], [34.2, 'palma'], [34.8, 'rest']];
+    PT.modeR = t > 32.6 && t < 34.4 ? 'palma' : undefined;
+  }
+  // ----- b7 (34.8–41.2): Movimento CONTÍNUO (sem if/else brusco): arco por cima da mesa -> contato -> caminha -> despeja chá morno
+  else if (t < 41.2) {
+    regDono = 'chao'; regPos.copy(POS_REG_CHAO); regRot.set(0, .5, 0);
+    const and = sm((t - 36.2) / 1.6);
+    const vira = sm((t - 36.15) / 1.55);
+    tPos.lerpVectors(POS_MESA_TITO, POS_VASO_TITO, and);
+    tYaw = -1.32 + (1.22 + 1.32) * vira;
+    PT.passo = (t - 36.2) * 5.6; PT.passoAmp = .52 * tk(t, [[36.2, 0], [36.5, 1], [37.45, 1], [37.85, 0]]);
+    const olVaso = sm((t - 36.1) / .65);
+    PT.olhar = CANECA0.clone().lerp(POS_PLANTA_OLHO, olVaso);
+    PT.mCurve = .5 + .25 * olVaso; PT.browArco = .4 + .2 * olVaso;
+    // Trajetória contínua do braço direito (passa POR CIMA da borda da mesinha em 35.15!)
+    const pIni = loc(POS_MESA_TITO, -1.32, .24, .76, .12);
+    const pCima = CANECA0.clone().add(V(.18, .20, .06)); // arco acima da mesa (zero colisão com tampo!)
+    const pPeg = CANECA0.clone().add(V(.065, .025, -.01)); // encosta na alça sem entrar no corpo da caneca
+    const pErg = CANECA0.clone().add(V(.12, .18, -.03));
+    const pCar = loc(tPos, tYaw, .26, .92, .30);
+    const pDesp = V(.24, 1.14, -.32);
+    const pFim = loc(POS_VASO_TITO, 1.22, .24, .88, .28);
+    let maoAlvo;
+    if (t < 35.15)      maoAlvo = pIni.clone().lerp(pCima, sm((t - 34.8) / .35));
+    else if (t < 35.50) maoAlvo = pCima.clone().lerp(pPeg, sm((t - 35.15) / .35));
+    else if (t < 35.90) maoAlvo = pPeg.clone();
+    else if (t < 36.35) maoAlvo = pPeg.clone().lerp(pErg, sm((t - 35.9) / .45));
+    else if (t < 37.05) maoAlvo = pErg.clone().lerp(pCar, sm((t - 36.35) / .70));
+    else if (t < 37.80) maoAlvo = pCar.clone();
+    else if (t < 38.45) maoAlvo = pCar.clone().lerp(pDesp, sm((t - 37.8) / .65));
+    else if (t < 39.35) maoAlvo = pDesp.clone();
+    else                maoAlvo = pDesp.clone().lerp(pFim, sm((t - 39.35) / .85));
+    PT.armR = [[0, maoAlvo]]; PT.modeR = t >= 35.5 ? 'grip' : undefined;
+    canDono = t >= 35.9 ? 'tito' : 'mesa';
+    const incl = tk(t, [[37.9, 0], [38.35, 1], [39.25, 1], [39.75, 0]]);
+    canRot.set(0, 0, -.95 * incl);
+    aguaJato = tk(t, [[38.1, 0], [38.25, 1], [39.2, 1], [39.45, 0]]); aguaTipo = 'morna';
+  }
+  // ----- b8 (41.2–46.0): Dona Neide volta pela porta aberta com sacola; os 3 (Neide, Tito e Planta brilhando) cabem inteiros no 9:16!
+  else if (t < 46.0) {
+    regDono = 'chao'; regPos.copy(POS_REG_CHAO); regRot.set(0, .5, 0);
+    canDono = 'mesa';
+    nVis = true;
+    const ent1 = sm((t - 41.2) / 1.15), ent2 = sm((t - 42.35) / 1.05);
+    const pMeio = V(-.96, 0, -1.25);
+    if (t < 42.35) nPos.lerpVectors(V(-.98, 0, -2.55), pMeio, ent1);
+    else nPos.lerpVectors(pMeio, V(-.68, 0, -.92), ent2);
+    nYaw = .15 + .57 * ent2; // entra reta pela porta, depois vira 3/4 para a planta!
+    PN.passo = (t - 41.2) * 5.8; PN.passoAmp = .55 * tk(t, [[41.2, 0], [41.45, 1], [43.05, 1], [43.45, 0]]);
+    PN.olhar = POS_PLANTA_OLHO.clone();
+    PN.mCurve = .9; PN.browArco = .85; PN.eyeOpen = 1.08;
+    PN.armL = [[0, loc(nPos, nYaw, -.30, .86, .14)]]; PN.modeL = 'grip';
+    PN.armR = [[41.2, 'rest'], [42.4, 'palma'], [45.0, 'palma'], [45.8, 'rest']]; PN.modeR = t > 42.3 && t < 45.2 ? 'palma' : undefined;
+    tPos.set(-.12, 0, -.42); tYaw = .38;
+    const olPl = tk(t, [[44.0, 0], [44.45, 1], [45.6, 1], [46.0, 0]]);
+    PT.olhar = nPos.clone().add(V(0, 1.22, 0)).lerp(POS_PLANTA_OLHO, olPl);
+    PT.mCurve = .75; PT.browArco = .5; PT.faceX = .22 * olPl;
+  }
+  // ----- b9 (46.0–52.04): Chamada final FALADA — Tito 3/4 para a câmera com gesto ritmado
+  else {
+    regDono = 'chao'; regPos.copy(POS_REG_CHAO); regRot.set(0, .5, 0);
+    canDono = 'mesa'; nVis = true; nPos.set(-.95, 0, -1.02); nYaw = .85;
+    PN.olhar = POS_PLANTA_OLHO.clone(); PN.mCurve = .7;
+    PN.armL = [[0, loc(nPos, nYaw, -.30, .86, .14)]]; PN.modeL = 'grip';
+    tPos.copy(POS_VASO_TITO); tYaw = .24;
+    PT.olhar = cam.position.clone().add(V(.02, -.05, 0));
+    PT.slouch = .08; PT.mCurve = .55; PT.browArco = .6; PT.browUpL = .55 * tk(t, [[46.2, 0], [46.7, 1], [49.0, 1], [49.4, 0]]);
+    const rit = t > 49.2 && t < 51.6 ? Math.sin((t - 49.2) * 24) * .024 : 0;
+    const M_EXP = loc(tPos, tYaw, .26, 1.00, .24);
+    const M_RIT = loc(tPos, tYaw, .22, 1.04 + rit, .28);
+    PT.armR = [[46.0, 'rest'], [46.6, M_EXP], [48.7, M_EXP], [49.2, M_RIT], [51.6, M_RIT]];
+    PT.modeR = t < 48.9 ? 'palma' : 'grip';
+    const M_E2 = loc(tPos, tYaw, -.26, .98, .22);
+    PT.armL = [[46.0, 'rest'], [47.5, 'rest'], [48.1, M_E2], [49.3, M_E2], [49.9, 'rest']];
+    PT.modeL = t > 47.7 && t < 49.5 ? 'palma' : undefined;
+    PT.nod = .16 * Math.sin((t - 49.2) * 10) * tk(t, [[49.2, 0], [49.5, 1], [51.4, 1], [51.8, 0]]);
+  }
+
+  PT.mOpen = Math.max(PT.mOpen || 0, falaDe(t, 'tito'));
+  PN.mOpen = Math.max(PN.mOpen || 0, falaDe(t, 'neide'));
+  return { PT, PN, tPos, tYaw, nPos, nYaw, nVis, regPos, regRot, regDono, regBlend, canPos, canRot, canDono, aguaJato, aguaTipo };
+}
+
+function animaPlanta(t) {
+  const fPl = falaDe(t, 'planta');
+  const acordada = (t < 5.2) || (t >= 16.0 && t < 41.5) || (t >= 44.0 && t < 45.7);
+  // Cabeça vira na direção do Tito (x=-.18..-0.35, z=-.22) ou câmera
+  let yawC = -.75, pitchC = 0, rollC = 0, treme = 0, bracoModo = 'repouso';
+  let zangada = 0, esperta = 0, feliz = 0, piscadaUnica = 0, florAberta = 0;
+
+  if (t < 5.2) { // b1 susto com água gelada
+    yawC = -.65; pitchC = -.14; treme = t < 2.6 ? 1 : .2; zangada = .95; bracoModo = 'agita';
+  } else if (t < 16.0) { // b2..b3 antes de falar (planta comum, olhos fechados)
+    yawC = -.4; bracoModo = 'planta';
+  } else if (t < 22.4) { // b4 furiosa com água gelada
+    yawC = -.55; pitchC = -.10; treme = t < 18.6 ? 1 : .35; zangada = 1; bracoModo = 'agita';
+  } else if (t < 28.4) { // b5 braços cruzados dando bronca
+    yawC = -.72; pitchC = .05; zangada = .85; bracoModo = 'cruza';
+  } else if (t < 34.8) { // b6 cochicha segredo, olha pros lados
+    const espia = Math.sin(clamp((t - 28.6) * 2.2, 0, Math.PI * 2)) * .38;
+    yawC = -.58 + espia * (t < 31.2 ? 1 : .2); pitchC = .18; esperta = 1; bracoModo = 'cochicha';
+  } else if (t < 41.5) { // b7 chá morno -> floresce feliz!
+    const fl = sm((t - 38.0) / 1.2);
+    yawC = -.70; pitchC = -.08 * fl; feliz = fl; florAberta = fl; bracoModo = fl > .3 ? 'feliz' : 'repouso';
+  } else { // b8..b9 Neide volta -> planta finge ser normal, mas pisca 1 olho em 44.2–45.4!
+    florAberta = 1; feliz = .8; yawC = -.62;
+    piscadaUnica = tk(t, [[44.2, 0], [44.45, 1], [45.15, 1], [45.45, 0]]);
+    bracoModo = 'planta';
+  }
+
+  // Balanço orgânico + tremor de frio
+  plantaCorpo.rotation.z = Math.sin(t * 2.1) * .035 + treme * Math.sin(t * 42) * .07;
+  plantaCorpo.rotation.x = pitchC + Math.cos(t * 1.7) * .02;
+  plantaCab.rotation.y = yawC;
+  plantaCab.rotation.z = rollC + treme * Math.cos(t * 38) * .05;
+  plantaCab.scale.setScalar(1 + .03 * Math.sin(t * 3.1));
+
+  // Folhas base balançam com a brisa / tremor
+  folhasBase.forEach((fb, i) => {
+    fb.f.rotation.x = .68 + .08 * Math.sin(t * 2.4 + i) + treme * .12 * Math.sin(t * 35 + i);
+  });
+
+  // Folhinhas-braço
+  if (bracoModo === 'agita') {
+    plantaBracoL.rotation.set(0, 0, -.5 + .45 * Math.sin(t * 18));
+    plantaBracoR.rotation.set(0, 0, .5 - .45 * Math.sin(t * 18 + 1));
+  } else if (bracoModo === 'cruza') {
+    plantaBracoL.rotation.set(.45, .85, .35);
+    plantaBracoR.rotation.set(.45, -.85, -.35);
+  } else if (bracoModo === 'cochicha') {
+    plantaBracoL.rotation.set(.35, .55, .15);
+    plantaBracoR.rotation.set(.1, -.2, -.2 + .1 * Math.sin(t * 5));
+  } else if (bracoModo === 'feliz') {
+    plantaBracoL.rotation.set(0, 0, -.55 + .15 * Math.sin(t * 4));
+    plantaBracoR.rotation.set(0, 0, .55 - .15 * Math.sin(t * 4));
+  } else {
+    plantaBracoL.rotation.set(.1, 0, .35 + .05 * Math.sin(t * 2));
+    plantaBracoR.rotation.set(.1, 0, -.35 - .05 * Math.sin(t * 2));
+  }
+
+  // Olhos (visíveis quando acordada ou piscando; piscar natural 2.8–4.5s)
+  const piscNat = (Math.sin(t * 1.6) > .985 && !zangada) ? .85 : 0;
+  for (const o of pOlhos) {
+    o.piv.visible = acordada;
+    o.sob.visible = acordada;
+    const fechaEsq = (o.s < 0) ? piscadaUnica * .88 : 0;
+    const aberto = clamp(1 - Math.max(piscNat, fechaEsq), .12, 1.15);
+    o.piv.scale.y = aberto;
+    // Pupilas olham juntas para a mesma direção (nunca vesgo!)
+    const px = esperta ? Math.sin(t * 2.5) * .009 : -.004;
+    o.pup.position.x = px; o.pup.position.y = feliz ? .003 : 0;
+    o.sob.rotation.z = zangada ? (-o.s * .38) : esperta ? (o.s < 0 ? .22 : -.05) : (o.s * .12 * feliz);
+    o.sob.position.y = .062 + (esperta && o.s < 0 ? .012 : 0) - .008 * zangada;
+  }
+
+  // Boca (com dentes brancos e interior escuro quando aberta!)
+  pBocaG.visible = acordada;
+  const open = Math.max(fPl, zangada * .22);
+  pBocaIn.visible = open > .06; pBocaDente.visible = open > .08;
+  pBocaIn.scale.set(.9 + .35 * open, .3 + 1.1 * open, 1);
+  pBocaDente.position.y = .018 * (.3 + 1.1 * open) + .004;
+  pBocaLinha.visible = open <= .06;
+  pBocaLinha.rotation.z = feliz ? .0 : -.08 * zangada;
+
+  // Flor mágica no topo (desabrocha grande e acende emissivo quando recebe chá morno!)
+  florG.scale.setScalar(.60 + .85 * florAberta);
+  florG.rotation.y = t * .4;
+  petalas.forEach(pv => pv.children[0].rotation.x = .25 + .75 * florAberta);
+  florMat.emissiveIntensity = .2 + 1.6 * florAberta;
+  return { florAberta };
+}
+
+function atualizaParticulas(t, aguaJato, aguaTipo, florAberta) {
+  const ponta = new THREE.Vector3();
+  if (aguaTipo === 'fria') regBicoPonta.getWorldPosition(ponta);
+  else canecaG.getWorldPosition(ponta).add(V(.04, .02, 0));
+
+  for (let i = 0; i < NP; i++) {
+    const k = i * 3;
+    if (i < 110 && aguaJato > .05) {
+      // Gotas de água caindo em parábola do bico/caneca até o vaso!
+      const ph = ((t * 2.4 + s01(i, 7)) % 1);
+      const sp = .028;
+      partPos[k]     = ponta.x + (BANCO_POS.x - ponta.x) * ph + (s01(i, 1) - .5) * sp;
+      partPos[k + 1] = ponta.y - .36 * ph * ph + .04 * ph;
+      partPos[k + 2] = ponta.z + (BANCO_POS.z - ponta.z) * ph + (s01(i, 2) - .5) * sp;
+      if (aguaTipo === 'fria') { partCol[k] = .55; partCol[k + 1] = .88; partCol[k + 2] = 1.0; }
+      else { partCol[k] = 1.0; partCol[k + 1] = .86; partCol[k + 2] = .55; }
+    } else if (i >= 110 && i < 185 && florAberta > .15) {
+      // Partículas mágicas douradas subindo ao redor da planta feliz
+      const ph = ((t * .55 + s01(i, 9)) % 1);
+      const ang = s01(i, 3) * Math.PI * 2 + t * 1.1, rad = .14 + .22 * s01(i, 4);
+      partPos[k]     = BANCO_POS.x + Math.cos(ang) * rad;
+      partPos[k + 1] = BANCO_H + .28 + ph * .85;
+      partPos[k + 2] = BANCO_POS.z + Math.sin(ang) * rad;
+      partCol[k] = 1.0; partCol[k + 1] = .88; partCol[k + 2] = .32;
+    } else {
+      // Poeira/pólen suave flutuando nos feixes de sol da varanda
+      partPos[k]     = -1.5 + s01(i, 11) * 3.3 + Math.sin(t * .45 + i) * .12;
+      partPos[k + 1] = .25 + ((s01(i, 12) * 2.2 + t * .06 * (.5 + s01(i, 14))) % 2.2);
+      partPos[k + 2] = -1.2 + s01(i, 13) * 2.6;
+      partCol[k] = 1.0; partCol[k + 1] = .96; partCol[k + 2] = .84;
+    }
+  }
+  partG.attributes.position.needsUpdate = true;
+  partG.attributes.color.needsUpdate = true;
+}
+
+// ======================================================================= LEGENDAS & CARTÕES (ESTILO SHORTS)
+const LEG = [];
+for (const [a, d, quem, txt] of FALAS) {
+  const ws = txt.split(' '), n = ws.map(w => w.replace(/[^\p{L}\p{N}]/gu, '').length + 1);
+  const tot = n.reduce((x, y) => x + y, 0);
+  const nb = Math.ceil(ws.length / 4), por = Math.ceil(ws.length / nb);
+  let acc = 0;
+  const pal = ws.map((w, i) => { const p = { w, a: a + d * acc / tot }; acc += n[i]; p.f = a + d * acc / tot; return p; });
+  for (let i = 0; i < ws.length; i += por) { const bl = pal.slice(i, i + por); LEG.push({ a: bl[0].a, f: bl[bl.length - 1].f, pal: bl }); }
+}
+const tit = document.getElementById('tit'), leg = document.getElementById('leg'), card = document.getElementById('card');
+let legChave = '', cardChave = '';
+function atualizaLegenda(t) {
+  const b = LEG.find((b, i) => t >= b.a && t < Math.min(DUR - .05, LEG[i + 1] && LEG[i + 1].a - b.f < .35 ? LEG[i + 1].a : b.f + .22));
+  if (!b) { if (legChave) { leg.innerHTML = ''; legChave = ''; } return; }
+  let k = b.pal.findIndex(p => t < p.f); if (k < 0) k = b.pal.length - 1;
+  const comCard = CARDS.some(c => t >= c[0] - .05 && t < c[1] + .05), ch = b.a + ':' + k + ':' + comCard;
+  if (ch !== legChave) {
+    leg.innerHTML = b.pal.map((p, i) => i === k ? `<span class="on">${p.w}</span>` : p.w).join(' ');
+    legChave = ch;
+    leg.style.whiteSpace = comCard ? 'nowrap' : ''; leg.style.fontSize = '';
+    if (comCard) { const w = leg.clientWidth, sw = leg.scrollWidth; if (sw > w && sw > 0) leg.style.fontSize = (8.4 * w / sw * .96).toFixed(2) + 'vw'; }
+  }
+  const u = Math.min(1, (t - b.a) / .16);
+  leg.style.transform = `translateY(${(-1.0 * Math.sin(u * Math.PI)).toFixed(2)}vw) scale(${(.92 + .08 * sm(u)).toFixed(3)})`;
+}
+function atualizaCartao(t) {
+  const c = CARDS.find(c => t >= c[0] && t < c[1]);
+  if (!c) { card.style.opacity = 0; return; }
+  if (c[2] !== cardChave) { card.innerHTML = `<div class="n">${c[2]}</div><div class="t">${c[3]}</div>`; cardChave = c[2]; }
+  const u = sm((t - c[0]) / .18), v = sm((c[1] - t) / .18);
+  card.style.opacity = Math.min(u, v).toFixed(3);
+  card.style.transform = `scale(${(.88 + .12 * u).toFixed(3)})`;
+}
+
+// ======================================================================= RENDER PRINCIPAL
+function aplicaCena(S, t) {
+  tito.grupo.position.copy(S.tPos); tito.grupo.quaternion.copy(quatY(S.tYaw)); tito.grupo.updateMatrixWorld(true);
+  neide.grupo.visible = S.nVis; neide.grupo.position.copy(S.nPos); neide.grupo.quaternion.copy(quatY(S.nYaw)); neide.grupo.updateMatrixWorld(true);
+  GT = S.PT; GN = S.PN;
+  tito.anima(t);
+  if (S.nVis) neide.anima(t);
+
+  // Regador acompanha a mão (bico SEMPRE voltado para fora/frente do dono -> zero atravessamento!)
+  const mw = new THREE.Vector3(), mw2 = new THREE.Vector3();
+  if (S.regDono === 'tito') {
+    tito.maos.dir.getWorldPosition(mw);
+    const dirT = V(.06, -.10, .14).applyAxisAngle(V(0, 1, 0), S.tYaw);
+    regadorG.position.copy(mw).add(dirT);
+    regadorG.rotation.set(S.regRot.x, S.tYaw - Math.PI / 2 + S.regRot.y, S.regRot.z);
+  } else if (S.regDono === 'entrega') {
+    neide.maos.dir.getWorldPosition(mw);
+    tito.maos.dir.getWorldPosition(mw2);
+    const pN = mw.clone().add(V(.04, -.115, .10));
+    const pT = mw2.clone().add(V(-.04, -.125, .12));
+    regadorG.position.lerpVectors(pN, pT, S.regBlend);
+    regadorG.rotation.set(0, -Math.PI / 2, 0); // bico apontado para +z (varanda aberta), longe dos dois corpos!
+  } else {
+    regadorG.position.copy(S.regPos);
+    regadorG.rotation.set(S.regRot.x, S.regRot.y, S.regRot.z);
+  }
+  regadorG.updateMatrixWorld(true);
+
+  // Caneca de chá acompanha a mão do Tito após o contato em b7 (com folga da palma)
+  if (S.canDono === 'tito') {
+    tito.maos.dir.getWorldPosition(mw);
+    const dirC = V(-.055, -.025, .03).applyAxisAngle(V(0, 1, 0), S.tYaw);
+    canecaG.position.copy(mw).add(dirC);
+    canecaG.rotation.set(S.canRot.x, S.canRot.y, S.canRot.z);
+  } else {
+    canecaG.position.copy(CANECA0); canecaG.rotation.set(0, 0, 0);
+  }
+  canecaG.updateMatrixWorld(true);
+  // Fecha dedos na caneca com entrada e saída suaves (sem tranco no punho!)
+  const wCan = tk(t, [[35.5, 0], [35.8, 1], [39.5, 1], [40.25, 0]]);
+  if (wCan > .001) {
+    const pg = poseMao(canecaG.position.clone(), V(0, 1, 0), V(.6, 0, .8), V(.8, 0, -.6), V(0, -.04, .05));
+    const m = tito.maos.dir, q0 = m.getWorldQuaternion(new THREE.Quaternion());
+    ajustaMao(m, q0.slerp(pg.q, wCan));
+    if (wCan > .7) fechaDedos(m, canecaG, [.045, .055, .045]);
+  }
+
+  // Sacola de mercado na mão esquerda da Dona Neide (bem afastada da coxa/tronco!)
+  sacolaG.visible = S.nVis && t >= 41.2;
+  if (sacolaG.visible) {
+    neide.maos.esq.getWorldPosition(mw);
+    const dirS = V(-.09, -.18, .03).applyAxisAngle(V(0, 1, 0), S.nYaw);
+    sacolaG.position.copy(mw).add(dirS);
+    sacolaG.rotation.set(0, S.nYaw, 0);
+  }
+
+  const { florAberta } = animaPlanta(t);
+  atualizaParticulas(t, S.aguaJato, S.aguaTipo, florAberta);
+  feixeMat.uniforms.uT.value = t;
+}
+
+window.renderAt = T => {
+  const t = clamp(T, 0, DUR);
+  camEm(t);
+  const S = estadoCena(t);
+  aplicaCena(S, t);
+  window.__edicao?.cam?.(t);
+  window.__edicao?.depois?.(t);
+  // Título do gancho: 100% visível em t = 0.00 s (regra do gancho!), some suave em 3.4–3.9 s
+  tit.style.opacity = (t < 3.4 ? 1 : 1 - sm((t - 3.4) / .5)).toFixed(3);
+  atualizaLegenda(t);
+  atualizaCartao(t);
+  r.render(cena, cam);
+};
+
+// ===== GANCHOS PARA DETECTORES, ESTÚDIO DE EDIÇÃO E PAINEL DE REGRAS
+window.FAIXAS = { voz: 'som/voz.mp3', efeitos: 'som/efeitos.mp3' };
+window.__cena = {
+  THREE, cena, camera: cam, renderer: r,
+  personagens: { tito, neide },
+  cortes: CORTES, soCortes: true,
+  agua: [pocaAgua], chao: [piso], foco: plantaG,
+  ignorar: [...IGN], // só fundo distante, água, partículas e feixes de luz; paredes, porta e móveis são checados de verdade!
+  contatos: [
+    { nome: 'entrega do regador (Neide→Tito)', quem: 'tito', partes: /^(mao|antebraco)D/, mao: tito.maos.dir, alvo: regadorG, t0: 8.0, t1: 8.6, max: .18, maxEntra: .12 },
+    { nome: 'Tito segurando regador', quem: 'tito', partes: /^(mao|antebraco)D/, alvo: regadorG, t0: 0, t1: 22.4, maxEntra: .12 },
+    { nome: 'Neide segurando regador', quem: 'neide', partes: /^(mao|antebraco)D/, alvo: regadorG, t0: 5.2, t1: 8.9, maxEntra: .12 },
+    { nome: 'pegar caneca de chá', quem: 'tito', partes: /^(mao|antebraco)D/, mao: tito.maos.dir, alvo: canecaG, t0: 35.35, t1: 35.9, max: .13, maxEntra: .08 },
+    { nome: 'Tito segurando caneca', quem: 'tito', partes: /^(mao|antebraco)D/, alvo: canecaG, t0: 35.35, t1: 41.2, maxEntra: .08 },
+    { nome: 'Neide segurando sacola', quem: 'neide', partes: /^(mao|antebraco)E/, alvo: sacolaG, t0: 41.2, t1: 52.04, maxEntra: .08 },
+  ],
+};
+window.dbg = { r, cena, cam, tito, neide, planta: plantaG, CAMS, PL, objetos: { regador: regadorG, caneca: canecaG, banquinho: bancoG, mesinha: mesinhaG, sacola: sacolaG, planta: plantaG } };
+
+// ===== 15 EFEITOS GRÁFICOS (base/RENDER-FINAL.md §4 — igual a base/estudio-edicao/modelo-cena.html)
+let hdri = Q.get('hdri');
+if (!hdri) try { hdri = (await import('./texturas/ceu.js')).default; } catch (e) { console.warn('sem ceu.js', e); }
+const FX = await ligaEfeitos({ THREE, renderer: r, cena, camera: cam, hdri, hdriForca: .18, foco: plantaG, sol, flags: { ao: on('ao') } });
+// Esconder do GTAO feixes, partículas, contornos BackSide e sprites (evita faixas escuras)
+{ const ao = FX.composer.passes.find(p => p.constructor.name === 'GTAOPass');
+  if (ao) { const rd = ao.render.bind(ao);
+    ao.render = (...a) => { const v = SEM_AO.map(o => o.visible); SEM_AO.forEach(o => o.visible = false); try { rd(...a); } finally { SEM_AO.forEach((o, i) => o.visible = v[i]); } }; } }
+window.__efeitos = true;
+
+// 11. Motion blur de verdade no render final (?render=1, 12 sub-quadros sem cruzar corte)
+window.__mbSub = 0;
+if (on('mblur') && RENDER) {
+  const rBase = window.renderAt, n = +Q.get('mbn') || 12, OFS = [], DT = 1 / 30;
+  for (let i = 0; i < n - 1; i++) OFS.push(-.25 + .5 * i / (n - 2)); OFS.push(0);
+  const pw = r.domElement.width, ph = r.domElement.height, fb = new THREE.FramebufferTexture(pw, ph), acc = new THREE.WebGLRenderTarget(pw, ph, { type: THREE.HalfFloatType });
+  const qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), qm = new THREE.ShaderMaterial({ uniforms: { tx: { value: fb }, k: { value: 1 } }, depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: 'uniform sampler2D tx;uniform float k;varying vec2 vUv;void main(){gl_FragColor=vec4(texture2D(tx,vUv).rgb*k,1.);}' });
+  const qs = new THREE.Scene(), qq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), qm); qq.frustumCulled = false; qs.add(qq); window.__mbSub = OFS.length;
+  window.renderAt = tn => { tn = clamp(tn, 0, DUR); let a = 0, b = DUR; for (const c of CORTES) { if (c <= tn) a = c; else { b = c; break; } }
+    OFS.forEach((o, i) => { rBase(Math.min(b - 1e-3, Math.max(a, tn + o * DT))); r.setScissorTest(false); r.setRenderTarget(null); r.copyFramebufferToTexture(fb);
+      qm.uniforms.tx.value = fb; qm.uniforms.k.value = 1 / OFS.length; qm.blending = i ? THREE.CustomBlending : THREE.NoBlending; qm.blendSrc = qm.blendDst = THREE.OneFactor;
+      r.setRenderTarget(acc); const ac = r.autoClear; r.autoClear = false; rrBase(qs, qc); r.autoClear = ac; r.setRenderTarget(null); });
+    qm.uniforms.tx.value = acc.texture; qm.uniforms.k.value = 1; qm.blending = THREE.NoBlending; rrBase(qs, qc); window.__tn = tn; };
+}
+
+window.__fx15 = {
+  ruido: on('ruido'), normal: !!pisoMat.normalMap, aspereza: !!pisoMat.roughnessMap, ao: on('ao'),
+  env: !!(on('env') && hdri), sombra: r.shadowMap.type === THREE.PCFSoftShadowMap, refl: on('refl'),
+  scat: on('scat'), part: particulas.visible, vol: feixes.visible, mblur: on('mblur'), mblurSub: window.__mbSub,
+  grade: on('grade'), recorte: on('recorte'), emissivo: on('emissivo'), verniz: on('verniz'),
+};
+
+window.renderAt(+(Q.get('t') || 0));
+window.pronto = true;
+if (!Q.get('w') && !Q.get('parado')) {
+  const t0 = performance.now();
+  const loop = () => { window.renderAt(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); };
+  loop();
+}
+</script></body></html>

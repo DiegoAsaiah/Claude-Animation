@@ -26,6 +26,7 @@ Vale para toda cena three.js. Fica só na exportação (`cena.html?render=1`); e
 - O vídeo nunca vai para o git (`saida/` no gitignore).
 
 ## 4. Melhorias gráficas na cena (27/12/2026, lobo-orca). Padrão para toda cena nova
+- **Receita pronta (modelo): `base/estudio-edicao/modelo-cena.html`** — os 15 efeitos ligados por padrão, sem nada de vídeo; copiar como `cena.html` do projeto e trocar o que está marcado "TROCAR". Prova no estúdio: `node base/estudio-edicao/teste-efeitos/prova-modelo.mjs` → `base/estudio-edicao/provas/modelo-*.png`. O lobo-orca é só o exemplo real onde a receita nasceu.
 - **Céu HDRI** (Poly Haven, CC0, 1k): `cena.environment` via PMREM, `environmentIntensity` ~.22. Dá reflexo de verdade na pele molhada. Em chão fosco (areia), usar `envMapIntensity` .25, senão clareia demais.
 - **Pós-processamento** com EffectComposer: RenderPass → GTAOPass (raio .22, blend .45) → UnrealBloomPass (.28 / .45 / limiar .92) → BokehPass (foco = distância câmera→personagem, abertura .0004) → cópia final. Desliga com `?fx=0` e cada efeito com `?ao=0`, `?bloom=0`, `?dof=0`, `?env=0`.
 - **Armadilha das cores:**

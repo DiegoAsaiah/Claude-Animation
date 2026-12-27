@@ -32,6 +32,7 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 - Assunto que já tem arquivo → atualize esse arquivo (sem apagar o que ainda vale).
 - Assunto novo → crie UM arquivo aqui em `base/`, nome curto em MAIÚSCULAS (ex.: `SOM.md`), e acrescente uma linha na tabela acima.
 - Regra geral fica só em `base/` (e nos skills). Cada projeto guarda só o próprio estado (`LEIA.md`/`PASSAGEM.md`).
+- Conversa nova (/lembrar): ler só o geral; arquivos de um vídeo só (PLANO, PASSAGEM, GOSTO-PROJETO) não são lidos, porque o /clear só vem com o vídeo pronto (Asaiah, 27/12/2026).
 - Commit e push depois de cada atualização; conhecimento geral também no `main`.
 
 - **Estúdio de edição pronto:** `base/estudio-edicao/estudio.html` + `USAR-O-ESTUDIO-PRONTO.md`. COPIAR, nunca recriar de memória.

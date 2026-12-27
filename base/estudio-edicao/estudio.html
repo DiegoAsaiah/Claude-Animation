@@ -454,7 +454,7 @@ function rgMostra(){const ic={ok:"✅",ruim:"❌",aviso:"⚠",vai:"⏳"};
  $("rgAviso").hidden=!ruins.length;$("rgAviso").textContent=ruins.length?"❌ Regras quebradas ("+ruins.length+"): "+ruins.map(i=>i.nome).join(" · ")+". Render final bloqueado.":"";
  $("rgExp").disabled=!RG.ok;$("rgExpInfo").textContent=vai?"Conferindo… render final espera terminar.":ruins.length?"Bloqueado: "+ruins.map(i=>i.nome+" ("+i.txt+")").join("; "):"Regras ✅. Mesmo assim: exportar só com \"pode exportar\" do Asaiah (base/RENDER-FINAL.md).";}
 function rgSet(id,nome,st,txt){let i=RG.itens.find(x=>x.id===id);if(!i)RG.itens.push(i={id});Object.assign(i,{nome,st,txt});rgMostra();}
-const rgPx=(w=36,h=64)=>{const c=W.__cena.renderer.domElement,k=document.createElement("canvas");k.width=w;k.height=h;const g=k.getContext("2d",{willReadFrequently:true});g.drawImage(c,0,0,w,h);return g.getImageData(0,0,w,h).data;};
+const rgPx=(w=72,h=128)=>{const c=W.__cena.renderer.domElement,k=document.createElement("canvas");k.width=w;k.height=h;const g=k.getContext("2d",{willReadFrequently:true});g.drawImage(c,0,0,w,h);return g.getImageData(0,0,w,h).data;};
 const rgEspera=ms=>new Promise(r=>setTimeout(r,ms));
 async function regras(){if(RG.rodando)return;RG.rodando=true;RG.itens=[];const t0=t;
  try{
@@ -478,7 +478,7 @@ async function regras(){if(RG.rodando)return;RG.rodando=true;RG.itens=[];const t
  // 4. nada parado > 5 s (segundo plano, pausa enquanto toca/arrasta)
  rgSet("parado","Nada parado mais de 5 s","vai","amostrando 0%");let ant=null,ini=0,piores=[];
  for(let x=0;x<=DUR+1e-6;x+=.5){while(tocando||dr)await rgEspera(300);W.renderAt(x);const px=rgPx();
-  if(ant){let s=0;for(let i=0;i<px.length;i+=4)s+=Math.abs(px[i]-ant[i])+Math.abs(px[i+1]-ant[i+1])+Math.abs(px[i+2]-ant[i+2]);const mud=s/(px.length/4*3)>.6;
+  if(ant){let q=0;for(let i=0;i<px.length;i+=4)if(Math.abs(px[i]-ant[i])+Math.abs(px[i+1]-ant[i+1])+Math.abs(px[i+2]-ant[i+2])>24)q++;const mud=q/(px.length/4)>.002; /* ≥0,2% dos pixels mudou (≈18 de 9216): boca/olho num close já conta; antes era média do quadro todo e o close falava "parado" */
    if(mud){if(x-.5-ini>5)piores.push([ini,x-.5]);ini=x;}}
   ant=px;if(Math.round(x*2)%4===0){rgSet("parado","Nada parado mais de 5 s","vai","amostrando "+Math.round(x/DUR*100)+"%");W.renderAt(t);}await rgEspera(0);}
  if(DUR-ini>5)piores.push([ini,DUR]);
@@ -486,12 +486,12 @@ async function regras(){if(RG.rodando)return;RG.rodando=true;RG.itens=[];const t
  }catch(e){console.warn(e);rgSet("erro","Conferência","ruim","erro: "+e.message);}
  W.renderAt(t);RG.rodando=false;rgMostra();}
 // voz x efeitos: só com faixas separadas (window.FAIXAS={voz:"…",efeitos:"…"} na cena ou no estúdio); senão "não medido"
-async function rgSom(){const F=W.FAIXAS||window.FAIXAS;if(!F||!F.voz||!F.efeitos){rgSet("som","Voz acima dos efeitos de som","aviso","não medido: só existe a mistura (voz/mix.mp3); para medir, a cena expõe window.FAIXAS={voz,efeitos}");return;}
+async function rgSom(){const F=W.FAIXAS||window.FAIXAS;if(!F||!F.voz||!F.efeitos){rgSet("som","Voz acima dos efeitos de som","ruim","não medido: faltam as faixas separadas. A cena (ou o estúdio) expõe window.FAIXAS={voz:\"voz.mp3\",efeitos:\"efeitos.mp3\"}");return;}
  try{const ac=new OfflineAudioContext(1,1,44100),dec=async u=>ac.decodeAudioData(await (await fetch(new URL(u,fr.src||location.href))).arrayBuffer());const[v,e]=await Promise.all([dec(F.voz),dec(F.efeitos)]);
   const rms=(a,i,n)=>{let s=0;for(let k=i;k<i+n&&k<a.length;k++)s+=a[k]*a[k];return Math.sqrt(s/n);},n=Math.round(v.sampleRate*.5),A=v.getChannelData(0),B=e.getChannelData(0),ruim=[];
   for(let i=0;i<Math.min(A.length,B.length);i+=n){const rv=rms(A,i,n),re=rms(B,i,n);if(re>.003&&re>rv*(rv>.01?1:.5))ruim.push(fmt(i/v.sampleRate,1));}
   rgSet("som","Voz acima dos efeitos de som",ruim.length?"ruim":"ok",ruim.length?"efeitos mais altos que a voz em "+ruim.slice(0,8).join(", ")+" s":"efeitos sempre abaixo da voz (janelas de 0,5 s)");}
- catch(e){rgSet("som","Voz acima dos efeitos de som","aviso","não medido: "+e.message);}}
+ catch(e){rgSet("som","Voz acima dos efeitos de som","ruim","não medido: "+e.message);}}
 function rgResumo(){const m=$("rgTexto").textContent.replace(/<\\\//g,"</");$("rgResumo").innerHTML=m.split("\n").map(l=>/^# /.test(l)?"":/^## /.test(l)?`<b style="display:block;margin-top:4px">${esc(l.slice(3))}</b>`:/^- /.test(l)?`<div>• ${esc(l.slice(2))}</div>`:l.trim()?`<div style="opacity:.7">${esc(l)}</div>`:"").join("");}
 fetch("regras-resumo.md").then(r=>r.ok?r.text():null).then(x=>{if(x&&/^# Regras/.test(x))$("rgTexto").textContent=x;}).catch(()=>{}).finally(rgResumo);
 $("rgRefaz").onclick=()=>regras();

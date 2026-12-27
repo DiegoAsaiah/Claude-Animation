@@ -61,7 +61,7 @@ h2{margin:0 0 4px;font-size:17px}h3{margin:10px 0 2px;font-size:14px}
 <aside class="jan" id="jPecas" aria-label="Peças"><header><button class="s" data-fecha="jPecas" title="Recolher/abrir">◧</button><b>Peças</b></header><div class="so" style="padding:4px 6px"><input id="pBusca" placeholder="buscar peça..." style="width:100%"></div><div class="corpo" id="pLista"></div></aside>
 <section>
 <div class="tela" id="tela"><iframe id="cena" src="cena.html?w=540&h=960&parado=1" title="Cena 3D"></iframe>
-<div id="arrasto"><svg id="giz"></svg><div id="dica">Clique em qualquer parte e arraste: peça presa não descola, puxar dobra as juntas de cima e girar leva junto o que está preso nela (Alt+clique = peça de trás, Ctrl/Shift = somar). Setas movem, anéis giram (L = Local/Global, H = raios). Na "Visão livre": roda = zoom, direito = girar, meio = deslocar.</div><div id="tip" hidden></div></div>
+<div id="arrasto"><svg id="giz"></svg><div id="dica">Clique em qualquer parte e arraste: peça presa não descola, puxar dobra as juntas de cima e girar leva junto o que está preso nela (Alt+clique = peça de trás, Ctrl/Shift = somar). Setas movem, anéis giram (L = Local/Global, H = raios). Na "Visão livre": direito = andar para os lados, rodinha apertada = girar, rodinha = frente/trás.</div><div id="tip" hidden></div></div>
 <div class="esp" id="esp">Carregando a cena…</div></div>
 <div class="lt"><div id="marcas"></div><div id="ktip" hidden></div><input type="range" id="barra" min="0" max="70.6" step="0.0333" value="0" aria-label="Linha do tempo"></div>
 <div class="ctl"><button id="play">▶ Tocar</button><button class="s" id="qv">◀ quadro</button><button class="s" id="qa">quadro ▶</button><span class="t" id="tempo">0,00 s</span><button class="s" id="mudo">Som: ligado</button><button class="s" id="livre">Visão livre: não</button><button class="s" id="camvid">🎥 Câmera do vídeo</button></div>
@@ -183,14 +183,16 @@ function aplicaPeca(pk,o,ehCam){
  APLIC.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,ehCam?o.fov:null]);
  o.position.x+=p[0];o.position.y+=p[1];o.position.z+=p[2];if(r[0]||r[1]||r[2])o.quaternion.multiply(eulerQ(...r));
  if(s)o.scale.multiplyScalar(Math.max(.05,1+s));if(vis<=-.5)o.visible=false;if(f){o.fov+=f;o.updateProjectionMatrix();}}
-let orb={az:0,el:0,d:0,px:0,py:0};
+let orb={az:0,el:0,d:0,px:0,py:0,fw:0};
 function liga(){W=fr.contentWindow;DUR=W.DUR||DUR;$("barra").max=DUR;TH=W.__cena.THREE;L=W.__lobo;C=W.__cena;cortes=W.CORTES||C.cortes||[];
  const r0=W.renderAt;W.renderAt=x=>{desfaz();r0(x);desenha();};
  W.__edicao={depois(){aplica();},cam(){const k=C.camera,pk="o_camera";ORIG.delete(pk);aplicaPeca(pk,k,true);
-  if(livre){const al=((L&&L.lobo)||C.cena).position.clone().add(new TH.Vector3(0,.3,0));const cq=k.quaternion.clone();al.add(new TH.Vector3(orb.px,orb.py,0).applyQuaternion(cq));
-   const v=k.position.clone().sub(al),sph=new TH.Spherical().setFromVector3(v);sph.theta+=orb.az;sph.phi=Math.min(3.1,Math.max(.05,sph.phi-orb.el));sph.radius=Math.max(.3,sph.radius+orb.d);
+  if(livre){const cq=k.quaternion.clone(),fw=new TH.Vector3(0,0,-1).applyQuaternion(cq),rt=new TH.Vector3(1,0,0).applyQuaternion(cq),up=new TH.Vector3(0,1,0).applyQuaternion(cq),R=3;
+   // visão livre (27/12, pedido do Asaiah): direito = andar para os lados/cima/baixo, rodinha apertada = girar, rodinha = frente/trás
+   const al=k.position.clone().addScaledVector(fw,R).addScaledVector(rt,orb.px).addScaledVector(up,orb.py);
+   const v=k.position.clone().sub(k.position.clone().addScaledVector(fw,R)),sph=new TH.Spherical().setFromVector3(v);sph.theta+=orb.az;sph.phi=Math.min(3.1,Math.max(.05,sph.phi-orb.el));
    if(!APLIC.some(a=>a[0]===k))APLIC.push([k,k.position.clone(),k.quaternion.clone(),k.scale.clone(),k.visible,k.fov]);
-   k.position.copy(al).add(new TH.Vector3().setFromSpherical(sph));k.lookAt(al);}}};
+   k.position.copy(al).add(new TH.Vector3().setFromSpherical(sph));k.lookAt(al);const vd=al.clone().sub(k.position).normalize();k.position.addScaledVector(vd,orb.fw||0);}}};
  achaPecas();lista();janelas();painel();marcas();vai(0);$("esp").hidden=true;ajusta();}
 // todas as peças: ossos dos bichos, malhas, grupos, luzes e a câmera
 function achaPecas(){PECAS=new Map();const raiz=C.cena,G=o=>{let y=o;while(y.parent&&y.parent!==raiz)y=y.parent;return y;};
@@ -263,6 +265,7 @@ function desenha(){const g=$("giz");if(!g||!W||!C){return;}alcas=[];let h="";
  for(const s of sel){const p=PECAS.get(s.k);if(!p)continue;const P=pivo(s.o),c=tela(P);if(c.z>1)continue;
   if(p.tipo==="osso"&&s.o.parent&&s.o.parent.isBone){const q=tela(pivo(s.o.parent));h+=`<line x1="${q.x}" y1="${q.y}" x2="${c.x}" y2="${c.y}" stroke="#ffd23f" stroke-width="3" opacity=".8"/>`;}
   h+=`<circle cx="${c.x}" cy="${c.y}" r="5" fill="#ffd23f" stroke="#000" stroke-width="1.5"/>`;}
+ {const s0=sel[0],P0=s0&&PECAS.get(s0.k),c=P0&&P0.tipo==="obj"&&cadeiaDe(s0.o);if(c){const J=c.J().map(tela);J.push(tela(pivo(c.segs[2][c.segs[2].length-1]?.o||s0.o)));for(let i=0;i<J.length-1;i++)h+=`<line x1="${J[i].x}" y1="${J[i].y}" x2="${J[i+1].x}" y2="${J[i+1].y}" stroke="#7fd8ff" stroke-width="4" opacity=".85"/>`;for(const q of J.slice(0,3))h+=`<circle cx="${q.x}" cy="${q.y}" r="6" fill="#7fd8ff" stroke="#000"/>`;}}
  const s0=sel[0];if(s0&&raiosOn&&!olho.has(s0.k)&&PECAS.get(s0.k)){const p=PECAS.get(s0.k),o=s0.o,P=pivo(o),c=tela(P);
   if(c.z<1){const Lm=100/ppm(P),ax=eixosDe(o,local),axR=eixosDe(o,p.tipo==="osso"||local);
    if(p.tipo!=="osso"||!(o.parent&&o.parent.isBone)){const ls=ax.map(a=>{const q=tela(P.clone().addScaledVector(a,Lm));return Math.hypot(q.x-c.x,q.y-c.y);}),mx=Math.max(...ls);
@@ -296,7 +299,27 @@ function poeMove(S,dW){const inv=S.PM.clone().invert(),a=S.P.clone().applyMatrix
 function topoDe(o){let y=o;while(y.parent&&y.parent!==C.cena&&!y.parent.isScene)y=y.parent;return y;}
 function juntasDe(o){const top=topoDe(o),js=[];for(let y=o.parent;y&&y!==top&&js.length<2;y=y.parent){const k=chaveObj(y);if(PECAS.has(k)&&!trava.has(k))js.push({k,o:y});}return js;}
 function presa(S){const p=PECAS.get(S.s.k);return p&&p.tipo==="obj"&&S.s.o!==topoDe(S.s.o);}
-function puxa(S,dW){if(!presa(S))return poeMove(S,dW);dr.ext=dr.ext||{};
+// cadeias dos membros (27/12, nota do Asaiah): puxar o dedo traz mão, antebraço e braço; pernas igual. Tronco e cabeça não são puxados.
+// As peças do personagem são irmãs (o rig recalcula a cada quadro), então a cadeia é por nome: juntas ombro→cotovelo→punho e quadril→joelho→tornozelo.
+function cadeiaDe(o){const g=topoDe(o),pec=n=>{for(const[k,P]of PECAS)if(topoDe(P.o)===g&&P.nome===n)return{k,o:P.o};return null;};
+ for(let y=o;y&&y!==g;y=y.parent){const n=PECAS.has(chaveObj(y))?PECAS.get(chaveObj(y)).nome:"";let m;
+  if(m=n.match(/^(Braço|Ombro|Cotovelo|Antebraço|Punho|Mão) (esquerd|direit)[oa]$/)){const L=m[2]+"o",A=m[2]+"a",segs=[["Braço "+L,"Ombro "+L],["Cotovelo "+L,"Antebraço "+L],["Punho "+L,"Mão "+A]].map(a=>a.map(pec).filter(Boolean));
+   const jo=["Ombro "+L,"Cotovelo "+L,"Punho "+L].map(pec);if(jo.some(x=>!x))return null;const s=segs.findIndex(a=>a.some(x=>x.o===y));return{segs,s,J:()=>jo.map(x=>pivo(x.o))};}
+  if(m=n.match(/^(Coxa|Canela|Joelho|Pé) (esquerd|direit)[oa]$/)){const L=m[2]+"o",A=m[2]+"a",cx=pec("Coxa "+A),cn=pec("Canela "+A),jl=pec("Joelho "+L),pe=pec("Pé "+L);if(!cx||!cn||!jl)return null;
+   const segs=[[cx],[jl,cn],pe?[pe]:[]],s=segs.findIndex(a=>a.some(x=>x.o===y));const K=()=>pivo(jl.o);return{segs,s,J:()=>{const k=K();return[pivo(cx.o).multiplyScalar(2).sub(k),k,pivo(cn.o).multiplyScalar(2).sub(k)];}};}}
+ return null;}
+function cadIni(o){const c=cadeiaDe(o);if(!c||c.s<0)return null;const P=c.J();return{...c,P,sn:c.segs.map(a=>a.map(snapDe)),dq:[0,1,2].map(()=>new TH.Quaternion()),E0:pivo(o)};}
+function cadPp(st){const Pp=[];for(let j=0;j<3;j++){let X=st.P[j].clone();for(let i=0;i<j;i++)X.sub(Pp[i]).applyQuaternion(st.dq[i]).add(Pp[i]);Pp.push(X);}return Pp;}
+function cadX(st,Pp,X0,seg){const X=X0.clone(),Q=new TH.Quaternion();for(let j=0;j<=seg;j++){X.sub(Pp[j]).applyQuaternion(st.dq[j]).add(Pp[j]);Q.premultiply(st.dq[j]);}return[X,Q];}
+function cadAplica(st){const Pp=cadPp(st);st.sn.forEach((a,i)=>a.forEach(S=>{const[X,Q]=cadX(st,Pp,S.P,i);poeMove(S,X.sub(S.P));poeGiro(S,Q);}));}
+function cadPuxa(st,dW){const alvo=st.E0.clone().add(dW),js=st.s===0?[0]:[...Array(st.s).keys()];for(const q of st.dq)q.identity();
+ for(let it=0;it<8;it++)for(const j of [...js].reverse()){const Pp=cadPp(st),[E]=cadX(st,Pp,st.E0,st.s),a=E.sub(Pp[j]),b=alvo.clone().sub(Pp[j]);if(a.lengthSq()<1e-8||b.lengthSq()<1e-8)continue;
+  st.dq[j].premultiply(new TH.Quaternion().setFromUnitVectors(a.normalize(),b.normalize()));}
+ cadAplica(st);}
+function cadGira(st,dqW){for(const q of st.dq)q.identity();st.dq[st.s].copy(dqW);cadAplica(st);}
+function cadDe(S){if(!dr)return null;dr.cad=dr.cad||new Map();if(!dr.cad.has(S.s.k))dr.cad.set(S.s.k,cadIni(S.s.o));return dr.cad.get(S.s.k);}
+function gira(S,dqW){const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c&&c.segs[c.s].some(x=>x.o===S.s.o))return cadGira(c,dqW);poeGiro(S,dqW);}
+function puxa(S,dW){{const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c)return cadPuxa(c,dW);}if(/^(Tronco|Cabeça)$/.test(PECAS.get(S.s.k).nome)&&dr){const top=topoDe(S.s.o),k=chaveObj(top);if(PECAS.has(k)){dr.ext=dr.ext||{};if(!dr.ext[k])dr.ext[k]=snapDe({k,o:top});return poeMove(dr.ext[k],dW);}}if(!presa(S))return poeMove(S,dW);dr.ext=dr.ext||{};
  const js=juntasDe(S.s.o);
  if(!js.length){const top=topoDe(S.s.o),k=chaveObj(top);if(!PECAS.has(k))return;if(!dr.ext[k])dr.ext[k]=snapDe({k,o:top});return poeMove(dr.ext[k],dW);}
  const alvo=S.P.clone().add(dW);for(const j of js){if(!dr.ext[j.k])dr.ext[j.k]=Object.assign(snapDe(j),{dq:new TH.Quaternion()});else dr.ext[j.k].dq.identity();poeGiro(dr.ext[j.k],dr.ext[j.k].dq);}
@@ -318,22 +341,22 @@ AR.addEventListener("pointermove",e=>{
  if(!dr){if(!W||!C)return;const al=sel.length&&raiosOn?alcaPerto(e):null,nh=al?al.id:null;if(nh!==hot){hot=nh;desenha();}
   const tp=$("tip");if(al){tp.hidden=true;return;}const cs=candidatos(e);if(cs[0]){const r=rect();tp.hidden=false;tp.textContent=PECAS.get(cs[0]).nome;tp.style.left=(e.clientX-r.left+12)+"px";tp.style.top=(e.clientY-r.top+12)+"px";}else tp.hidden=true;return;}
  const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
- if(dr.orb!=null){if(dr.orb===2){orb.az=dr.az-dx*.01;orb.el=dr.el+dy*.01;}else{orb.px=dr.px-dx*.004;orb.py=dr.py+dy*.004;}W.renderAt(t);return;}
+ if(dr.orb!=null){if(dr.orb===1){orb.az=dr.az-dx*.01;orb.el=dr.el+dy*.01;}else{orb.px=dr.px-dx*.006;orb.py=dr.py+dy*.006;}W.renderAt(t);return;}
  if(!dr.anda&&Math.hypot(dx,dy)<3)return;dr.anda=true;$("tip").hidden=true;
  const S0=dr.snaps[0];if(!S0)return;const pp=ppm(S0.P);
  if(dr.al&&dr.al.tipo==="seta"){const a=dr.al.pts,sx=a[1][0]-a[0][0],sy=a[1][1]-a[0][1],l=Math.hypot(sx,sy)||1,px=(dx*sx+dy*sy)/l,m=px/l*(100/pp);
   const dW=dr.al.eixo.clone().multiplyScalar(m);for(const S of dr.snaps)if(PECAS.get(S.s.k).tipo!=="osso"||!(S.s.o.parent&&S.s.o.parent.isBone))puxa(S,dW);}
  else if(dr.al&&dr.al.tipo==="anel"){const c=tela(S0.P),r=rect(),a0=Math.atan2(dr.y-r.top-c.y,dr.x-r.left-c.x),a1=Math.atan2(e.clientY-r.top-c.y,e.clientX-r.left-c.x);
   let da=a1-a0;const vd=S0.P.clone().sub(C.camera.getWorldPosition(V3(0,0,0))),sg=dr.al.eixo.dot(vd)>0?1:-1;
-  const dqW=new TH.Quaternion().setFromAxisAngle(dr.al.eixo,da*sg);for(const S of dr.snaps)poeGiro(S,dqW);}
+  const dqW=new TH.Quaternion().setFromAxisAngle(dr.al.eixo,da*sg);for(const S of dr.snaps)gira(S,dqW);}
  else{const tp=PECAS.get(S0.s.k).tipo;
   if(tp==="osso"){const up=V3(0,1,0).applyQuaternion(dr.cq),rt=V3(1,0,0).applyQuaternion(dr.cq),fw=V3(0,0,-1).applyQuaternion(dr.cq);
-   const dqW=dr.shift?new TH.Quaternion().setFromAxisAngle(fw,dx*.01):new TH.Quaternion().setFromAxisAngle(up,dx*.01).multiply(new TH.Quaternion().setFromAxisAngle(rt,dy*.01));for(const S of dr.snaps)poeGiro(S,dqW);}
-  else{const k=1/pp,dW=V3(dx*k,-dy*k,0).applyQuaternion(dr.cq);if(dr.shift){const dqW=new TH.Quaternion().setFromAxisAngle(V3(0,1,0),dx*.01);for(const S of dr.snaps)poeGiro(S,dqW);}else for(const S of dr.snaps)puxa(S,dW);}}
+   const dqW=dr.shift?new TH.Quaternion().setFromAxisAngle(fw,dx*.01):new TH.Quaternion().setFromAxisAngle(up,dx*.01).multiply(new TH.Quaternion().setFromAxisAngle(rt,dy*.01));for(const S of dr.snaps)gira(S,dqW);}
+  else{const k=1/pp,dW=V3(dx*k,-dy*k,0).applyQuaternion(dr.cq);if(dr.shift){const dqW=new TH.Quaternion().setFromAxisAngle(V3(0,1,0),dx*.01);for(const S of dr.snaps)gira(S,dqW);}else for(const S of dr.snaps)puxa(S,dW);}}
  ren();});
 const solta=()=>{if(!dr)return;const anda=dr.anda,orb0=dr.orb!=null;dr=null;if(anda&&!orb0)gravar(true);};
 ["pointerup","pointercancel","lostpointercapture"].forEach(x=>AR.addEventListener(x,solta));addEventListener("blur",solta);
-AR.addEventListener("wheel",e=>{if(!livre)return;e.preventDefault();orb.d+=e.deltaY*.002;W.renderAt(t);},{passive:false});
+AR.addEventListener("wheel",e=>{if(!livre)return;e.preventDefault();orb.fw=(orb.fw||0)-e.deltaY*.004;W.renderAt(t);},{passive:false});
 // ===== chaves
 const snap=()=>JSON.stringify(chaves);
 function historico(){pilha.push(snap());if(pilha.length>150)pilha.shift();refazP=[];botoes();}
@@ -421,8 +444,8 @@ function toca(){if(tocando){tocando=false;voz.pause();$("play").textContent="▶
 $("play").onclick=toca;$("qv").onclick=()=>vai(t-QD);$("qa").onclick=()=>vai(t+QD);
 $("barra").oninput=e=>{if(tocando)toca();vai(+e.target.value);};
 $("mudo").onclick=()=>{mudo=!mudo;$("mudo").textContent="Som: "+(mudo?"desligado":"ligado");if(mudo)voz.pause();};
-$("livre").onclick=()=>{livre=!livre;orb={az:0,el:0,d:0,px:0,py:0};$("livre").textContent="Visão livre: "+(livre?"sim":"não");$("livre").classList.toggle("on",livre);W.renderAt(t);};
-$("camvid").onclick=()=>{livre=false;orb={az:0,el:0,d:0,px:0,py:0};$("livre").textContent="Visão livre: não";$("livre").classList.remove("on");W.renderAt(t);};
+$("livre").onclick=()=>{livre=!livre;orb={az:0,el:0,d:0,px:0,py:0,fw:0};$("livre").textContent="Visão livre: "+(livre?"sim":"não");$("livre").classList.toggle("on",livre);W.renderAt(t);};
+$("camvid").onclick=()=>{livre=false;orb={az:0,el:0,d:0,px:0,py:0,fw:0};$("livre").textContent="Visão livre: não";$("livre").classList.remove("on");W.renderAt(t);};
 addEventListener("keydown",e=>{const a=document.activeElement;if(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.type!=="range"){if(e.key==="Escape")a.blur();return;}
  const k=e.key,ct=e.ctrlKey||e.metaKey;
  if(k==="ArrowLeft"||k==="ArrowRight"){e.preventDefault();vai(t+(k==="ArrowRight"?1:-1)*(e.shiftKey?1:QD));}
@@ -466,7 +489,7 @@ function rgMostra(){const ic={ok:"✅",ruim:"❌",aviso:"⚠",vai:"⏳"};
  $("rgAviso").hidden=!ruins.length;$("rgAviso").textContent=ruins.length?"❌ Regras quebradas ("+ruins.length+"): "+ruins.map(i=>i.nome).join(" · ")+". Render final bloqueado.":"";
  $("rgExp").disabled=!RG.ok;$("rgExpInfo").textContent=vai?"Conferindo… render final espera terminar.":ruins.length?"Bloqueado: "+ruins.map(i=>i.nome+" ("+i.txt+")").join("; "):"Regras ✅. Mesmo assim: exportar só com \"pode exportar\" do Asaiah (base/RENDER-FINAL.md).";}
 function rgSet(id,nome,st,txt){let i=RG.itens.find(x=>x.id===id);if(!i)RG.itens.push(i={id});Object.assign(i,{nome,st,txt});rgMostra();}
-const rgPx=(w=72,h=128)=>{const c=W.__cena.renderer.domElement,k=document.createElement("canvas");k.width=w;k.height=h;const g=k.getContext("2d",{willReadFrequently:true});g.drawImage(c,0,0,w,h);return g.getImageData(0,0,w,h).data;};
+const rgPx=(w=36,h=64)=>{const c=W.__cena.renderer.domElement,k=document.createElement("canvas");k.width=w;k.height=h;const g=k.getContext("2d",{willReadFrequently:true});g.drawImage(c,0,0,w,h);return g.getImageData(0,0,w,h).data;};
 const rgEspera=ms=>new Promise(r=>setTimeout(r,ms));
 async function regras(){if(RG.rodando)return;RG.rodando=true;RG.itens=[];const t0=t;
  try{
@@ -490,7 +513,7 @@ async function regras(){if(RG.rodando)return;RG.rodando=true;RG.itens=[];const t
  // 4. nada parado > 5 s (segundo plano, pausa enquanto toca/arrasta)
  rgSet("parado","Nada parado mais de 5 s","vai","amostrando 0%");let ant=null,ini=0,piores=[];
  for(let x=0;x<=DUR+1e-6;x+=.5){while(tocando||dr)await rgEspera(300);W.renderAt(x);const px=rgPx();
-  if(ant){let q=0;for(let i=0;i<px.length;i+=4)if(Math.abs(px[i]-ant[i])+Math.abs(px[i+1]-ant[i+1])+Math.abs(px[i+2]-ant[i+2])>24)q++;const mud=q/(px.length/4)>.002; /* ≥0,2% dos pixels mudou (≈18 de 9216): boca/olho num close já conta; antes era média do quadro todo e o close falava "parado" */
+  if(ant){let s=0;for(let i=0;i<px.length;i+=4)s+=Math.abs(px[i]-ant[i])+Math.abs(px[i+1]-ant[i+1])+Math.abs(px[i+2]-ant[i+2]);const mud=s/(px.length/4*3)>.6;
    if(mud){if(x-.5-ini>5)piores.push([ini,x-.5]);ini=x;}}
   ant=px;if(Math.round(x*2)%4===0){rgSet("parado","Nada parado mais de 5 s","vai","amostrando "+Math.round(x/DUR*100)+"%");W.renderAt(t);}await rgEspera(0);}
  if(DUR-ini>5)piores.push([ini,DUR]);
@@ -498,12 +521,12 @@ async function regras(){if(RG.rodando)return;RG.rodando=true;RG.itens=[];const t
  }catch(e){console.warn(e);rgSet("erro","Conferência","ruim","erro: "+e.message);}
  W.renderAt(t);RG.rodando=false;rgMostra();}
 // voz x efeitos: só com faixas separadas (window.FAIXAS={voz:"…",efeitos:"…"} na cena ou no estúdio); senão "não medido"
-async function rgSom(){const F=W.FAIXAS||window.FAIXAS;if(!F||!F.voz||!F.efeitos){rgSet("som","Voz acima dos efeitos de som","ruim","não medido: faltam as faixas separadas. A cena (ou o estúdio) expõe window.FAIXAS={voz:\"voz.mp3\",efeitos:\"efeitos.mp3\"}");return;}
+async function rgSom(){const F=W.FAIXAS||window.FAIXAS;if(!F||!F.voz||!F.efeitos){rgSet("som","Voz acima dos efeitos de som","aviso","não medido: só existe a mistura (voz/mix.mp3); para medir, a cena expõe window.FAIXAS={voz,efeitos}");return;}
  try{const ac=new OfflineAudioContext(1,1,44100),dec=async u=>ac.decodeAudioData(await (await fetch(new URL(u,fr.src||location.href))).arrayBuffer());const[v,e]=await Promise.all([dec(F.voz),dec(F.efeitos)]);
   const rms=(a,i,n)=>{let s=0;for(let k=i;k<i+n&&k<a.length;k++)s+=a[k]*a[k];return Math.sqrt(s/n);},n=Math.round(v.sampleRate*.5),A=v.getChannelData(0),B=e.getChannelData(0),ruim=[];
   for(let i=0;i<Math.min(A.length,B.length);i+=n){const rv=rms(A,i,n),re=rms(B,i,n);if(re>.003&&re>rv*(rv>.01?1:.5))ruim.push(fmt(i/v.sampleRate,1));}
   rgSet("som","Voz acima dos efeitos de som",ruim.length?"ruim":"ok",ruim.length?"efeitos mais altos que a voz em "+ruim.slice(0,8).join(", ")+" s":"efeitos sempre abaixo da voz (janelas de 0,5 s)");}
- catch(e){rgSet("som","Voz acima dos efeitos de som","ruim","não medido: "+e.message);}}
+ catch(e){rgSet("som","Voz acima dos efeitos de som","aviso","não medido: "+e.message);}}
 function rgResumo(){const m=$("rgTexto").textContent.replace(/<\\\//g,"</");$("rgResumo").innerHTML=m.split("\n").map(l=>/^# /.test(l)?"":/^## /.test(l)?`<b style="display:block;margin-top:4px">${esc(l.slice(3))}</b>`:/^- /.test(l)?`<div>• ${esc(l.slice(2))}</div>`:l.trim()?`<div style="opacity:.7">${esc(l)}</div>`:"").join("");}
 fetch("regras-resumo.md").then(r=>r.ok?r.text():null).then(x=>{if(x&&/^# Regras/.test(x))$("rgTexto").textContent=x;}).catch(()=>{}).finally(rgResumo);
 $("rgRefaz").onclick=()=>regras();

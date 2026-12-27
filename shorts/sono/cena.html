@@ -448,6 +448,17 @@ if (q.has('render')) {
   lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.002; lamp.shadow.normalBias = .02; lamp.shadow.radius = 5;
   const cab = new Set(); tito.cabeca.traverse(o => cab.add(o)); // rosto sem sombra própria (regra do "monóculo")
   cena.traverse(o => { if (!o.isMesh || o === window._lb) return; const ok = !(o.material && (o.material.side === THREE.BackSide || o.material.isMeshBasicMaterial)); o.castShadow = ok && !cab.has(o); o.receiveShadow = ok && !cab.has(o); });
+  // CORREÇÃO DAS SOMBRAS (Asaiah 27/12 "algumas sombras bugaram"): paredes/porta/janela/chão só RECEBEM sombra (a parede da cozinha jogava uma faixa
+  // diagonal dura no quarto) e a câmera de sombra do sol é ajustada à caixa do cenário inteiro (antes ±3,5 m na origem cortava a sombra em blocos no quarto).
+  const soRecebe = new Set(); for (const n of ['paredes', 'rodapé', 'batente da porta', 'janela', 'porta']) { const g = cena.getObjectByName(n); if (g) g.traverse(o => soRecebe.add(o)); }
+  cena.traverse(o => { if (o.isMesh && (soRecebe.has(o) || (o.geometry && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters.width * o.geometry.parameters.height > 1.5))) o.castShadow = false; });
+  const caixaSet = new THREE.Box3(V(-1.9, -.05, -3.45), V(2.1, 2.7, 2.7));
+  const ajustaSol = () => { sol.updateMatrixWorld(true); sol.target.updateMatrixWorld(true); const sc = sol.shadow.camera; sc.position.copy(sol.position); sc.lookAt(sol.target.position); sc.updateMatrixWorld(true);
+    const inv = sc.matrixWorldInverse.copy(sc.matrixWorld).invert(), b = new THREE.Box3(); const mn = caixaSet.min, mx = caixaSet.max;
+    for (let i = 0; i < 8; i++) b.expandByPoint(V(i & 1 ? mx.x : mn.x, i & 2 ? mx.y : mn.y, i & 4 ? mx.z : mn.z).applyMatrix4(inv));
+    Object.assign(sc, { left: b.min.x - .1, right: b.max.x + .1, bottom: b.min.y - .1, top: b.max.y + .1, near: Math.max(.05, -b.max.z - .2), far: -b.min.z + .2 }); sc.updateProjectionMatrix(); };
+  ajustaSol(); sol.shadow.bias = -.0004; sol.shadow.normalBias = .03;
+  lamp.shadow.camera.near = .05; lamp.shadow.camera.far = 6; lamp.shadow.bias = -.001; lamp.shadow.normalBias = .03;
   // luzes da casa acesas à noite: lâmpada mais forte + vidro brilhando + luz de preenchimento quente da janela dos prédios
   const glow = new THREE.Mesh(new THREE.SphereGeometry(.12, 16, 10), new THREE.MeshBasicMaterial({ color: '#ffd890', transparent: true, opacity: .35, depthWrite: false })); glow.position.copy(window._lb.position); cena.add(glow);
   const fill = new THREE.PointLight('#ffc070', 0, 6, 1.2); fill.position.set(.6, 1.9, 1.2); cena.add(fill);
@@ -457,8 +468,10 @@ if (q.has('render')) {
   const { GTAOPass } = await import('/base/node_modules/three/examples/jsm/postprocessing/GTAOPass.js');
   const { OutputPass } = await import('/base/node_modules/three/examples/jsm/postprocessing/OutputPass.js');
   const comp = new EffectComposer(r); comp.setSize(W, H); comp.addPass(new RenderPass(cena, cam));
-  const ao = new GTAOPass(cena, cam, W, H); ao.updateGtaoMaterial({ radius: .35, distanceExponent: 1.5, thickness: 1, scale: 1 }); ao.blendIntensity = .8; comp.addPass(ao); comp.addPass(new OutputPass());
-  window.__comp = () => comp.render();
+  const ao = new GTAOPass(cena, cam, W, H); ao.updateGtaoMaterial({ radius: .35, distanceExponent: 1.5, thickness: 1, scale: 1 }); ao.blendIntensity = .55;
+  { const ov = ao._overrideVisibility.bind(ao), lenc = new Set(); cena.getObjectByName('lençol').traverse(o => lenc.add(o)); ao._overrideVisibility = () => { ov(); cena.traverse(o => { if ((o.isMesh || o.isSprite) && o.visible && o.material && (o.isSprite || lenc.has(o) || o.material.side === THREE.BackSide || (o.material.transparent && o.material.opacity < .5))) { o.visible = false; ao._visibilityCache.push(o); } }); }; } // sprites invisíveis (opacidade 0, viravam retângulos escuros duros), contornos (casca BackSide) e vidros quase invisíveis fora do AO: o material de normais desenhava a casca por fora e fazia faixas escuras duras; lençol (3 cm) fora do AO: o degrau dele virava uma faixa escura reta na cama
+  comp.addPass(ao); comp.addPass(new OutputPass()); // AO mais leve: .8 escurecia cantos e bordas da tela
+  window.__comp = () => { ajustaSol(); comp.render(); };
 }
 window.renderAt(0); window.pronto = true;
 </script></body></html>

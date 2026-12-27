@@ -1,0 +1,28 @@
+# PUBLICAÇÃO — título, descrição e programação (todo vídeo)
+
+Nunca publicar ou programar sem o Asaiah dizer "pode publicar". "Pode fazer" não vale.
+
+## Título e descrição
+- Só fatos que o vídeo fala. Não inventar números.
+- **YouTube — título:** a pergunta do gancho + 1 emoji. Ex.: "E se você ficasse 24 horas sem dormir? 😵"
+- **YouTube — descrição:**
+  - a pergunta com emoji;
+  - 2–3 frases contando a história com os fatos do vídeo;
+  - uma frase de suspense ("E a cura é uma só. 😴");
+  - a chamada "Comenta SIM ou NÃO 👇" (a mesma que o personagem fala);
+  - as hashtags `#shorts #esevoce #animação #<tema> #curiosidades #recorteemcena`.
+- **Instagram:** mais curta, as mesmas hashtags sem #shorts e com `#reels` no fim.
+- **TikTok:** uma linha só (pergunta + 2 fatos + chamada), hashtags com `#fyp` no fim.
+- Personagem ou filme famoso: só citar como referência ("estilo Uncharted"), nunca copiar.
+
+## Onde programar
+- **Buffer** (organização "My organization"):
+  - YouTube só 1 post por dia;
+  - Instagram e TikTok aceitam mais de 1;
+  - o Buffer precisa de link público do vídeo.
+- **Taisly:** o plano grátis tem 5 posts no total, e os 5 já foram usados; publicar não devolve a vaga. Só usar se ele mudar de plano.
+- Horário padrão: 8h (Brasília), 1 vídeo por dia no YouTube.
+  - Antes de propor data, listar os posts programados no Buffer (`list_posts`, status scheduled) e no Taisly.
+  - O próximo dia livre às 8h é a sugestão.
+  - Ele também pode programar o YouTube sozinho, em outro horário: perguntar.
+- Antes de programar, confirmar com ele: o vídeo, os textos, as redes, o dia e a hora.

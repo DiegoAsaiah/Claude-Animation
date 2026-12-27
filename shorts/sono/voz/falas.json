@@ -1,0 +1,68 @@
+[
+ {
+  "id": "f1_gancho",
+  "texto": "...ficasse vinte e quatro horas sem dormir?",
+  "arquivo": "shorts/sono/voz/f1_gancho.wav",
+  "duracao": 2.81
+ },
+ {
+  "id": "f2_sete",
+  "texto": "Sete da manhã. Tudo normal.",
+  "arquivo": "shorts/sono/voz/f2_sete.wav",
+  "duracao": 1.91
+ },
+ {
+  "id": "f3_seis",
+  "texto": "Seis horas acordado. De boa.",
+  "arquivo": "shorts/sono/voz/f3_seis.wav",
+  "duracao": 2.17
+ },
+ {
+  "id": "f4_dezessete",
+  "texto": "Dezessete horas... e o cérebro já tá como se eu tivesse bebido.",
+  "arquivo": "shorts/sono/voz/f4_dezessete.wav",
+  "duracao": 4.03
+ },
+ {
+  "id": "f5_irrita",
+  "texto": "Tudo me irrita. O freio do cérebro enfraquece.",
+  "arquivo": "shorts/sono/voz/f5_irrita.wav",
+  "duracao": 3.05
+ },
+ {
+  "id": "f6_apaguei",
+  "texto": "Eu apaguei... e nem percebi.",
+  "arquivo": "shorts/sono/voz/f6_apaguei.wav",
+  "duracao": 2.17
+ },
+ {
+  "id": "f7_otimo",
+  "texto": "Eu tô ótimo!",
+  "arquivo": "shorts/sono/voz/f7_otimo.wav",
+  "duracao": 0.99
+ },
+ {
+  "id": "f8_vinte",
+  "texto": "Vinte e quatro horas: reflexo até cinquenta por cento mais lento.",
+  "arquivo": "shorts/sono/voz/f8_vinte.wav",
+  "duracao": 4.09
+ },
+ {
+  "id": "f9_cura",
+  "texto": "A cura é uma só.",
+  "arquivo": "shorts/sono/voz/f9_cura.wav",
+  "duracao": 1.55
+ },
+ {
+  "id": "f10_chamada",
+  "texto": "Você já ficou vinte e quatro horas sem dormir? Comenta: sim ou não!",
+  "arquivo": "shorts/sono/voz/f10_chamada.wav",
+  "duracao": 4.17
+ },
+ {
+  "id": "f11_ese",
+  "texto": "E se você...",
+  "arquivo": "shorts/sono/voz/f11_ese.wav",
+  "duracao": 0.83
+ }
+]

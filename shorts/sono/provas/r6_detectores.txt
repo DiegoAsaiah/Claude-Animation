@@ -1,0 +1,65 @@
+== ANTES (edições como estavam no banco, 1º download) ==
+checa-colisao · shorts/sono/cena.html · 0–64.30 s a 15 fps · tol 2 cm
+  personagens: tito(12 partes)
+  16 achado(s) em 9 s
+  tempo (pág.)    | pior em | personagem | parte       | problema | valor
+    0.00–4.93    |    0.00 | tito       | antebracoE  | atravessa notebook | 2.2 cm
+    5.27–10.93   |    6.67 | tito       | 12 partes   | atravessa colchão [canelaD,canelaE,cabeca,antebracoD,maoD,tronco,bracoE,bracoD,coxaE,coxaD,antebracoE,maoE] | 13.7 cm
+    6.07–6.87    |    6.80 | tito       | 2 partes    | atravessa lençol [maoD,antebracoD] | 4.2 cm
+    6.33–6.47    |    6.47 | tito       | maoD        | atravessa lençol (oculto) | 5.4 cm
+    7.00–7.00    |    7.00 | tito       | maoD        | atravessa lençol (oculto) | 5.2 cm
+    7.07–7.20    |    7.07 | tito       | maoD        | atravessa lençol | 4.2 cm
+   19.00–19.20   |   19.20 | erra o copo | mao         | mão entra demais | 3.2 cm
+   19.53–19.80   |   19.60 | tito       | maoD        | atravessa copo | 2.6 cm
+   22.53–23.93   |   22.53 | tito       | maoD        | atravessa copo (oculto) | 2.6 cm
+   24.00–34.93   |   24.47 | tito       | maoD        | atravessa copo | 3.8 cm
+   25.60–26.93   |   26.60 | mão no celular | mao         | mão não encosta (folga) | 20.0 cm
+   35.00–35.00   |   35.00 | tito       | maoD        | atravessa copo (oculto) | 3.5 cm
+   55.47–55.93   |   55.73 | tito       | 2 partes    | atravessa lençol [maoD,antebracoD] | 4.7 cm
+   55.67–55.67   |   55.67 | tito       | maoE        | atravessa o próprio tronco | 4.1 cm
+   56.00–56.00   |   56.00 | tito       | maoD        | atravessa colchão | 3.7 cm
+   64.33–64.33   |   64.33 | tito       | antebracoE  | atravessa notebook | 2.2 cm
+checa-velocidade · shorts/sono/cena.html · 0–64.30 s a 30 fps · fator 1
+  30 corte(s) declarado(s) (soCortes) · 9 achado(s)
+  tempo (pág.)    | pior em | personagem | parte       | problema | valor
+    6.67–6.67    |    6.67 | tito       | cotoveloE   | parada brusca (sem ease-out) | 39.42 m/s²
+    7.00–7.77    |    7.37 | tito       | 4 juntas    | rápido demais (+arranque brusco (sem ease-in)) | 2.40 m/s
+    9.23–9.27    |    9.23 | tito       | 3 juntas    | rápido demais (+arranque brusco (sem ease-in), parada brusca (sem ease-out)) | 2.53 m/s
+   17.53–17.53   |   17.53 | tito       | cotoveloD   | rápido demais (+arranque brusco (sem ease-in)) | 2.58 m/s
+   19.97–19.97   |   19.97 | tito       | cotoveloD   | parada brusca (sem ease-out) | 38.71 m/s²
+   55.10–55.77   |   55.43 | tito       | 3 juntas    | rápido demais (+arranque brusco (sem ease-in), parada brusca (sem ease-out)) | 4.99 m/s
+   57.33–58.00   |   57.67 | tito       | cabeca      | rápido demais | 2.14 m/s
+   64.30–64.30   |   64.30 | tito       | 6 juntas    | rápido demais (+arranque brusco (sem ease-in)) | 5.11 m/s
+   64.30–64.30   |   64.30 | objeto     | luminária#2 | objeto pula de lugar | 2.20 m/quadro
+
+== SEM EDIÇÃO (referência) ==
+checa-colisao · shorts/sono/cena.html?semEdicao=1 · 0–64.30 s a 15 fps · tol 2 cm
+  personagens: tito(12 partes)
+  0 achado(s) em 5 s
+  (nenhum achado)
+checa-velocidade · shorts/sono/cena.html?semEdicao=1 · 0–64.30 s a 30 fps · fator 1
+  30 corte(s) declarado(s) (soCortes) · 3 achado(s)
+  tempo (pág.)    | pior em | personagem | parte       | problema | valor
+    7.00–7.77    |    7.37 | tito       | cabeca      | rápido demais | 2.40 m/s
+   55.10–55.77   |   55.47 | tito       | 3 juntas    | rápido demais | 4.00 m/s
+   57.33–58.00   |   57.67 | tito       | cabeca      | rápido demais | 2.14 m/s
+
+== DEPOIS (banco de 22:17 + correções r6) ==
+checa-colisao · shorts/sono/cena.html · 0–64.30 s a 15 fps · tol 2 cm
+  personagens: tito(12 partes)
+  7 achado(s) em 7 s
+  tempo (pág.)    | pior em | personagem | parte       | problema | valor
+   19.00–19.20   |   19.20 | erra o copo | mao         | mão entra demais | 3.2 cm
+   22.53–23.93   |   22.53 | tito       | maoD        | atravessa copo (oculto) | 2.6 cm
+   24.00–34.93   |   31.20 | tito       | maoD        | atravessa copo | 3.7 cm
+   25.60–26.93   |   26.60 | mão no celular | mao         | mão não encosta (folga) | 20.0 cm
+   35.00–35.00   |   35.00 | tito       | maoD        | atravessa copo (oculto) | 3.5 cm
+   64.33–64.33   |   64.33 | tito       | antebracoE  | atravessa mesa (oculto) | 3.0 cm
+   64.33–64.33   |   64.33 | tito       | antebracoD  | atravessa mesa | 2.1 cm
+checa-velocidade · shorts/sono/cena.html · 0–64.30 s a 30 fps · fator 1
+  30 corte(s) declarado(s) (soCortes) · 4 achado(s)
+  tempo (pág.)    | pior em | personagem | parte       | problema | valor
+    7.00–7.77    |    7.37 | tito       | 4 juntas    | rápido demais (+arranque brusco (sem ease-in)) | 2.40 m/s
+   22.43–22.47   |   22.43 | tito       | maoD        | arranque brusco (sem ease-in) (+parada brusca (sem ease-out)) | 54.64 m/s²
+   55.10–55.77   |   55.43 | tito       | 3 juntas    | rápido demais (+arranque brusco (sem ease-in), parada brusca (sem ease-out)) | 4.87 m/s
+   57.33–58.00   |   57.67 | tito       | cabeca      | rápido demais | 2.14 m/s

@@ -318,7 +318,7 @@ function cadPuxa(st,dW){const alvo=st.E0.clone().add(dW),js=st.s===0?[0]:[...Arr
  cadAplica(st);}
 function cadGira(st,dqW){for(const q of st.dq)q.identity();st.dq[st.s].copy(dqW);cadAplica(st);}
 function cadDe(S){if(!dr)return null;dr.cad=dr.cad||new Map();if(!dr.cad.has(S.s.k))dr.cad.set(S.s.k,cadIni(S.s.o));return dr.cad.get(S.s.k);}
-function gira(S,dqW){const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c&&c.segs[c.s].some(x=>x.o===S.s.o))return cadGira(c,dqW);poeGiro(S,dqW);}
+function gira(S,dqW){const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c)return cadGira(c,dqW);poeGiro(S,dqW);}
 function puxa(S,dW){{const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c)return cadPuxa(c,dW);}if(/^(Tronco|Cabeça)$/.test(PECAS.get(S.s.k).nome)&&dr){const top=topoDe(S.s.o),k=chaveObj(top);if(PECAS.has(k)){dr.ext=dr.ext||{};if(!dr.ext[k])dr.ext[k]=snapDe({k,o:top});return poeMove(dr.ext[k],dW);}}if(!presa(S))return poeMove(S,dW);dr.ext=dr.ext||{};
  const js=juntasDe(S.s.o);
  if(!js.length){const top=topoDe(S.s.o),k=chaveObj(top);if(!PECAS.has(k))return;if(!dr.ext[k])dr.ext[k]=snapDe({k,o:top});return poeMove(dr.ext[k],dW);}

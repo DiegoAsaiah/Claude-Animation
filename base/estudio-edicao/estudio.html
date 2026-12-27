@@ -182,7 +182,7 @@ function aplicaPeca(pk,o,ehCam){
  if(!r[0]&&!r[1]&&!r[2]&&!p[0]&&!p[1]&&!p[2]&&!s&&!vis&&!f&&!sy)return;
  APLIC.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,ehCam?o.fov:null]);
  o.position.x+=p[0];o.position.y+=p[1];o.position.z+=p[2];if(r[0]||r[1]||r[2])o.quaternion.multiply(eulerQ(...r));
- if(s)o.scale.multiplyScalar(Math.max(.05,1+s));if(sy){o.scale.y*=Math.max(.02,1+sy);if(sy>0)o.visible=true;}if(vis<=-.5)o.visible=false;if(f){o.fov+=f;o.updateProjectionMatrix();}}
+ if(s)o.scale.multiplyScalar(Math.max(.05,1+s));if(sy){o.scale.y*=Math.max(.02,1+sy);if(sy>0)o.visible=true;}if(vis<=-.5)o.visible=false;else if(vis>=.5)o.visible=true;if(f){o.fov+=f;o.updateProjectionMatrix();}}
 let orb={az:0,el:0,d:0,px:0,py:0,fw:0};
 function liga(){W=fr.contentWindow;DUR=W.DUR||DUR;$("barra").max=DUR;TH=W.__cena.THREE;L=W.__lobo;C=W.__cena;cortes=W.CORTES||C.cortes||[];
  const r0=W.renderAt;W.renderAt=x=>{desfaz();r0(x);desenha();};
@@ -331,7 +331,7 @@ function rostoDe(o){for(let y=o;y&&y.parent;y=y.parent){const P=PECAS.get(chaveO
 function rostoPeca(S,f){const g=topoDe(S.s.o);for(const[k,P]of PECAS)if(P.nome===f.n&&topoDe(P.o)===g)return{k,o:P.o};return null;}
 function rostoVal(S,f,v){const x=rostoPeca(S,f);if(!x)return false;dr.ext=dr.ext||{};
  if(f.tipo==="pup"){if(!dr.ext[x.k])dr.ext[x.k]=snapDe(x);const T=dr.ext[x.k];poeMove(T,v);const O=ORIG.get(x.k),b0=O?O.p:[0,0,0];let px=b0[0]+(mex[x.k+".px"]||0),py=b0[1]+(mex[x.k+".py"]||0);const ex=.029,ey=.041,q=Math.hypot(px/ex,py/ey);if(q>1){px/=q;py/=q;}mex[x.k+".px"]=+(px-b0[0]).toFixed(4);mex[x.k+".py"]=+(py-b0[1]).toFixed(4);mex[x.k+".pz"]=0;return true;}
- mex[x.k+".sy"]=+v.toFixed(3);return true;}
+ mex[x.k+".sy"]=+v.toFixed(3);if(f.tipo==="olho"){const m=f.n.match(/(esquerd|direit)o$/),pa=rostoPeca(S,{n:"Pálpebra "+m[1]+"a (fechada)"});if(pa){if(v<=-.7){mex[x.k+".vis"]=-1;mex[pa.k+".vis"]=1;}else{delete mex[x.k+".vis"];delete mex[pa.k+".vis"];}}}if(f.tipo==="boca"){const l=rostoPeca(S,{n:"Lábios (boca fechada)"});if(l){if(v>.3)mex[l.k+".vis"]=-1;else delete mex[l.k+".vis"];}}return true;}
 function puxa(S,dW){{const f=PECAS.get(S.s.k).tipo==="obj"&&rostoDe(S.s.o);if(f){const v=f.tipo==="pup"?dW:f.tipo==="olho"?Math.max(-.9,Math.min(.6,dW.y*12)):Math.max(0,Math.min(3.5,-dW.y*25));if(rostoVal(S,f,v))return;}}{const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c)return cadPuxa(c,dW);}if(/^(Tronco|Cabeça)$/.test(PECAS.get(S.s.k).nome)&&dr){const top=topoDe(S.s.o),k=chaveObj(top);if(PECAS.has(k)){dr.ext=dr.ext||{};if(!dr.ext[k])dr.ext[k]=snapDe({k,o:top});return poeMove(dr.ext[k],dW);}}if(!presa(S))return poeMove(S,dW);dr.ext=dr.ext||{};
  const js=juntasDe(S.s.o);
  if(!js.length){const top=topoDe(S.s.o),k=chaveObj(top);if(!PECAS.has(k))return;if(!dr.ext[k])dr.ext[k]=snapDe({k,o:top});return poeMove(dr.ext[k],dW);}

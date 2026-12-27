@@ -2,7 +2,9 @@
 // Uso na cena:   import { ligaEfeitos, reflexoPlanar, ruidoChao } from './efeitos.js';
 //                const fx = await ligaEfeitos({ THREE, renderer, cena, camera, hdri: 'texturas/ceu.hdr' });  window.__efeitos = true;
 // Ou nada: o estudio.html injeta este módulo sozinho quando a cena não marcou window.__efeitos.
-// Flags de URL (iguais às do lobo): ?fx=0 tudo, ?env=0, ?ao=1 (AO fica DESLIGADO por padrão), ?bloom=0, ?dof=0, ?scat=0, ?mblur=0, ?grade=0, ?refl=0, ?ruido=0.
+// Flags de URL (iguais às do lobo): ?fx=0 tudo, ?env=0, ?ao=1 (AO fica DESLIGADO por padrão), ?bloom=0, ?dof=0, ?scat=0, ?mblur=0, ?grade=0, ?refl=0, ?ruido=0, ?verniz=0, ?emissivo=0, ?recorte=0.
+// Materiais (27/12/2026): verniz() = clearcoat (brilho molhado), emissivo() = brilha sozinho e acende o bloom, recorte() = alpha map (folha, pelo, espuma).
+// Automático: marque na cena userData.verniz / userData.emissivo / userData.recorte (true ou {opções}); sem marca, nada muda.
 // Armadilha das cores: os alvos do compositor se passam por tela (isXRRenderTarget + sRGB) e o último passe é um ShaderPass simples
 // sem colorspace_fragment; nada de OutputPass. Assim a cena sai com as mesmas cores do render direto (fx desligado = render direto).
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -13,9 +15,9 @@ import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 
-export const NOMES = ['fx', 'env', 'ao', 'bloom', 'dof', 'scat', 'mblur', 'grade', 'refl', 'ruido'];
-export const ROTULOS = { fx: 'Todos os efeitos', env: 'Céu HDRI', ao: 'Sombra de contato (AO)', bloom: 'Brilho (bloom)', dof: 'Foco (bokeh)', scat: 'Raios de sol', mblur: 'Desfoque de movimento', grade: 'Cor + vinheta', refl: 'Reflexo na água', ruido: 'Ruído no chão' };
-let atual = null; const pendRefl = [], pendRuido = [];
+export const NOMES = ['fx', 'env', 'ao', 'bloom', 'dof', 'scat', 'mblur', 'grade', 'refl', 'ruido', 'verniz', 'emissivo', 'recorte'];
+export const ROTULOS = { fx: 'Todos os efeitos', env: 'Céu HDRI', ao: 'Sombra de contato (AO)', bloom: 'Brilho (bloom)', dof: 'Foco (bokeh)', scat: 'Raios de sol', mblur: 'Desfoque de movimento', grade: 'Cor + vinheta', refl: 'Reflexo na água', ruido: 'Ruído no chão', verniz: 'Verniz molhado (clearcoat)', emissivo: 'Brilho próprio (emissivo)', recorte: 'Recorte por textura (alpha map)' };
+let atual = null; const pendRefl = [], pendRuido = [], MATS = [], pendVerniz = []; // MATS: {tipo, aplica(bool)}
 
 function flagsDe(search, extra) {
   const Q = new URLSearchParams(search || ''), f = {};
@@ -92,19 +94,23 @@ export async function ligaEfeitos({ THREE, renderer, cena, camera, hdri = null, 
       ca.getWorldDirection(mbP).multiplyScalar(60).add(ca.position); const a = mbP.clone().applyMatrix4(mbPrev.vp), b = mbP.clone().project(ca);
       U.uBlur.value.set((b.x - a.x) * .5, (b.y - a.y) * .5); const L = U.uBlur.value.length(); if (L > .015) U.uBlur.value.multiplyScalar(.015 / L); }
     ca.updateMatrixWorld(); mbPrev = { t: tn, vp: new THREE.Matrix4().multiplyMatrices(ca.projectionMatrix, ca.matrixWorldInverse) };
-    U.uGrade.value = F.grade ? 1 : 0; ctx.uRuido.value = F.ruido ? 1 : 0;
+    U.uGrade.value = F.grade ? 1 : 0; ctx.uRuido.value = F.ruido ? 1 : 0; aplicaMats(F);
     ao.enabled = F.ao; bloom.enabled = F.bloom; bokeh.enabled = F.dof;
     cena.environment = F.env && envTex ? envTex : envAntes; if (F.env && envTex) cena.environmentIntensity = hdriForca; else cena.environmentIntensity = envIntAntes;
   }
-  function semFx() { for (const R of ctx.refl) R.u.uReflK.value = 0; ctx.uRuido.value = 0; cena.environment = envAntes; cena.environmentIntensity = envIntAntes; }
+  function semFx() { aplicaMats(null); for (const R of ctx.refl) R.u.uReflK.value = 0; ctx.uRuido.value = 0; cena.environment = envAntes; cena.environmentIntensity = envIntAntes; }
   r.render = (sc, ca) => { if (dentro || sc !== cena || !ca || !ca.isCamera) return rr(sc, ca);
     if (!F.fx) { semFx(); return rr(sc, ca); }
     dentro = true; try { rp.camera = ao.camera = bokeh.camera = ca; antes(ca); comp.render(); } finally { dentro = false; } };
   // guarda o tempo do quadro (para o desfoque saber se é o quadro seguinte)
   if (typeof janela.renderAt === 'function' && !janela.renderAt.__fx) { const ra = janela.renderAt; janela.renderAt = t => { tAgora = t; return ra(t); }; janela.renderAt.__fx = true; }
-  atual = ctx; pendRefl.splice(0).forEach(a => reflexoPlanar(...a)); pendRuido.splice(0).forEach(a => ruidoChao(...a));
+  atual = ctx; pendRefl.splice(0).forEach(a => reflexoPlanar(...a)); pendRuido.splice(0).forEach(a => ruidoChao(...a)); pendVerniz.splice(0).forEach(a => verniz(...a));
   // a cena pode dizer onde há água/chão: __cena.agua = [malhas], __cena.chao = [malhas]
   const C = janela.__cena || {}; (C.agua || []).forEach(m => reflexoPlanar(m)); (C.chao || []).forEach(m => ruidoChao(m.material || m));
+  // marcas de material na cena (userData): só o que estiver marcado muda
+  cena.traverse(o => { const u = o.userData || {}; if (!o.isMesh) return;
+    if (u.verniz) verniz(o, u.verniz === true ? {} : u.verniz); if (u.emissivo) emissivo(o, u.emissivo === true ? {} : u.emissivo); if (u.recorte) recorte(o, u.recorte === true ? {} : u.recorte); });
+  aplicaMats(F.fx ? F : null);
   return { flags: F, composer: comp, ctx,
     liga(n, v) { if (n in F) F[n] = !!v; },
     desliga() { r.render = rr; semFx(); } };
@@ -141,4 +147,35 @@ if(uRuido>0.)diffuseColor.rgb*=(.85+.30*rzA)*(.93+.14*rzB)*(.95+.10*rzC);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
 if(uRuido>0.)roughnessFactor=clamp(roughnessFactor*(.9+.2*rzB),.05,1.);`); };
   material.needsUpdate = true;
+}
+
+// ---------- MATERIAIS: verniz, emissivo, recorte. Cada um guarda o original e liga/desliga ao vivo pela flag.
+function aplicaMats(F) { for (const M of MATS) M.aplica(!!(F && F.fx && F[M.tipo])); }
+const matsDe = alvo => alvo.isMesh ? [].concat(alvo.material) : [alvo];
+/** Verniz (clearcoat): camada de brilho molhado por cima (pele de orca molhada, carro, fruta). Converte Standard→Physical copiando tudo (cor igual). */
+export function verniz(alvo, { forca = 1, aspereza = .08, THREE = null } = {}) {
+  const regs = [];
+  const troca = (m, novo) => { if (alvo.isMesh) { if (Array.isArray(alvo.material)) alvo.material = alvo.material.map(x => x === m ? novo : x); else alvo.material = novo; } };
+  for (const m of matsDe(alvo)) { if (!m.isMeshStandardMaterial) continue; let ph = m;
+    if (!m.isMeshPhysicalMaterial) { const T = THREE || (atual && atual.THREE); if (!T) { pendVerniz.push([alvo, { forca, aspereza }]); return []; }
+      ph = new T.MeshPhysicalMaterial(); T.MeshStandardMaterial.prototype.copy.call(ph, m); ph.defines = { STANDARD: '', PHYSICAL: '' };
+      ph.onBeforeCompile = m.onBeforeCompile; ph.customProgramCacheKey = m.customProgramCacheKey; ph.clearcoat = 0; ph.clearcoatRoughness = 0; troca(m, ph); }
+    const orig = { cc: ph.clearcoat, cr: ph.clearcoatRoughness }; regs.push({ m, ph });
+    MATS.push({ tipo: 'verniz', aplica(on) { const cc = on ? forca : orig.cc; if (ph.clearcoat !== cc) { if ((ph.clearcoat > 0) !== (cc > 0)) ph.needsUpdate = true; ph.clearcoat = cc; } ph.clearcoatRoughness = on ? aspereza : orig.cr;
+      if (alvo.isMesh && ph !== m) troca(on ? m : ph, on ? ph : m); } }); }
+  if (atual) aplicaMats(atual.F.fx ? atual.F : null); return regs.map(r => r.ph);
+}
+/** Emissivo: olhos, telas, lâmpadas brilham sozinhos (sem luz) e, acima de ~1, acendem o bloom. */
+export function emissivo(alvo, { cor = null, forca = 2, mapa = null } = {}) {
+  for (const m of matsDe(alvo)) { if (!m.emissive) continue; const o = { c: m.emissive.clone(), k: m.emissiveIntensity, map: m.emissiveMap };
+    const c = cor != null ? m.emissive.clone().set(cor) : (m.color ? m.color.clone() : m.emissive.clone().setRGB(1, 1, 1));
+    MATS.push({ tipo: 'emissivo', aplica(on) { if (on) { m.emissive.copy(c); m.emissiveIntensity = forca; if (mapa && m.emissiveMap !== mapa) { m.emissiveMap = mapa; m.needsUpdate = true; } }
+      else { m.emissive.copy(o.c); m.emissiveIntensity = o.k; if (mapa && m.emissiveMap !== o.map) { m.emissiveMap = o.map; m.needsUpdate = true; } } } }); }
+  if (atual) aplicaMats(atual.F.fx ? atual.F : null);
+}
+/** Recorte (alpha map): textura em tons de cinza decide onde a malha existe (folha, pelo, espuma, grade). Borda lisa com alphaToCoverage (precisa antialias). */
+export function recorte(alvo, { mapa = null, limiar = .5, cobertura = true } = {}) {
+  for (const m of matsDe(alvo)) { const o = { am: m.alphaMap, at: m.alphaTest, ac: m.alphaToCoverage, side: m.side }; const am = mapa || m.alphaMap; if (!am) { console.warn('recorte: sem mapa'); continue; }
+    MATS.push({ tipo: 'recorte', aplica(on) { const n = on ? { am, at: limiar, ac: cobertura } : o; if (m.alphaMap !== n.am || m.alphaTest !== n.at || m.alphaToCoverage !== n.ac) { m.alphaMap = n.am; m.alphaTest = n.at; m.alphaToCoverage = n.ac; m.needsUpdate = true; } } }); }
+  if (atual) aplicaMats(atual.F.fx ? atual.F : null);
 }

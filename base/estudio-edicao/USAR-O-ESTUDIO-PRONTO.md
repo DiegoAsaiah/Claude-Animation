@@ -15,11 +15,11 @@ o Claude só COPIA este arquivo; nunca reescreve o estúdio de memória.
 Melhoria no estúdio = mudar ESTE arquivo (e copiar para os projetos), nunca só no projeto.
 
 ## Efeitos gráficos (obrigatório, 27/12/2026)
-A cena de todo vídeo leva os 12 efeitos de base/RENDER-FINAL.md §4 (ligados por padrão, com flags para desligar), e o estúdio mostra a cena COM eles. Receita pronta: shorts/lobo-orca/cena.html.
+A cena de todo vídeo leva os 15 efeitos de base/RENDER-FINAL.md §4 (ligados por padrão, com flags para desligar), e o estúdio mostra a cena COM eles. Receita pronta: shorts/lobo-orca/cena.html.
 Arquivos que o servidor do artifact recusa (415): .gltf/.glb/.bin e também .hdr (céu HDRI). Embrulhar em módulo .js base64 no montar.sh (ver shorts/lobo-orca/edicao/troca_modelo.py e montar.sh) e provar 0 px entre cena.html e edicao/cena.html.
 
 ## Efeitos salvos NO estúdio (27/12/2026) — todo vídeo novo já sai com eles
-- `efeitos.js` (ao lado do `estudio.html`) é a receita genérica do lobo: céu HDRI, AO (desligado por padrão), brilho, foco, raios de sol (a partir da 1ª luz direcional), desfoque de movimento barato, cor + vinheta, e os ajudantes `reflexoPlanar(malha)` e `ruidoChao(material)`. Respeita a armadilha das cores (RENDER-FINAL §4): com "Todos" desligado o quadro é 0 px igual ao render direto.
+- `efeitos.js` (ao lado do `estudio.html`) é a receita genérica do lobo: céu HDRI, AO (desligado por padrão), brilho, foco, raios de sol (a partir da 1ª luz direcional), desfoque de movimento barato, cor + vinheta, os ajudantes `reflexoPlanar(malha)` e `ruidoChao(material)`, e os de material `verniz()`, `emissivo()`, `recorte()` (ou marcas `userData.verniz/emissivo/recorte` na malha; painel com 3 linhas novas). Respeita a armadilha das cores (RENDER-FINAL §4): com "Todos" desligado o quadro é 0 px igual ao render direto.
 - **O estúdio faz sozinho:** se a cena NÃO marcou `window.__efeitos`, ele injeta `efeitos.js` no iframe e chama `ligaEfeitos` (troca o `renderer.render` da cena pelo compositor; animação e poses não mudam). Para isso a cena precisa de `importmap` com `three` e `three/addons/` e de `window.__cena.renderer` (sem ele, procura um WebGLRenderer no `window` da cena).
 - Opcional na `__cena`: `hdri` (endereço .hdr ou base64; senão tenta `texturas/ceu.js`), `foco` (objeto do foco), `agua: [malhas]` (ganham reflexo), `chao: [malhas]` (ganham ruído).
 - **Painel "Efeitos gráficos"** (embaixo de "Resumo"): liga/desliga cada efeito, salvo no localStorage da página. Cena injetada: vale ao vivo. Cena com efeitos próprios (lobo, `window.__efeitos = true`): a página recarrega com as flags na URL da cena (`?bloom=0`, `?ao=1`...); no padrão a URL fica igual à de antes.

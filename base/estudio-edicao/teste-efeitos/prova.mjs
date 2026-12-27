@@ -1,5 +1,6 @@
 // Prova dos efeitos do estúdio (27/12/2026). Na raiz do repo: node base/estudio-edicao/teste-efeitos/prova.mjs
 // 1) cena mínima SEM efeitos aberta pelo estudio.html: efeitos ligados × desligados (provas/teste-efeitos-lado-a-lado.png)
+// SO_LOBO=1 pula a parte 1 (só a prova do lobo).
 // 2) lobo-orca (efeitos próprios): estúdio antigo × novo, canvas do iframe em 3 tempos, tem que dar 0 px (ANTIGO=pasta com index.html e cena.html antigos)
 import { createRequire } from 'module'; import fs from 'fs'; import path from 'path';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -26,6 +27,7 @@ async function compara(p, a, b2, saida, rot) { return p.evaluate(async ([a, b2, 
 // ---- 1) cena de teste
 const EST = '/base/estudio-edicao/estudio.html', T = '/base/estudio-edicao/teste-efeitos/';
 const mT = [[T + 'index.html', EST], [T + 'efeitos.js', '/base/estudio-edicao/efeitos.js']];
+if (!process.env.SO_LOBO) {
 let p = await abre(mT, T + 'index.html'); await espera(p, true);
 const tempos = [1.2, 4.5]; const com = []; for (const t of tempos) com.push(await quadro(p, t));
 const info = await p.evaluate(() => [document.getElementById('fxInfo').textContent, document.getElementById('fxLista').children.length]);
@@ -40,7 +42,13 @@ for (let i = 0; i < tempos.length; i++) {
   console.log(`teste t=${tempos[i]}: com×sem px diferentes =`, await compara(p, com[i], sem[i], `teste-efeitos-t${tempos[i]}.png`, [`COM efeitos (estúdio) t=${tempos[i]}`, 'SEM efeitos (painel: Todos desligado)']));
   console.log(`teste t=${tempos[i]}: sem(estúdio)×render direto px =`, await compara(p, sem[i], dir[i], `teste-sem-x-direto-t${tempos[i]}.png`, ['SEM efeitos no estúdio', 'cena.html direto']));
 }
+// materiais novos: religa Todos e desliga um de cada vez (verniz, emissivo, recorte), mesmo tempo e câmera
+const marca = (n, v) => p.evaluate(([n, v]) => { const c = document.querySelector(`[data-fx=${n}]`); c.checked = v; c.dispatchEvent(new Event('change', { bubbles: true })); }, [n, v]);
+await marca('fx', true); const base12 = await quadro(p, 1.2);
+for (const n of ['verniz', 'emissivo', 'recorte']) { await marca(n, false); const s1 = await quadro(p, 1.2); await marca(n, true);
+  console.log(`material ${n}: ligado×desligado px =`, await compara(p, base12, s1, `material-${n}-ligado-x-desligado.png`, [`${n.toUpperCase()} ligado t=1.2`, `${n.toUpperCase()} desligado`])); }
 await p.evaluate(() => localStorage.clear()); await p.close(); await p2.close();
+}
 // ---- 2) lobo: estúdio antigo × novo
 if (ANT) { const L = '/shorts/lobo-orca/edicao/', ts = [3, 30, 55], q = {};
   for (const [nome, mapa] of [['antigo', [[L + 'index.html', '/ABS' + ANT + '/index-antigo.html'], [L + 'cena.html', '/ABS' + ANT + '/cena-antiga.html']]], ['novo', []]]) {

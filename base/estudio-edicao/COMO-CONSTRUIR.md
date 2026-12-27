@@ -70,6 +70,7 @@ db_list `edicoes` → `edicoes.json` → cena aplica via aplicar.js → detector
 - Para a exportação (`cena.html` sozinha, sem estúdio) a cena chama ela mesma:
   `import { ligaEfeitos, reflexoPlanar, ruidoChao } from './efeitos.js'; await ligaEfeitos({ THREE, renderer: r, cena, camera, hdri: 'texturas/ceu.hdr', foco: () => personagem }); window.__efeitos = true;`
   e depois `reflexoPlanar(mar, { esconder: [espuma] })`, `ruidoChao(areia.material)` (podem ser chamados antes também: ficam na fila).
-- Flags de URL: `?fx=0` (tudo; fica igual ao render direto, 0 px), `?env=0`, `?ao=1`, `?bloom=0`, `?dof=0`, `?scat=0`, `?mblur=0`, `?grade=0`, `?refl=0`, `?ruido=0`. `ligaEfeitos` devolve `{liga(nome, bool), flags, composer, desliga()}`.
+- Flags de URL: `?fx=0` (tudo; fica igual ao render direto, 0 px), `?env=0`, `?ao=1`, `?bloom=0`, `?dof=0`, `?scat=0`, `?mblur=0`, `?grade=0`, `?refl=0`, `?ruido=0`, `?verniz=0`, `?emissivo=0`, `?recorte=0`. `ligaEfeitos` devolve `{liga(nome, bool), flags, composer, desliga()}`.
+- Materiais (15 efeitos, 27/12/2026): marcar `userData.verniz`, `userData.emissivo`, `userData.recorte = { mapa, limiar }` nas malhas (ou chamar `verniz(m, {forca, aspereza})`, `emissivo(m, {cor, forca})`, `recorte(m, {mapa, limiar})`). Sem marca, nada muda. Cada um guarda o original e volta a ele quando desligado.
 - Desfoque de movimento só vale no quadro seguinte do mesmo plano (usa `window.__tn` ou o `t` do `renderAt`, e `window.CORTES`). O acumulado de verdade (`?render=1`, 12 sub-quadros) continua só na receita do lobo.
 - Split de tesoura (meio ar, meio água) funciona: só a cópia final respeita a tesoura. Névoa aérea colorida pelo sol do lobo é material da cena; não está no genérico.

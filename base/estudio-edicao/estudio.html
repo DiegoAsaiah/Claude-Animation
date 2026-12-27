@@ -395,7 +395,7 @@ addEventListener("keydown",e=>{const a=document.activeElement;if(a&&/INPUT|SELEC
  else if(!ct&&k.toLowerCase()==="h"){$("raios").click();}
  else if(!ct&&k.toLowerCase()==="l"){$("local").click();}});
 // ===== EFEITOS GRÁFICOS (27/12/2026): todo vídeo sai com eles. Cena sem efeitos próprios (sem window.__efeitos) => o estúdio injeta efeitos.js.
-const FXN=["fx","env","ao","bloom","dof","scat","mblur","grade","refl","ruido"],FXR={fx:"Todos",env:"Céu HDRI",ao:"Sombra de contato (AO)",bloom:"Brilho",dof:"Foco",scat:"Raios de sol",mblur:"Desfoque de movimento",grade:"Cor + vinheta",refl:"Reflexo na água",ruido:"Ruído no chão"};
+const FXN=["fx","env","ao","bloom","dof","scat","mblur","grade","refl","ruido","verniz","emissivo","recorte"],FXR={fx:"Todos",env:"Céu HDRI",ao:"Sombra de contato (AO)",bloom:"Brilho",dof:"Foco",scat:"Raios de sol",mblur:"Desfoque de movimento",grade:"Cor + vinheta",refl:"Reflexo na água",ruido:"Ruído no chão",verniz:"Verniz molhado",emissivo:"Brilho próprio (emissivo)",recorte:"Recorte (alpha map)"};
 const FXK="ed_fx:"+location.pathname,FXP=FXK+":propria",FXD=n=>n!=="ao";let fxF=LS.get(FXK,{}),FXC=null;
 const fxV=n=>n in fxF?fxF[n]:FXD(n);
 // cena com efeitos próprios: as flags vão na URL da cena (só se diferentes do padrão, então o padrão fica igual ao de antes)

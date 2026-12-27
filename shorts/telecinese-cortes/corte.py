@@ -5,7 +5,7 @@ import json, subprocess, sys
 N = sys.argv[1]
 CORTES = {
  '1': dict(ini=0.0, fim=50.6, gancho=['ELE SEGURA UM ÔNIBUS', 'COM A MENTE'], gancho_fim=3.4,
-   final=['QUEM TRAIU ELE?', 'COMENTA AQUI EMBAIXO'], rodape='PARTE 1 · VÍDEO COMPLETO NO CANAL', final_dur=3.0,
+   final=['QUEM ME TRAIU?', 'COMENTA AQUI EMBAIXO'], rodape='PARTE 1 · VÍDEO COMPLETO NO CANAL', final_dur=3.2, cta='fonte/cta1.mp3',
    palavras='fonte/c1_palavras.json',
    troca={'tetelescinez,': 'telecinese,'},
    # centro do recorte (px do vídeo 1920 de largura). None = corte de câmera (pulo seco).
@@ -76,8 +76,10 @@ vf = (f"crop={W}:1080:'{expr()}':0,scale=1080:1920:flags=lanczos,"
       f"tpad=stop_mode=clone:stop_duration={C['final_dur']},"
       f"eq=brightness=-0.0:enable='gte(t,{d})',boxblur=0:enable=0,"
       f"ass=saida/corte{N}.ass,fade=t=out:st={d+C['final_dur']-0.3}:d=0.3")
-af = f"apad=pad_dur={C['final_dur']},afade=t=out:st={d-0.2}:d=0.6,loudnorm=I=-14:TP=-1.5"
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(C['ini']), '-t', str(d), '-i', 'fonte/telecinese.mp4',
-                '-vf', vf, '-af', af, '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p',
+fc = (f"[0:v]{vf}[v];[0:a]apad=pad_dur={C['final_dur']},afade=t=out:st={d-0.2}:d=0.5[a0];"
+      f"[1:a]adelay={int((d+0.25)*1000)}|{int((d+0.25)*1000)},apad[a1];"
+      f"[a0][a1]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]")
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(C['ini']), '-t', str(d), '-i', 'fonte/telecinese.mp4', '-i', C['cta'],
+                '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p',
                 '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', f'saida/corte{N}.mp4'], check=True)
 print('ok', f'saida/corte{N}.mp4')

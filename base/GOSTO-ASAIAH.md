@@ -73,6 +73,23 @@ Regra (Asaiah, 26/12/2026): TODA mudança que ele faz no Estúdio de edição é
 - Loop: a pose do último quadro tem que ser igual à do primeiro (ele não percebe sozinho; o animador garante com chave no fim). (26/12)
 - Mão: ele vira a palma (pronação/supinação) conforme a ação; nunca deixar a palma numa direção neutra que não combina com o que a mão faz. (26/12)
 
+### Regras tiradas das 129 chaves do Sono (26/12, lidas no fim da animação; ele não escreveu nenhum "por quê", então a regra vem do que ele fez + a fala na hora). Aplicar ANTES dele editar:
+- Ele SEMPRE usa "suave" e nunca "Substituir": corrige por cima da animação (aditivo). Animar já com curvas suaves, sem trechos lineares.
+- Palma é o que ele mais corrige (≈40 chaves): mão apoiada na mesa/cochilando = palma virada ~70–75° (palma ±1,25–1,32 rad) para a mão deitar de lado; teclar = palma para baixo (±1,4–1,5 rad); mão aberta mostrando/explicando = palma para cima/frente (+0,6 a +0,9). Nunca palma neutra.
+- Mão na mesa cochilando: mãos ~13–15 cm mais para dentro (perto do rosto), dedos levemente curvos (Dobrar 0,06–0,11). Objeto perto do braço (torradeira) ele afasta ~10 cm para não encostar.
+- Espreguiçar (8,5–11 s, "Sete da manhã"): mão sobe até ~1,3–1,7 m acima da pose de sentado, em 3 chaves de ~0,5 s; no topo as DUAS mãos FECHAM em punho (grip 0,93–1,0) e o braço todo estica (ombro + antebraço girados); desce em ~0,4 s.
+- Pegar o copo (17,6–21,5 s): mão aproxima em passos de 2–7 cm a cada ~0,3 s (busca), polegar abre bem (Abrir 0,63) antes, dedos fecham por falange (f1 ≈1,0, f2/f3 ≈ −0,5: base dobra, pontas ficam retas abraçando o copo), copo vai junto com chave própria. Soltar (22,4 s): dedos abrem para trás (−0,6) e o copo fica ~10 cm ao lado.
+- Celular na irritação (25,3–31,5 s, "Tudo me irrita"): mão sobe ~1,25 m até a altura do rosto, dedos TODOS fechados (Dobrar 2,0) segurando o celular, celular com chave própria na mão; punho gira de um lado a outro (desviar −0,3 → +0,4) a cada 0,5–0,9 s = rolar a tela irritado.
+- "Eu apaguei" (31,4–34,4 s): susto → mão na cabeça: dedos esticam (−0,8) e a mão sobe até o topo da cabeça em ~0,1 s, fica 3 s parada com micro chaves (±1 cm). Susto = reação rápida (≤0,2 s), depois segura.
+- Joinha "Eu tô ótimo!" (36,2–39 s): polegar todo aberto para fora (Abrir −1,7) e relaxa aos poucos em ~2,8 s (−1,0 → −0,2): o gesto murcha junto com a mentira.
+- Explicar número (41,9–43,5 s): palma para cima/frente e dedos abrindo aos poucos (Dobrar −0,06 → −0,6 em 1,6 s).
+- "A cura é uma só" (48,6–51,8 s): gesto de contar com a mão (dedos fechados e um destacado), braço vem para a frente do peito; depois palma aberta para cima no "uma só".
+- Cair exausto (55–56,5 s): as duas mãos vão ao peito; braço esquerdo dobra (antebraço até 1,4 rad) — pose de descanso.
+- Chamada final (59–62,2 s): tronco gira ~14° para a câmera (troncoY 0,25) e curva um pouco (slouch 0,1); mão direita em punho fechado (Dobrar 2,0) batendo ±3 cm a cada 0,08–0,14 s no ritmo da fala.
+- Acordar na cama (5–8,5 s): pernas e pés soltos e girados (pé até −1,0 rad, coxa abre ±0,2–0,5), mexe o travesseiro junto com a cabeça. Deitado nada fica reto.
+- Densidade: gestos de fala têm chave a cada 0,3–0,6 s; contato com objeto a cada 0,03–0,1 s; poses paradas ganham micro chaves de 1 cm (nunca congelar).
+- Ele NÃO escondeu nem apagou nenhuma peça neste vídeo: só moveu objetos que a mão toca (copo, celular, torradeira, travesseiro).
+
 ## Estilo visual
 - Movimento vivo, tremor e zoom moderados; olhos vivos (piscar, olhar).
 - Rosto bem iluminado mesmo em cena escura (soldado no visor).

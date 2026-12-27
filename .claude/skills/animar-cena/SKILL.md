@@ -13,11 +13,19 @@ Ler base/GOSTO-ASAIAH.md "Como ele anima" antes de animar. Resumo:
 - Mão: palma virada conforme a ação (teclar = palma para baixo); dedos abrem antes do contato e fecham NO contato; objeto anda junto com a mão e fica nela.
 - Dedos/polegar só fecham para a palma; polegar dobra para dentro e para frente; nada dobra para trás.
 - Gesto ilustra a palavra falada (cérebro → dedo na têmpora).
-- Espreguiçar = braço todo esticado acima da cabeça, dedos abrindo.
+- Espreguiçar = braço todo esticado acima da cabeça (~0,5 s por chave), mãos FECHAM em punho no topo.
+- Palma: cochilar na mesa ±1,25–1,32 rad (mão de lado), teclar ±1,4–1,5 (para baixo), explicar +0,6–0,9 (para cima). Susto = mão na cabeça em ≤0,2 s e segura 3 s. Joinha murcha em ~2,8 s quando é mentira. Celular na mão: dedos fechados (2,0) e punho balançando a cada 0,5–0,9 s.
+- Sempre curvas suaves e camada aditiva (ele nunca usou Substituir nem linear); micro chaves de ~1 cm em pose parada.
+- Números completos: base/GOSTO-ASAIAH.md "Regras tiradas das 129 chaves do Sono".
 - Deitado: pernas nunca totalmente retas (um joelho dobrado de lado ou para cima); queda de cansaço termina com mãos no peito.
 - Final com gesto ritmado acompanhando a fala; último quadro = primeiro (loop).
 - Boca aberta: interior vermelho escuro com fileira fina de dentes brancos em cima.
 - Luz: lâmpadas do cenário acesas de verdade à noite.
+
+## 0b. Técnica do Estúdio de edição e da exportação
+- Antes de animar ler, sem exceção: base/GOSTO-ASAIAH.md, base/LICOES-ANIMACAO.md, base/ESTUDIO-EDICAO.md, base/estudio-edicao/COMO-CONSTRUIR.md e este skill.
+- Congelar edições: db_list `edicoes` (as_file) → script que roda `objLegado` de edicao/aplicar.js em cada chave (k.u = data.u||data.updatedAt, senão o ms do id) → edicoes.json sem ids sNNNN. Provar editor × export com edicao/teste-export.mjs (8 tempos, 0 px).
+- Render final: `cena.html?render=1` (sombras PCFSoft + GTAO + lâmpada ×1,9 e luz quente à noite); sem GPU path tracing não cabe (ver LICOES §8b). Export: shorts/sono/exporta.mjs (4 processos, ~2 s/quadro).
 
 ## 1. Folha de tempos (antes de escrever código)
 Para CADA ação de cada personagem escreva uma linha (no PLANO ou num comentário `AP={...}` no código):

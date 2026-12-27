@@ -50,5 +50,17 @@ Auditoria (cada alça × 2 sentidos), seleção por clique, deitado/sentado, par
 ## 9. Publicar e entregar
 `sh montar.sh` → artifact (get_artifact/list_files → publish_files só do que mudou). UMA correção por vez: corrige → teste → atualiza → commit+push → avisa o Asaiah com 1–3 passos de como testar. Esperar ele dizer que terminou de animar antes de revisar/corrigir as edições dele.
 
+## 9b. Tudo o que entrou em 26/12 (obrigatório no próximo estúdio)
+- "Sem limites" LIGADO por padrão: rotação ilimitada em qualquer direção, em todo canal (dedo para cima/baixo/lados, olho, cabelo, tampa do notebook). Os limites anatômicos ficam só como opção.
+- TODA malha, luz e câmera da cena é peça: mover/girar/tamanho e mostrar/esconder (👁 ocultar vai para a chave e para a exportação).
+- Peças do Tito com nome: olhos (branco, pupila, pálpebras), boca, cabelo — clicáveis e na lista.
+- Janela "Peças": em grupos (Tito, objetos, luzes, câmera), com busca e lista virtual (rápida com milhares de malhas).
+- Janela "Chaves": segue a seleção; por chave ir/ease/por quê/apagar; por controle valor digitado, Somar/Substituir, ✕.
+- Clicar de novo numa peça já selecionada (cena ou Peças) DESMARCA (toggle).
+- Botão "Punho reto": zera dobrar/desviar/virar do punho no tempo atual.
+- "Substituir" vence TODO movimento automático (piscar, grip, dedos de teclar, olhar): pose fixa de verdade.
+- Objetos sempre pela chave de nome (o_mesa, o_cama_lencol); ids sNNNN antigos só via tabela OBJ_LEG congelada.
+- Provas LEVES: uma checagem rápida por correção (um quadro ou um teste curto), não a bateria inteira a cada mudança — o Asaiah reclamou da lentidão. Teste completo só antes da entrega final.
+
 ## 10. Da edição ao vídeo final
-db_list `edicoes` → `edicoes.json` → cena aplica via aplicar.js → detectores no vídeo INTEIRO → corrigir com ajuste mínimo nas chaves dele (nunca apagar), espelhar no banco, prova antes/depois + revisor → cada edição vira lição em GOSTO-ASAIAH "Como ele anima" → exportar só com "pode exportar" (render final pode usar path tracing: shorts/sono/PLANO-RENDER.md).
+db_list `edicoes` → `edicoes.json` → cena aplica via aplicar.js → detectores no vídeo INTEIRO → corrigir com ajuste mínimo nas chaves dele (nunca apagar), espelhar no banco, prova antes/depois + revisor → cada edição vira lição em GOSTO-ASAIAH "Como ele anima" → exportar só com "pode exportar" (render final: path tracing se houver GPU; senão `?render=1` com sombras suaves + AO + luzes acesas — ver LICOES §8b). Congelar e provar 0 px: edicao/teste-export.mjs.

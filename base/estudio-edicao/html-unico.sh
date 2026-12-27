@@ -15,7 +15,7 @@ js=open(B+'/out.js').read().replace(',location.href)',',"http://x/")').replace('
 shim="<script>window.__QS='?w=540&h=960&parado=1';(()=>{const T=%s;const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{set(v){for(const k in T){if(String(v).endsWith(k)){v=T[k];break}}d.set.call(this,v)},get(){return d.get.call(this)}});const f=window.fetch;window.fetch=(u,o)=>{for(const k in T){if(String(u).endsWith(k))return f(T[k],o)}return f(u,o)}})();"%json.dumps(tex)+S
 cena=head+shim+'<script type="module">'+js+S+'</body></html>'
 st=open(src+'index.html').read()
-st=re.sub(r'src="(voz/[^"]+\.mp3)"',lambda m:'src="data:audio/mpeg;base64,'+base64.b64encode(open(src+m[1],'rb').read()).decode()+'"',st)
+st=re.sub(r'src="(voz/[^"]+\.mp3)"',lambda m:('src="data:audio/mpeg;base64,'+base64.b64encode(open(src+m[1],'rb').read()).decode()+'"') if os.path.exists(src+m[1]) else m[0],st)
 st=st.replace('<iframe id="cena" src="cena.html?w=540&h=960&parado=1"','<iframe id="cena"').replace('if(q)fr.src=','if(false)fr.src=')
 k=st.rindex('</body>');st=st[:k]+'<script>document.getElementById("cena").srcdoc=%s;'%json.dumps(cena).replace('</','<\\/')+S+st[k:]
 open(O,'w').write(st)

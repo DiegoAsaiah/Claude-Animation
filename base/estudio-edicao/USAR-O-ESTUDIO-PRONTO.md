@@ -25,3 +25,6 @@ Arquivos que o servidor do artifact recusa (415): .gltf/.glb/.bin e também .hdr
 - **Painel "Efeitos gráficos"** (embaixo de "Resumo"): liga/desliga cada efeito, salvo no localStorage da página. Cena injetada: vale ao vivo. Cena com efeitos próprios (lobo, `window.__efeitos = true`): a página recarrega com as flags na URL da cena (`?bloom=0`, `?ao=1`...); no padrão a URL fica igual à de antes.
 - No projeto: o `montar.sh` copia `base/estudio-edicao/efeitos.js` para `edicao/` (cópia no .gitignore), junto com os passes de `three/examples/jsm/postprocessing` e `HDRLoader` (ver o montar.sh do lobo).
 - Prova: `node base/estudio-edicao/teste-efeitos/prova.mjs` (cena mínima em `teste-efeitos/cena.html`; com `ANTIGO=<pasta com index-antigo.html e cena-antiga.html>` compara o lobo). Imagens em `base/estudio-edicao/provas/`.
+
+## Estúdio em HTML único (obrigatório quando o Asaiah pedir "html", 27/12/2026)
+Depois do montar.sh: `base/estudio-edicao/html-unico.sh shorts/<video>/edicao shorts/<video>/<video>-estudio.html` (fica fora do git). Mandar como LINK: criar um artifact com esse arquivo como index.html e declarar `db` com as mesmas regras do estúdio. Não mandar o arquivo solto: o celular mostra o código em vez da página.

@@ -24,3 +24,16 @@ Vale para toda cena three.js. Fica só na exportação (`cena.html?render=1`); e
 - ffprobe: resolução, fps, número de quadros, duração e áudio.
 - Olhar 1 quadro de cada plano (dia/noite/apagão) antes de entregar.
 - O vídeo nunca vai para o git (`saida/` no gitignore).
+
+## 4. Melhorias gráficas na cena (27/12/2026, lobo-orca). Padrão para toda cena nova
+- **Céu HDRI** (Poly Haven, CC0, 1k): `cena.environment` via PMREM, `environmentIntensity` ~.22. Dá reflexo de verdade na pele molhada. Em chão fosco (areia), usar `envMapIntensity` .25, senão clareia demais.
+- **Pós-processamento** com EffectComposer: RenderPass → GTAOPass (raio .22, blend .45) → UnrealBloomPass (.28 / .45 / limiar .92) → BokehPass (foco = distância câmera→personagem, abertura .0004) → cópia final. Desliga com `?fx=0` e cada efeito com `?ao=0`, `?bloom=0`, `?dof=0`, `?env=0`.
+- **Armadilha das cores:**
+  - Com OutputPass a imagem sai lavada: o fundo e os shaders próprios ganham tone mapping duas vezes.
+  - Solução: os alvos do compositor se passam por tela (`isXRRenderTarget = true` e `texture.colorSpace = SRGB`), e o último passo é uma cópia simples (ShaderPass(CopyShader)). Assim a cena sai com as mesmas cores do render direto.
+  - Não pôr `colorspace_fragment` em ShaderMaterial aditivo (feixes de luz), senão eles somem.
+- **Funciona com o split de tesoura (meio ar, meio água):** `r.render` é trocado por `comp.render()`. A cópia final respeita a tesoura da tela.
+- **Path tracing (three-gpu-pathtracer):**
+  - Continua só com GPU de verdade.
+  - Na nuvem (SwiftShader) seriam dezenas de horas, e o pathtracer não anima malha com esqueleto (precisaria assar cada quadro).
+  - Esse pipeline acima é o "quase tracing" usado na exportação.

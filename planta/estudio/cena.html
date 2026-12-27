@@ -315,14 +315,15 @@ const regBicoPonta = new THREE.Object3D(); // ponta do bico para soltar gotas de
   corpoR.castShadow = true; corpoR.userData.verniz = { forca: 1, aspereza: .08 }; regadorG.add(corpoR);
   const topoR = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, .012, 20), new THREE.MeshStandardMaterial({ color: '#1b63a3', roughness: .4 }));
   topoR.position.set(0, .095, 0); regadorG.add(topoR);
-  const alcaR = new THREE.Mesh(new THREE.TorusGeometry(.085, .014, 10, 20, Math.PI * 1.15), regMat);
-  alcaR.position.set(-.06, .02, 0); alcaR.rotation.z = Math.PI * .55; alcaR.castShadow = true; regadorG.add(alcaR);
+  const alcaR = new THREE.Mesh(new THREE.TorusGeometry(.088, .016, 10, 22, Math.PI * 1.18), regMat);
+  alcaR.position.set(-.058, .02, 0); alcaR.rotation.z = Math.PI * .55; alcaR.castShadow = true; regadorG.add(alcaR);
   const bico = new THREE.Mesh(new THREE.CylinderGeometry(.015, .026, .22, 12), regMat);
   bico.position.set(.15, .04, 0); bico.rotation.z = -Math.PI * .34; bico.castShadow = true; regadorG.add(bico);
   const crivo = new THREE.Mesh(new THREE.CylinderGeometry(.042, .022, .035, 14), new THREE.MeshStandardMaterial({ color: '#ffd24a', roughness: .35, metalness: .3 }));
   crivo.position.set(.25, .10, 0); crivo.rotation.z = -Math.PI * .34; crivo.castShadow = true; regadorG.add(crivo);
   regBicoPonta.position.set(.27, .11, 0); regadorG.add(regBicoPonta);
 }
+const REG_PEGA = V(-.146, .02, 0); // centro exato da alça onde o punho agarra sem folga!
 
 // Sacola de mercado da Dona Neide (usada no retorno em b8)
 const sacolaG = new THREE.Group(); sacolaG.name = 'sacola'; cena.add(sacolaG);
@@ -909,20 +910,21 @@ function aplicaCena(S, t) {
   tito.anima(t);
   if (S.nVis) neide.anima(t);
 
-  // Regador acompanha a mão (bico SEMPRE voltado para fora/frente do dono -> zero atravessamento!)
+  // Regador acompanha a mão travado exatamente na alça (REG_PEGA dentro do punho, zero flutuação!)
   const mw = new THREE.Vector3(), mw2 = new THREE.Vector3();
   if (S.regDono === 'tito') {
     tito.maos.dir.getWorldPosition(mw);
-    const dirT = V(.06, -.10, .14).applyAxisAngle(V(0, 1, 0), S.tYaw);
-    regadorG.position.copy(mw).add(dirT);
     regadorG.rotation.set(S.regRot.x, S.tYaw - Math.PI / 2 + S.regRot.y, S.regRot.z);
+    const offT = REG_PEGA.clone().applyEuler(regadorG.rotation);
+    regadorG.position.copy(mw).sub(offT);
   } else if (S.regDono === 'entrega') {
     neide.maos.dir.getWorldPosition(mw);
     tito.maos.dir.getWorldPosition(mw2);
-    const pN = mw.clone().add(V(.04, -.115, .10));
-    const pT = mw2.clone().add(V(-.04, -.125, .12));
-    regadorG.position.lerpVectors(pN, pT, S.regBlend);
     regadorG.rotation.set(0, -Math.PI / 2, 0); // bico apontado para +z (varanda aberta), longe dos dois corpos!
+    const offE = REG_PEGA.clone().applyEuler(regadorG.rotation);
+    const pN = mw.clone().sub(offE);
+    const pT = mw2.clone().sub(offE);
+    regadorG.position.lerpVectors(pN, pT, S.regBlend);
   } else {
     regadorG.position.copy(S.regPos);
     regadorG.rotation.set(S.regRot.x, S.regRot.y, S.regRot.z);

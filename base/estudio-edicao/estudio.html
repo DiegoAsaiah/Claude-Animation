@@ -56,6 +56,7 @@ h2{margin:0 0 4px;font-size:17px}h3{margin:10px 0 2px;font-size:14px}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;800;900&display=swap">
 </head>
 <body>
+<div id="rgAviso" hidden role="alert" style="position:sticky;top:0;z-index:20;background:#e8202a;color:#fff;font-weight:900;padding:6px 12px;border:3px solid #000;border-radius:10px;margin:0 0 6px"></div>
 <main>
 <aside class="jan" id="jPecas" aria-label="Peças"><header><button class="s" data-fecha="jPecas" title="Recolher/abrir">◧</button><b>Peças</b></header><div class="so" style="padding:4px 6px"><input id="pBusca" placeholder="buscar peça..." style="width:100%"></div><div class="corpo" id="pLista"></div></aside>
 <section>
@@ -80,6 +81,35 @@ h2{margin:0 0 4px;font-size:17px}h3{margin:10px 0 2px;font-size:14px}
 <div class="ctl"><input type="text" id="nota" placeholder="ex.: aqui o lobo devia tremer mais" maxlength="300" style="flex:1"><button class="s" id="addNota">Anotar em <span id="tnota">0,00</span> s</button></div>
 <div id="notas"></div>
 <div class="ctl"><button class="s" id="resumo">Resumo das minhas mudanças</button></div>
+<details id="rgBox" open style="margin-top:6px"><summary style="font-weight:900;cursor:pointer">Regras (conferidas sozinhas)</summary><div id="rgLista" style="font-size:13px;line-height:1.35">Conferindo…</div><div class="ctl"><button class="s" id="rgRefaz">Conferir de novo</button><button class="r" id="rgExp" disabled title="Bloqueado até todas as regras ficarem ✅">⬇ Render final (exportar)</button></div><p class="p" id="rgExpInfo"></p><details><summary style="cursor:pointer;font-weight:800">Resumo das regras</summary><div id="rgResumo" style="font-size:12.5px;line-height:1.35"></div></details></details>
+<script type="text/markdown" id="rgTexto"># Regras (resumo) — a fonte completa são os .md de base/
+Este texto aparece no painel "Regras" do estúdio. Editar aqui; o estúdio e o html-unico.sh embutem este arquivo.
+
+## Como animar
+- Ler antes: base/GOSTO-ASAIAH.md, base/LICOES-ANIMACAO.md e a skill animar-cena.
+- Nada linear: toda chave com suavização. Alcançar ≥ 0,5 s, virar cabeça ≥ 0,3 s, olhar ≥ 0,4 s antes de reagir.
+- Causa → olha → reage (0,8–1,5 s) → consequência. ~5 s por batida; câmera calma.
+- Prop nunca "aparece": está no quadro ou entra em ≥ 0,5 s. Nada atravessa nada; mão encosta de verdade.
+- Detectores checa-colisao e checa-velocidade em zero achado sem explicação.
+
+## Vídeo
+- Gancho: legenda/título na tela já no quadro 0,00 s. Duração 30–65 s. Acaba na última fala, sem rabo de loop.
+- Nada parado mais de 5 s. Plano nunca mais curto que 0,8 s.
+- 15 efeitos gráficos ligados (base/RENDER-FINAL.md §4).
+- Voz sempre acima dos efeitos de som.
+
+## Correções
+- Toda correção (do revisor ou do Asaiah) só vale com PROVA: quadros antes/depois no mesmo tempo e câmera, detectores e som antes/depois. Sem prova = reprovado.
+- Nota do Asaiah corrigida entra em base/GOSTO-ASAIAH.md ("Ele sempre pega").
+
+## Gosto do Asaiah
+- PT-BR simples. Canal dark Recorte em Cena (sem ligação com Um Sucesso Digital).
+- Ele anima no estúdio; as edições dele viram lição ("Como ele anima").
+
+## Nunca
+- Exportar sem "pode exportar". Publicar/agendar sem "pode publicar" ("pode fazer" não vale).
+- Inventar dado, clonar voz, digitar chaves, pôr vídeo final ou dado pessoal no repo.
+</script>
 <details id="fxBox" style="margin-top:6px"><summary style="font-weight:900;cursor:pointer">Efeitos gráficos</summary><p class="p" id="fxInfo">Carregando…</p><div id="fxLista" style="display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:13px"></div></details>
 <p class="p" id="salvo" role="status" style="font-weight:800"></p>
 <p class="p">Grava sozinho ao soltar o mouse. Atalhos: ←/→ quadro · Shift+←/→ 1 s · ↑/↓ chave · espaço tocar · Del apaga chave · Ctrl+Z/Y · Ctrl+C/V pose · Esc limpa · L setas · H raios.</p>
@@ -414,7 +444,59 @@ async function ligaFx(){const C=W.__cena;
 function fxPainel(info){$("fxInfo").textContent=info;$("fxLista").innerHTML=FXN.map(n=>`<label><input type="checkbox" data-fx="${n}" ${fxV(n)?"checked":""}> ${FXR[n]}</label>`).join("");}
 $("fxLista").onchange=e=>{const n=e.target.dataset.fx;if(!n)return;fxF[n]=e.target.checked;LS.set(FXK,fxF);
  if(FXC){FXC.liga(n,e.target.checked);W.renderAt(t);}else location.reload();};
-const espera=setInterval(()=>{try{const w=fr.contentWindow;if(w&&w.pronto&&w.__cena){clearInterval(espera);liga();ligaFx();}}catch(e){}},150);
+
+// ===== REGRAS no estúdio (27/12/2026): conferidas sozinhas ao abrir; qualquer ❌ bloqueia o render final. Texto: regras-resumo.md
+const RG={itens:[],rodando:false,ok:false};window.__regras=RG;
+const RGMIN=.8; // plano mínimo = insert ≥ 0,8 s (skill animar-cena, durações mínimas)
+function rgMostra(){const ic={ok:"✅",ruim:"❌",aviso:"⚠",vai:"⏳"};
+ $("rgLista").innerHTML=RG.itens.map(i=>`<div>${ic[i.st]} <b>${esc(i.nome)}</b> — ${esc(i.txt)}</div>`).join("");
+ const ruins=RG.itens.filter(i=>i.st==="ruim"),vai=RG.itens.some(i=>i.st==="vai");RG.ok=!ruins.length&&!vai;RG.bloqueado=!RG.ok;
+ $("rgAviso").hidden=!ruins.length;$("rgAviso").textContent=ruins.length?"❌ Regras quebradas ("+ruins.length+"): "+ruins.map(i=>i.nome).join(" · ")+". Render final bloqueado.":"";
+ $("rgExp").disabled=!RG.ok;$("rgExpInfo").textContent=vai?"Conferindo… render final espera terminar.":ruins.length?"Bloqueado: "+ruins.map(i=>i.nome+" ("+i.txt+")").join("; "):"Regras ✅. Mesmo assim: exportar só com \"pode exportar\" do Asaiah (base/RENDER-FINAL.md).";}
+function rgSet(id,nome,st,txt){let i=RG.itens.find(x=>x.id===id);if(!i)RG.itens.push(i={id});Object.assign(i,{nome,st,txt});rgMostra();}
+const rgPx=(w=36,h=64)=>{const c=W.__cena.renderer.domElement,k=document.createElement("canvas");k.width=w;k.height=h;const g=k.getContext("2d",{willReadFrequently:true});g.drawImage(c,0,0,w,h);return g.getImageData(0,0,w,h).data;};
+const rgEspera=ms=>new Promise(r=>setTimeout(r,ms));
+async function regras(){if(RG.rodando)return;RG.rodando=true;RG.itens=[];const t0=t;
+ try{
+ // 1. 15 efeitos
+ const f15=W.__fx15;if(f15){const k=Object.keys(f15).filter(n=>typeof f15[n]==="boolean"),des=k.filter(n=>!f15[n]);rgSet("fx","15 efeitos ligados",k.length>=15&&!des.length?"ok":"ruim",k.length>=15&&!des.length?"15 de 15 ligados":(k.length-des.length)+" de "+Math.max(15,k.length)+" ligados; desligados: "+(des.join(", ")||"faltam itens no __fx15"));}
+ else if(FXC){const k=FXN.filter(n=>n!=="fx"),des=k.filter(n=>!FXC.flags[n]&&!(n==="ao"&&!(n in fxF)));rgSet("fx","15 efeitos ligados",des.length?"ruim":"aviso",des.length?"desligados: "+des.map(n=>FXR[n]).join(", "):"os "+k.length+" do efeitos.js ligados (AO fica a cargo da cena no render); os 15 só são medidos se a cena expõe window.__fx15");}
+ else rgSet("fx","15 efeitos ligados","ruim","efeitos não ligaram e a cena não expõe window.__fx15");
+ // 3. duração
+ rgSet("dur","Duração 30–65 s",DUR>=30&&DUR<=65?"ok":"ruim",fmt(DUR,1)+" s");
+ // 5. cortes
+ const b=[0,...cortes.slice().sort((a,b)=>a-b),DUR],cur=[];for(let i=1;i<b.length;i++)if(b[i]-b[i-1]<RGMIN-1e-6)cur.push(fmt(b[i-1])+"–"+fmt(b[i])+" s");
+ rgSet("corte","Corte rápido demais (plano ≥ 0,8 s)",cur.length?"ruim":"ok",cur.length?"planos curtos: "+cur.join(", "):(b.length-1)+" planos, todos ≥ 0,8 s");
+ // 2. gancho no quadro 0
+ W.renderAt(0);await rgEspera(30);const d=fr.contentDocument;
+ const vis=e=>{const cs=W.getComputedStyle(e);return cs.display!=="none"&&cs.visibility!=="hidden"&&+cs.opacity>.05&&e.innerText.trim();};
+ const txt=[...d.querySelectorAll("#leg,#tit,[id*=leg],[class*=legenda],[id*=gancho]")].map(vis).filter(Boolean).join(" ").replace(/\s+/g," ").slice(0,60);
+ const p0=rgPx();let lu=0;for(let i=0;i<p0.length;i+=4)lu+=p0[i]+p0[i+1]+p0[i+2];lu/=p0.length/4*3;
+ rgSet("gancho","Legenda/gancho no quadro 0,00 s",txt&&lu>8?"ok":"ruim",(txt?"texto: \""+txt+"\"":"sem legenda/título visível em t=0")+(lu>8?"":" · quadro preto"));
+ // 6. voz x efeitos de som
+ await rgSom();
+ // 4. nada parado > 5 s (segundo plano, pausa enquanto toca/arrasta)
+ rgSet("parado","Nada parado mais de 5 s","vai","amostrando 0%");let ant=null,ini=0,piores=[];
+ for(let x=0;x<=DUR+1e-6;x+=.5){while(tocando||dr)await rgEspera(300);W.renderAt(x);const px=rgPx();
+  if(ant){let s=0;for(let i=0;i<px.length;i+=4)s+=Math.abs(px[i]-ant[i])+Math.abs(px[i+1]-ant[i+1])+Math.abs(px[i+2]-ant[i+2]);const mud=s/(px.length/4*3)>.6;
+   if(mud){if(x-.5-ini>5)piores.push([ini,x-.5]);ini=x;}}
+  ant=px;if(Math.round(x*2)%4===0){rgSet("parado","Nada parado mais de 5 s","vai","amostrando "+Math.round(x/DUR*100)+"%");W.renderAt(t);}await rgEspera(0);}
+ if(DUR-ini>5)piores.push([ini,DUR]);
+ rgSet("parado","Nada parado mais de 5 s",piores.length?"ruim":"ok",piores.length?"parado em "+piores.map(p=>fmt(p[0],1)+"–"+fmt(p[1],1)+" s").join(", "):"sempre muda algo em ≤ 5 s (amostra a cada 0,5 s)");
+ }catch(e){console.warn(e);rgSet("erro","Conferência","ruim","erro: "+e.message);}
+ W.renderAt(t);RG.rodando=false;rgMostra();}
+// voz x efeitos: só com faixas separadas (window.FAIXAS={voz:"…",efeitos:"…"} na cena ou no estúdio); senão "não medido"
+async function rgSom(){const F=W.FAIXAS||window.FAIXAS;if(!F||!F.voz||!F.efeitos){rgSet("som","Voz acima dos efeitos de som","aviso","não medido: só existe a mistura (voz/mix.mp3); para medir, a cena expõe window.FAIXAS={voz,efeitos}");return;}
+ try{const ac=new OfflineAudioContext(1,1,44100),dec=async u=>ac.decodeAudioData(await (await fetch(new URL(u,fr.src||location.href))).arrayBuffer());const[v,e]=await Promise.all([dec(F.voz),dec(F.efeitos)]);
+  const rms=(a,i,n)=>{let s=0;for(let k=i;k<i+n&&k<a.length;k++)s+=a[k]*a[k];return Math.sqrt(s/n);},n=Math.round(v.sampleRate*.5),A=v.getChannelData(0),B=e.getChannelData(0),ruim=[];
+  for(let i=0;i<Math.min(A.length,B.length);i+=n){const rv=rms(A,i,n),re=rms(B,i,n);if(re>.003&&re>rv*(rv>.01?1:.5))ruim.push(fmt(i/v.sampleRate,1));}
+  rgSet("som","Voz acima dos efeitos de som",ruim.length?"ruim":"ok",ruim.length?"efeitos mais altos que a voz em "+ruim.slice(0,8).join(", ")+" s":"efeitos sempre abaixo da voz (janelas de 0,5 s)");}
+ catch(e){rgSet("som","Voz acima dos efeitos de som","aviso","não medido: "+e.message);}}
+function rgResumo(){const m=$("rgTexto").textContent.replace(/<\\\//g,"</");$("rgResumo").innerHTML=m.split("\n").map(l=>/^# /.test(l)?"":/^## /.test(l)?`<b style="display:block;margin-top:4px">${esc(l.slice(3))}</b>`:/^- /.test(l)?`<div>• ${esc(l.slice(2))}</div>`:l.trim()?`<div style="opacity:.7">${esc(l)}</div>`:"").join("");}
+fetch("regras-resumo.md").then(r=>r.ok?r.text():null).then(x=>{if(x&&/^# Regras/.test(x))$("rgTexto").textContent=x;}).catch(()=>{}).finally(rgResumo);
+$("rgRefaz").onclick=()=>regras();
+$("rgExp").onclick=()=>{if(!RG.ok)return;$("rgExpInfo").textContent="Render final: só depois do \"pode exportar\" do Asaiah. Rodar cena.html?render=1 como em base/RENDER-FINAL.md.";};
+const espera=setInterval(()=>{try{const w=fr.contentWindow;if(w&&w.pronto&&w.__cena){clearInterval(espera);liga();ligaFx().finally(()=>setTimeout(regras,400));}}catch(e){}},150);
 }
 </script>
 </body>

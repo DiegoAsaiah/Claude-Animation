@@ -3,7 +3,7 @@
 # Uso: base/estudio-edicao/html-unico.sh <pasta edicao do vídeo> <saida.html>   (rodar montar.sh antes)
 set -e; E=$(realpath "$1"); O=$(realpath -m "$2"); B=$(mktemp -d)
 (cd $B && npm i -s esbuild@0.24 >/dev/null 2>&1); cp -r "$E" $B/src
-python3 - "$B" "$O" <<'P'
+python3 - "$B" "$O" "$(dirname "$(realpath "$0")")/regras-resumo.md" <<'P'
 import sys,os,json,base64,subprocess,re
 B,O=sys.argv[1],sys.argv[2];src=B+'/src/';S='</'+'script>'
 s=open(src+'cena.html').read();i=s.index('<script type="module">');j=s.index(S,i)
@@ -15,6 +15,8 @@ js=open(B+'/out.js').read().replace(',location.href)',',"http://x/")').replace('
 shim="<script>window.__QS='?w=540&h=960&parado=1';(()=>{const T=%s;const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{set(v){for(const k in T){if(String(v).endsWith(k)){v=T[k];break}}d.set.call(this,v)},get(){return d.get.call(this)}});const f=window.fetch;window.fetch=(u,o)=>{for(const k in T){if(String(u).endsWith(k))return f(T[k],o)}return f(u,o)}})();"%json.dumps(tex)+S
 cena=head+shim+'<script type="module">'+js+S+'</body></html>'
 st=open(src+'index.html').read()
+if os.path.exists(sys.argv[3]) and 'id="rgTexto">' in st:  # regras do estúdio sempre da fonte (regras-resumo.md)
+  a=st.index('id="rgTexto">')+len('id="rgTexto">');st=st[:a]+open(sys.argv[3]).read().replace('</','<\\/')+st[st.index(S,a):]
 st=re.sub(r'src="(voz/[^"]+\.mp3)"',lambda m:('src="data:audio/mpeg;base64,'+base64.b64encode(open(src+m[1],'rb').read()).decode()+'"') if os.path.exists(src+m[1]) else m[0],st)
 st=st.replace('<iframe id="cena" src="cena.html?w=540&h=960&parado=1"','<iframe id="cena"').replace('if(q)fr.src=','if(false)fr.src=')
 k=st.rindex('</body>');st=st[:k]+'<script>document.getElementById("cena").srcdoc=%s;'%json.dumps(cena).replace('</','<\\/')+S+st[k:]

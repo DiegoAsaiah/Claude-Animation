@@ -29,6 +29,8 @@
 - base/captura.mjs — render de quadros/vídeo final via Playwright (`renderAt(t)`, `pronto`).
 - base/personagem-3d.js — personagens 3D; opções: `P.cadeira` (sentado), `P.palma`/`P.palmaL` (palma em superfície), gaze/pupilas, poder do cabelo, estilo soldado. base/pegada.js — pegar objetos.
 - base/voz-gemini.py — geração de vozes (sem instrução de estilo); corte por pausas com DP por frase.
+- (27/12/2026) Fala curta (chamada de 1 frase): NÃO passar nota de direção ao voz-gemini.py — o modelo leu a nota em voz alta (13 s em vez de 2,6 s). Sempre transcrever a voz gerada (faster-whisper) antes de usar.
+- base/ferramentas/corte-vertical.py — corta vídeo longo em shorts 9:16 sem barra preta (ver LEIA-PRIMEIRO).
 - revisao/montar.sh + revisao/index.html — estúdio ao vivo (player encadeado com vozes e SFX).
 - animacoes/telecinese/audio/bin/stem*.py, sfx*.py — modelos de montagem de stems de SFX (ducking -12,5 dB, limiter na janela da voz); copie para base/ ao reutilizar.
 

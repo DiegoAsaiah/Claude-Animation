@@ -33,4 +33,5 @@ Pedido do Asaiah (26/12/2026): todo vídeo novo ganha os 2 estúdios — visuali
 - Edições salvas sobrevivem a recarregar (dados do banco vêm congelados: copiar antes de editar).
 
 ## Antes de entregar
+- Prova do estúdio/modelo em ambiente novo: rodar `npm install` em `base/` antes (node_modules não vem no git). Sem three.js a página espera 5 min e cai em timeout — parece problema de 3D/SwiftShader, mas não é (27/12/2026).
 Rodar `teste-completo.mjs` (todas as ferramentas, seleção, parado não gira, câmera não mexe, comprimento fixo, aditivo, sem pulo, multisseleção com objeto, colar pose, chaves, teclado) e mandar a tabela. Uma correção por vez: corrige, atualiza o artifact, commit+push e avisa o Asaiah com como testar.

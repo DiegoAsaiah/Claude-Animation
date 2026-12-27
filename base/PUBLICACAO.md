@@ -30,4 +30,7 @@ Nunca publicar ou programar sem o Asaiah dizer "pode publicar". "Pode fazer" nã
 ## O que funcionou (Sono, 27/12/2026)
 - Buffer com vídeo local: `upload_asset` com `file {name, size exato em bytes (stat -c %s)}` → `curl -X PUT --data-binary @arquivo` na URL devolvida (vem `status: ready`) → `create_post` por rede com o id do asset, `customScheduled` + `dueAt` com -03:00. Instagram: `metadata.instagram {type: reel, shouldShareToFeed: true}`.
 - Mesmo com o aviso "10 agendados no plano", o Buffer aceitou mais posts.
+- (27/12/2026) Upload pelo proxy: vídeo de 53 MB falhou no PUT ("Send the whole file in one request"), mesmo com -T; reencodado a 35 MB (crf 22, maxrate 6M) passou. Manter o arquivo do Buffer em até ~35 MB.
+- (27/12/2026) Marcar `isAiGenerated: true` no YouTube, Instagram e TikTok.
+- (27/12/2026) Nunca usar `addToQueue`: a fila joga em horários aleatórios (20:48, 22:34, 9:34). Sempre `customScheduled` às 8h do próximo dia livre de CADA rede.
 - Antes de agendar, ver o próximo dia livre às 8h em cada rede (o YouTube pode estar em outro dia).

@@ -14,3 +14,7 @@ Para rodar os detectores: `ln -s /home/user/claude/base/node_modules base/node_m
 - Vídeo: shorts/sono/saida/sono_final.mp4 (fora do git), 1080x1920, 64,3 s, 37 MB. Folha saida/folha_6.jpg.
 - checa-velocidade com edições: 6 achados (3 antigos explicados + 22,43 mão do copo solta rápido, 64,3 salto do loop incl. torradeira movida pela chave de 0 s). Não corrigidos (não bloqueia). colisão não rodada (lenta).
 - Próximo: Asaiah assiste. Publicar/agendar só com "pode publicar".
+
+## Programação (27/12)
+- Instagram e TikTok: Buffer, 01/01/2027 às 08:00 (Brasília), com o vídeo de sombras corrigidas.
+- YouTube: o Asaiah programa por conta própria, 28/12 às 12h.

@@ -91,6 +91,7 @@ Regra (Asaiah, 26/12/2026): TODA mudança que ele faz no Estúdio de edição é
 - Ele NÃO escondeu nem apagou nenhuma peça neste vídeo: só moveu objetos que a mão toca (copo, celular, torradeira, travesseiro).
 
 ## Estilo visual
+- Render final bonito: quer path tracing e luzes de noite acesas de verdade; regra e alternativas sem GPU em base/RENDER.md (26–27/12/2026). Conhecimento geral sempre em base/, não na pasta do projeto.
 - Movimento vivo, tremor e zoom moderados; olhos vivos (piscar, olhar).
 - Rosto bem iluminado mesmo em cena escura (soldado no visor).
 

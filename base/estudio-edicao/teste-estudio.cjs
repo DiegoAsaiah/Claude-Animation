@@ -1,0 +1,36 @@
+// Teste do Estúdio (27/12, pedido do Asaiah): toda correção do estúdio fica no estudio.html e é conferida aqui.
+// Uso: servir a pasta montada (como no html-unico) com o estudio.html + gancho __T (o script injeta sozinho) e rodar:
+//   node base/estudio-edicao/teste-estudio.cjs <pasta>   → sobe um servidor, testa e diz OK/FALHOU em cada item.
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+const dir=process.argv[2];if(!dir){console.log('uso: node teste-estudio.cjs <pasta montada>');process.exit(1);}
+const est=fs.readFileSync(path.join(__dirname,'estudio.html'),'utf8'),i=est.lastIndexOf('</script>'),j=est.lastIndexOf('}',i);
+const html=est.slice(0,j)+"window.__T={g:()=>({W,C,PECAS,TH}),puxa,gira,snapDe,ren,pivo,setDr:v=>{dr=v},mex:()=>mex,orb:()=>orb};\n"+est.slice(j);
+const tipos={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.mp3':'audio/mpeg','.png':'image/png','.md':'text/plain'};
+const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/'||u==='/index.html'){r.writeHead(200,{'content-type':'text/html'});return r.end(html);}
+ const f=path.join(dir,u);fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end();}r.writeHead(200,{'content-type':tipos[path.extname(f)]||'application/octet-stream'});r.end(d);});}).listen(0);
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:640}});let falhas=0;p.on('pageerror',e=>{console.log('ERRO na página',e.message);falhas++;});
+ await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__T&&__T.g().W&&__T.g().PECAS.size>5,null,{timeout:150000});
+ const r=await p.evaluate(()=>{const {PECAS,TH,W}=__T.g(),out=[];const top=o=>{while(o.parent&&!o.parent.isScene)o=o.parent;return o;};
+  const ok=(n,c,d)=>out.push([c,n+(d?' — '+d:'')]);const limpa=()=>{for(const c in __T.mex())delete __T.mex()[c];__T.ren();};
+  const acha=(n,g)=>[...PECAS].find(([k,P])=>P.nome===n&&(!g||top(P.o)===g));const cm=(a,b)=>(a.distanceTo(b)*100).toFixed(1);
+  const vai=(k,o,fn)=>{__T.setDr({});fn(__T.snapDe({k,o}));__T.ren();};
+  W.renderAt(3);const ind=acha('Indicador esquerdo');if(!ind){ok('personagem com braços',false,'sem "Indicador esquerdo"');return out;}const g=top(ind[1].o);const P=n=>acha(n,g);const pv=n=>__T.pivo(P(n)[1].o);
+  // 1 puxar o dedo traz mão/antebraço/braço, tronco parado
+  {const a=['Mão esquerda','Antebraço esquerdo','Tronco'].map(pv),o0=pv('Ombro esquerdo');vai(ind[0],ind[1].o,S=>__T.puxa(S,new TH.Vector3(.12,.12,.05)));const d=['Mão esquerda','Antebraço esquerdo','Tronco'].map((n,i)=>cm(pv(n),a[i]));
+   ok('puxar dedo leva mão e antebraço; tronco e ombro parados',d[0]>3&&d[1]>3&&d[2]<.5&&cm(pv('Ombro esquerdo'),o0)<.5,'mão '+d[0]+' antebraço '+d[1]+' tronco '+d[2]+' cm');limpa();}
+  // 2 girar a palma leva os dedos
+  {const pa=P('Palma direita'),i0=pv('Indicador direito'),a0=pv('Antebraço direito');if(pa){vai(pa[0],pa[1].o,S=>__T.gira(S,new TH.Quaternion().setFromAxisAngle(new TH.Vector3(1,0,0),.8)));ok('girar palma leva dedos',cm(pv('Indicador direito'),i0)>2&&cm(pv('Antebraço direito'),a0)<.5,'indicador '+cm(pv('Indicador direito'),i0)+' cm');limpa();}}
+  // 3 girar o dedo não mexe a mão
+  {const m0=pv('Mão direita'),k=P('Indicador direito');vai(k[0],k[1].o,S=>__T.gira(S,new TH.Quaternion().setFromAxisAngle(new TH.Vector3(1,0,0),.8)));ok('girar dedo não mexe a mão',cm(pv('Mão direita'),m0)<.3,'mão '+cm(pv('Mão direita'),m0)+' cm');limpa();}
+  // 4 pé leva canela e joelho
+  {const c0=pv('Canela esquerda'),k=P('Pé esquerdo');vai(k[0],k[1].o,S=>__T.puxa(S,new TH.Vector3(0,.15,.1)));ok('puxar pé leva canela',cm(pv('Canela esquerda'),c0)>3,'canela '+cm(pv('Canela esquerda'),c0)+' cm');limpa();}
+  // 5 olho: fecha sem sair do lugar e mostra o risco
+  {const o=P('Olho direito'),pa=P('Pálpebra direita (fechada)');if(o&&pa){const p0=__T.pivo(o[1].o);vai(o[0],o[1].o,S=>__T.puxa(S,new TH.Vector3(0,-.07,0)));ok('olho fecha no lugar e mostra o risco',cm(__T.pivo(o[1].o),p0)<.3&&!o[1].o.visible&&pa[1].o.visible);limpa();}}
+  // 6 pupila presa no olho
+  {const pu=P('Pupila direita');if(pu){const p0=__T.pivo(pu[1].o);vai(pu[0],pu[1].o,S=>__T.puxa(S,new TH.Vector3(.3,.3,0)));ok('pupila anda presa dentro do olho',cm(__T.pivo(pu[1].o),p0)<4,'andou '+cm(__T.pivo(pu[1].o),p0)+' cm de 42');limpa();}}
+  // 7 boca abre (troca o risco) e fecha
+  {const bo=P('Boca'),ab=P('Boca aberta (dentes)'),li=P('Lábios (boca fechada)');if(bo&&ab&&li){vai(bo[0],bo[1].o,S=>__T.puxa(S,new TH.Vector3(0,-.08,0)));const a1=ab[1].o.visible&&!li[1].o.visible;vai(bo[0],bo[1].o,S=>__T.puxa(S,new TH.Vector3(0,.05,0)));ok('boca abre (risco some) e fecha (risco volta)',a1&&!ab[1].o.visible&&li[1].o.visible);limpa();}}
+  return out;});
+ for(const [c,n] of r){console.log((c?'OK      ':'FALHOU  ')+n);if(!c)falhas++;}
+ await p.waitForTimeout(1500);const [mb,ih]=await p.evaluate(()=>{const bs=[...document.querySelectorAll('main>section button')].filter(x=>x.offsetParent&&/Tocar|quadro|Visão livre|Som/.test(x.textContent));return [Math.max(...bs.map(x=>x.getBoundingClientRect().bottom)),innerHeight];});const bt=mb<=ih;console.log((bt?'OK      ':'FALHOU  ')+'botões Tocar/quadro/Som/Visão livre cabem na tela (1366×640) — '+mb.toFixed(0)+' de '+ih+' px');if(!bt)falhas++;
+ await b.close();srv.close();console.log(falhas?falhas+' FALHA(S)':'TUDO OK');process.exit(falhas?1:0);})();

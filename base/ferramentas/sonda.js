@@ -20,6 +20,9 @@
     let cabeca = null, tronco = null;
     g.traverse(o => { if (!cabeca && o.isGroup && o.parent && o.parent.isGroup && Math.abs(o.position.y - .17) < 1e-6 && Math.abs(o.position.z - .01) < 1e-6) cabeca = o; });
     if (cabeca) tronco = cabeca.parent.parent; // cabeca → cabecaPiv → tronco
+    // personagem com esqueleto (GLB, bicho): P.capsulas=[[parte, ossoA, ossoB, raio]] e P.juntas={nome: Object3D}
+    // (nome da junta = tipo do limite: cabeca, joelho, tornozelo, punho, cotovelo + E/D); P.escala = escala do boneco (padrão 1 = metros reais)
+    if (P.capsulas || P.juntas) return { nome, g, maos, seg, cabeca: null, tronco: null, osso: { caps: P.capsulas || [], j: P.juntas || {}, esc: P.escala || 1 } };
     return { nome, g, maos, seg, cabeca, tronco };
   });
   const ehDePersonagem = new Set(); pers.forEach(p => p.g.traverse(o => ehDePersonagem.add(o)));
@@ -31,6 +34,7 @@
 
   // cápsulas (segmento a–b + raio) em coordenadas do mundo
   function capsulas(p) {
+    if (p.osso) { p.g.updateMatrixWorld(true); return p.osso.caps.filter(([, a]) => visivel(a)).map(([parte, a, b, r]) => ({ parte, a: a.getWorldPosition(V()), b: (b || a).getWorldPosition(V()), r })); }
     const s = escala(p.g), out = [];
     p.g.updateMatrixWorld(true);
     for (const [k, { m, r }] of Object.entries(p.seg)) if (visivel(m)) out.push({ parte: k, a: ponta(m, -.5), b: ponta(m, .5), r: r * s });
@@ -41,6 +45,7 @@
   }
   // articulações para a sonda de velocidade (em unidades do boneco: dividir por escala)
   function juntas(p) {
+    if (p.osso) { p.g.updateMatrixWorld(true); const j = {}; for (const [n, o] of Object.entries(p.osso.j)) j[n] = o.getWorldPosition(V()); j.raiz = p.g.getWorldPosition(V()); return { j, s: p.osso.esc, vis: visivel(p.g) }; }
     p.g.updateMatrixWorld(true); const j = {}, sg = p.seg;
     const add = (n, v) => { j[n] = v; };
     for (const L of ['E', 'D']) {
@@ -135,7 +140,7 @@
   const contatoAtivo = (t, a, b) => (C.contatos || []).some(k => t >= k.t0 && t <= k.t1 && k.livre && k.livre.some(([x, y]) => (x === a && y === b) || (x === b && y === a)));
 
   window.__sonda = {
-    personagens: pers.map(p => ({ nome: p.nome, partes: Object.keys(p.seg).length + (p.maos ? 2 : 0) + (p.cabeca ? 2 : 0) })),
+    personagens: pers.map(p => ({ nome: p.nome, partes: p.osso ? p.osso.caps.length : Object.keys(p.seg).length + (p.maos ? 2 : 0) + (p.cabeca ? 2 : 0) })),
     colisoes(t, opt) {
       C.cena.updateMatrixWorld(true); const tol = opt.tol, todos = opt.todos, achados = [];
       const lista = malhasCenario(); const caps = {};

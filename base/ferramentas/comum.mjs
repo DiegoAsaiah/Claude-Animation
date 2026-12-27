@@ -22,7 +22,7 @@ export async function abreCena(pagina) {
       return r.fulfill({ body: h, contentType: 'text/html' });
     }
     if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
-    r.fulfill({ path: f, contentType: ({ js: 'text/javascript', mjs: 'text/javascript', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', css: 'text/css', json: 'application/json' })[ext] || 'text/html' });
+    r.fulfill({ path: f, contentType: ({ js: 'text/javascript', mjs: 'text/javascript', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', css: 'text/css', json: 'application/json', gltf: 'model/gltf+json', glb: 'model/gltf-binary' })[ext] || 'text/html' });
   });
   await p.goto(`http://local/${pagina}?w=320&h=180`);
   await p.waitForFunction('window.pronto', null, { timeout: 180000 });

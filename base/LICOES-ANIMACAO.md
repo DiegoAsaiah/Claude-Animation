@@ -256,3 +256,9 @@ Modelo pronto: revisao/index.html + revisao/montar.sh (copiar e trocar as tabela
 - Gancho numa linha existente (26/12, sono achado 13): NUNCA termine o trecho inserido com um comentário `//` antes de código que já estava na linha — o resto vira comentário sem erro nenhum (a pálpebra da ironia sumiu assim). Comentário vai no fim da linha ou numa linha própria; confira com diff do quadro antes/depois.
 
 - Deitado = pernas nunca totalmente retas: um joelho levemente dobrado para o lado ou levantado (pé apoiado no colchão, sem atravessar). No editor: coxa "de lado" (até ~80°) + "girar" e joelho dobra no plano da coxa já girada (prova shorts/sono/edicao/provas/perna_de_lado.png).
+
+## Bicho com modelo pronto (lobo-orca, 27/12)
+- Clipe de caminhada pisa em y=0 local: em chão inclinado (praia descendo) o pé afunda. Corrigir subindo o corpo pelo pé que mais entra (osso da ponta da pata x altura do chão), só enquanto não bóia.
+- Câmera na linha d'água: render em dois recortes (scissor) — de cima com névoa de ar e céu, de baixo com névoa azul e SEM a malha do mar (senão a superfície tampa tudo). Câmera acompanha a altura da onda + 1,5 cm.
+- Comentário `//` no meio de uma linha engole o resto do código (aconteceu de novo: câmera e `split` sumiram). Em linha com várias instruções, use `/* */`.
+- Pose de osso somada (tremer, levantar cabeça): restaurar a pose de repouso de todos os ossos antes de `mixer.update(0)` em cada quadro, senão acumula.

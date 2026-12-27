@@ -25,7 +25,7 @@
 - **Regra permanente:** toda técnica, ferramenta, script ou melhoria nova (animação, voz, som, player, fluxo) é documentada nestes arquivos de base/ no mesmo commit que a introduz. Ferramentas reutilizáveis ficam em base/, não dentro de um projeto.
 
 ## Ferramentas
-- base/ferramentas/checa-colisao.mjs — atravessamento (corpo x cenário, x outro personagem, x próprio corpo) e medidor de contato das mãos; base/ferramentas/checa-velocidade.mjs — juntas rápidas, salto de pose, arranque/parada sem easing, objeto/personagem que surge ou some no plano. Precisam do gancho `window.__cena` (skill animar-cena). Base comum: comum.mjs + sonda.js. Gancho com `cortes` + `soCortes:true` para câmera em movimento (só os cortes declarados contam; 1 quadro de folga após o corte; aparece/some só se o `visible` do objeto trocar).
+- base/ferramentas/checa-colisao.mjs — atravessamento (corpo x cenário, x outro personagem, x próprio corpo) e medidor de contato das mãos; base/ferramentas/checa-velocidade.mjs — juntas rápidas, salto de pose, arranque/parada sem easing, objeto/personagem que surge ou some no plano. Precisam do gancho `window.__cena` (skill animar-cena). Base comum: comum.mjs + sonda.js. Gancho com `cortes` + `soCortes:true` para câmera em movimento (só os cortes declarados contam; 1 quadro de folga após o corte; aparece/some só se o `visible` do objeto trocar). Também aceita bicho de esqueleto (glTF): `capsulas` e `juntas` por osso (skill animar-cena §5). captura.mjs e comum.mjs servem .gltf/.glb/.mp3.
 - base/captura.mjs — render de quadros/vídeo final via Playwright (`renderAt(t)`, `pronto`).
 - base/personagem-3d.js — personagens 3D; opções: `P.cadeira` (sentado), `P.palma`/`P.palmaL` (palma em superfície), gaze/pupilas, poder do cabelo, estilo soldado. base/pegada.js — pegar objetos.
 - base/voz-gemini.py — geração de vozes (sem instrução de estilo); corte por pausas com DP por frase.
@@ -116,8 +116,3 @@ Página: "Estúdio ao vivo · Telecinese" (artifact a52b7502-81bc-4b9d-8919-4d58
 - Toda revisão usa o subagente revisor-asaiah (.claude/agents/revisor-asaiah.md), que pensa como o Asaiah a partir de base/GOSTO-ASAIAH.md.
 - Toda nota do Asaiah corrigida entra em "Ele sempre pega" de base/GOSTO-ASAIAH.md no mesmo commit da correção.
 - Se a revisão tinha deixado passar, adicionar uma linha dizendo por quê.
-
-## Juntar um ramo de vídeo no main (aprendido 27/12/2026)
-- O main recebe o vídeo por squash (sem 2º pai), então o `git merge` dá conflito falso em quase tudo.
-- Solução: para cada arquivo em conflito, `git merge-file` de 3 vias usando como base o commit do ramo do vídeo mais próximo da data do squash (`git rev-list -1 --before=<data> ramo`). Saiu limpo sem perder nada dos dois lados. Depois checar sintaxe (`node --check`, `bash -n`).
-- No estúdio, o db_write para converter ids antigos foi bloqueado; não repetir, o `aplicar.js` já resolve.

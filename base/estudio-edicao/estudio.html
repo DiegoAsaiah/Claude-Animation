@@ -178,11 +178,11 @@ function aplica(){const us=new Set();for(const k of chaves)for(const c in k.v)us
 function aplicaPeca(pk,o,ehCam){
  ORIG.set(pk,{p:[o.position.x,o.position.y,o.position.z],q:o.quaternion.clone(),s:o.scale.clone()});
  const g=e=>valAgora(pk+"."+e);
- const r=[g("rx"),g("ry"),g("rz")],p=[g("px"),g("py"),g("pz")],s=ehCam?0:g("s"),vis=ehCam?0:g("vis"),f=ehCam?g("fov"):0;
- if(!r[0]&&!r[1]&&!r[2]&&!p[0]&&!p[1]&&!p[2]&&!s&&!vis&&!f)return;
+ const r=[g("rx"),g("ry"),g("rz")],p=[g("px"),g("py"),g("pz")],s=ehCam?0:g("s"),vis=ehCam?0:g("vis"),f=ehCam?g("fov"):0,sy=ehCam?0:g("sy");
+ if(!r[0]&&!r[1]&&!r[2]&&!p[0]&&!p[1]&&!p[2]&&!s&&!vis&&!f&&!sy)return;
  APLIC.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,ehCam?o.fov:null]);
  o.position.x+=p[0];o.position.y+=p[1];o.position.z+=p[2];if(r[0]||r[1]||r[2])o.quaternion.multiply(eulerQ(...r));
- if(s)o.scale.multiplyScalar(Math.max(.05,1+s));if(vis<=-.5)o.visible=false;if(f){o.fov+=f;o.updateProjectionMatrix();}}
+ if(s)o.scale.multiplyScalar(Math.max(.05,1+s));if(sy){o.scale.y*=Math.max(.02,1+sy);if(sy>0)o.visible=true;}if(vis<=-.5)o.visible=false;if(f){o.fov+=f;o.updateProjectionMatrix();}}
 let orb={az:0,el:0,d:0,px:0,py:0,fw:0};
 function liga(){W=fr.contentWindow;DUR=W.DUR||DUR;$("barra").max=DUR;TH=W.__cena.THREE;L=W.__lobo;C=W.__cena;cortes=W.CORTES||C.cortes||[];
  const r0=W.renderAt;W.renderAt=x=>{desfaz();r0(x);desenha();};
@@ -283,7 +283,9 @@ function ossoDoPonto(h){const m=h.object,sk=m.skeleton,g=m.geometry,si=g.attribu
  for(const v of[h.face.a,h.face.b,h.face.c])for(let j=0;j<4;j++){const w=sw.getComponent(v,j);if(w<=0)continue;let b=sk.bones[si.getComponent(v,j)];while(b&&ehIK(b))b=b.parent&&b.parent.isBone?b.parent:null;if(!b)continue;ac.set(b,(ac.get(b)||0)+w);}
  let best=null,bw=0;for(const[b,w]of ac)if(w>bw){bw=w;best=b;}return best;}
 function candidatos(e){const rc=new TH.Raycaster();rc.setFromCamera(ndc(e),C.camera);const ms=[];C.cena.traverse(o=>{if(o.isMesh&&o.visible&&vis(o))ms.push(o);});
- const out=[];for(const h of rc.intersectObjects(ms,false)){let o=h.object.isSkinnedMesh?ossoDoPonto(h):h.object;if(!o)continue;let k=chaveObj(o);if(!PECAS.has(k))continue;if(trava.has(k))continue;if(!out.includes(k))out.push(k);}return out;}
+ const out=[];for(const h of rc.intersectObjects(ms,false)){let o=h.object.isSkinnedMesh?ossoDoPonto(h):h.object;if(!o)continue;let k=chaveObj(o);if(!PECAS.has(k))continue;if(trava.has(k))continue;if(!out.includes(k))out.push(k);}
+ if(out[0]&&/^Rosto/.test(PECAS.get(out[0]).nome)){const r=rect(),mx=e.clientX-r.left,my=e.clientY-r.top,top=topoDe(PECAS.get(out[0]).o);let best=null,bd=1e9;for(const[k,P]of PECAS){if(!/^(Olho (esquerdo|direito)|Pupila (esquerda|direita)|Boca)$/.test(P.nome)||topoDe(P.o)!==top||!vis(P.o))continue;const c=tela(pivo(P.o)),d=Math.hypot(c.x-mx,c.y-my)*(/^Pupila/.test(P.nome)?.6:1);if(d<bd){bd=d;best=k;}}if(best&&bd<45)out.unshift(best);}
+ return out;}
 function vis(o){for(let y=o;y;y=y.parent)if(!y.visible)return false;return true;}
 // ===== manipulação: snapshot da pose exibida no pointerdown; só o delta muda (sem pulo); nada grava antes de ~3 px
 function snapDe(s){const o=s.o;o.updateMatrixWorld(true);const pw=o.parent?o.parent.getWorldQuaternion(new TH.Quaternion()):new TH.Quaternion();
@@ -319,8 +321,18 @@ function cadPuxa(st,dW){const alvo=st.E0.clone().add(dW),js=st.s===0?[0]:[...Arr
 function cadGira(st,dqW){for(const q of st.dq)q.identity();st.dq[st.s].copy(dqW);cadAplica(st);}
 function cadDe(S){if(!dr)return null;dr.cad=dr.cad||new Map();if(!dr.cad.has(S.s.k))dr.cad.set(S.s.k,cadIni(S.s.o));return dr.cad.get(S.s.k);}
 function ehDedo(o){for(let y=o;y&&y.parent;y=y.parent){const P=PECAS.get(chaveObj(y)),n=P?P.nome:(y.name||"");if(/^Mão /.test(n))return false;if(/Polegar|Indicador|Médio|Medio|Anelar|Mínimo|Minimo|Dedo|junta|falange/i.test(n))return true;}return false;}
-function gira(S,dqW){const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c&&!ehDedo(S.s.o))return cadGira(c,dqW);poeGiro(S,dqW);}
-function puxa(S,dW){{const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c)return cadPuxa(c,dW);}if(/^(Tronco|Cabeça)$/.test(PECAS.get(S.s.k).nome)&&dr){const top=topoDe(S.s.o),k=chaveObj(top);if(PECAS.has(k)){dr.ext=dr.ext||{};if(!dr.ext[k])dr.ext[k]=snapDe({k,o:top});return poeMove(dr.ext[k],dW);}}if(!presa(S))return poeMove(S,dW);dr.ext=dr.ext||{};
+function gira(S,dqW){{const f=PECAS.get(S.s.k).tipo==="obj"&&rostoDe(S.s.o);if(f&&f.tipo!=="pup"){const e=new TH.Euler().setFromQuaternion(dqW),a=Math.abs(e.x)>Math.abs(e.z)?e.x:e.z;const v=f.tipo==="olho"?Math.max(-.9,Math.min(.6,a*1.2)):Math.max(0,Math.min(3.5,Math.abs(a)*4));if(rostoVal(S,f,v))return;}}const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c&&!ehDedo(S.s.o))return cadGira(c,dqW);poeGiro(S,dqW);}
+// rosto (27/12, nota do Asaiah): olho = puxar/girar abre e fecha; pupila = mira dentro do olho; boca = puxar/girar abre e fecha. Nada sai do lugar.
+function rostoDe(o){for(let y=o;y&&y.parent;y=y.parent){const P=PECAS.get(chaveObj(y)),n=P?P.nome:"";let m;
+ if(m=n.match(/^(?:Pupila|Brilho) (esquerd|direit)a/))return{tipo:"pup",n:"Pupila "+m[1]+"a"};
+ if(m=n.match(/^(?:Olho|Branco do olho|Órbita do olho) (esquerd|direit)o/))return{tipo:"olho",n:"Olho "+m[1]+"o"};
+ if(/^Boca/.test(n))return{tipo:"boca",n:"Boca aberta (dentes)"};
+ if(/^(Cabeça|Rosto)/.test(n))return null;}return null;}
+function rostoPeca(S,f){const g=topoDe(S.s.o);for(const[k,P]of PECAS)if(P.nome===f.n&&topoDe(P.o)===g)return{k,o:P.o};return null;}
+function rostoVal(S,f,v){const x=rostoPeca(S,f);if(!x)return false;dr.ext=dr.ext||{};
+ if(f.tipo==="pup"){if(!dr.ext[x.k])dr.ext[x.k]=snapDe(x);const T=dr.ext[x.k];poeMove(T,v);const O=ORIG.get(x.k),b0=O?O.p:[0,0,0];let px=b0[0]+(mex[x.k+".px"]||0),py=b0[1]+(mex[x.k+".py"]||0);const ex=.029,ey=.041,q=Math.hypot(px/ex,py/ey);if(q>1){px/=q;py/=q;}mex[x.k+".px"]=+(px-b0[0]).toFixed(4);mex[x.k+".py"]=+(py-b0[1]).toFixed(4);mex[x.k+".pz"]=0;return true;}
+ mex[x.k+".sy"]=+v.toFixed(3);return true;}
+function puxa(S,dW){{const f=PECAS.get(S.s.k).tipo==="obj"&&rostoDe(S.s.o);if(f){const v=f.tipo==="pup"?dW:f.tipo==="olho"?Math.max(-.9,Math.min(.6,dW.y*12)):Math.max(0,Math.min(3.5,-dW.y*25));if(rostoVal(S,f,v))return;}}{const c=PECAS.get(S.s.k).tipo==="obj"&&cadDe(S);if(c)return cadPuxa(c,dW);}if(/^(Tronco|Cabeça)$/.test(PECAS.get(S.s.k).nome)&&dr){const top=topoDe(S.s.o),k=chaveObj(top);if(PECAS.has(k)){dr.ext=dr.ext||{};if(!dr.ext[k])dr.ext[k]=snapDe({k,o:top});return poeMove(dr.ext[k],dW);}}if(!presa(S))return poeMove(S,dW);dr.ext=dr.ext||{};
  const js=juntasDe(S.s.o);
  if(!js.length){const top=topoDe(S.s.o),k=chaveObj(top);if(!PECAS.has(k))return;if(!dr.ext[k])dr.ext[k]=snapDe({k,o:top});return poeMove(dr.ext[k],dW);}
  const alvo=S.P.clone().add(dW);for(const j of js){if(!dr.ext[j.k])dr.ext[j.k]=Object.assign(snapDe(j),{dq:new TH.Quaternion()});else dr.ext[j.k].dq.identity();poeGiro(dr.ext[j.k],dr.ext[j.k].dq);}

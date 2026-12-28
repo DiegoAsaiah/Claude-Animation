@@ -1556,12 +1556,12 @@ const semAO = [feixes, part, poca, tampoReflexo, estT.grupo, estN.grupo, estL.gr
 }
 window.__efeitos = true;
 
-// ===== EFFEKSEER NATIVO =====
+// ===== EFFEKSEER NATIVO (focado só na estrela do Tito, sem espalhar bolas brancas pela sala) =====
 const efk = await ligaEffekseer(window.__cena);
-efk.toca('faisca',        { pos: [0.74, 1.82, 0.14], ini: 23.8, escala: 0.14, dur: 1.2 });
-efk.toca('faisca',        { pos: [0.74, 1.82, 0.14], ini: 34.6, escala: 0.14, dur: 1.2 });
-efk.toca('brilho_magico', { pos: [0.74, 1.82, 0.14], ini: 47.4, escala: 0.22, dur: 2.8 });
-efk.toca('anel',          { pos: [0.74, 1.82, 0.14], ini: 47.4, escala: 0.24, dur: 1.8 });
+efk.toca('anel',          { pos: [0.74, 1.82, 0.14], ini: 23.8, escala: 0.14, dur: 0.65 });
+efk.toca('anel',          { pos: [0.74, 1.82, 0.14], ini: 34.6, escala: 0.14, dur: 0.65 });
+efk.toca('brilho_magico', { pos: [0.74, 1.82, 0.14], ini: 47.4, escala: 0.15, dur: 1.6 });
+efk.toca('anel',          { pos: [0.74, 1.82, 0.14], ini: 47.4, escala: 0.18, dur: 1.1 });
 
 // Motion blur acumulado de verdade só com ?render=1 (12 sub-quadros)
 window.__mbSub = 0;

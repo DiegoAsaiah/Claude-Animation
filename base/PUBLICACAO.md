@@ -17,13 +17,12 @@ Nunca publicar ou programar sem o Asaiah dizer "pode publicar". "Pode fazer" nã
 
 ## Onde programar
 - **Buffer** (organização "My organization"):
-  - YouTube só 1 post por dia;
-  - Instagram e TikTok aceitam mais de 1;
+  - **1 vídeo por dia em cada rede** (YouTube, Instagram e TikTok — inclusive TikTok é 1 por dia às 12h, não vários no mesmo dia);
   - o Buffer precisa de link público do vídeo.
 - **Taisly:** o plano grátis tem 5 posts no total, e os 5 já foram usados; publicar não devolve a vaga. Só usar se ele mudar de plano.
-- Horário padrão: **12h (meio-dia, Brasília)**, 1 vídeo por dia no YouTube.
+- Horário padrão: **12h (meio-dia, Brasília)**, **1 vídeo por dia em cada rede** (YouTube, Instagram e TikTok).
   - Antes de propor data, listar os posts programados no Buffer (`list_posts`, status scheduled) e no Taisly.
-  - O próximo dia livre às 12h (meio-dia) é a sugestão.
+  - O próximo dia livre às 12h (meio-dia) em cada rede é a sugestão.
   - Ele também pode programar o YouTube sozinho, em outro horário: perguntar.
 - Antes de programar, confirmar com ele: o vídeo, os textos, as redes, o dia e a hora.
 
@@ -32,5 +31,5 @@ Nunca publicar ou programar sem o Asaiah dizer "pode publicar". "Pode fazer" nã
 - Mesmo com o aviso "10 agendados no plano", o Buffer aceitou mais posts.
 - (27/12/2026, Asaiah) Tamanho: o MAIOR que o conector do Buffer aceitar (qualidade máxima). Não reduzir para 35 MB de cara: tentar o arquivo final; só se o upload falhar, reencodar o mínimo necessário e anotar aqui o limite real que passou. (Antes: 53 MB falhou no PUT pelo proxy, 35 MB passou.)
 - (27/12/2026, Asaiah) NÃO marcar como IA: `isAiGenerated` fica desligado (false) em todas as redes.
-- (27/12/2026) Nunca usar `addToQueue`: a fila joga em horários aleatórios (20:48, 22:34, 9:34). Sempre `customScheduled` às **12h (meio-dia)** do próximo dia livre de CADA rede (atualizado em 28/12/2026).
-- Antes de agendar, ver o próximo dia livre às 12h em cada rede (o YouTube pode estar em outro dia).
+- (27/12/2026) Nunca usar `addToQueue`: a fila joga em horários aleatórios (20:48, 22:34, 9:34). Sempre `customScheduled` às **12h (meio-dia)** do próximo dia livre de CADA rede, **1 por dia em cada rede** (YouTube, Instagram e TikTok; atualizado em 28/12/2026).
+- Antes de agendar, ver o próximo dia livre às 12h em cada rede (YouTube, Instagram e TikTok podem estar em dias diferentes).

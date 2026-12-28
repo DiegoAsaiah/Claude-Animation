@@ -61,7 +61,7 @@ h2{margin:0 0 4px;font-size:17px}h3{margin:10px 0 2px;font-size:14px}
 <aside class="jan" id="jPecas" aria-label="Peças"><header><button class="s" data-fecha="jPecas" title="Recolher/abrir">◧</button><b>Peças</b></header><div class="so" style="padding:4px 6px"><input id="pBusca" placeholder="buscar peça..." style="width:100%"></div><div class="corpo" id="pLista"></div></aside>
 <section>
 <div class="tela" id="tela"><iframe id="cena" src="cena.html?w=540&h=960&parado=1" title="Cena 3D"></iframe>
-<div id="arrasto"><svg id="giz"></svg><div id="dica">Clique em qualquer parte e arraste: peça presa não descola, puxar dobra as juntas de cima e girar leva junto o que está preso nela (Alt+clique = peça de trás, Ctrl/Shift = somar). Setas movem, anéis giram (L = Local/Global, H = raios). Na "Visão livre" (igual ao Blender): rodinha apertada = orbitar, Shift+rodinha apertada ou botão direito = deslocar, rodinha = zoom.</div><div id="tip" hidden></div></div>
+<div id="arrasto"><svg id="giz"></svg><div id="dica">Clique em qualquer parte e arraste: peça presa não descola, puxar dobra as juntas de cima e girar leva junto o que está preso nela (Alt+clique = peça de trás, Ctrl/Shift = somar). Setas movem, anéis giram (L = Local/Global, H = raios). Na "Visão livre" (igual ao Blender): rodinha apertada = orbitar, Shift+rodinha apertada ou botão direito = deslocar, rodinha = andar para frente/trás.</div><div id="tip" hidden></div></div>
 <div class="esp" id="esp">Carregando a cena…</div></div>
 <div class="lt"><div id="marcas"></div><div id="ktip" hidden></div><input type="range" id="barra" min="0" max="70.6" step="0.0333" value="0" aria-label="Linha do tempo"></div>
 <div class="ctl"><button id="play">▶ Tocar</button><button class="s" id="qv">◀ quadro</button><button class="s" id="qa">quadro ▶</button><span class="t" id="tempo">0,00 s</span><button class="s" id="mudo">Som: ligado</button><button class="s" id="livre">Visão livre: não</button><button class="s" id="camvid">🎥 Câmera do vídeo</button></div>
@@ -187,12 +187,13 @@ let orb={az:0,el:0,d:0,px:0,py:0,fw:0};
 // sombra nítida nativa (cópia de base/estudio-edicao/sombra.js — mudar os dois juntos)
 function sombraNitida(C) {
   const r = C && C.renderer; if (!r || r.__sombraNitida) return; r.__sombraNitida = true;
-  const T = C.THREE, r0 = r.render.bind(r), V = new T.Vector3(), D = new T.Vector3(), O = new T.Vector3();
+  const T = C.THREE, r0 = r.render.bind(r), V = new T.Vector3(), D = new T.Vector3(), O = new T.Vector3(), Q = new T.Quaternion();
   r.render = (cena, cam) => {
+    if (!cam || !cam.isPerspectiveCamera || !cena || !cena.isScene) return r0(cena, cam); // passes de tela cheia não mexem na luz
     cena.traverse(l => { if (!l.isDirectionalLight || !l.castShadow) return; const s = l.shadow, c = s.camera;
       if (s.mapSize.x < 8192) { s.mapSize.set(8192, 8192); if (s.map) { s.map.dispose(); s.map = null; } }
       if (c.right - c.left !== 16 || c.top - c.bottom !== 16) { Object.assign(c, { left: -8, right: 8, top: 8, bottom: -8 }); c.updateProjectionMatrix(); } // sempre ±8: caixa menor mostra a borda da sombra (planta, 28/12)
-      cam.getWorldPosition(V); cam.getWorldDirection(D); V.addScaledVector(D, 4);
+      cam.getWorldPosition(V); cam.getWorldDirection(D); V.addScaledVector(D, 4); { const q = c.quaternion, tx = 16 / s.mapSize.x; V.applyQuaternion(Q.copy(q).invert()); V.x = Math.round(V.x / tx) * tx; V.y = Math.round(V.y / tx) * tx; V.applyQuaternion(q); } // centro preso na grade de texels: borda não treme com a câmera andando
       O.copy(l.position).sub(l.target.position); { const f = O.length() + 20; if (c.far < f || c.near > .2) { c.near = .1; c.far = f; c.updateProjectionMatrix(); } } l.target.position.copy(V); l.position.copy(V).add(O); l.target.updateMatrixWorld(); l.updateMatrixWorld(); });
     return r0(cena, cam); };
 }
@@ -384,7 +385,8 @@ AR.addEventListener("pointermove",e=>{
  ren();});
 const solta=()=>{if(!dr)return;const anda=dr.anda,orb0=dr.orb!=null;dr=null;if(anda&&!orb0)gravar(true);};
 ["pointerup","pointercancel","lostpointercapture"].forEach(x=>AR.addEventListener(x,solta));addEventListener("blur",solta);
-AR.addEventListener("wheel",e=>{if(!livre)return;e.preventDefault();orb.d=(orb.d||0)+Math.sign(e.deltaY)*.1;W.renderAt(t);},{passive:false});
+AR.addEventListener("wheel",e=>{if(!livre)return;e.preventDefault();if(orb.pv){const k=C.camera,fw=new TH.Vector3(0,0,-1).applyQuaternion(k.quaternion),r=orb.off?orb.off.length()*Math.exp(orb.d||0):3;orb.pv.addScaledVector(fw,-Math.sign(e.deltaY)*Math.max(.15,r*.15));}// rodinha = andar para frente/trás (pedido do Asaiah 28/12), não zoom
+W.renderAt(t);},{passive:false});
 // ===== chaves
 const snap=()=>JSON.stringify(chaves);
 function historico(){pilha.push(snap());if(pilha.length>150)pilha.shift();refazP=[];botoes();}

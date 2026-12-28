@@ -65,6 +65,12 @@ export async function ligaEfeitos({ THREE, renderer, cena, camera, hdri = null, 
   [rp, ao, bloom, bokeh, fin].forEach(p => comp.addPass(p));
   for (const rt of [comp.renderTarget1, comp.renderTarget2]) { rt.isXRRenderTarget = true; rt.texture.colorSpace = THREE.SRGBColorSpace; }
   // esconde do AO o que faz faixa escura (sprites, contornos BackSide, Basic): o GTAOPass já ignora o que não é Mesh opaco; o resto é a cena.
+  // NATIVO (28/12, nota do Asaiah: "sombra quadrada só no Tito"): o AO enxergava o contorno preto (casco BackSide) dos
+  // personagens e pintava uma caixa escura atrás deles. Agora, só durante o AO, somem: contornos BackSide, materiais Basic,
+  // transparentes e aditivos (feixes, halos, partículas). Vale para toda cena que usa ligaEfeitos.
+  { const fora = m => { const x = [].concat(m.material)[0]; return !x || x.side === THREE.BackSide || x.isMeshBasicMaterial || x.transparent || x.blending === THREE.AdditiveBlending || /contorno/i.test(m.name || ''); };
+    const rAO = ao.render.bind(ao); ao.render = (...a) => { const esc = []; cena.traverse(o => { if ((o.isMesh || o.isPoints || o.isSprite || o.isLine) && o.visible && (!o.isMesh || fora(o))) { o.visible = false; esc.push(o); } });
+      try { return rAO(...a); } finally { esc.forEach(o => o.visible = true); } }; }
   const ctx = { THREE, r, cena, camera, F, refl: [], ruido: [], uRuido: { value: 1 }, solDir: new THREE.Vector3(6, 7, -4).normalize() };
   const reflRT = new THREE.WebGLRenderTarget(Math.round(W * pr / 2), Math.round(H * pr / 2), { type: THREE.HalfFloatType }); reflRT.isXRRenderTarget = true; reflRT.texture.colorSpace = THREE.SRGBColorSpace; ctx.reflRT = reflRT;
   const rr = r.render.bind(r); ctx.rr = rr; let dentro = false;

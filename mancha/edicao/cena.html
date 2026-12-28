@@ -207,11 +207,11 @@ const padSvg = `
   <line x1="110" y1="120" x2="110" y2="390" stroke="${INK}" stroke-width="7"/>
   <line x1="30" y1="255" x2="190" y2="255" stroke="${INK}" stroke-width="7"/>
 `;
-const padFundo = svgCard('parede_padaria', padSvg, 4.6, 3.6, 768, 768, false);
-padFundo.position.set(-6.0, 1.80, -0.75);
+const padFundo = svgCard('parede_padaria', padSvg, 4.4, 3.2, 768, 768, false);
+padFundo.position.set(-6.0, 1.45, -0.75);
 padaria.add(padFundo);
 
-// Balcão da padaria com vitrine e último pão
+// Balcão da padaria no canto direito (deixando o piso livre pros personagens, igual à referência!)
 const balcPadSvg = `
   <rect x="40" y="200" width="432" height="180" rx="14" fill="#a86d3d" stroke="${INK}" stroke-width="10"/>
   <rect x="30" y="182" width="452" height="32" rx="10" fill="#c98b54" stroke="${INK}" stroke-width="9"/>
@@ -220,8 +220,8 @@ const balcPadSvg = `
   <ellipse cx="256" cy="156" rx="34" ry="22" fill="#e3aa5c" stroke="${INK}" stroke-width="7"/>
   <ellipse cx="342" cy="156" rx="34" ry="22" fill="#e3aa5c" stroke="${INK}" stroke-width="7"/>
 `;
-const balcPad = svgCard('balcao_padaria', balcPadSvg, 1.75, 1.35, 512, 420, true);
-balcPad.position.set(-6.0, 0.65, -0.30);
+const balcPad = svgCard('balcao_padaria', balcPadSvg, 1.35, 1.05, 512, 420, true);
+balcPad.position.set(-4.55, 0.52, -0.58);
 balcPad.userData.verniz = { forca: 0.7, aspereza: 0.08 };
 padaria.add(balcPad);
 
@@ -352,9 +352,9 @@ const feixeMat = new THREE.ShaderMaterial({
 });
 const feixes = new THREE.Group(); feixes.name = 'luz_volumetrica'; feixes.visible = on('vol'); feixes.userData.semColisao = true;
 for (let i = 0; i < 3; i++) {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 3.2), feixeMat);
-  m.position.set(-6.2 + i * 0.35, 1.85, -0.45);
-  m.rotation.z = -0.22;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 2.2), feixeMat);
+  m.position.set(-6.35 + i * 0.42, 1.15, -0.45);
+  m.rotation.z = -0.25;
   feixes.add(m);
 }
 cena.add(feixes);
@@ -486,9 +486,10 @@ function poseBia(t) {
   };
 }
 
-const PL = criaPersonagem2D(poseLeo, { nome: 'leo', estilo: 'leo', pele: '#d99e73', blusa: '#f5c83b', calca: '#2e58a6', cabelo: '#261b16' });
-const PT = criaPersonagem2D(poseTia, { nome: 'tia_clara', estilo: 'tia', pele: '#dfb08a', blusa: '#ee8898', calca: '#45546b', cabelo: '#5a3a29' });
-const PB = criaPersonagem2D(poseBia, { nome: 'bia', estilo: 'bia', pele: '#c68658', blusa: '#64c5a3', calca: '#364561', cabelo: '#2a1b14' });
+const NARIZ = Q.get('nariz') || 'curva';
+const PL = criaPersonagem2D(poseLeo, { nome: 'leo', estilo: 'leo', escala: 0.82, nariz: NARIZ, pele: '#c8865c', blusa: '#1d8a99', blusaEsc: '#156975', calca: '#2e3545', cabelo: '#241812', corOlho: '#9c5a24' });
+const PT = criaPersonagem2D(poseTia, { nome: 'tia_clara', estilo: 'tia', escala: 1.12, nariz: NARIZ, pele: '#dfb08a', blusa: '#7d4e8d', calca: '#3f4a5c', cabelo: '#5a3a29', corOlho: '#2f855a' });
+const PB = criaPersonagem2D(poseBia, { nome: 'bia', estilo: 'bia', escala: 0.80, nariz: NARIZ, pele: '#b9784e', blusa: '#d96459', calca: '#2b4c7e', cabelo: '#2a1b14', corOlho: '#2b6cb0' });
 cena.add(PL.grupo, PT.grupo, PB.grupo);
 
 const elTit = document.getElementById('tit');
@@ -514,34 +515,34 @@ function renderBase(t) {
 
   if (t < 10.2) {
     // B1-B2: Padaria (x = -6.0)
-    PL.grupo.position.set(-6.32, 0, 0.25);
-    PT.grupo.visible = true; PT.grupo.position.set(-5.65, 0, 0.10);
+    PL.grupo.position.set(-6.34, 0, 0.25);
+    PT.grupo.visible = true; PT.grupo.position.set(-5.66, 0, 0.22);
     PB.grupo.visible = false;
     aguaPia.visible = false;
     cam.fov = 40;
     const u = t < 5.6 ? t / 5.6 : (t - 5.6) / 4.6;
-    cam.position.set(-6.0 + (t < 5.6 ? 0 : -0.15), 1.05, (t < 5.6 ? 3.55 : 2.95) - u * 0.12);
-    cam.lookAt(t < 5.6 ? -6.0 : -6.28, 1.02, 0.15);
+    cam.position.set(-6.0 + (t < 5.6 ? 0 : -0.14), 0.96, (t < 5.6 ? 3.45 : 2.75) - u * 0.10);
+    cam.lookAt(t < 5.6 ? -6.0 : -6.28, 0.88, 0.20);
   } else if (t < 21.8 || (t >= 40.4 && t < 46.2)) {
     // B3-B4 e B8: Rua da Padaria (x = 0.0)
     const walkIn = t < 11.4 ? sm(t, 10.2, 11.4) : 1;
-    PL.grupo.position.set(t < 11.4 ? lerp(-0.85, -0.35, walkIn) : -0.35, 0, 0.22);
+    PL.grupo.position.set(t < 11.4 ? lerp(-0.85, -0.34, walkIn) : -0.34, 0, 0.22);
     PT.grupo.visible = false;
-    PB.grupo.visible = true; PB.grupo.position.set(0.38, 0, 0.20);
+    PB.grupo.visible = true; PB.grupo.position.set(0.36, 0, 0.20);
     aguaPia.visible = false;
     cam.fov = 42;
-    cam.position.set(0.0, 1.08, 3.65);
-    cam.lookAt(0.0, 1.05, 0.20);
+    cam.position.set(0.0, 0.96, 3.45);
+    cam.lookAt(0.0, 0.88, 0.20);
   } else if (t < 40.4 || (t >= 46.2 && t < 51.6)) {
     // B5-B7 e B9: Cozinha (x = +6.0)
-    PL.grupo.position.set(t < 27.6 ? 5.38 : 5.68, 0, 0.22);
+    PL.grupo.position.set(t < 27.6 ? 5.38 : 5.66, 0, 0.22);
     PT.grupo.visible = t >= 27.6;
-    PT.grupo.position.set(6.38, 0, 0.20);
+    PT.grupo.position.set(6.36, 0, 0.20);
     PB.grupo.visible = false;
     aguaPia.visible = t >= 22.3 && t < 27.4;
     cam.fov = 42;
-    cam.position.set(t < 27.6 ? 5.65 : 6.02, 1.06, t < 27.6 ? 3.25 : 3.55);
-    cam.lookAt(t < 27.6 ? 5.45 : 6.02, 1.04, 0.20);
+    cam.position.set(t < 27.6 ? 5.65 : 6.02, 0.96, t < 27.6 ? 3.10 : 3.40);
+    cam.lookAt(t < 27.6 ? 5.45 : 6.02, 0.88, 0.20);
   } else {
     // B10: Close frontal na câmera (padaria)
     PL.grupo.position.set(-6.0, 0, 0.30);
@@ -550,8 +551,8 @@ function renderBase(t) {
     aguaPia.visible = false;
     const u = (t - 51.6) / 6.7;
     cam.fov = 38;
-    cam.position.set(-6.0, 1.08, 2.55 - u * 0.14);
-    cam.lookAt(-6.0, 1.05, 0.25);
+    cam.position.set(-6.0, 0.95, 2.35 - u * 0.12);
+    cam.lookAt(-6.0, 0.86, 0.25);
   }
   cam.updateProjectionMatrix();
 

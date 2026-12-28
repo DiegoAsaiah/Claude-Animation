@@ -611,14 +611,16 @@ const estL = criaPlacaNota('nota_lara',  '4.8', '#FFD60A');
 const estC = criaPlacaNota('nota_caio',  '2.6', '#FF8A2B');
 cena.add(estT.grupo, estN.grupo, estL.grupo, estC.grupo);
 
-// ===== FALAS E LEGENDAS (10 falas Gemini TTS em 60.0s, + 2 batidas visuais mudas B2 e B7) =====
+// ===== FALAS E LEGENDAS (todas as 12 falas do Google AI Studio / Gemini TTS em 60.0s) =====
 const FALAS = [
   { id: 'f1_gancho',   quem: 'Tito',  ini: 0.30,  fim: 3.12,  txt: 'E se desse pra ver a nota que as pessoas dão pra você?' },
+  { id: 'f1b_rua',     quem: 'Tito',  ini: 5.80,  fim: 10.50, txt: 'A Lara com quatro ponto oito... e o Caio se achando com dois ponto seis!' },
   { id: 'f2_quase',    quem: 'Tito',  ini: 12.80, fim: 16.14, txt: 'Quatro vírgula nove! Quase perfeito, né, Dona Neide?' },
   { id: 'f3_ops',      quem: 'Tito',  ini: 19.20, fim: 20.22, txt: 'Ops... foi mal!' },
   { id: 'f4_caiu',     quem: 'Neide', ini: 22.00, fim: 24.14, txt: 'Tito, meu café todinho!' },
   { id: 'f5_panico',   quem: 'Tito',  ini: 24.80, fim: 27.40, txt: 'Um vírgula dois?! Não, não, não!' },
   { id: 'f6_bajula',   quem: 'Tito',  ini: 28.40, fim: 31.14, txt: 'Mas olha, esse vestido tá lindo hoje, hein!' },
+  { id: 'f6b_pior',    quem: 'Tito',  ini: 35.20, fim: 38.19, txt: 'Zero vírgula nove?! Tô pior que o Caio!' },
   { id: 'f7_chega',    quem: 'Tito',  ini: 40.50, fim: 43.32, txt: 'Esquece a nota. Deixa que eu limpo e passo outro.' },
   { id: 'f8_neide',    quem: 'Neide', ini: 45.30, fim: 48.84, txt: 'Assim eu gosto, Tito. Pra mim, você sempre foi cinco.' },
   { id: 'f9_sorriso',  quem: 'Tito',  ini: 51.10, fim: 53.64, txt: 'Cinco estrelas... sem precisar fingir.' },

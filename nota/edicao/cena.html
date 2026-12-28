@@ -561,7 +561,7 @@ function criaPlacaNota(nome, notaIni = '4.9', corInicial = '#FFD60A') {
   const starMat = new THREE.MeshStandardMaterial({ color: corInicial, roughness: 0.22, metalness: 0.35 });
   const star = new THREE.Mesh(starGeo, starMat);
   star.name = `${nome}_estrela`;
-  star.position.set(-0.27, 0, 0);
+  star.position.set(-0.205, 0, 0);
   star.userData.emissivo = { cor: corInicial, forca: 1.6 };
   star.userData.verniz = { forca: 1.0, aspereza: 0.06 };
   grupo.add(star);
@@ -576,7 +576,7 @@ function criaPlacaNota(nome, notaIni = '4.9', corInicial = '#FFD60A') {
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
   );
   placa.name = `${nome}_numero`;
-  placa.position.set(0.15, 0, 0);
+  placa.position.set(0.125, 0, 0);
   grupo.add(placa);
 
   let ultimo = '';

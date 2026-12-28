@@ -208,7 +208,8 @@ function liga(){W=fr.contentWindow;DUR=W.DUR||DUR;$("barra").max=DUR;TH=W.__cena
 // todas as peças: ossos dos bichos, malhas, grupos, luzes e a câmera
 function achaPecas(){PECAS=new Map();const raiz=C.cena,G=o=>{let y=o;while(y.parent&&y.parent!==raiz)y=y.parent;return y;};
  const nomeTopo=y=>PTO[y.name]||(L&&y===L.lobo?"Lobo":y.name?y.name.replace(/_/g," "):(y.type));
- raiz.traverse(o=>{if(o===raiz||o.isScene)return;const top=G(o);
+ raiz.traverse(o=>{if(o===raiz||o.isScene)return;if(efeitoDeLuz(o))return;// efeitos (luz volumétrica, halo, brilho) não são controláveis: pedido do Asaiah 28/12
+const top=G(o);
   let tipo=o.isBone?"osso":o.isLight?"luz":"obj";if(o.isPoints&&!o.name)return;
   const nome=o.isBone?PTB(o.name):(PTO[o.name]||(o.name?o.name.replace(/_/g," "):(o.isMesh?"malha":o.type)+" "+(o.parent?o.parent.children.indexOf(o):"")));
   const grupo=o.isLight?"Luzes":nomeTopo(top);
@@ -294,10 +295,12 @@ function ossoDoPonto(h){const m=h.object,sk=m.skeleton,g=m.geometry,si=g.attribu
  for(const v of[h.face.a,h.face.b,h.face.c])for(let j=0;j<4;j++){const w=sw.getComponent(v,j);if(w<=0)continue;let b=sk.bones[si.getComponent(v,j)];while(b&&ehIK(b))b=b.parent&&b.parent.isBone?b.parent:null;if(!b)continue;ac.set(b,(ac.get(b)||0)+w);}
  let best=null,bw=0;for(const[b,w]of ac)if(w>bw){bw=w;best=b;}return best;}
 function candidatos(e){const rc=new TH.Raycaster();C.camera.updateMatrixWorld();C.camera.updateProjectionMatrix();rc.setFromCamera(ndc(e),C.camera);// seleção sempre pela câmera que está na tela (inclusive a Visão livre)
-const ms=[];C.cena.traverse(o=>{if(o.isMesh&&o.visible&&vis(o))ms.push(o);});
+const ms=[];C.cena.traverse(o=>{if(o.isMesh&&o.visible&&vis(o)&&!efeitoDeLuz(o))ms.push(o);});
  const out=[];for(const h of rc.intersectObjects(ms,false)){let o=h.object.isSkinnedMesh?ossoDoPonto(h):h.object;if(!o)continue;let k=chaveObj(o);if(!PECAS.has(k))continue;if(trava.has(k))continue;if(!out.includes(k))out.push(k);}
  if(out[0]&&/^Rosto/.test(PECAS.get(out[0]).nome)){const r=rect(),mx=e.clientX-r.left,my=e.clientY-r.top,top=topoDe(PECAS.get(out[0]).o);let best=null,bd=1e9;for(const[k,P]of PECAS){if(!/^(Olho (esquerdo|direito)|Pupila (esquerda|direita)|Boca)$/.test(P.nome)||topoDe(P.o)!==top||!vis(P.o))continue;const c=tela(pivo(P.o)),d=Math.hypot(c.x-mx,c.y-my)*(/^Pupila/.test(P.nome)?.6:1);if(d<bd){bd=d;best=k;}}if(best&&bd<45)out.unshift(best);}
  return out;}
+// clique atravessa efeitos transparentes (luz volumétrica, halo, brilho): eles continuam na lista, só não roubam o clique
+function efeitoDeLuz(o){const m=[].concat(o.material||[]);if(m.some(x=>x&&x.transparent&&(x.isShaderMaterial||x.opacity<.5||x.blending===2)))return true;for(let y=o;y;y=y.parent)if(/volum|halo|brilho|raio de luz|poeira|névoa|nevoa|glow/i.test(y.name||''))return true;return false;}
 function vis(o){for(let y=o;y;y=y.parent)if(!y.visible)return false;return true;}
 // ===== manipulação: snapshot da pose exibida no pointerdown; só o delta muda (sem pulo); nada grava antes de ~3 px
 function snapDe(s){const o=s.o;o.updateMatrixWorld(true);const pw=o.parent?o.parent.getWorldQuaternion(new TH.Quaternion()):new TH.Quaternion();

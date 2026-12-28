@@ -70,4 +70,6 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   const exp=await pose(p2,ks);let dif=0,mexeu=0,nk=0;
   est1.forEach((ps,i)=>{for(const k in ps){nk++;const a=ps[k],e=exp[i][k],s0=sem[i][k];if(!e){dif=99;continue;}for(let j=0;j<16;j++){dif=Math.max(dif,Math.abs(a[j]-e[j]));mexeu=Math.max(mexeu,Math.abs(a[j]-s0[j]));}}});
   const okE=n>0&&nk>0&&dif<1e-5&&mexeu>1e-3;console.log((okE?'OK      ':'FALHOU  ')+'export aplica as chaves igual ao estúdio ('+n+' chaves, '+nk+' poses, '+tts.length+' tempos) — diferença '+dif.toExponential(1)+', sem chaves seria '+mexeu.toFixed(3));if(!okE)falhas++;await p2.close();}
+ // efeitos Effekseer nativos (fogo/raio/brilho): teste próprio, roda junto (pular com SEM_EFK=1)
+ if(!process.env.SEM_EFK){const rr=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'teste-effekseer.cjs')],{stdio:['ignore','pipe','inherit'],encoding:'utf8'});process.stdout.write((rr.stdout||'').split('\n').filter(l=>!/GL Driver/.test(l)).join('\n'));if(rr.status!==0)falhas++;}
  await b.close();srv.close();console.log(falhas?falhas+' FALHA(S)':'TUDO OK');process.exit(falhas?1:0);})();

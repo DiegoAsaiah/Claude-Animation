@@ -6,6 +6,8 @@
 # Só vale com "pode exportar" do Asaiah e o painel Regras sem ❌ (rodar base/ferramentas/confere-regras.mjs antes).
 set -e; E=$(realpath "$1"); O=$(realpath -m "$2"); FPS=${3:-60}; X=${4:-}; B=$(mktemp -d); D=$(dirname "$(realpath "$0")")
 (cd $B && npm i -s esbuild@0.24 mp4-muxer@5 >/dev/null 2>&1); cp -r "$E" $B/src
+# Effekseer (fogo/raio/brilho): cena que importa efeitos-effekseer.js recebe o módulo + effekseer/ (pacote.js embutido pelo esbuild)
+D0=$(dirname "$(realpath "$0")"); if grep -q "efeitos-effekseer.js" $B/src/cena.html; then cp "$D0/efeitos-effekseer.js" $B/src/; mkdir -p $B/src/effekseer; cp "$D0/effekseer/pacote.js" $B/src/effekseer/; fi
 python3 - "$B" "$O" "$FPS" "$X" "$D/exportar-ui.js" <<'P'
 import sys,os,json,base64,subprocess
 B,O,FPS,X,UI=sys.argv[1:6];src=B+'/src/';S='</'+'script>'

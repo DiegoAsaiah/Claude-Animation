@@ -308,7 +308,7 @@ const ms=[];C.cena.traverse(o=>{if(o.isMesh&&o.visible&&vis(o)&&!efeitoDeLuz(o))
  if(out[0]&&/^Rosto/.test(PECAS.get(out[0]).nome)){const r=rect(),mx=e.clientX-r.left,my=e.clientY-r.top,top=topoDe(PECAS.get(out[0]).o);let best=null,bd=1e9;for(const[k,P]of PECAS){if(!/^(Olho (esquerdo|direito)|Pupila (esquerda|direita)|Boca)$/.test(P.nome)||topoDe(P.o)!==top||!vis(P.o))continue;const c=tela(pivo(P.o)),d=Math.hypot(c.x-mx,c.y-my)*(/^Pupila/.test(P.nome)?.6:1);if(d<bd){bd=d;best=k;}}if(best&&bd<45)out.unshift(best);}
  return out;}
 // clique atravessa efeitos transparentes (luz volumétrica, halo, brilho): eles continuam na lista, só não roubam o clique
-function efeitoDeLuz(o){const m=[].concat(o.material||[]);if(m.some(x=>x&&x.transparent&&(x.isShaderMaterial||x.opacity<.5||x.blending===2)))return true;for(let y=o;y;y=y.parent)if(/volum|halo|brilho|raio de luz|poeira|névoa|nevoa|glow/i.test(y.name||''))return true;return false;}
+function efeitoDeLuz(o){const m=[].concat(o.material||[]);if(m.some(x=>x&&x.transparent&&(x.isShaderMaterial||x.opacity<.5||x.blending===2)))return true;for(let y=o;y;y=y.parent)if(/volum|halo|brilho|raio de luz|poeira|névoa|nevoa|glow|effekseer/i.test(y.name||''))return true;return false;}
 function vis(o){for(let y=o;y;y=y.parent)if(!y.visible)return false;return true;}
 // ===== manipulação: snapshot da pose exibida no pointerdown; só o delta muda (sem pulo); nada grava antes de ~3 px
 function snapDe(s){const o=s.o;o.updateMatrixWorld(true);const pw=o.parent?o.parent.getWorldQuaternion(new TH.Quaternion()):new TH.Quaternion();

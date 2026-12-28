@@ -281,3 +281,5 @@ Modelo pronto: revisao/index.html + revisao/montar.sh (copiar e trocar as tabela
 
 ### Vídeo exportado SEM LEGENDA (28/12/2026)
 A exportação pelo navegador gravava só o canvas 3D; título, legenda e selos são texto da página (#tit, #leg, #card) e ficavam de fora. Correção nativa: `exportar-navegador.sh` monta a página no tamanho do vídeo (vw → px de 1080, fixed → absolute) e `camada-texto.js` copia cada caixa e palavra para o quadro antes do VideoFrame (`window.__quadro(t)` dá o quadro final para conferir). Conferir sempre um quadro do MP4 com fala antes de programar.
+
+- **Efeitos Effekseer (28/12):** partícula de raio/brilho/faísca/anel/laser é nativa: na cena `import { ligaEffekseer } from './efeitos-effekseer.js'; const efk = await ligaEffekseer(window.__cena); efk.toca('brilho_magico',{pos:[x,y,z],ini:t})`. Arquivos em `base/estudio-edicao/effekseer/` (runtime MIT + `efeitos/` + `pacote.js` gerado por `gera-pacote.py`); estúdio e os dois exportadores embutem sozinhos; determinístico (memória do wasm restaurada a cada quadro). Detalhes, limites e teste: `base/estudio-edicao/USAR-O-ESTUDIO-PRONTO.md` §Effekseer.

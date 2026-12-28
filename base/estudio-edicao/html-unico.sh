@@ -3,6 +3,8 @@
 # Uso: base/estudio-edicao/html-unico.sh <pasta edicao do vídeo> <saida.html>   (rodar montar.sh antes)
 set -e; E=$(realpath "$1"); O=$(realpath -m "$2"); B=$(mktemp -d)
 (cd $B && npm i -s esbuild@0.24 >/dev/null 2>&1); cp -r "$E" $B/src
+# Effekseer (fogo/raio/brilho): cena que importa efeitos-effekseer.js recebe o módulo + effekseer/ (pacote.js embutido pelo esbuild)
+D0=$(dirname "$(realpath "$0")"); if grep -q "efeitos-effekseer.js" $B/src/cena.html; then cp "$D0/efeitos-effekseer.js" $B/src/; mkdir -p $B/src/effekseer; cp "$D0/effekseer/pacote.js" $B/src/effekseer/; fi
 python3 - "$B" "$O" "$(dirname "$(realpath "$0")")/regras-resumo.md" <<'P'
 import sys,os,json,base64,subprocess,re
 B,O=sys.argv[1],sys.argv[2];src=B+'/src/';S='</'+'script>'

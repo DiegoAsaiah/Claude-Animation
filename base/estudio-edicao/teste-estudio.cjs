@@ -4,7 +4,7 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const dir=process.argv[2];if(!dir){console.log('uso: node teste-estudio.cjs <pasta montada>');process.exit(1);}
 const est=fs.readFileSync(path.join(__dirname,'estudio.html'),'utf8'),i=est.lastIndexOf('</script>'),j=est.lastIndexOf('}',i);
-const html=est.slice(0,j)+"window.__T={g:()=>({W,C,PECAS,TH}),puxa,gira,snapDe,ren,pivo,setDr:v=>{dr=v},mex:()=>mex,orb:()=>orb};\n"+est.slice(j);
+const html=est.slice(0,j)+"window.__T={g:()=>({W,C,PECAS,TH}),puxa,gira,snapDe,ren,pivo,setDr:v=>{dr=v},setCh:v=>{chaves=v},vai,mex:()=>mex,orb:()=>orb};\n"+est.slice(j);
 const tipos={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.mp3':'audio/mpeg','.png':'image/png','.md':'text/plain'};
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/'||u==='/index.html'){r.writeHead(200,{'content-type':'text/html'});return r.end(html);}
  const f=path.join(dir,u);fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end();}r.writeHead(200,{'content-type':tipos[path.extname(f)]||'application/octet-stream'});r.end(d);});}).listen(0);
@@ -50,4 +50,24 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   if(pts.length){let ruim=0,ult='';for(const q of pts){await p.mouse.click(q.x,q.y);await p.waitForTimeout(120);ult=await p.evaluate(()=>document.getElementById('selNome').textContent);if(ult.includes(q.n)||!/Selecionado/.test(ult))ruim++;}const ok4=!ruim;console.log((ok4?'OK      ':'FALHOU  ')+'clique atravessa efeito transparente ('+pts[0].n+') — '+ult.slice(0,50));if(!ok4)falhas++;}
   else console.log('OK      clique atravessa efeito transparente — nenhum efeito nesta cena');}
  {const n=await p.evaluate(()=>[...__T.g().PECAS.values()].filter(P=>{for(let y=P.o;y;y=y.parent)if(/volum|halo|brilho/i.test(y.name||''))return true;return false;}).length);console.log((n?'FALHOU  ':'OK      ')+'efeitos de luz fora dos controles — '+n+' na lista');if(n)falhas++;}
+ // aplicar-edicoes.js é a fonte única: o estudio.html leva cópia exata, e o export (exportar-edicoes.js) aplica igual ao estúdio
+ {const frag=fs.readFileSync(path.join(__dirname,'aplicar-edicoes.js'),'utf8');const igual=est.includes('// <aplicar-edicoes>\n'+frag+'// </aplicar-edicoes>');console.log((igual?'OK      ':'FALHOU  ')+'estudio.html tem a cópia exata do aplicar-edicoes.js');if(!igual)falhas++;
+  const fj=path.join(dir,'edicoes.json');let docs=fs.existsSync(fj)?JSON.parse(fs.readFileSync(fj,'utf8')):[];
+  const amostra={id:'teste',t:1,ease:'suave',v:{}};docs=docs.length?docs:[amostra];
+  const tts=[...new Set(docs.map(d=>+d.t||0))].slice(0,4).concat([1.5,35.8]);
+  const pose=async(pg,docsOuNada)=>pg.evaluate(([tts,ks])=>{const W=window.__T?__T.g().W:window;const out=[];
+   if(window.__T)__T.setCh(ks);for(const x of tts){if(window.__T)__T.vai(x);else W.renderAt(x);const ps={};for(const d of ks)for(const c in d.v){const k=c.slice(0,c.lastIndexOf('.'));if(ps[k])continue;let o=null;W.__cena.cena.traverse(y=>{if(!o&&window.__chaveObj(y)===k)o=y;});if(o){o.updateWorldMatrix(true,false);ps[k]=o.matrixWorld.elements.slice();}}out.push(ps);}return out;},[tts,docsOuNada]);
+  const cObj='window.__chaveObj=o=>{const sl=s=>s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");const p=[];for(let y=o;y&&y.parent;y=y.parent)p.unshift(y.name||("#"+y.parent.children.indexOf(y)));return"o_"+sl(p.join(" "));};';
+  await p.evaluate(cObj);
+  // amostra própria (mão direita girada) se não houver edicoes.json
+  if(docs[0]===amostra){const k=await p.evaluate(()=>[...__T.g().PECAS].find(([k,P])=>P.nome==='Mão direita')[0]);amostra.v[k+'.rx']=40;amostra.v[k+'.pz']=.05;}
+  const ks=docs.map(d=>({id:d.id,t:+d.t||0,ease:d.ease||'suave',v:d.v||{},...(d.sub&&d.sub.length?{sub:d.sub}:{}),...(d.fim!=null?{fim:+d.fim}:{})}));
+  const est1=await pose(p,ks);
+  const p2=await b.newPage();await p2.goto('http://localhost:'+srv.address().port+'/cena.html?w=540&h=960&parado=1');await p2.waitForFunction(()=>window.renderAt&&window.__cena,null,{timeout:150000});await p2.evaluate(cObj);
+  const sem=await pose(p2,ks);
+  const mod=fs.readFileSync(path.join(__dirname,'exportar-edicoes.js'),'utf8').replace('__EDICOES__',JSON.stringify(docs)).replace('//__APLICAR_EDICOES__',frag)+'\nwindow.__ligaEd=ligaEdicoes;';
+  await p2.addScriptTag({type:'module',content:mod});await p2.waitForFunction(()=>window.__ligaEd);await p2.evaluate(cObj);const n=await p2.evaluate(()=>window.__ligaEd(window));
+  const exp=await pose(p2,ks);let dif=0,mexeu=0,nk=0;
+  est1.forEach((ps,i)=>{for(const k in ps){nk++;const a=ps[k],e=exp[i][k],s0=sem[i][k];if(!e){dif=99;continue;}for(let j=0;j<16;j++){dif=Math.max(dif,Math.abs(a[j]-e[j]));mexeu=Math.max(mexeu,Math.abs(a[j]-s0[j]));}}});
+  const okE=n>0&&nk>0&&dif<1e-5&&mexeu>1e-3;console.log((okE?'OK      ':'FALHOU  ')+'export aplica as chaves igual ao estúdio ('+n+' chaves, '+nk+' poses, '+tts.length+' tempos) — diferença '+dif.toExponential(1)+', sem chaves seria '+mexeu.toFixed(3));if(!okE)falhas++;await p2.close();}
  await b.close();srv.close();console.log(falhas?falhas+' FALHA(S)':'TUDO OK');process.exit(falhas?1:0);})();

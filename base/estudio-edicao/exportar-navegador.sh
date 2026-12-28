@@ -12,7 +12,11 @@ B,O,FPS,X,UI=sys.argv[1:6];src=B+'/src/';S='</'+'script>'
 s=open(src+'cena.html').read();i=s.index('<script type="module">');j=s.index(S,i)
 open(src+'main.js','w').write(s[i+22:j].replace("new URLSearchParams(location.search)","new URLSearchParams(window.__QS||location.search)"))
 open(B+'/ui.js','w').write(open(UI).read().replace('__FPS__',FPS))
-import shutil,os;shutil.copy(os.path.join(os.path.dirname(UI),'sombra.js'),B+'/sombra.js')
+import shutil,os;DD=os.path.dirname(UI);shutil.copy(os.path.join(DD,'sombra.js'),B+'/sombra.js')
+# chaves do estúdio (edicoes.json na pasta edicao: lista de {id,t,ease,v,sub,fim}) entram em todo quadro, com a MESMA lógica do estudio.html
+ED=json.load(open(src+'edicoes.json')) if os.path.exists(src+'edicoes.json') else []
+open(B+'/edicoes.js','w').write(open(DD+'/exportar-edicoes.js').read().replace('__EDICOES__',json.dumps(ED)).replace('//__APLICAR_EDICOES__',open(DD+'/aplicar-edicoes.js').read()))
+print('edicoes.json:',len(ED),'chaves')
 head=s[:s.index('<script type="importmap">')]+s[s.index('</head>',s.index('importmap')):i]
 T=src+'texturas/';tex={'texturas/'+f:'data:image/jpeg;base64,'+base64.b64encode(open(T+f,'rb').read()).decode() for f in (os.listdir(T) if os.path.isdir(T) else []) if f.endswith('.jpg')}
 eb=B+'/node_modules/.bin/esbuild';al=['--alias:three='+src+'base/node_modules/three/build/three.module.js','--alias:three/addons='+src+'base/node_modules/three/examples/jsm']

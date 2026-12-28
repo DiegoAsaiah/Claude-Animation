@@ -1,4 +1,5 @@
 import { sombraNitida } from './sombra.js';
+import { ligaEdicoes } from './edicoes.js';
 // Painel "Exportar" da página do exportar-navegador.sh: quadro a quadro com renderAt, H.264 por WebCodecs (placa de vídeo), mp4 sem som.
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 const FPS = __FPS__;
@@ -9,9 +10,10 @@ document.body.appendChild(box);
 const info = box.querySelector('#exI'), bt = box.querySelector('#exB');
 const espera = () => new Promise(ok => { const v = () => window.pronto ? ok() : setTimeout(v, 300); v(); });
 await espera();
+const nEd = ligaEdicoes(window); // edicoes.json do estúdio: aplicado em todo renderAt
 const tela = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
 const N = location.hash === '#teste' ? FPS * 3 : Math.round(window.DUR * FPS); // #teste = só 3 s, para conferir som e imagem rápido
-info.textContent = `Pronto: ${N} quadros, ${tela.width}×${tela.height}, ${FPS} fps. Deixe esta aba aberta e na frente.`;
+info.textContent = `Pronto: ${N} quadros, ${tela.width}×${tela.height}, ${FPS} fps${nEd ? ', ' + nEd + ' chaves do estúdio' : ''}. Deixe esta aba aberta e na frente.`;
 if (!('VideoEncoder' in window)) { info.textContent = 'Este navegador não tem WebCodecs: use o Chrome ou o Edge atualizado.'; }
 else bt.disabled = false;
 bt.onclick = async () => {

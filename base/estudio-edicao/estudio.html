@@ -121,11 +121,9 @@ Este texto aparece no painel "Regras" do estúdio. Editar aqui; o estúdio e o h
 <audio id="voz" src="voz/mix.mp3" preload="auto"></audio>
 <script>
 {
-const $=i=>document.getElementById(i),QD=1/30,MIX=.4,fr=$("cena");
+const $=i=>document.getElementById(i),QD=1/30,fr=$("cena");
 const fmt=(t,d=2)=>t.toFixed(d).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const sm=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
-const EASE={suave:sm,linear:x=>x,entra:x=>x*x,sai:x=>1-(1-x)*(1-x),segura:x=>x<1?0:1};
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 // ===== nomes em português (ossos do lobo, glTF Quaternius) e das peças da cena
 const PTB=n=>{const l=/L$/.test(n)?" esq.":/R$/.test(n)?" dir.":"",b=n.replace(/[LR]$/,"");
@@ -141,17 +139,18 @@ let sel=[]; // peças selecionadas: {k:chaveObj, o:Object3D}
 let PECAS=new Map(),ORIG=new Map(),APLIC=[]; // chave → {o,nome,grupo,tipo}; original da cena no quadro; transformações a desfazer
 let olho=new Set(LS.get("ed_olho",[])),trava=new Set(LS.get("ed_trava",[]));
 // ===== objetos POR NOME ESTÁVEL: caminho de nomes na cena, nunca o id interno do three.js
+// <aplicar-edicoes>
+// ===== APLICAR EDIÇÕES (fonte única: base/estudio-edicao/aplicar-edicoes.js; o estudio.html leva uma cópia exata entre as marcas,
+// o exportar-navegador.sh usa o arquivo, e o teste-estudio.cjs confere que são iguais). Usa de fora: TH, chaves, mex, mexSub, t, cortes, DUR, PECAS, ORIG, APLIC.
+const MIX=.4;
+const sm=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x);};
+const EASE={suave:sm,linear:x=>x,entra:x=>x*x,sai:x=>1-(1-x)*(1-x),segura:x=>x<1?0:1};
 function slug(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");}
 function chaveObj(o){const p=[];for(let y=o;y&&y.parent;y=y.parent)p.unshift(y.name||("#"+y.parent.children.indexOf(y)));return"o_"+slug(p.join(" "));}
-const ehOsso=o=>!!(o&&o.isBone);
-const COMP_O=["px","py","pz","rx","ry","rz","s","vis"],COMP_B=["rx","ry","rz","px","py","pz"],COMP_C=["px","py","pz","rx","ry","rz","fov"];
-const compsDe=p=>p.tipo==="cam"?COMP_C:p.tipo==="osso"?COMP_B:COMP_O;
-const canaisDe=k=>{const p=PECAS.get(k);return p?compsDe(p).map(e=>k+"."+e):[];};
-const NOMEC={px:"mover: lado",py:"mover: altura",pz:"mover: frente",rx:"girar X",ry:"girar Y",rz:"girar Z",s:"tamanho",vis:"ocultar",fov:"zoom"};
-const FAIXA=c=>/\.r[xyz]$/.test(c)?[-180,180,1]:/fov$/.test(c)?[-30,30,.5]:/\.s$/.test(c)?[-.9,3,.01]:/\.vis$/.test(c)?[-1,0,1]:[-3,3,.01];
-const unid=(c,v)=>/\.r[xyz]$/.test(c)?Math.round(v)+"°":/fov$/.test(c)?fmt(v,1):/\.s$/.test(c)?"×"+fmt(1+v,2):/\.vis$/.test(c)?(v<=-.5?"oculto":"visível"):fmt(v*100,0)+" cm";
 const pecaDe=c=>c.slice(0,c.lastIndexOf(".")),compDe=c=>c.slice(c.lastIndexOf(".")+1);
 const plano=x=>{const b=[0,...cortes,DUR+1];for(let i=0;i<b.length-1;i++)if(x>=b[i]-1e-6&&x<b[i+1]-1e-6)return[b[i],b[i+1]];return[0,DUR];};
+// chave vinda do banco ou do edicoes.json → formato interno (sempre cópia)
+function normalizaChave(d,id){d=structuredClone(d);const k={id,t:+d.t||0,ease:d.ease||"suave",v:d.v||{}};if(d.sub&&d.sub.length)k.sub=d.sub;if(d.fim!=null)k.fim=+d.fim;if(d.porque)k.porque=d.porque;return k;}
 // ===== conversão para DESVIO (o que se soma à cena). Chave "Substituir" guarda o valor final; vira desvio com o original do quadro (pose fixa vence a animação)
 const D2R=Math.PI/180;
 function eulerQ(x,y,z){return new TH.Quaternion().setFromEuler(new TH.Euler(x*D2R,y*D2R,z*D2R));}
@@ -183,6 +182,14 @@ function aplicaPeca(pk,o,ehCam){
  APLIC.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,ehCam?o.fov:null]);
  o.position.x+=p[0];o.position.y+=p[1];o.position.z+=p[2];if(r[0]||r[1]||r[2])o.quaternion.multiply(eulerQ(...r));
  if(s)o.scale.multiplyScalar(Math.max(.05,1+s));if(sy){o.scale.y*=Math.max(.02,1+sy);if(sy>0)o.visible=true;}if(vis<=-.5)o.visible=false;else if(vis>=.5)o.visible=true;if(f){o.fov+=f;o.updateProjectionMatrix();}}
+// </aplicar-edicoes>
+const ehOsso=o=>!!(o&&o.isBone);
+const COMP_O=["px","py","pz","rx","ry","rz","s","vis"],COMP_B=["rx","ry","rz","px","py","pz"],COMP_C=["px","py","pz","rx","ry","rz","fov"];
+const compsDe=p=>p.tipo==="cam"?COMP_C:p.tipo==="osso"?COMP_B:COMP_O;
+const canaisDe=k=>{const p=PECAS.get(k);return p?compsDe(p).map(e=>k+"."+e):[];};
+const NOMEC={px:"mover: lado",py:"mover: altura",pz:"mover: frente",rx:"girar X",ry:"girar Y",rz:"girar Z",s:"tamanho",vis:"ocultar",fov:"zoom"};
+const FAIXA=c=>/\.r[xyz]$/.test(c)?[-180,180,1]:/fov$/.test(c)?[-30,30,.5]:/\.s$/.test(c)?[-.9,3,.01]:/\.vis$/.test(c)?[-1,0,1]:[-3,3,.01];
+const unid=(c,v)=>/\.r[xyz]$/.test(c)?Math.round(v)+"°":/fov$/.test(c)?fmt(v,1):/\.s$/.test(c)?"×"+fmt(1+v,2):/\.vis$/.test(c)?(v<=-.5?"oculto":"visível"):fmt(v*100,0)+" cm";
 let orb={az:0,el:0,d:0,px:0,py:0,fw:0};
 // sombra nítida nativa (cópia de base/estudio-edicao/sombra.js — mudar os dois juntos)
 function sombraNitida(C) {
@@ -461,7 +468,7 @@ function ok(s){$("salvo").style.color="";$("salvo").textContent=s;}function avis
 if(self.claude&&claude.use)claude.use("db").then(d=>{if(!d)return;db=d;
  const tm=setTimeout(()=>aviso("O banco demorou para responder."),10000);
  db.collection("edicoes").onSnapshot(s=>{clearTimeout(tm);if(salvando||fila)return;salvos={};
-  chaves=s.docs.filter(x=>x.id!=="_resumo").map(x=>{const d=structuredClone(x.data());const k={id:x.id,t:+d.t||0,ease:d.ease||"suave",v:d.v||{}};if(d.sub&&d.sub.length)k.sub=d.sub;if(d.fim!=null)k.fim=+d.fim;if(d.porque)k.porque=d.porque;salvos[x.id]=JSON.stringify([k.t,k.ease,k.v,k.sub,k.fim,k.porque]);return k;});
+  chaves=s.docs.filter(x=>x.id!=="_resumo").map(x=>{const k=normalizaChave(x.data(),x.id);salvos[x.id]=JSON.stringify([k.t,k.ease,k.v,k.sub,k.fim,k.porque]);return k;});
   if(W&&W.renderAt){vai(t);marcas();lista();}},e=>aviso("Banco: "+(e&&e.message||e)));
  db.collection("notas").onSnapshot(s=>{notas=s.docs.map(x=>({id:x.id,t:+x.data().t||0,texto:String(x.data().texto||"")}));nLista();if(W)marcas();});
 }).catch(()=>{});

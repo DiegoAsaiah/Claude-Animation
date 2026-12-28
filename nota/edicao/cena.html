@@ -124,7 +124,7 @@ const sm = (t, a, b) => {
 const lerp = (a, b, k) => a + (b - a) * k;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-// Texturas procedurais (normal map + aspereza para chão)
+// ===== TEXTURAS PBR PROCEDURAIS (cor + normal + aspereza — 100% offline) =====
 const makeTex = (fn, repX = 10, repY = 8) => {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -139,9 +139,20 @@ const makeTex = (fn, repX = 10, repY = 8) => {
   t.repeat.set(repX, repY);
   return t;
 };
+const makeCanvasTex = (w, h, drawFn, repX = 1, repY = 1) => {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  drawFn(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repX, repY);
+  return t;
+};
+
 const P2 = Math.PI * 2 / 256;
 const altPiso = (x, y) => {
-  const gx = (x % 64 < 3 || y % 64 < 3) ? -0.5 : 0.0;
+  const gx = (x % 64 < 3 || y % 64 < 3) ? -0.55 : 0.0;
   return gx + Math.sin(x * P2 * 8) * Math.sin(y * P2 * 8) * 0.12;
 };
 const pisoN = makeTex((x, y) => {
@@ -149,14 +160,98 @@ const pisoN = makeTex((x, y) => {
   const dy = altPiso(x, y + 1) - altPiso(x, y - 1);
   const n = new THREE.Vector3(-dx * 1.4, -dy * 1.4, 1).normalize();
   return [(n.x * 0.5 + 0.5) * 255, (n.y * 0.5 + 0.5) * 255, (n.z * 0.5 + 0.5) * 255];
-}, 12, 8);
+}, 14, 9);
 const pisoR = makeTex((x, y) => {
-  const v = 185 + 45 * Math.sin(x * P2 * 12) * Math.sin(y * P2 * 10);
+  const v = (x % 64 < 3 || y % 64 < 3) ? 245 : (165 + 35 * Math.sin(x * P2 * 12) * Math.sin(y * P2 * 10));
   return [v, v, v];
-}, 12, 8);
+}, 14, 9);
 
-// ===== CHÃO (ruído procedural + normal + aspereza) =====
-const chaoMat = new THREE.MeshStandardMaterial({ color: '#d8c7ae', roughness: 0.85, envMapIntensity: 0.25 });
+// 1. Piso cerâmico quente com rejunte e variação sutil por ladrilho
+const texPisoCor = makeCanvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#b9a68c'; g.fillRect(0, 0, w, h);
+  const tons = ['#dfd0b8', '#d7c5aa', '#e3d5be', '#d5c1a4'];
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    g.fillStyle = tons[(r * 3 + c * 5) % tons.length];
+    g.fillRect(c * 64 + 3, r * 64 + 3, 58, 58);
+    g.fillStyle = 'rgba(255,255,255,0.08)';
+    g.fillRect(c * 64 + 4, r * 64 + 4, 56, 6);
+  }
+}, 14, 9);
+
+// 2. Madeira com veios orgânicos (mesa, molduras, prateleiras)
+const texMadeira = makeCanvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#9a6539'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 2) {
+    const k = Math.sin(y * 0.14) * 14 + Math.sin(y * 0.43) * 6;
+    g.fillStyle = `rgb(${145 + k|0}, ${94 + k * 0.65|0}, ${52 + k * 0.4|0})`;
+    g.fillRect(0, y, w, 2);
+  }
+  g.fillStyle = 'rgba(55,30,12,0.16)';
+  for (let i = 0; i < 18; i++) g.fillRect(0, (i * 15) % h, w, 1);
+}, 2, 2);
+
+// 3. Azulejo metrô (subway tile) para cozinha e banheiro
+const texSubway = (cor1, cor2, rej) => makeCanvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = rej; g.fillRect(0, 0, w, h);
+  const rh = 32, cw = 64;
+  for (let r = 0; r < h / rh; r++) {
+    const off = (r % 2) * (cw / 2);
+    for (let c = -1; c <= w / cw; c++) {
+      g.fillStyle = ((r + c) % 2 === 0) ? cor1 : cor2;
+      g.fillRect(c * cw + off + 2, r * rh + 2, cw - 4, rh - 4);
+      g.fillStyle = 'rgba(255,255,255,0.16)';
+      g.fillRect(c * cw + off + 3, r * rh + 3, cw - 6, 4);
+    }
+  }
+}, 4, 2);
+const texAzulejoBanho = texSubway('#8ec0dc', '#9bc9e3', '#e8f3f9');
+const texAzulejoCoz = texSubway('#fbf6ec', '#f3eadb', '#d4c8b4');
+
+// 4. Reboco quente de parede (cozinha)
+const texReboco = makeCanvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#f5ead6'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 900; i++) {
+    const x = (i * 73) % w, y = (i * 137) % h;
+    g.fillStyle = i % 2 ? 'rgba(210,185,148,0.12)' : 'rgba(255,252,245,0.16)';
+    g.fillRect(x, y, 6, 4);
+  }
+}, 3, 2);
+
+// 5. Tijolinho à vista para o muro da rua
+const texTijolo = makeCanvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#d7cbb8'; g.fillRect(0, 0, w, h);
+  const rh = 32, cw = 64;
+  const cols = ['#b8583c', '#a94c33', '#c26243', '#9f4730'];
+  for (let r = 0; r < h / rh; r++) {
+    const off = (r % 2) * 32;
+    for (let c = -1; c <= w / cw; c++) {
+      g.fillStyle = cols[Math.abs(r * 5 + c * 3) % cols.length];
+      g.fillRect(c * cw + off + 2, r * rh + 2, cw - 4, rh - 4);
+    }
+  }
+}, 5, 1.5);
+
+// 6. Calçada de blocos + Asfalto com faixa amarela
+const texCalcada = makeCanvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#b5ada0'; g.fillRect(0, 0, w, h);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    g.fillStyle = (r + c) % 2 ? '#d7cfc2' : '#cfc6b8';
+    g.fillRect(c * 64 + 3, r * 64 + 3, 58, 58);
+  }
+}, 6, 3);
+const texAsfalto = makeCanvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#3f444c'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1200; i++) {
+    g.fillStyle = i % 2 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.08)';
+    g.fillRect((i * 53) % w, (i * 97) % h, 3, 3);
+  }
+  g.fillStyle = '#f2c138';
+  g.fillRect(24, 120, 90, 14);
+  g.fillRect(152, 120, 90, 14);
+}, 3, 1);
+
+// ===== CHÃO (ruído procedural + normal + aspereza + cor cerâmica) =====
+const chaoMat = new THREE.MeshStandardMaterial({ map: texPisoCor, roughness: 0.78, envMapIntensity: 0.25 });
 if (on('normal')) { chaoMat.normalMap = pisoN; chaoMat.normalScale.set(0.45, 0.45); }
 if (on('aspereza')) chaoMat.roughnessMap = pisoR;
 const chao = new THREE.Mesh(new THREE.PlaneGeometry(36, 18), chaoMat);
@@ -167,12 +262,12 @@ chao.receiveShadow = true;
 chao.castShadow = false;
 cena.add(chao);
 
-// ===== CENÁRIO 1: BANHEIRO (x = -6.0, B1: 0.0 - 5.2s) =====
+// ===== CENÁRIO 1: BANHEIRO RICO (x = -6.0, B1: 0.0 - 5.2s) =====
 const banheiro = new THREE.Group();
 banheiro.name = 'banheiro';
 const parBanho = new THREE.Mesh(
-  new THREE.BoxGeometry(4.4, 3.2, 0.14),
-  new THREE.MeshStandardMaterial({ color: '#dcecf5', roughness: 0.75 })
+  new THREE.BoxGeometry(4.6, 3.2, 0.14),
+  new THREE.MeshStandardMaterial({ map: texReboco, color: '#e6f2f8', roughness: 0.75 })
 );
 parBanho.name = 'parede_banheiro';
 parBanho.position.set(-6.0, 1.6, -1.35);
@@ -180,117 +275,215 @@ parBanho.receiveShadow = true;
 banheiro.add(parBanho);
 
 const faixaAz = new THREE.Mesh(
-  new THREE.BoxGeometry(4.38, 1.15, 0.16),
-  new THREE.MeshStandardMaterial({ color: '#9bc4dc', roughness: 0.45 })
+  new THREE.BoxGeometry(4.58, 1.22, 0.16),
+  new THREE.MeshStandardMaterial({ map: texAzulejoBanho, roughness: 0.28 })
 );
 faixaAz.name = 'azulejo_banheiro';
-faixaAz.position.set(-6.0, 0.58, -1.34);
+faixaAz.position.set(-6.0, 0.61, -1.34);
 faixaAz.receiveShadow = true;
 banheiro.add(faixaAz);
 
+// Friso decorativo em cima do azulejo
+const frisoB = new THREE.Mesh(
+  new THREE.BoxGeometry(4.58, 0.05, 0.18),
+  new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.25 })
+);
+frisoB.position.set(-6.0, 1.23, -1.33);
+banheiro.add(frisoB);
+
+// Espelho com moldura de madeira texturizada + brilho
 const espelho = new THREE.Group();
 espelho.name = 'espelho';
 const mold = new THREE.Mesh(
-  new THREE.BoxGeometry(1.35, 1.55, 0.08),
-  new THREE.MeshStandardMaterial({ color: '#5c4636', roughness: 0.6 })
+  new THREE.BoxGeometry(1.38, 1.56, 0.09),
+  new THREE.MeshStandardMaterial({ map: texMadeira, roughness: 0.55 })
 );
-mold.position.set(-6.0, 1.68, -1.24);
+mold.position.set(-6.0, 1.72, -1.24);
 espelho.add(mold);
 const vidroEsp = new THREE.Mesh(
-  new THREE.PlaneGeometry(1.18, 1.38),
-  new THREE.MeshStandardMaterial({ color: '#b8dcf0', roughness: 0.08, metalness: 0.75 })
+  new THREE.PlaneGeometry(1.20, 1.38),
+  new THREE.MeshStandardMaterial({ color: '#c4e3f5', roughness: 0.06, metalness: 0.72 })
 );
-vidroEsp.position.set(-6.0, 1.68, -1.19);
-vidroEsp.userData.verniz = { forca: 1, aspereza: 0.05 };
+vidroEsp.position.set(-6.0, 1.72, -1.19);
+vidroEsp.userData.verniz = { forca: 1, aspereza: 0.04 };
 espelho.add(vidroEsp);
 banheiro.add(espelho);
 
+// Bancada da pia com cuba, torneira cromada, saboneteira e copo com escovas
+const pia = new THREE.Group();
+pia.name = 'pia_banheiro';
+const bancPia = new THREE.Mesh(
+  new THREE.BoxGeometry(1.55, 0.08, 0.52),
+  new THREE.MeshStandardMaterial({ color: '#ece8df', roughness: 0.22 })
+);
+bancPia.position.set(-6.0, 0.86, -1.04);
+bancPia.userData.verniz = { forca: 0.8, aspereza: 0.08 };
+pia.add(bancPia);
+const gabPia = new THREE.Mesh(
+  new THREE.BoxGeometry(1.42, 0.82, 0.46),
+  new THREE.MeshStandardMaterial({ map: texMadeira, color: '#c89b6e', roughness: 0.6 })
+);
+gabPia.position.set(-6.0, 0.41, -1.06);
+pia.add(gabPia);
+const torn = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.018, 0.022, 0.16, 12),
+  new THREE.MeshStandardMaterial({ color: '#d8dee6', metalness: 0.85, roughness: 0.15 })
+);
+torn.position.set(-6.0, 0.96, -1.16);
+pia.add(torn);
+const copoEsc = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.038, 0.032, 0.10, 14),
+  new THREE.MeshStandardMaterial({ color: '#39a0ed', roughness: 0.25 })
+);
+copoEsc.position.set(-5.55, 0.95, -1.02);
+pia.add(copoEsc);
+const escova1 = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.16, 8), new THREE.MeshStandardMaterial({ color: '#ff595e' }));
+escova1.position.set(-5.56, 1.01, -1.02); escova1.rotation.z = 0.22; pia.add(escova1);
+const sabonete = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.042, 0.042, 0.13, 14),
+  new THREE.MeshStandardMaterial({ color: '#f7d154', roughness: 0.3 })
+);
+sabonete.position.set(-6.45, 0.96, -1.02);
+pia.add(sabonete);
+banheiro.add(pia);
+
+// Prateleira lateral no banheiro com toalha azul e frasco
+const pratB = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.04, 0.22), new THREE.MeshStandardMaterial({ map: texMadeira }));
+pratB.position.set(-5.02, 1.62, -1.20);
+banheiro.add(pratB);
+const toalha = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.10, 0.18), new THREE.MeshStandardMaterial({ color: '#4ea8de', roughness: 0.95 }));
+toalha.position.set(-5.06, 1.69, -1.20);
+banheiro.add(toalha);
+const shampoo = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.035, 0.18, 12), new THREE.MeshStandardMaterial({ color: '#52b788', roughness: 0.3 }));
+shampoo.position.set(-4.84, 1.73, -1.20);
+banheiro.add(shampoo);
+
 const lampBanho = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.06, 0.06, 0.85, 16),
+  new THREE.CylinderGeometry(0.06, 0.06, 0.88, 16),
   new THREE.MeshStandardMaterial({ color: '#fff7dd', roughness: 0.3 })
 );
 lampBanho.name = 'luminaria_banheiro';
 lampBanho.rotation.z = Math.PI / 2;
-lampBanho.position.set(-6.0, 2.58, -1.18);
+lampBanho.position.set(-6.0, 2.60, -1.18);
 lampBanho.userData.emissivo = { cor: '#fff2c2', forca: 2.6 };
 banheiro.add(lampBanho);
 cena.add(banheiro);
 
-// ===== CENÁRIO 3: RUA / CALÇADA ENSOLARADA (x = +6.5, B2: 5.2 - 11.4s) =====
+// ===== CENÁRIO 3: RUA / CALÇADA RICA (x = +6.5, B2: 5.2 - 11.4s) =====
 const rua = new THREE.Group();
 rua.name = 'rua';
-// Calçada e asfalto
 const calcada = new THREE.Mesh(
-  new THREE.BoxGeometry(7.2, 0.04, 3.6),
-  new THREE.MeshStandardMaterial({ color: '#d7cfc2', roughness: 0.85 })
+  new THREE.BoxGeometry(8.4, 0.05, 3.8),
+  new THREE.MeshStandardMaterial({ map: texCalcada, roughness: 0.86 })
 );
-calcada.position.set(6.5, 0.01, 0.0);
+calcada.position.set(6.5, 0.02, 0.0);
 calcada.receiveShadow = true;
 rua.add(calcada);
 
-const asfalto = new THREE.Mesh(
-  new THREE.BoxGeometry(7.6, 0.02, 4.0),
-  new THREE.MeshStandardMaterial({ color: '#454a52', roughness: 0.9 })
+const meioFio = new THREE.Mesh(
+  new THREE.BoxGeometry(8.4, 0.09, 0.18),
+  new THREE.MeshStandardMaterial({ color: '#9e9b93', roughness: 0.9 })
 );
-asfalto.position.set(6.5, 0.002, -3.5);
+meioFio.position.set(6.5, 0.045, -1.92);
+rua.add(meioFio);
+
+const asfalto = new THREE.Mesh(
+  new THREE.BoxGeometry(9.0, 0.02, 4.4),
+  new THREE.MeshStandardMaterial({ map: texAsfalto, roughness: 0.92 })
+);
+asfalto.position.set(6.5, 0.002, -4.1);
 asfalto.receiveShadow = true;
 rua.add(asfalto);
 
-// Muro baixo + cerca + arbusto ao fundo da calçada
+// Muro de tijolinho à vista + cerca branca
 const muroRua = new THREE.Mesh(
-  new THREE.BoxGeometry(7.0, 0.85, 0.22),
-  new THREE.MeshStandardMaterial({ color: '#f0dfbe', roughness: 0.82 })
+  new THREE.BoxGeometry(7.8, 0.88, 0.24),
+  new THREE.MeshStandardMaterial({ map: texTijolo, roughness: 0.82 })
 );
-muroRua.position.set(6.5, 0.425, -1.75);
+muroRua.position.set(6.5, 0.44, -1.75);
 muroRua.receiveShadow = true;
 rua.add(muroRua);
 
 const topoMuro = new THREE.Mesh(
-  new THREE.BoxGeometry(7.05, 0.08, 0.28),
-  new THREE.MeshStandardMaterial({ color: '#c46c44', roughness: 0.7 })
+  new THREE.BoxGeometry(7.88, 0.08, 0.30),
+  new THREE.MeshStandardMaterial({ color: '#e8dcc8', roughness: 0.72 })
 );
-topoMuro.position.set(6.5, 0.89, -1.75);
+topoMuro.position.set(6.5, 0.91, -1.75);
 rua.add(topoMuro);
 
-// Árvore ensolarada ao fundo
-const troncoArv = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.14, 0.20, 2.2, 12),
-  new THREE.MeshStandardMaterial({ color: '#6e492c', roughness: 0.9 })
-);
+// Estacas brancas da cerquinha sobre o muro
+const matCerca = new THREE.MeshStandardMaterial({ color: '#fbfaf5', roughness: 0.55 });
+for (let x = 3.2; x <= 9.8; x += 0.36) {
+  const est = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.42, 0.03), matCerca);
+  est.position.set(x, 1.15, -1.75);
+  rua.add(est);
+}
+const travCerca = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.04, 0.03), matCerca);
+travCerca.position.set(6.5, 1.18, -1.75);
+rua.add(travCerca);
+
+// Casa colorida do vizinho ao fundo + telhado + janelas
+const casaViz = new THREE.Group();
+casaViz.name = 'casa_vizinho';
+const corpoCasa = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.6, 2.0), new THREE.MeshStandardMaterial({ map: texReboco, color: '#f6d186', roughness: 0.82 }));
+corpoCasa.position.set(7.4, 1.3, -6.8);
+casaViz.add(corpoCasa);
+const telhado = new THREE.Mesh(new THREE.ConeGeometry(2.5, 1.2, 4), new THREE.MeshStandardMaterial({ color: '#b84a32', roughness: 0.75 }));
+telhado.rotation.y = Math.PI / 4;
+telhado.position.set(7.4, 3.15, -6.8);
+casaViz.add(telhado);
+for (const jx of [6.7, 8.1]) {
+  const jv = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.72, 0.08), new THREE.MeshStandardMaterial({ color: '#8ac4e8', roughness: 0.15 }));
+  jv.position.set(jx, 1.75, -5.78);
+  casaViz.add(jv);
+}
+rua.add(casaViz);
+
+// Árvores + arbustos floridos
+const troncoArv = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.20, 2.2, 12), new THREE.MeshStandardMaterial({ map: texMadeira, color: '#6e492c', roughness: 0.9 }));
 troncoArv.position.set(4.5, 1.1, -2.35);
 rua.add(troncoArv);
-const copaArv = new THREE.Mesh(
-  new THREE.DodecahedronGeometry(1.05, 1),
-  new THREE.MeshStandardMaterial({ color: '#469648', roughness: 0.8 })
-);
+const copaArv = new THREE.Mesh(new THREE.DodecahedronGeometry(1.08, 1), new THREE.MeshStandardMaterial({ color: '#469648', roughness: 0.8 }));
 copaArv.position.set(4.5, 2.65, -2.35);
 rua.add(copaArv);
+for (const [ax, az, sc] of [[5.5, -1.52, 0.34], [7.9, -1.52, 0.38], [8.5, -1.52, 0.28]]) {
+  const arb = new THREE.Mesh(new THREE.DodecahedronGeometry(sc, 1), new THREE.MeshStandardMaterial({ color: '#3b8c3f', roughness: 0.82 }));
+  arb.position.set(ax, sc * 0.85, az);
+  rua.add(arb);
+  const flor = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshStandardMaterial({ color: '#ff6b81', roughness: 0.5 }));
+  flor.position.set(ax + 0.08, sc * 1.35, az + 0.18);
+  rua.add(flor);
+}
+
+// Nuvens fofas no céu da rua
+const matNuvem = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+for (const [nx, ny, nz] of [[5.2, 4.4, -9.5], [7.8, 4.9, -10.5]]) {
+  for (const [dx, dy, r0] of [[0, 0, 0.55], [0.5, -0.08, 0.42], [-0.48, -0.1, 0.40]]) {
+    const nu = new THREE.Mesh(new THREE.SphereGeometry(r0, 12, 10), matNuvem);
+    nu.position.set(nx + dx, ny + dy, nz);
+    rua.add(nu);
+  }
+}
 
 // Poste de luz da rua
-const poste = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.05, 0.07, 3.6, 12),
-  new THREE.MeshStandardMaterial({ color: '#39404a', roughness: 0.45 })
-);
+const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 3.6, 12), new THREE.MeshStandardMaterial({ color: '#39404a', roughness: 0.45 }));
 poste.position.set(8.6, 1.8, -1.55);
 rua.add(poste);
-const globoPoste = new THREE.Mesh(
-  new THREE.SphereGeometry(0.14, 16, 12),
-  new THREE.MeshStandardMaterial({ color: '#fff3c4', roughness: 0.25 })
-);
+const globoPoste = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 12), new THREE.MeshStandardMaterial({ color: '#fff3c4', roughness: 0.25 }));
 globoPoste.position.set(8.6, 3.65, -1.55);
 globoPoste.userData.emissivo = { cor: '#ffe79e', forca: 2.0 };
 rua.add(globoPoste);
-
 cena.add(rua);
 
-// ===== CENÁRIO 2: COZINHA (x = 0.0, B3-B11: 11.4 - 60.0s) =====
+// ===== CENÁRIO 2: COZINHA RICA E TEXTURIZADA (x = 0.0, B3-B11: 11.4 - 60.0s) =====
 const cozinha = new THREE.Group();
 cozinha.name = 'cozinha';
 
-// Parede de fundo com janela REAL (4 peças ao redor do vão)
+// Parede de fundo com reboco texturizado + rodapé de madeira + azulejo metrô
 const paredeFundo = new THREE.Group();
 paredeFundo.name = 'parede_cozinha';
-const matPar = new THREE.MeshStandardMaterial({ color: '#f5ead6', roughness: 0.88 });
+const matPar = new THREE.MeshStandardMaterial({ map: texReboco, roughness: 0.88 });
+const matMad = new THREE.MeshStandardMaterial({ map: texMadeira, roughness: 0.55 });
 const addPar = (w, h, x, y, z = -1.9) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.16), matPar);
   m.position.set(x, y, z);
@@ -310,13 +503,24 @@ const parDir = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.4, 5.2), matPar);
 parDir.position.set(3.4, 1.7, 0.6);
 parDir.receiveShadow = true;
 paredeFundo.add(parDir);
+
+// Rodapé de madeira + backsplash de azulejo metrô na cozinha
+const rodape = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.14, 0.04), matMad);
+rodape.position.set(0, 0.07, -1.80);
+paredeFundo.add(rodape);
+const backsplash = new THREE.Mesh(
+  new THREE.PlaneGeometry(2.7, 0.72),
+  new THREE.MeshStandardMaterial({ map: texAzulejoCoz, roughness: 0.25 })
+);
+backsplash.position.set(-1.3, 1.28, -1.80);
+backsplash.receiveShadow = true;
+paredeFundo.add(backsplash);
 cozinha.add(paredeFundo);
 
-// Moldura da janela + peitoril
+// Moldura da janela + peitoril + cortinas leves nas laterais
 const janela = new THREE.Group();
 janela.name = 'janela';
-const matMad = new THREE.MeshStandardMaterial({ color: '#7a5436', roughness: 0.65 });
-const peitoril = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.08, 0.28), matMad);
+const peitoril = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.08, 0.28), matMad);
 peitoril.position.set(0, 1.15, -1.84);
 peitoril.receiveShadow = true;
 janela.add(peitoril);
@@ -326,6 +530,16 @@ janela.add(travV);
 const travH = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.06, 0.08), matMad);
 travH.position.set(0, 1.85, -1.88);
 janela.add(travH);
+const varao = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.45, 10), matMad);
+varao.rotation.z = Math.PI / 2;
+varao.position.set(0, 2.62, -1.76);
+janela.add(varao);
+const matCort = new THREE.MeshStandardMaterial({ color: '#fff8ec', roughness: 0.92, side: THREE.DoubleSide });
+for (const sx of [-1.04, 1.04]) {
+  const cort = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.56, 0.06), matCort);
+  cort.position.set(sx, 1.84, -1.76);
+  janela.add(cort);
+}
 cozinha.add(janela);
 
 // 13 RECORTE (alpha map): Vaso com planta no peitoril
@@ -363,25 +577,104 @@ for (let i = 0; i < 6; i++) {
 }
 cozinha.add(planta);
 
-// Balcão ao fundo
+// Balcão ao fundo com gavetas + puxadores + prateleira superior com potes
 const balcao = new THREE.Group();
 balcao.name = 'balcao';
 const bCorpo = new THREE.Mesh(
-  new THREE.BoxGeometry(2.6, 0.86, 0.52),
-  new THREE.MeshStandardMaterial({ color: '#e6d7be', roughness: 0.75 })
+  new THREE.BoxGeometry(2.4, 0.86, 0.52),
+  new THREE.MeshStandardMaterial({ map: texMadeira, color: '#e4cca8', roughness: 0.65 })
 );
 bCorpo.position.set(-1.3, 0.43, -1.52);
 bCorpo.receiveShadow = true;
 balcao.add(bCorpo);
 const bTampo = new THREE.Mesh(
-  new THREE.BoxGeometry(2.68, 0.06, 0.58),
-  new THREE.MeshStandardMaterial({ color: '#4c4f54', roughness: 0.25 })
+  new THREE.BoxGeometry(2.48, 0.06, 0.58),
+  new THREE.MeshStandardMaterial({ color: '#3e4248', roughness: 0.22 })
 );
 bTampo.position.set(-1.3, 0.89, -1.52);
-bTampo.userData.verniz = { forca: 0.7, aspereza: 0.1 };
+bTampo.userData.verniz = { forca: 0.8, aspereza: 0.08 };
 bTampo.receiveShadow = true;
 balcao.add(bTampo);
+// Puxadores cromados do balcão
+const matCromo = new THREE.MeshStandardMaterial({ color: '#d8dee6', metalness: 0.85, roughness: 0.15 });
+for (const gx of [-1.9, -1.3, -0.7]) {
+  const pux = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.022, 0.03), matCromo);
+  pux.position.set(gx, 0.68, -1.25);
+  balcao.add(pux);
+}
+// Potes de mantimentos em cima do balcão
+for (const [px, hP, corP] of [[-1.85, 0.19, '#e76f51'], [-1.62, 0.16, '#2a9d8f'], [-1.42, 0.21, '#e9c46a']]) {
+  const pote = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, hP, 14), new THREE.MeshStandardMaterial({ color: corP, roughness: 0.25 }));
+  pote.position.set(px, 0.92 + hP / 2, -1.54);
+  pote.userData.verniz = { forca: 0.7, aspereza: 0.08 };
+  balcao.add(pote);
+}
 cozinha.add(balcao);
+
+// Geladeira creme retrô no canto esquerdo + ímãs coloridos
+const geladeira = new THREE.Group();
+geladeira.name = 'geladeira';
+const gelCorpo = new THREE.Mesh(
+  new THREE.BoxGeometry(0.76, 1.88, 0.68),
+  new THREE.MeshStandardMaterial({ color: '#f3e9d2', roughness: 0.22 })
+);
+gelCorpo.position.set(-2.85, 0.94, -1.46);
+gelCorpo.userData.verniz = { forca: 0.9, aspereza: 0.06 };
+gelCorpo.receiveShadow = true;
+geladeira.add(gelCorpo);
+const puxGel = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.34, 0.05), matCromo);
+puxGel.position.set(-2.55, 1.25, -1.10);
+geladeira.add(puxGel);
+for (const [ix, iy, ic] of [[-2.95, 1.48, '#e63946'], [-2.78, 1.40, '#457b9d'], [-2.88, 1.22, '#f4a261']]) {
+  const ima = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.015), new THREE.MeshStandardMaterial({ color: ic }));
+  ima.position.set(ix, iy, -1.115);
+  geladeira.add(ima);
+}
+cozinha.add(geladeira);
+
+// Prateleiras de madeira na parede direita com xícaras e pratos + Quadro + Relógio de parede
+const decor = new THREE.Group();
+decor.name = 'decoracao_cozinha';
+decor.userData.semColisao = true;
+const pratDir = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.045, 0.22), matMad);
+pratDir.position.set(1.75, 1.72, -1.72);
+decor.add(pratDir);
+for (const [xx, xc] of [[1.42, '#e63946'], [1.62, '#457b9d'], [1.82, '#2a9d8f'], [2.04, '#f4a261']]) {
+  const xic = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.038, 0.10, 14), new THREE.MeshStandardMaterial({ color: xc, roughness: 0.25 }));
+  xic.position.set(xx, 1.79, -1.72);
+  decor.add(xic);
+}
+// Relógio de parede funcional
+const relogio = new THREE.Group();
+relogio.name = 'relogio_parede';
+relogio.position.set(-1.62, 2.22, -1.80);
+const aroRel = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 24), matMad);
+aroRel.rotation.x = Math.PI / 2;
+relogio.add(aroRel);
+const faceRel = new THREE.Mesh(new THREE.CircleGeometry(0.19, 24), new THREE.MeshStandardMaterial({ color: '#fffdf7', roughness: 0.5 }));
+faceRel.position.z = 0.022;
+relogio.add(faceRel);
+const pontH = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.10, 0.01), new THREE.MeshBasicMaterial({ color: '#1a1a1a' }));
+pontH.position.set(0.025, 0.03, 0.028); pontH.rotation.z = -0.6;
+relogio.add(pontH);
+const pontM = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.14, 0.01), new THREE.MeshBasicMaterial({ color: '#c1121f' }));
+pontM.position.set(-0.02, 0.05, 0.032); pontM.rotation.z = 0.4;
+relogio.add(pontM);
+decor.add(relogio);
+
+// Quadro "CAFÉ" na parede direita
+const texQuadro = makeCanvasTex(256, 192, (g, w, h) => {
+  g.fillStyle = '#fff5e4'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#6f4e37'; g.lineWidth = 10; g.strokeRect(12, 12, w - 24, h - 24);
+  g.fillStyle = '#6f4e37'; g.font = '900 44px system-ui, sans-serif'; g.textAlign = 'center';
+  g.fillText('CAFÉ', w / 2, 86);
+  g.fillStyle = '#c87d4b'; g.font = '700 24px system-ui, sans-serif';
+  g.fillText('★ 5.0 ★', w / 2, 134);
+});
+const quadro = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.46, 0.03), new THREE.MeshStandardMaterial({ map: texQuadro, roughness: 0.6 }));
+quadro.position.set(1.75, 2.26, -1.80);
+decor.add(quadro);
+cozinha.add(decor);
 
 // 14 EMISSIVO: Luminária pendente da cozinha
 const luminaria = new THREE.Group();
@@ -405,24 +698,49 @@ lampCoz.userData.emissivo = { cor: '#ffd978', forca: 3.4 };
 luminaria.add(lampCoz);
 cozinha.add(luminaria);
 
-// Mesa da cozinha
+// Mesa da cozinha com textura de madeira + trilho de mesa + pratinho de biscoitos
 const mesa = new THREE.Group();
 mesa.name = 'mesa';
-const tampoMat = new THREE.MeshStandardMaterial({ color: '#9c683d', roughness: 0.42 });
+const tampoMat = new THREE.MeshStandardMaterial({ map: texMadeira, roughness: 0.38 });
 const tampo = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.06, 0.76), tampoMat);
 tampo.position.set(0, 0.73, 0);
 tampo.receiveShadow = true;
 tampo.castShadow = false;
 mesa.add(tampo);
 
+// Trilho de mesa decorativo
+const trilho = new THREE.Mesh(
+  new THREE.BoxGeometry(0.96, 0.004, 0.26),
+  new THREE.MeshStandardMaterial({ color: '#f3e2c7', roughness: 0.9 })
+);
+trilho.position.set(0, 0.762, -0.14);
+trilho.userData.semColisao = true;
+mesa.add(trilho);
+
+// Pratinho com biscoitos no lado esquerdo da mesa
+const prato = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.095, 0.075, 0.014, 18),
+  new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.2 })
+);
+prato.position.set(-0.34, 0.77, 0.16);
+prato.userData.verniz = { forca: 0.9, aspereza: 0.06 };
+prato.userData.semColisao = true;
+mesa.add(prato);
+for (const [bx, bz] of [[-0.36, 0.15], [-0.31, 0.18], [-0.34, 0.13]]) {
+  const bisc = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.012, 12), new THREE.MeshStandardMaterial({ color: '#c68b59', roughness: 0.85 }));
+  bisc.position.set(bx, 0.783, bz);
+  bisc.userData.semColisao = true;
+  mesa.add(bisc);
+}
+
 // 7 REFLEXO PLANAR: superfície brilhante no tampo da mesa
 const tampoReflexo = new THREE.Mesh(
   new THREE.PlaneGeometry(0.98, 0.70),
-  new THREE.MeshStandardMaterial({ color: '#a87245', roughness: 0.14, metalness: 0.08, transparent: true, opacity: 0.32 })
+  new THREE.MeshStandardMaterial({ color: '#a87245', roughness: 0.14, metalness: 0.08, transparent: true, opacity: 0.26 })
 );
 tampoReflexo.name = 'tampo_reflexo';
 tampoReflexo.rotation.x = -Math.PI / 2;
-tampoReflexo.position.set(0, 0.762, 0);
+tampoReflexo.position.set(0, 0.763, 0);
 tampoReflexo.userData.semColisao = true;
 mesa.add(tampoReflexo);
 

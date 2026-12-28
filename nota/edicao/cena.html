@@ -7,11 +7,11 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { margin: 0; background: #000; overflow: hidden; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
   canvas { display: block; }
-  /* Zona segura (1080x1920): fora do topo 0-220px, base 1480-1920px e direita 900-1080px */
+  /* Zona segura (1080x1920): fora do topo 0-220px, base 1480-1920px e direita 900-1080px, 100% centralizado */
   #tit {
     position: fixed;
     top: 12.2%;
-    left: 5%;
+    left: 17%;
     right: 17%;
     text-align: center;
     pointer-events: none;
@@ -28,7 +28,7 @@
   #tit .t2 {
     display: block;
     margin-top: 0.5vw;
-    font-size: 6.6vw;
+    font-size: 6.4vw;
     font-weight: 900;
     line-height: 1.04;
     color: #FFD60A;
@@ -37,12 +37,12 @@
   #leg {
     position: fixed;
     bottom: 24.2%;
-    left: 5%;
+    left: 17%;
     right: 17%;
     text-align: center;
     pointer-events: none;
     z-index: 10;
-    font-size: 5.5vw;
+    font-size: 5.4vw;
     font-weight: 900;
     line-height: 1.15;
     color: #fff;
@@ -493,7 +493,7 @@ function criaPlacaNota(nome, corInicial = '#FFD60A') {
   starGeo.center();
   const starMat = new THREE.MeshStandardMaterial({ color: corInicial, roughness: 0.22, metalness: 0.35 });
   const star = new THREE.Mesh(starGeo, starMat);
-  star.position.set(-0.16, 0, 0);
+  star.position.set(-0.26, 0, 0);
   star.userData.emissivo = { cor: corInicial, forca: 1.6 };
   star.userData.verniz = { forca: 1.0, aspereza: 0.06 };
   grupo.add(star);
@@ -508,7 +508,7 @@ function criaPlacaNota(nome, corInicial = '#FFD60A') {
     new THREE.PlaneGeometry(0.42, 0.17),
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
   );
-  placa.position.set(0.11, 0, 0);
+  placa.position.set(0.15, 0, 0);
   grupo.add(placa);
 
   let ultimo = '';
@@ -827,9 +827,10 @@ function renderBase(t) {
   const scP = Math.max(0.001, kPoca);
   poca.scale.set(scP, scP, 1);
 
-  // Atualiza placas de nota flutuantes logo acima das cabeças (sem cruzar o #tit!)
+  // Atualiza placas de nota flutuantes logo acima das cabeças (com margem segura das bordas em 9:16)
   const bob = Math.sin(t * 2.8) * 0.025;
-  estT.grupo.position.set(PT.grupo.position.x, 1.82 + bob, PT.grupo.position.z);
+  const estTX = t < 5.2 ? PT.grupo.position.x + 0.04 : PT.grupo.position.x - 0.10;
+  estT.grupo.position.set(estTX, 1.82 + bob, PT.grupo.position.z);
   estT.star.rotation.y = t * 1.4;
   if (t < 17.6) {
     estT.setNota('4.9', '#FFD60A');
@@ -842,7 +843,7 @@ function renderBase(t) {
   }
 
   estN.grupo.visible = PN.grupo.visible;
-  estN.grupo.position.set(PN.grupo.position.x, 1.82 - bob, PN.grupo.position.z);
+  estN.grupo.position.set(PN.grupo.position.x + 0.14, 1.82 - bob, PN.grupo.position.z);
   estN.star.rotation.y = -t * 1.1;
 
   // Partículas e luz volumétrica

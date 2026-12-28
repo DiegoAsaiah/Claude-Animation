@@ -7,8 +7,8 @@ export function sombraNitida(C) {
   r.render = (cena, cam) => {
     cena.traverse(l => { if (!l.isDirectionalLight || !l.castShadow) return; const s = l.shadow, c = s.camera;
       if (s.mapSize.x < 8192) { s.mapSize.set(8192, 8192); if (s.map) { s.map.dispose(); s.map = null; } }
-      if (c.right - c.left > 16) { Object.assign(c, { left: -8, right: 8, top: 8, bottom: -8 }); c.updateProjectionMatrix(); }
+      if (c.right - c.left !== 16 || c.top - c.bottom !== 16) { Object.assign(c, { left: -8, right: 8, top: 8, bottom: -8 }); c.updateProjectionMatrix(); } // sempre ±8: caixa menor mostra a borda da sombra (planta, 28/12)
       cam.getWorldPosition(V); cam.getWorldDirection(D); V.addScaledVector(D, 4);
-      O.copy(l.position).sub(l.target.position); l.target.position.copy(V); l.position.copy(V).add(O); l.target.updateMatrixWorld(); l.updateMatrixWorld(); });
+      O.copy(l.position).sub(l.target.position); { const f = O.length() + 20; if (c.far < f || c.near > .2) { c.near = .1; c.far = f; c.updateProjectionMatrix(); } } l.target.position.copy(V); l.position.copy(V).add(O); l.target.updateMatrixWorld(); l.updateMatrixWorld(); });
     return r0(cena, cam); };
 }

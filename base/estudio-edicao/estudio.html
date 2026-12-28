@@ -453,10 +453,14 @@ function resumoAbre(){$("resumoTxt").textContent=resumo();$("resumoBox").hidden=
 function resumoFecha(min){$("resumoBox").hidden=true;$("resumoFundo").hidden=true;$("resumoAbre").hidden=!min;}
 $("resumo").onclick=async()=>{resumoAbre();if(db)try{await db.doc("edicoes/_resumo").set({texto:resumo(),quando:new Date().toISOString()});ok("Resumo salvo ✓ (o Claude lê)");}catch(e){aviso("Resumo não salvou");}};
 $("resumoX").onclick=()=>resumoFecha(false);$("resumoVolta").onclick=()=>resumoFecha(false);$("resumoMin").onclick=()=>resumoFecha(true);$("resumoFundo").onclick=()=>resumoFecha(false);$("resumoAbre").onclick=resumoAbre;
-// ===== notas
+// ===== notas (salva também no navegador local para não perder ao recarregar; botão envia pro GitHub como Issue)
+const NK="ed_notas:"+location.pathname;
+const salvaNotasL=()=>{if(!db)LS.set(NK,notas);};
+if(!db){const nl=LS.get(NK,[]);if(Array.isArray(nl)&&nl.length){notas=nl;}}
 function nLista(){$("notas").innerHTML=[...notas].sort((a,b)=>a.t-b.t).map(n=>`<div class="kc" data-n="${esc(n.id)}"><b>${fmt(n.t)} s</b> ${esc(n.texto)} <button class="s mini" data-ir>ir</button> <button class="s mini" data-del>apagar</button></div>`).join("");}
-$("addNota").onclick=async()=>{const tx=$("nota").value.trim();if(!tx)return;const n={id:"n"+Date.now().toString(36),t,texto:tx};notas.push(n);$("nota").value="";nLista();marcas();if(db)try{await db.doc("notas/"+n.id).set({t:n.t,texto:n.texto});ok("Nota salva ✓");}catch(e){aviso("Nota não salvou");}};
-$("notas").onclick=async e=>{const d=e.target.closest(".kc");if(!d)return;const n=notas.find(x=>x.id===d.dataset.n);if(!n)return;if(e.target.dataset.del!==undefined){notas=notas.filter(x=>x!==n);nLista();marcas();if(db)try{await db.doc("notas/"+n.id).delete();}catch(e){}}else vai(n.t);};
+nLista();
+$("addNota").onclick=async()=>{const tx=$("nota").value.trim();if(!tx)return;const n={id:"n"+Date.now().toString(36),t,texto:tx};notas.push(n);$("nota").value="";nLista();marcas();salvaNotasL();if(db){try{await db.doc("notas/"+n.id).set({t:n.t,texto:n.texto});ok("Nota salva ✓");}catch(e){aviso("Nota não salvou");}}else{const p=(location.pathname.split("/").filter(Boolean).filter(x=>x!=="Claude-Animation"&&x!=="edicao"&&x!=="index.html").pop()||"video");const tit=`Nota ${fmt(n.t)} s — ${p}`;const corpo=`NOTA ${fmt(n.t)} s: ${n.texto}\n\n_(Apagar esta Issue assim que a nota for resolvida)_`;const url="https://github.com/DiegoAsaiah/Claude-Animation/issues/new?title="+encodeURIComponent(tit)+"&body="+encodeURIComponent(corpo);window.open(url,"_blank","noopener");ok("Nota anotada e Issue aberta no GitHub ✓");}};
+$("notas").onclick=async e=>{const d=e.target.closest(".kc");if(!d)return;const n=notas.find(x=>x.id===d.dataset.n);if(!n)return;if(e.target.dataset.del!==undefined){notas=notas.filter(x=>x!==n);nLista();marcas();salvaNotasL();if(db)try{await db.doc("notas/"+n.id).delete();}catch(e){}}else vai(n.t);};
 // ===== banco (coleção edicoes; dados chegam congelados: sempre copiar; eco da própria escrita não desfaz o Ctrl+Z)
 let salvos={},salvando=false,fila=false;
 const docDe=k=>({t:k.t,ease:k.ease,v:k.v,sub:k.sub||null,fim:k.fim??null,porque:k.porque||null,u:Date.now()});
@@ -561,7 +565,7 @@ async function regras(){if(RG.rodando)return;RG.rodando=true;RG.itens=[];const t
 async function rgSom(){const F=W.FAIXAS||window.FAIXAS;if(!F||!F.voz||!F.efeitos){rgSet("som","Voz acima dos efeitos de som","aviso","não medido: só existe a mistura (voz/mix.mp3); para medir, a cena expõe window.FAIXAS={voz,efeitos}");return;}
  try{const ac=new OfflineAudioContext(1,1,44100),dec=async u=>ac.decodeAudioData(await (await fetch(new URL(u,fr.src||location.href))).arrayBuffer());const[v,e]=await Promise.all([dec(F.voz),dec(F.efeitos)]);
   const rms=(a,i,n)=>{let s=0;for(let k=i;k<i+n&&k<a.length;k++)s+=a[k]*a[k];return Math.sqrt(s/n);},n=Math.round(v.sampleRate*.5),A=v.getChannelData(0),B=e.getChannelData(0),ruim=[];
-  for(let i=0;i<Math.min(A.length,B.length);i+=n){const rv=rms(A,i,n),re=rms(B,i,n);if(re>.003&&re>rv*(rv>.01?1:.5))ruim.push(fmt(i/v.sampleRate,1));}
+  for(let i=0;i<Math.min(A.length,B.length);i+=n){const rv=rms(A,i,n),re=rms(B,i,n);if(rv>.01&&re>rv)ruim.push(fmt(i/v.sampleRate,1));}
   rgSet("som","Voz acima dos efeitos de som",ruim.length?"ruim":"ok",ruim.length?"efeitos mais altos que a voz em "+ruim.slice(0,8).join(", ")+" s":"efeitos sempre abaixo da voz (janelas de 0,5 s)");}
  catch(e){rgSet("som","Voz acima dos efeitos de som","aviso","não medido: "+e.message);}}
 function rgResumo(){const m=$("rgTexto").textContent.replace(/<\\\//g,"</");$("rgResumo").innerHTML=m.split("\n").map(l=>/^# /.test(l)?"":/^## /.test(l)?`<b style="display:block;margin-top:4px">${esc(l.slice(3))}</b>`:/^- /.test(l)?`<div>• ${esc(l.slice(2))}</div>`:l.trim()?`<div style="opacity:.7">${esc(l)}</div>`:"").join("");}

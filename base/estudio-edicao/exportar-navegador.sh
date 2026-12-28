@@ -23,7 +23,7 @@ head=s[:s.index('<script type="importmap">')]+s[s.index('</head>',s.index('impor
 # LEGENDAS NO VÍDEO (28/12/2026): a página é montada no tamanho do vídeo (vw -> px de 1080, fixed -> absolute, corpo 1080×1920),
 # assim título/legenda/selos ficam no mesmo lugar do quadro e o camada-texto.js copia cada um para o MP4.
 import re
-head=re.sub(r'(-?[\d.]+)vw',lambda m:'%.2fpx'%(float(m.group(1))*10.8),head).replace('position:fixed','position:absolute')
+head=re.sub(r'position\s*:\s*fixed','position:absolute',re.sub(r'(-?[\d.]+)vw',lambda m:'%.2fpx'%(float(m.group(1))*10.8),head))
 head=head.replace('</style>','body{position:relative;width:1080px;height:1920px}</style>',1)
 T=src+'texturas/';tex={'texturas/'+f:'data:image/jpeg;base64,'+base64.b64encode(open(T+f,'rb').read()).decode() for f in (os.listdir(T) if os.path.isdir(T) else []) if f.endswith('.jpg')}
 eb=B+'/node_modules/.bin/esbuild';al=['--alias:three='+src+'base/node_modules/three/build/three.module.js','--alias:three/addons='+src+'base/node_modules/three/examples/jsm']

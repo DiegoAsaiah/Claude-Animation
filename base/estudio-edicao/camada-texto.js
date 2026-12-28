@@ -40,12 +40,25 @@ export function desenhaTexto(ctx, tela, raizes) {
       ctx.globalAlpha = a; ctx.fillStyle = s.color; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
       ctx.font = `${s.fontStyle} ${s.fontWeight} ${(fs * esc).toFixed(2)}px ${s.fontFamily}`;
       if ('letterSpacing' in ctx) ctx.letterSpacing = (px(s.letterSpacing) * esc) + 'px';
-      sombra(ctx, s.textShadow, 1);
+      const tsAll = s.textShadow && s.textShadow !== 'none' ? [...s.textShadow.matchAll(/(rgba?\([^)]*\)|#[0-9a-fA-F]+)\s+(-?[\d.]+)px\s+(-?[\d.]+)px(?:\s+([\d.]+)px)?/g)] : [];
       const up = s.textTransform === 'uppercase', re = /\S+/g; let m;
       while ((m = re.exec(n.data))) {
         const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length);
         const q = g.getBoundingClientRect(); if (q.width < .5) continue;
-        ctx.fillText(up ? m[0].toUpperCase() : m[0], q.left, q.top + q.height / 2);
+        const txt = up ? m[0].toUpperCase() : m[0], y = q.top + q.height / 2;
+        if (tsAll.length > 1) {
+          sombra(ctx, 'none', 1);
+          for (const sh of tsAll) {
+            ctx.fillStyle = sh[1];
+            ctx.fillText(txt, q.left + (+sh[2]) * esc, y + (+sh[3]) * esc);
+          }
+          ctx.fillStyle = s.color;
+          ctx.fillText(txt, q.left, y);
+        } else {
+          sombra(ctx, s.textShadow, 1);
+          ctx.fillStyle = s.color;
+          ctx.fillText(txt, q.left, y);
+        }
       }
     }
   }

@@ -58,7 +58,7 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { criaPersonagem3D, tk } from './base/personagem-3d.js';
+import { criaPersonagem3D } from './base/personagem-3d.js';
 import { ligaEfeitos } from './efeitos.js';
 import { ligaEffekseer } from './efeitos-effekseer.js';
 
@@ -68,8 +68,9 @@ const H = +Q.get('h') || innerHeight;
 const on = n => Q.get('fx') !== '0' && Q.get(n) !== '0';
 const RENDER = Q.get('render') === '1';
 
-const DUR = 48.0;
-const CORTES = [5.2, 10.6, 15.6, 21.8, 27.2, 32.8, 38.2, 42.2];
+// 60.0 s · 11 batidas (todos os planos entre 4.0 s e 6.2 s, fim seco após a última fala)
+const DUR = 60.0;
+const CORTES = [5.2, 11.4, 16.8, 21.8, 28.0, 33.4, 39.2, 44.8, 50.2, 54.2];
 
 // Renderer & Scene
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -84,9 +85,9 @@ const rrBase = r.render.bind(r);
 
 const cena = new THREE.Scene();
 cena.background = new THREE.Color('#c8dff2');
-cena.fog = new THREE.Fog('#d9e8f5', 14, 38);
+cena.fog = new THREE.Fog('#d9e8f5', 16, 42);
 
-const cam = new THREE.PerspectiveCamera(42, W / H, 0.08, 80);
+const cam = new THREE.PerspectiveCamera(42, W / H, 0.08, 90);
 cam.name = 'camera';
 
 // Luzes
@@ -115,7 +116,6 @@ luzBanheiro.name = 'luz_banheiro';
 luzBanheiro.position.set(-6.0, 2.3, 0.8);
 cena.add(luzBanheiro);
 
-// Helper de suavização (nunca linear)
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const sm = (t, a, b) => {
   const u = clamp((t - a) / Math.max(1e-4, b - a));
@@ -124,8 +124,8 @@ const sm = (t, a, b) => {
 const lerp = (a, b, k) => a + (b - a) * k;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-// Texturas procedurais (normal map + aspereza para chão e mesa)
-const makeTex = (fn, repX = 6, repY = 6) => {
+// Texturas procedurais (normal map + aspereza para chão)
+const makeTex = (fn, repX = 10, repY = 8) => {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const g = c.getContext('2d'), im = g.createImageData(256, 256);
@@ -149,20 +149,20 @@ const pisoN = makeTex((x, y) => {
   const dy = altPiso(x, y + 1) - altPiso(x, y - 1);
   const n = new THREE.Vector3(-dx * 1.4, -dy * 1.4, 1).normalize();
   return [(n.x * 0.5 + 0.5) * 255, (n.y * 0.5 + 0.5) * 255, (n.z * 0.5 + 0.5) * 255];
-}, 8, 8);
+}, 12, 8);
 const pisoR = makeTex((x, y) => {
   const v = 185 + 45 * Math.sin(x * P2 * 12) * Math.sin(y * P2 * 10);
   return [v, v, v];
-}, 8, 8);
+}, 12, 8);
 
-// ===== CHÃO (recebe ruído procedural + normal + aspereza) =====
+// ===== CHÃO (ruído procedural + normal + aspereza) =====
 const chaoMat = new THREE.MeshStandardMaterial({ color: '#d8c7ae', roughness: 0.85, envMapIntensity: 0.25 });
 if (on('normal')) { chaoMat.normalMap = pisoN; chaoMat.normalScale.set(0.45, 0.45); }
 if (on('aspereza')) chaoMat.roughnessMap = pisoR;
-const chao = new THREE.Mesh(new THREE.PlaneGeometry(24, 16), chaoMat);
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(36, 18), chaoMat);
 chao.name = 'chao';
 chao.rotation.x = -Math.PI / 2;
-chao.position.set(-2.5, 0, 0);
+chao.position.set(0, 0, 0);
 chao.receiveShadow = true;
 chao.castShadow = false;
 cena.add(chao);
@@ -179,7 +179,6 @@ parBanho.position.set(-6.0, 1.6, -1.35);
 parBanho.receiveShadow = true;
 banheiro.add(parBanho);
 
-// Faixa de azulejo azul no banheiro
 const faixaAz = new THREE.Mesh(
   new THREE.BoxGeometry(4.38, 1.15, 0.16),
   new THREE.MeshStandardMaterial({ color: '#9bc4dc', roughness: 0.45 })
@@ -189,7 +188,6 @@ faixaAz.position.set(-6.0, 0.58, -1.34);
 faixaAz.receiveShadow = true;
 banheiro.add(faixaAz);
 
-// Moldura de espelho + bancada ao fundo do banheiro
 const espelho = new THREE.Group();
 espelho.name = 'espelho';
 const mold = new THREE.Mesh(
@@ -218,7 +216,74 @@ lampBanho.userData.emissivo = { cor: '#fff2c2', forca: 2.6 };
 banheiro.add(lampBanho);
 cena.add(banheiro);
 
-// ===== CENÁRIO 2: COZINHA (x = 0.0, B2-B9: 5.2 - 48.0s) =====
+// ===== CENÁRIO 3: RUA / CALÇADA ENSOLARADA (x = +6.5, B2: 5.2 - 11.4s) =====
+const rua = new THREE.Group();
+rua.name = 'rua';
+// Calçada e asfalto
+const calcada = new THREE.Mesh(
+  new THREE.BoxGeometry(7.2, 0.04, 3.6),
+  new THREE.MeshStandardMaterial({ color: '#d7cfc2', roughness: 0.85 })
+);
+calcada.position.set(6.5, 0.01, 0.0);
+calcada.receiveShadow = true;
+rua.add(calcada);
+
+const asfalto = new THREE.Mesh(
+  new THREE.BoxGeometry(7.6, 0.02, 4.0),
+  new THREE.MeshStandardMaterial({ color: '#454a52', roughness: 0.9 })
+);
+asfalto.position.set(6.5, 0.002, -3.5);
+asfalto.receiveShadow = true;
+rua.add(asfalto);
+
+// Muro baixo + cerca + arbusto ao fundo da calçada
+const muroRua = new THREE.Mesh(
+  new THREE.BoxGeometry(7.0, 0.85, 0.22),
+  new THREE.MeshStandardMaterial({ color: '#f0dfbe', roughness: 0.82 })
+);
+muroRua.position.set(6.5, 0.425, -1.75);
+muroRua.receiveShadow = true;
+rua.add(muroRua);
+
+const topoMuro = new THREE.Mesh(
+  new THREE.BoxGeometry(7.05, 0.08, 0.28),
+  new THREE.MeshStandardMaterial({ color: '#c46c44', roughness: 0.7 })
+);
+topoMuro.position.set(6.5, 0.89, -1.75);
+rua.add(topoMuro);
+
+// Árvore ensolarada ao fundo
+const troncoArv = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.14, 0.20, 2.2, 12),
+  new THREE.MeshStandardMaterial({ color: '#6e492c', roughness: 0.9 })
+);
+troncoArv.position.set(4.5, 1.1, -2.35);
+rua.add(troncoArv);
+const copaArv = new THREE.Mesh(
+  new THREE.DodecahedronGeometry(1.05, 1),
+  new THREE.MeshStandardMaterial({ color: '#469648', roughness: 0.8 })
+);
+copaArv.position.set(4.5, 2.65, -2.35);
+rua.add(copaArv);
+
+// Poste de luz da rua
+const poste = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.05, 0.07, 3.6, 12),
+  new THREE.MeshStandardMaterial({ color: '#39404a', roughness: 0.45 })
+);
+poste.position.set(8.6, 1.8, -1.55);
+rua.add(poste);
+const globoPoste = new THREE.Mesh(
+  new THREE.SphereGeometry(0.14, 16, 12),
+  new THREE.MeshStandardMaterial({ color: '#fff3c4', roughness: 0.25 })
+);
+globoPoste.position.set(8.6, 3.65, -1.55);
+globoPoste.userData.emissivo = { cor: '#ffe79e', forca: 2.0 };
+rua.add(globoPoste);
+
+cena.add(rua);
+
+// ===== CENÁRIO 2: COZINHA (x = 0.0, B3-B11: 11.4 - 60.0s) =====
 const cozinha = new THREE.Group();
 cozinha.name = 'cozinha';
 
@@ -233,15 +298,18 @@ const addPar = (w, h, x, y, z = -1.9) => {
   m.castShadow = false;
   paredeFundo.add(m);
 };
-addPar(2.6, 3.4, -2.3, 1.7); // esquerda
-addPar(2.6, 3.4,  2.3, 1.7); // direita
-addPar(2.0, 1.15, 0.0, 0.575); // abaixo da janela
-addPar(2.0, 0.85, 0.0, 2.975); // acima da janela
-// Parede lateral esquerda separando banheiro da cozinha
+addPar(2.6, 3.4, -2.3, 1.7);
+addPar(2.6, 3.4,  2.3, 1.7);
+addPar(2.0, 1.15, 0.0, 0.575);
+addPar(2.0, 0.85, 0.0, 2.975);
 const parEsq = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.4, 5.2), matPar);
 parEsq.position.set(-3.5, 1.7, 0.6);
 parEsq.receiveShadow = true;
 paredeFundo.add(parEsq);
+const parDir = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.4, 5.2), matPar);
+parDir.position.set(3.4, 1.7, 0.6);
+parDir.receiveShadow = true;
+paredeFundo.add(parDir);
 cozinha.add(paredeFundo);
 
 // Moldura da janela + peitoril
@@ -260,14 +328,14 @@ travH.position.set(0, 1.85, -1.88);
 janela.add(travH);
 cozinha.add(janela);
 
-// 13 RECORTE (alpha map): Vaso com planta no peitoril da janela
+// 13 RECORTE (alpha map): Vaso com planta no peitoril
 const planta = new THREE.Group();
 planta.name = 'planta';
 const vaso = new THREE.Mesh(
   new THREE.CylinderGeometry(0.12, 0.09, 0.18, 16),
   new THREE.MeshStandardMaterial({ color: '#b85d38', roughness: 0.75 })
 );
-vaso.position.set(0.62, 1.28, -1.78);
+vaso.position.set(0.66, 1.28, -1.78);
 vaso.castShadow = true;
 planta.add(vaso);
 
@@ -287,7 +355,7 @@ for (let i = 0; i < 6; i++) {
     new THREE.PlaneGeometry(0.28, 0.34),
     new THREE.MeshStandardMaterial({ color: '#3b8c3f', roughness: 0.65, side: THREE.DoubleSide })
   );
-  f.position.set(0.62 + Math.cos(ang) * 0.09, 1.46 + (i % 2) * 0.05, -1.78 + Math.sin(ang) * 0.09);
+  f.position.set(0.66 + Math.cos(ang) * 0.09, 1.46 + (i % 2) * 0.05, -1.78 + Math.sin(ang) * 0.09);
   f.rotation.set(-0.35, ang, 0.2);
   f.castShadow = true;
   f.userData.recorte = { mapa: folhaAlpha, limiar: 0.5 };
@@ -295,7 +363,7 @@ for (let i = 0; i < 6; i++) {
 }
 cozinha.add(planta);
 
-// Balcão de cozinha ao fundo
+// Balcão ao fundo
 const balcao = new THREE.Group();
 balcao.name = 'balcao';
 const bCorpo = new THREE.Mesh(
@@ -337,7 +405,7 @@ lampCoz.userData.emissivo = { cor: '#ffd978', forca: 3.4 };
 luminaria.add(lampCoz);
 cozinha.add(luminaria);
 
-// Mesa da cozinha (centro em 0,0,0 — largura 1.04m: x in [-0.52, +0.52], topo y = 0.76)
+// Mesa da cozinha
 const mesa = new THREE.Group();
 mesa.name = 'mesa';
 const tampoMat = new THREE.MeshStandardMaterial({ color: '#9c683d', roughness: 0.42 });
@@ -347,7 +415,7 @@ tampo.receiveShadow = true;
 tampo.castShadow = false;
 mesa.add(tampo);
 
-// 7 REFLEXO PLANAR: superfície brilhante no tampo da mesa (efeitos.js aplica reflexo planar via __cena.agua)
+// 7 REFLEXO PLANAR: superfície brilhante no tampo da mesa
 const tampoReflexo = new THREE.Mesh(
   new THREE.PlaneGeometry(0.98, 0.70),
   new THREE.MeshStandardMaterial({ color: '#a87245', roughness: 0.14, metalness: 0.08, transparent: true, opacity: 0.32 })
@@ -368,7 +436,7 @@ for (const [px, pz] of [[-0.44, -0.30], [0.44, -0.30], [-0.44, 0.30], [0.44, 0.3
 }
 cozinha.add(mesa);
 
-// Bule de café (15 VERNIZ)
+// Bule (15 VERNIZ)
 const bule = new THREE.Group();
 bule.name = 'bule';
 const buleCorpo = new THREE.Mesh(
@@ -388,7 +456,7 @@ bule.add(buleTampa);
 bule.position.set(-0.22, 0.76, -0.10);
 cozinha.add(bule);
 
-// Caneca de café (15 VERNIZ) — animada (tomba em 11.55s, levantada em 31.1s)
+// Caneca (15 VERNIZ)
 const caneca = new THREE.Group();
 caneca.name = 'caneca';
 const canecaCorpo = new THREE.Mesh(
@@ -416,7 +484,7 @@ caneca.add(alca);
 caneca.position.set(0.32, 0.76, 0.12);
 cozinha.add(caneca);
 
-// Poça de café derramado na mesa
+// Poça de café
 const poca = new THREE.Mesh(
   new THREE.CircleGeometry(0.20, 28),
   new THREE.MeshStandardMaterial({ color: '#2b1407', roughness: 0.08, transparent: true, opacity: 0.92 })
@@ -431,7 +499,7 @@ cozinha.add(poca);
 
 cena.add(cozinha);
 
-// 9 PARTÍCULAS: poeira iluminada flutuando na manhã
+// 9 PARTÍCULAS
 const NP = 260;
 const s01 = (i, k) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453 % 1);
 const partG = new THREE.BufferGeometry();
@@ -446,7 +514,7 @@ part.visible = on('part');
 part.userData.semColisao = true;
 cena.add(part);
 
-// 10 LUZ VOLUMÉTRICA: feixes de sol entrando pela janela da cozinha
+// 10 LUZ VOLUMÉTRICA
 const feixeMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
   uniforms: { uT: { value: 0 } },
@@ -474,40 +542,40 @@ for (let i = 0; i < 5; i++) {
 }
 cena.add(feixes);
 
-// ===== PLACAS FLUTUANTES DE NOTA (★ 4.9 / ★ 1.2 / ★ 5.0) =====
-function criaPlacaNota(nome, corInicial = '#FFD60A') {
+// ===== PLACAS FLUTUANTES DE NOTA (estrela bem separada do número, peças nomeadas em PT) =====
+function criaPlacaNota(nome, notaIni = '4.9', corInicial = '#FFD60A') {
   const grupo = new THREE.Group();
   grupo.name = nome;
   grupo.userData.semColisao = true;
 
-  // Estrela 3D com verniz + emissivo
   const shape = new THREE.Shape();
   for (let i = 0; i < 10; i++) {
-    const rad = i % 2 === 0 ? 0.11 : 0.048;
+    const rad = i % 2 === 0 ? 0.105 : 0.046;
     const a = (i / 10) * Math.PI * 2 + Math.PI / 2;
     if (i === 0) shape.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
     else shape.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
   }
   shape.closePath();
-  const starGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.032, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2 });
+  const starGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.030, bevelEnabled: true, bevelSize: 0.007, bevelThickness: 0.007, bevelSegments: 2 });
   starGeo.center();
   const starMat = new THREE.MeshStandardMaterial({ color: corInicial, roughness: 0.22, metalness: 0.35 });
   const star = new THREE.Mesh(starGeo, starMat);
-  star.position.set(-0.26, 0, 0);
+  star.name = `${nome}_estrela`;
+  star.position.set(-0.27, 0, 0);
   star.userData.emissivo = { cor: corInicial, forca: 1.6 };
   star.userData.verniz = { forca: 1.0, aspereza: 0.06 };
   grupo.add(star);
 
-  // Placa com o número (CanvasTexture atualizada quando muda o texto/cor)
   const cv = document.createElement('canvas');
   cv.width = 320; cv.height = 128;
   const ctx = cv.getContext('2d');
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
   const placa = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.42, 0.17),
+    new THREE.PlaneGeometry(0.40, 0.16),
     new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
   );
+  placa.name = `${nome}_numero`;
   placa.position.set(0.15, 0, 0);
   grupo.add(placa);
 
@@ -519,8 +587,7 @@ function criaPlacaNota(nome, corInicial = '#FFD60A') {
     starMat.color.set(corHex);
     if (starMat.emissive) starMat.emissive.set(corHex);
     ctx.clearRect(0, 0, 320, 128);
-    // Pill escuro translúcido
-    ctx.fillStyle = 'rgba(15, 18, 28, 0.86)';
+    ctx.fillStyle = 'rgba(15, 18, 28, 0.88)';
     ctx.beginPath();
     ctx.roundRect(10, 14, 300, 100, 26);
     ctx.fill();
@@ -534,28 +601,28 @@ function criaPlacaNota(nome, corInicial = '#FFD60A') {
     ctx.fillText(txt, 160, 67);
     tex.needsUpdate = true;
   }
-  setNota('4.9', corInicial);
+  setNota(notaIni, corInicial);
   return { grupo, star, setNota };
 }
 
-const estT = criaPlacaNota('estrela_tito', '#FFD60A');
-const estN = criaPlacaNota('estrela_neide', '#FFD60A');
-estN.setNota('5.0', '#FFD60A');
-cena.add(estT.grupo);
-cena.add(estN.grupo);
+const estT = criaPlacaNota('nota_tito',  '4.9', '#FFD60A');
+const estN = criaPlacaNota('nota_neide', '5.0', '#FFD60A');
+const estL = criaPlacaNota('nota_lara',  '4.8', '#FFD60A');
+const estC = criaPlacaNota('nota_caio',  '2.6', '#FF8A2B');
+cena.add(estT.grupo, estN.grupo, estL.grupo, estC.grupo);
 
-// ===== FALAS E LEGENDAS (sincronizadas com shorts/nota/voz/tempos.json) =====
+// ===== FALAS E LEGENDAS (10 falas Gemini TTS em 60.0s, + 2 batidas visuais mudas B2 e B7) =====
 const FALAS = [
   { id: 'f1_gancho',   quem: 'Tito',  ini: 0.30,  fim: 3.12,  txt: 'E se desse pra ver a nota que as pessoas dão pra você?' },
-  { id: 'f2_quase',    quem: 'Tito',  ini: 6.60,  fim: 9.94,  txt: 'Quatro vírgula nove! Quase perfeito, né, Dona Neide?' },
-  { id: 'f3_ops',      quem: 'Tito',  ini: 13.00, fim: 14.02, txt: 'Ops... foi mal!' },
-  { id: 'f4_caiu',     quem: 'Neide', ini: 15.80, fim: 17.94, txt: 'Tito, meu café todinho!' },
-  { id: 'f5_panico',   quem: 'Tito',  ini: 18.60, fim: 21.20, txt: 'Um vírgula dois?! Não, não, não!' },
-  { id: 'f6_bajula',   quem: 'Tito',  ini: 22.20, fim: 24.94, txt: 'Mas olha, esse vestido tá lindo hoje, hein!' },
-  { id: 'f7_chega',    quem: 'Tito',  ini: 28.50, fim: 31.32, txt: 'Esquece a nota. Deixa que eu limpo e passo outro.' },
-  { id: 'f8_neide',    quem: 'Neide', ini: 33.30, fim: 36.84, txt: 'Assim eu gosto, Tito. Pra mim, você sempre foi cinco.' },
-  { id: 'f9_sorriso',  quem: 'Tito',  ini: 39.10, fim: 41.64, txt: 'Cinco estrelas... sem precisar fingir.' },
-  { id: 'f10_chamada', quem: 'Tito',  ini: 42.40, fim: 47.76, txt: 'E você, ia querer ver sua nota ou preferia nunca saber? Comenta: ver ou não!' },
+  { id: 'f2_quase',    quem: 'Tito',  ini: 12.80, fim: 16.14, txt: 'Quatro vírgula nove! Quase perfeito, né, Dona Neide?' },
+  { id: 'f3_ops',      quem: 'Tito',  ini: 19.20, fim: 20.22, txt: 'Ops... foi mal!' },
+  { id: 'f4_caiu',     quem: 'Neide', ini: 22.00, fim: 24.14, txt: 'Tito, meu café todinho!' },
+  { id: 'f5_panico',   quem: 'Tito',  ini: 24.80, fim: 27.40, txt: 'Um vírgula dois?! Não, não, não!' },
+  { id: 'f6_bajula',   quem: 'Tito',  ini: 28.40, fim: 31.14, txt: 'Mas olha, esse vestido tá lindo hoje, hein!' },
+  { id: 'f7_chega',    quem: 'Tito',  ini: 40.50, fim: 43.32, txt: 'Esquece a nota. Deixa que eu limpo e passo outro.' },
+  { id: 'f8_neide',    quem: 'Neide', ini: 45.30, fim: 48.84, txt: 'Assim eu gosto, Tito. Pra mim, você sempre foi cinco.' },
+  { id: 'f9_sorriso',  quem: 'Tito',  ini: 51.10, fim: 53.64, txt: 'Cinco estrelas... sem precisar fingir.' },
+  { id: 'f10_chamada', quem: 'Tito',  ini: 54.40, fim: 59.76, txt: 'E você, ia querer ver sua nota ou preferia nunca saber? Comenta: ver ou não!' },
 ];
 
 function falaBoca(quem, t) {
@@ -568,7 +635,6 @@ function falaBoca(quem, t) {
   return 0;
 }
 
-// ===== PERSONAGENS =====
 const limpaCabeca = p => {
   p.cabeca.traverse(o => {
     if (o.isMesh) {
@@ -578,21 +644,20 @@ const limpaCabeca = p => {
   });
 };
 
-// Posição compartilhada da caneca (para contato real da mão)
+// Posição compartilhada da caneca (B4 tomba 17.85..18.45, B8 levanta 43.0..43.7)
 function posCaneca(t) {
-  // B3: mão encosta em 11.50, tomba 11.65..12.25
-  const kTomba = sm(t, 11.65, 12.25);
-  // B6: mão alcança 29.5..30.6, segura parado 30.6..31.0, levanta 31.0..31.7
-  const kSobe = sm(t, 31.0, 31.7);
+  const kTomba = sm(t, 17.85, 18.45);
+  const kSobe  = sm(t, 43.00, 43.70);
   const tomb = kTomba * (1 - kSobe);
   return {
     x: lerp(0.32, 0.24, tomb),
-    y: 0.76 + tomb * 0.048 + sm(t, 31.0, 31.35) * (1 - sm(t, 31.35, 31.7)) * 0.06,
+    y: 0.76 + tomb * 0.048 + sm(t, 43.0, 43.35) * (1 - sm(t, 43.35, 43.7)) * 0.06,
     z: lerp(0.12, 0.14, tomb),
     rz: tomb * 1.48,
   };
 }
 
+// ===== ATUAÇÃO DOS 4 PERSONAGENS =====
 function actTito(t) {
   const P = {
     bodyX: 0, slouch: 0, shrug: 0, roll: 0, giro: 0, hood: 0,
@@ -605,7 +670,7 @@ function actTito(t) {
   };
 
   if (t < 5.2) {
-    // B1: Banheiro — olha pra cima vendo ★ 4.9, ergue mão direita com calma, sorri convencido
+    // B1: Banheiro — olha pra cima vendo ★ 4.9, ergue mão direita com calma
     P.faceY = lerp(0.18, 0.24, sm(t, 0.4, 1.4)) * (1 - sm(t, 3.6, 4.4));
     P.nod = -0.14 * (1 - sm(t, 3.6, 4.4));
     P.mCurve = lerp(0.1, 0.65, sm(t, 1.8, 3.2));
@@ -613,59 +678,78 @@ function actTito(t) {
     P.armR = [[0, 'rest'], [1.2, 'rest'], [2.5, V(-6.0 + 0.22, 1.34, 0.64)], [3.8, V(-6.0 + 0.22, 1.34, 0.64)], [5.1, 'rest']];
     P.modeR = (t > 1.7 && t < 4.5) ? 'aponta' : 'relax';
     P.olhar = (t > 0.6 && t < 4.2) ? estT.grupo.position.clone() : cam.position.clone();
-  } else if (t < 10.6) {
-    // B2: Entra andando na cozinha (5.2..7.2) e se gaba pra Dona Neide
-    const andando = (t >= 5.2 && t <= 7.2) ? Math.sin(clamp((t - 5.2) / 2.0) * Math.PI) : 0;
-    P.passo = (t - 5.2) * 4.4;
+  } else if (t < 11.4) {
+    // B2: Rua / Calçada — Tito vê Lara (★ 4.8) e Caio (★ 2.6) passando e se acha o máximo com ★ 4.9!
+    P.mCurve = 0.72;
+    P.browUp = 0.25;
+    P.olhar = t < 8.3 ? V(lerp(5.2, 7.6, sm(t, 5.4, 8.2)), 1.55, -0.35) : V(lerp(7.6, 5.4, sm(t, 8.3, 10.8)), 1.55, 0.15);
+    P.armR = [[5.2, 'rest'], [6.8, 'rest'], [8.0, 'palma'], [9.6, 'palma'], [11.1, 'rest']];
+    P.modeR = (t > 7.4 && t < 10.2) ? 'aponta' : 'relax';
+  } else if (t < 16.8) {
+    // B3: Cozinha — entra andando (11.4..13.4) e se gaba pra Dona Neide
+    const andando = (t >= 11.4 && t <= 13.4) ? Math.sin(clamp((t - 11.4) / 2.0) * Math.PI) : 0;
+    P.passo = (t - 11.4) * 4.4;
     P.passoAmp = andando * 0.85;
     P.mCurve = 0.6;
     P.browUp = 0.25;
     P.olhar = V(-0.84, 1.45, -0.05);
-    P.armR = [[5.2, 'rest'], [7.4, 'rest'], [8.4, V(0.62, 1.26, 0.28)], [9.5, V(0.62, 1.26, 0.28)], [10.55, 'rest']];
-    P.modeR = (t > 7.8 && t < 10.1) ? 'aponta' : 'relax';
-  } else if (t < 15.6) {
-    // B3: Esbarra na caneca (passando por cima da borda da mesa), olha pra bagunça (>=0.6s), "Ops... foi mal!"
+    P.armR = [[11.4, 'rest'], [13.6, 'rest'], [14.6, V(0.62, 1.26, 0.28)], [15.7, V(0.62, 1.26, 0.28)], [16.75, 'rest']];
+    P.modeR = (t > 14.0 && t < 16.3) ? 'aponta' : 'relax';
+  } else if (t < 21.8) {
+    // B4: Esbarra na caneca (passando por cima da mesa), olha pra bagunça, "Ops... foi mal!"
     const c = posCaneca(t);
     const acimaBorda = V(0.60, 0.98, 0.24);
     const encosta = V(c.x + 0.14, c.y + 0.11, c.z + 0.08);
-    P.armR = [[10.6, 'rest'], [11.15, acimaBorda], [11.65, encosta], [11.95, encosta], [12.80, acimaBorda], [13.70, 'rest']];
-    P.modeR = (t > 11.0 && t < 12.6) ? 'palma' : 'relax';
-    const kOps = sm(t, 12.1, 12.8);
+    P.armR = [[16.8, 'rest'], [17.35, acimaBorda], [17.85, encosta], [18.15, encosta], [19.00, acimaBorda], [19.90, 'rest']];
+    P.modeR = (t > 17.2 && t < 18.8) ? 'palma' : 'relax';
+    const kOps = sm(t, 18.3, 19.0);
     P.nod = lerp(0, 0.28, kOps);
-    P.shrug = 0.45 * sm(t, 12.8, 13.5);
+    P.shrug = 0.45 * sm(t, 19.0, 19.7);
     P.browSad = 0.7 * kOps;
     P.mCurve = lerp(0.4, -0.45, kOps);
-    P.olhar = t < 13.8 ? V(0.22, 0.78, 0.12) : V(-0.84, 1.45, -0.05);
-  } else if (t < 21.8) {
-    // B4: Estrela cai pra 1.2 em 17.6s -> susto com mãos na cabeça (suave sem tranco) e pânico!
-    const kSusto = sm(t, 17.60, 19.10);
+    P.olhar = t < 20.0 ? V(0.22, 0.78, 0.12) : V(-0.84, 1.45, -0.05);
+  } else if (t < 28.0) {
+    // B5: Estrela cai pra 1.2 em 23.8s -> susto com mãos na cabeça (via 'abre') e pânico!
+    const kSusto = sm(t, 23.80, 25.30);
     P.browUp = 0.85 * kSusto;
     P.eyeOpen = 1.0 + 0.15 * kSusto;
     P.pupEsc = lerp(1.0, 0.68, kSusto);
     P.mCurve = -0.65;
     P.mTreme = 0.6 * kSusto;
-    P.mO = 0.4 * sm(t, 17.8, 18.4) * (1 - sm(t, 18.6, 19.0));
+    P.mO = 0.4 * sm(t, 24.0, 24.6) * (1 - sm(t, 24.8, 25.2));
     P.nod = lerp(0.1, -0.22, kSusto);
-    P.armR = [[15.6, 'rest'], [17.60, 'rest'], [18.35, 'abre'], [19.25, 'tempora'], [21.8, 'tempora']];
-    P.armL = [[15.6, 'rest'], [17.60, 'rest'], [18.35, 'abre'], [19.25, 'tempora'], [21.8, 'tempora']];
-    P.modeR = t > 18.1 ? 'palma' : 'relax';
-    P.modeL = t > 18.1 ? 'palma' : 'relax';
-    P.olhar = t < 19.8 ? estT.grupo.position.clone() : V(-0.84, 1.45, -0.05);
-  } else if (t < 27.2) {
-    // B5: Joinha forçado + sorriso torto -> olha pra cima -> joinha murcha (2.2s)
-    const kMurcha = sm(t, 24.9, 27.0);
+    P.armR = [[21.8, 'rest'], [23.80, 'rest'], [24.55, 'abre'], [25.45, 'tempora'], [28.0, 'tempora']];
+    P.armL = [[21.8, 'rest'], [23.80, 'rest'], [24.55, 'abre'], [25.45, 'tempora'], [28.0, 'tempora']];
+    P.modeR = t > 24.3 ? 'palma' : 'relax';
+    P.modeL = t > 24.3 ? 'palma' : 'relax';
+    P.olhar = t < 26.0 ? estT.grupo.position.clone() : V(-0.84, 1.45, -0.05);
+  } else if (t < 33.4) {
+    // B6: Joinha forçado + sorriso torto -> olha pra cima -> joinha murcha (2.2s)
+    const kMurcha = sm(t, 31.1, 33.2);
     P.mCurve = lerp(0.45, -0.35, kMurcha);
     P.mTorto = 0.55 * (1 - kMurcha);
     P.browUp = 0.35 * (1 - kMurcha);
     P.browSad = 0.65 * kMurcha;
     P.slouch = 0.18 * kMurcha;
     P.nod = lerp(-0.08, 0.16, kMurcha);
-    P.armR = [[21.8, 'rest'], [22.8, V(0.60, 1.22, 0.34)], [24.9, V(0.60, 1.22, 0.34)], [27.1, V(0.64, 0.98, 0.30)]];
+    P.armR = [[28.0, 'rest'], [29.0, V(0.60, 1.22, 0.34)], [31.1, V(0.60, 1.22, 0.34)], [33.3, V(0.64, 0.98, 0.30)]];
     P.modeR = 'grip';
-    P.olhar = t < 24.8 ? V(-0.84, 1.45, -0.05) : estT.grupo.position.clone();
-  } else if (t < 32.8) {
-    // B6: Para de fingir (desânimo -> decisão) -> passa POR CIMA da mesa, segura caneca 0.3s, levanta!
-    const kDec = sm(t, 28.4, 29.2);
+    P.olhar = t < 31.0 ? V(-0.84, 1.45, -0.05) : estT.grupo.position.clone();
+  } else if (t < 39.2) {
+    // B7: NOVO — Tito vê Caio rindo lá fora na janela (★ 2.6), acena forçado e cai pra ★ 0.9!
+    const kCaiu = sm(t, 34.7, 35.6);
+    P.browUp = 0.75 * kCaiu;
+    P.pupEsc = lerp(1.0, 0.72, kCaiu);
+    P.mCurve = lerp(0.35, -0.70, kCaiu);
+    P.mTorto = 0.45 * (1 - kCaiu);
+    P.mO = 0.5 * kCaiu;
+    P.nod = lerp(0.0, -0.18, kCaiu);
+    P.armR = [[33.4, 'rest'], [34.2, V(0.66, 1.24, -0.02)], [35.3, V(0.66, 1.24, -0.02)], [36.8, 'rest']];
+    P.modeR = (t > 33.8 && t < 36.0) ? 'palma' : 'relax';
+    P.olhar = t < 35.1 ? V(0.0, 1.55, -2.55) : estT.grupo.position.clone();
+  } else if (t < 44.8) {
+    // B8: Para de fingir (desânimo -> decisão) -> passa POR CIMA da mesa, segura caneca, levanta!
+    const kDec = sm(t, 40.4, 41.2);
     P.slouch = lerp(0.22, 0.08, kDec);
     P.browSad = lerp(0.65, 0.15, kDec);
     P.browDet = 0.55 * kDec;
@@ -673,33 +757,32 @@ function actTito(t) {
     const c = posCaneca(t);
     const acimaBorda = V(0.62, 0.99, 0.24);
     const alvoCaneca = V(c.x + 0.14, c.y + 0.12, c.z + 0.08);
-    P.armR = [[27.2, 'rest'], [28.6, 'rest'], [29.60, acimaBorda], [30.70, alvoCaneca], [31.45, alvoCaneca], [32.35, acimaBorda], [32.78, 'rest']];
-    // Dedos abrem antes do contato e fecham no contato (30.75..31.65)
-    P.modeR = (t >= 30.75 && t <= 31.65) ? 'grip' : (t > 29.5 && t < 32.3 ? 'palma' : 'relax');
+    P.armR = [[39.2, 'rest'], [40.6, 'rest'], [41.60, acimaBorda], [42.70, alvoCaneca], [43.45, alvoCaneca], [44.35, acimaBorda], [44.78, 'rest']];
+    P.modeR = (t >= 42.70 && t <= 43.45) ? 'grip' : (t > 41.5 && t < 44.3 ? 'palma' : 'relax');
     P.olhar = V(c.x, c.y + 0.05, c.z);
-  } else if (t < 38.2) {
-    // B7: Escuta Dona Neide, olha pra ela e depois pra estrela subindo pra 5.0
-    const kSubiu = sm(t, 35.4, 36.2);
+  } else if (t < 50.2) {
+    // B9: Escuta Dona Neide, olha pra ela e depois pra estrela subindo pra 5.0
+    const kSubiu = sm(t, 47.4, 48.2);
     P.mCurve = lerp(0.2, 0.75, kSubiu);
     P.browUp = 0.45 * kSubiu;
     P.nod = lerp(0.05, -0.18, kSubiu);
-    P.olhar = t < 35.4 ? V(-0.84, 1.45, -0.05) : estT.grupo.position.clone();
-  } else if (t < 42.2) {
-    // B8: Close no Tito — olha pra cima vendo ★ 5.0, depois sorri emocionado pra Dona Neide
-    const kVira = sm(t, 39.2, 40.0);
+    P.olhar = t < 47.4 ? V(-0.84, 1.45, -0.05) : estT.grupo.position.clone();
+  } else if (t < 54.2) {
+    // B10: Close 3/4 no Tito emocionado com ★ 5.0
+    const kVira = sm(t, 51.2, 52.0);
     P.mCurve = 0.78;
     P.browUp = 0.25 * (1 - kVira);
     P.nod = lerp(-0.16, 0.02, kVira);
-    P.olhar = t < 39.5 ? estT.grupo.position.clone() : V(-0.84, 1.45, -0.05);
+    P.olhar = t < 51.5 ? estT.grupo.position.clone() : V(-0.84, 1.45, -0.05);
   } else {
-    // B9: Close frontal na câmera — tronco gira 14°, gesto ritmado da mão direita acompanhando a fala
-    P.giro = 0.24 * sm(t, 42.2, 42.9);
+    // B11: Close frontal na câmera — tronco gira 14°, gesto ritmado da mão direita acompanhando a fala
+    P.giro = 0.24 * sm(t, 54.2, 54.9);
     P.slouch = 0.06;
     P.mCurve = 0.55;
     P.browUp = 0.22;
-    const batida = Math.sin((t - 43.3) * 7.2) * 0.024 * sm(t, 43.3, 43.7) * (1 - sm(t, 47.4, 47.8));
-    P.armR = [[42.2, 'rest'], [43.3, V(0.68, 1.12 + batida, 0.40)], [48.0, V(0.68, 1.12 + batida, 0.40)]];
-    P.modeR = t > 42.7 ? 'grip' : 'relax';
+    const batida = Math.sin((t - 55.3) * 7.2) * 0.024 * sm(t, 55.3, 55.7) * (1 - sm(t, 59.4, 59.8));
+    P.armR = [[54.2, 'rest'], [55.3, V(0.68, 1.12 + batida, 0.40)], [60.0, V(0.68, 1.12 + batida, 0.40)]];
+    P.modeR = t > 54.7 ? 'grip' : 'relax';
     P.olhar = cam.position.clone();
   }
   return P;
@@ -717,40 +800,69 @@ function actNeide(t) {
     olhar: V(0.84, 1.45, 0.14),
   };
 
-  if (t < 11.6) {
+  if (t < 17.8) {
     P.mCurve = 0.5;
-    P.olhar = t < 7.2 ? V(lerp(1.75, 0.84, sm(t, 5.2, 7.2)), 1.45, 0.14) : V(0.84, 1.45, 0.14);
-  } else if (t < 15.6) {
-    const kEsp = sm(t, 11.75, 12.4);
+    P.olhar = t < 13.4 ? V(lerp(1.75, 0.84, sm(t, 11.4, 13.4)), 1.45, 0.14) : V(0.84, 1.45, 0.14);
+  } else if (t < 21.8) {
+    const kEsp = sm(t, 17.95, 18.6);
     P.browUp = 0.75 * kEsp;
     P.eyeOpen = 1.0 + 0.12 * kEsp;
     P.mCurve = lerp(0.4, -0.55, kEsp);
-    P.mO = 0.45 * kEsp * (1 - sm(t, 13.4, 14.0));
+    P.mO = 0.45 * kEsp * (1 - sm(t, 19.6, 20.2));
     P.olhar = V(0.24, 0.80, 0.14);
-  } else if (t < 21.8) {
+  } else if (t < 28.0) {
     P.browDet = 0.75;
     P.mCurve = -0.45;
-    P.armR = [[15.6, 'rest'], [16.7, V(-0.62, 1.14, 0.20)], [18.0, V(-0.62, 1.14, 0.20)], [19.3, 'rest']];
-    P.modeR = (t > 16.1 && t < 18.8) ? 'palma' : 'relax';
+    P.armR = [[21.8, 'rest'], [22.9, V(-0.62, 1.14, 0.20)], [24.2, V(-0.62, 1.14, 0.20)], [25.5, 'rest']];
+    P.modeR = (t > 22.3 && t < 25.0) ? 'palma' : 'relax';
     P.olhar = V(0.84, 1.45, 0.14);
-  } else if (t < 27.2) {
+  } else if (t < 39.2) {
     P.browDet = 0.55;
     P.mCurve = -0.25;
     P.mTorto = -0.3;
     P.olhar = V(0.84, 1.45, 0.14);
-  } else if (t < 32.8) {
-    const kSuav = sm(t, 30.6, 32.0);
+  } else if (t < 44.8) {
+    const kSuav = sm(t, 42.6, 44.0);
     P.browDet = lerp(0.5, 0.0, kSuav);
     P.mCurve = lerp(-0.2, 0.55, kSuav);
     P.olhar = V(0.28, 0.86, 0.14);
   } else {
     P.mCurve = 0.82;
     P.browUp = 0.2;
-    P.armR = [[32.8, 'rest'], [33.3, 'rest'], [34.4, V(-0.60, 1.16, 0.18)], [36.6, V(-0.60, 1.16, 0.18)], [37.9, 'rest']];
-    P.modeR = (t > 33.8 && t < 37.4) ? 'palma' : 'relax';
+    P.armR = [[44.8, 'rest'], [45.3, 'rest'], [46.4, V(-0.60, 1.16, 0.18)], [48.6, V(-0.60, 1.16, 0.18)], [49.9, 'rest']];
+    P.modeR = (t > 45.8 && t < 49.4) ? 'palma' : 'relax';
     P.olhar = V(0.84, 1.45, 0.14);
   }
   return P;
+}
+
+function actLara(t) {
+  const andando = (t >= 5.2 && t <= 11.4) ? 0.85 : 0;
+  return {
+    bodyX: 0, slouch: 0, shrug: 0, roll: 0, giro: 0, hood: 0,
+    breathe: Math.sin(t * 2.2 + 0.5) * 0.012, squash: 0, faceX: 0, faceY: 0, nod: 0,
+    eyeOpen: 1, browUp: 0.2, browSad: 0, browDet: 0, browK: 1.1,
+    mCurve: 0.72, mOpen: 0, mLarg: 1, mTorto: 0, mTreme: 0, mO: 0,
+    pupEsc: 1, passo: (t - 5.2) * 3.8, passoAmp: andando, senta: 0, agacha: 0,
+    armR: [[5.2, 'rest'], [6.4, 'rest'], [7.4, 'palma'], [8.6, 'palma'], [9.8, 'rest']],
+    armL: [[0, 'rest']], modeR: (t > 6.8 && t < 9.2) ? 'palma' : 'relax', modeL: 'relax',
+    poloR: V(1, -0.7, -0.2), poloL: V(-1, -0.7, -0.2),
+    olhar: V(6.45, 1.45, 0.95),
+  };
+}
+
+function actCaio(t) {
+  const andando = ((t >= 5.2 && t <= 11.4) || (t >= 33.4 && t <= 39.2)) ? 0.85 : 0;
+  return {
+    bodyX: 0, slouch: -0.04, shrug: 0.1, roll: 0, giro: 0, hood: 0,
+    breathe: Math.sin(t * 2.0 + 2.0) * 0.012, squash: 0, faceX: 0, faceY: 0, nod: -0.05,
+    eyeOpen: 1, browUp: 0.3, browSad: 0, browDet: 0, browK: 1.15,
+    mCurve: 0.55, mOpen: 0, mLarg: 1, mTorto: 0.35, mTreme: 0, mO: 0,
+    pupEsc: 1, passo: t * 3.6, passoAmp: andando, senta: 0, agacha: 0,
+    armR: [[0, 'rest']], armL: [[0, 'rest']], modeR: 'relax', modeL: 'relax',
+    poloR: V(1, -0.7, -0.2), poloL: V(-1, -0.7, -0.2),
+    olhar: t < 11.4 ? V(6.45, 1.45, 0.95) : V(0.84, 1.45, 0.14),
+  };
 }
 
 const PT = criaPersonagem3D(actTito, {
@@ -774,7 +886,24 @@ PN.grupo.position.set(-0.84, 0, -0.05);
 PN.grupo.rotation.y = 1.12;
 cena.add(PN.grupo);
 
-// Elementos HTML de título e legenda
+const PL = criaPersonagem3D(actLara, {
+  estilo: 'lara',
+  cores: { bochecha: false },
+  camPos: () => cam.position,
+});
+PL.grupo.name = 'lara';
+limpaCabeca(PL);
+cena.add(PL.grupo);
+
+const PC = criaPersonagem3D(actCaio, {
+  estilo: 'caio',
+  cores: { bochecha: false },
+  camPos: () => cam.position,
+});
+PC.grupo.name = 'caio';
+limpaCabeca(PC);
+cena.add(PC.grupo);
+
 const elTit = document.getElementById('tit');
 const elLeg = document.getElementById('leg');
 
@@ -786,7 +915,6 @@ function atualizaLegenda(t) {
       const palavras = f.txt.split(/\s+/);
       const frac = clamp((t - f.ini) / Math.max(0.1, f.fim - f.ini));
       const idx = Math.min(palavras.length - 1, Math.floor(frac * palavras.length));
-      // Mostra blocos de até 4 palavras (padrão Shorts)
       const gIni = Math.floor(idx / 4) * 4;
       const grupo = palavras.slice(gIni, gIni + 4);
       html = grupo.map((w, k) => (gIni + k === idx ? `<span class="ativo">${w}</span>` : w)).join(' ');
@@ -800,44 +928,75 @@ function atualizaLegenda(t) {
 function renderBase(t) {
   t = Math.min(DUR, Math.max(0, t));
 
-  // Posição e orientação do Tito
+  // Visibilidade e posições por cenário
   if (t < 5.2) {
+    // B1: Banheiro
     PT.grupo.position.set(-6.0, 0, 0.35);
-    PT.grupo.rotation.y = 0.08; // de frente 3/4 pra câmera no espelho
+    PT.grupo.rotation.y = 0.08;
     PN.grupo.visible = false;
+    PL.grupo.visible = false;
+    PC.grupo.visible = false;
+  } else if (t < 11.4) {
+    // B2: Rua / Calçada — Tito em primeiro plano, Lara (★ 4.8) e Caio (★ 2.6) passando!
+    const u = (t - 5.2) / 6.2;
+    PT.grupo.position.set(6.48, 0, 0.92);
+    PT.grupo.rotation.y = -0.35;
+    PN.grupo.visible = false;
+    PL.grupo.visible = true;
+    PC.grupo.visible = true;
+    PL.grupo.position.set(lerp(5.20, 6.25, u), 0, -0.62);
+    PL.grupo.rotation.y = 0.85;
+    PC.grupo.position.set(lerp(7.95, 6.95, u), 0, -0.35);
+    PC.grupo.rotation.y = -0.95;
   } else {
+    // B3-B11: Cozinha
     PN.grupo.visible = true;
-    const kAnda = sm(t, 5.2, 7.2);
+    PL.grupo.visible = false;
+    const kAnda = sm(t, 11.4, 13.4);
     const tx = lerp(1.75, 0.84, kAnda);
     const tz = lerp(0.30, 0.14, kAnda);
     PT.grupo.position.set(tx, 0, tz);
-    // Rosto 3/4 legível em B5 (close joinha) e B8 (close sorriso), frontal em B9 (chamada)
+
     let ry = -1.12;
-    if (t >= 21.8 && t < 27.2) ry = -0.52;
-    else if (t >= 38.2 && t < 42.2) ry = -0.45;
-    else if (t >= 42.2) ry = lerp(-0.45, -0.12, sm(t, 42.2, 42.9));
+    if (t >= 28.0 && t < 33.4) ry = -0.52;
+    else if (t >= 33.4 && t < 39.2) ry = -2.35; // vira 3/4 olhando pela janela pro Caio lá fora
+    else if (t >= 50.2 && t < 54.2) ry = -0.45;
+    else if (t >= 54.2) ry = lerp(-0.45, -0.12, sm(t, 54.2, 54.9));
     PT.grupo.rotation.y = ry;
+
+    // Em B7 (33.4..39.2), Caio passa rindo lá fora pelo vidro esquerdo da janela com ★ 2.6 bem livre!
+    if (t >= 33.4 && t < 39.2) {
+      PC.grupo.visible = true;
+      const uc = (t - 33.4) / 5.8;
+      PC.grupo.position.set(lerp(-0.78, -0.35, uc), 0.18, -2.55);
+      PC.grupo.rotation.y = 0.55;
+    } else {
+      PC.grupo.visible = false;
+    }
   }
 
   // Caneca e poça de café
   const c = posCaneca(t);
   caneca.position.set(c.x, c.y, c.z);
   caneca.rotation.set(0, 0, c.rz);
-  const kPoca = sm(t, 11.75, 12.55) * (1 - sm(t, 31.6, 32.5));
+  const kPoca = sm(t, 17.95, 18.75) * (1 - sm(t, 43.6, 44.5));
   const scP = Math.max(0.001, kPoca);
   poca.scale.set(scP, scP, 1);
 
-  // Atualiza placas de nota flutuantes logo acima das cabeças (com margem segura das bordas em 9:16)
+  // Placas de nota flutuantes acima das cabeças
   const bob = Math.sin(t * 2.8) * 0.025;
-  const estTX = t < 5.2 ? PT.grupo.position.x + 0.04 : PT.grupo.position.x - 0.10;
-  estT.grupo.position.set(estTX, 1.82 + bob, PT.grupo.position.z);
+  const estTX = t < 5.2 ? PT.grupo.position.x + 0.04 : (t < 11.4 ? PT.grupo.position.x + 0.04 : PT.grupo.position.x - 0.10);
+  const estTY = (t >= 5.2 && t < 11.4) ? 1.98 : 1.82;
+  estT.grupo.position.set(estTX, estTY + bob, PT.grupo.position.z);
   estT.star.rotation.y = t * 1.4;
-  if (t < 17.6) {
+  if (t < 23.8) {
     estT.setNota('4.9', '#FFD60A');
-  } else if (t < 18.0) {
+  } else if (t < 24.2) {
     estT.setNota('3.1', '#FF7A2F');
-  } else if (t < 35.4) {
+  } else if (t < 34.6) {
     estT.setNota('1.2', '#FF3B30');
+  } else if (t < 47.4) {
+    estT.setNota('0.9', '#FF2D55');
   } else {
     estT.setNota('5.0', '#FFD60A');
   }
@@ -846,13 +1005,22 @@ function renderBase(t) {
   estN.grupo.position.set(PN.grupo.position.x + 0.14, 1.82 - bob, PN.grupo.position.z);
   estN.star.rotation.y = -t * 1.1;
 
+  estL.grupo.visible = PL.grupo.visible;
+  estL.grupo.position.set(PL.grupo.position.x + 0.04, 1.78 + bob, PL.grupo.position.z);
+  estL.star.rotation.y = t * 1.2;
+
+  estC.grupo.visible = PC.grupo.visible;
+  const estCY = t >= 33.4 ? PC.grupo.position.y + 1.94 : PC.grupo.position.y + 1.80;
+  estC.grupo.position.set(PC.grupo.position.x - (t < 11.4 ? 0.12 : 0.06), estCY - bob, PC.grupo.position.z);
+  estC.star.rotation.y = -t * 1.3;
+
   // Partículas e luz volumétrica
   const pa = partG.attributes.position;
   for (let i = 0; i < NP; i++) {
-    const cx = t < 5.2 ? -6.0 : 0.0;
+    const cx = t < 5.2 ? -6.0 : (t < 11.4 ? 6.5 : 0.0);
     pa.setXYZ(
       i,
-      cx + (s01(i, 1) - 0.5) * 4.2 + Math.sin(t * 0.35 + i) * 0.14,
+      cx + (s01(i, 1) - 0.5) * 4.4 + Math.sin(t * 0.35 + i) * 0.14,
       0.3 + ((s01(i, 2) * 2.4 + t * 0.07 * (0.5 + s01(i, 4))) % 2.4),
       -1.2 + s01(i, 3) * 3.0
     );
@@ -860,58 +1028,70 @@ function renderBase(t) {
   pa.needsUpdate = true;
   feixeMat.uniforms.uT.value = t;
 
-  // Câmera calma por batida (9 planos 9:16 com enquadramento completo de ambos os personagens)
+  // Câmera calma por batida (11 planos 9:16)
   if (t < 5.2) {
-    // B1: Banheiro — título no topo, ★ 4.9 100% livre abaixo do título e acima do Tito
+    // B1: Banheiro — título no topo, ★ 4.9 livre acima do Tito
     const u = t / 5.2;
     cam.fov = 42;
     cam.position.set(-5.72 + u * 0.10, 1.56, 3.15 - u * 0.15);
     cam.lookAt(-6.0, 1.52, 0.35);
-  } else if (t < 10.6) {
-    // B2: Cozinha — plano aberto 9:16 enquadrando Dona Neide (★ 5.0) e Tito (★ 4.9) inteiros
-    const u = (t - 5.2) / 5.4;
+  } else if (t < 11.4) {
+    // B2: Rua / Calçada — enquadra Lara (★ 4.8), Caio (★ 2.6) e Tito (★ 4.9) com margem
+    const u = (t - 5.2) / 6.2;
+    cam.fov = 46;
+    cam.position.set(6.48 + u * 0.14, 1.60, 5.25 - u * 0.18);
+    cam.lookAt(6.48, 1.34, -0.10);
+  } else if (t < 16.8) {
+    // B3: Cozinha — aberto enquadrando Dona Neide (★ 5.0) e Tito (★ 4.9)
+    const u = (t - 11.4) / 5.4;
     cam.fov = 46;
     cam.position.set(0.08 - u * 0.10, 1.50, 4.95 - u * 0.18);
     cam.lookAt(0.02, 1.24, 0.0);
-  } else if (t < 15.6) {
-    // B3: Médio-close na mesa e caneca tombando + rosto do Tito entrando à direita
-    const u = (t - 10.6) / 5.0;
+  } else if (t < 21.8) {
+    // B4: Médio-close na mesa e caneca tombando
+    const u = (t - 16.8) / 5.0;
     cam.fov = 42;
     cam.position.set(0.30 - u * 0.08, 1.38, 2.55 - u * 0.12);
     cam.lookAt(0.28, 1.06, 0.08);
-  } else if (t < 21.8) {
-    // B4: 3/4 dos dois inteiros — Dona Neide reclamando + estrela do Tito caindo pra 1.2 + faísca
-    const u = (t - 15.6) / 6.2;
+  } else if (t < 28.0) {
+    // B5: 3/4 dos dois inteiros — Dona Neide reclama + estrela cai pra 1.2 + faísca
+    const u = (t - 21.8) / 6.2;
     cam.fov = 46;
     cam.position.set(0.05 + u * 0.10, 1.50, 4.85 - u * 0.15);
     cam.lookAt(0.02, 1.28, 0.05);
-  } else if (t < 27.2) {
-    // B5: Close 3/4 no Tito tentando bajular + ★ 1.2 acima
-    const u = (t - 21.8) / 5.4;
+  } else if (t < 33.4) {
+    // B6: Close 3/4 no Tito tentando bajular + ★ 1.2
+    const u = (t - 28.0) / 5.4;
     cam.fov = 40;
     cam.position.set(0.50 + u * 0.06, 1.52, 2.38 - u * 0.10);
     cam.lookAt(0.82, 1.46, 0.14);
-  } else if (t < 32.8) {
-    // B6: Plano médio na mesa — Tito para de fingir e levanta a caneca
-    const u = (t - 27.2) / 5.6;
+  } else if (t < 39.2) {
+    // B7: NOVO — Tito olha pela janela vendo Caio (★ 2.6) lá fora e cai pra ★ 0.9!
+    const u = (t - 33.4) / 5.8;
+    cam.fov = 44;
+    cam.position.set(0.75 - u * 0.12, 1.54, 2.95 - u * 0.14);
+    cam.lookAt(0.35, 1.50, -0.85);
+  } else if (t < 44.8) {
+    // B8: Plano médio na mesa — Tito para de fingir e levanta a caneca
+    const u = (t - 39.2) / 5.6;
     cam.fov = 43;
     cam.position.set(0.32, 1.44, 2.95 - u * 0.12);
     cam.lookAt(0.45, 1.14, 0.10);
-  } else if (t < 38.2) {
-    // B7: 3/4 caloroso dos dois inteiros — Dona Neide sorri + estrela sobe pra 5.0 + brilho Effekseer
-    const u = (t - 32.8) / 5.4;
+  } else if (t < 50.2) {
+    // B9: 3/4 caloroso dos dois — Dona Neide sorri + estrela sobe pra 5.0 + brilho Effekseer
+    const u = (t - 44.8) / 5.4;
     cam.fov = 46;
     cam.position.set(-0.04 + u * 0.08, 1.50, 4.75 - u * 0.18);
     cam.lookAt(0.0, 1.28, 0.05);
-  } else if (t < 42.2) {
-    // B8: Close 3/4 no Tito emocionado com ★ 5.0
-    const u = (t - 38.2) / 4.0;
+  } else if (t < 54.2) {
+    // B10: Close 3/4 no Tito emocionado com ★ 5.0
+    const u = (t - 50.2) / 4.0;
     cam.fov = 40;
     cam.position.set(0.54 + u * 0.06, 1.52, 2.32 - u * 0.08);
     cam.lookAt(0.82, 1.48, 0.14);
   } else {
-    // B9: Close frontal no Tito falando com a câmera ("Comenta: ver ou não!")
-    const u = (t - 42.2) / 5.8;
+    // B11: Close frontal no Tito falando com a câmera ("Comenta: ver ou não!")
+    const u = (t - 54.2) / 5.8;
     cam.fov = 40;
     cam.position.set(0.74, 1.50, 2.24 - u * 0.12);
     cam.lookAt(0.84, 1.46, 0.14);
@@ -921,11 +1101,15 @@ function renderBase(t) {
   // Placas olham sempre para a câmera
   estT.grupo.lookAt(cam.position.x, estT.grupo.position.y, cam.position.z);
   estN.grupo.lookAt(cam.position.x, estN.grupo.position.y, cam.position.z);
+  estL.grupo.lookAt(cam.position.x, estL.grupo.position.y, cam.position.z);
+  estC.grupo.lookAt(cam.position.x, estC.grupo.position.y, cam.position.z);
 
-  // Anima personagens (gancho de edição antes/depois)
+  // Anima personagens
   window.__edicao?.antes?.({}, t);
   PT.anima(t);
   if (PN.grupo.visible) PN.anima(t);
+  if (PL.grupo.visible) PL.anima(t);
+  if (PC.grupo.visible) PC.anima(t);
   atualizaLegenda(t);
 
   window.__edicao?.cam?.(t);
@@ -939,10 +1123,10 @@ window.CORTES = CORTES;
 window.FAIXAS = { voz: 'voz/voz.mp3', efeitos: 'voz/efeitos.mp3' };
 window.__cena = {
   THREE, cena, camera: cam, renderer: r,
-  personagens: { tito: PT, neide: PN },
+  personagens: { tito: PT, neide: PN, lara: PL, caio: PC },
   cortes: CORTES, soCortes: true,
   agua: [tampoReflexo], chao: [chao], foco: PT.grupo,
-  ignorar: [feixes, part, poca, tampoReflexo, estT.grupo, estN.grupo, paredeFundo, chao, banheiro],
+  ignorar: [feixes, part, poca, tampoReflexo, estT.grupo, estN.grupo, estL.grupo, estC.grupo, paredeFundo, chao, banheiro, rua],
   contatos: [],
 };
 
@@ -955,8 +1139,7 @@ if (!hdri) {
 const fl = { ao: on('ao') };
 const FX = await ligaEfeitos({ THREE, renderer: r, cena, camera: cam, hdri, foco: PT.grupo, sol, flags: fl });
 
-// Esconde transparentes/aditivos/placas durante o AO (evita faixas escuras)
-const semAO = [feixes, part, poca, tampoReflexo, estT.grupo, estN.grupo];
+const semAO = [feixes, part, poca, tampoReflexo, estT.grupo, estN.grupo, estL.grupo, estC.grupo];
 {
   const ao = FX.composer.passes.find(p => p.constructor.name === 'GTAOPass');
   if (ao) {
@@ -970,11 +1153,12 @@ const semAO = [feixes, part, poca, tampoReflexo, estT.grupo, estN.grupo];
 }
 window.__efeitos = true;
 
-// ===== EFFEKSEER NATIVO (faísca na queda pra 1.2 + brilho mágico e anel comedidos na subida pra 5.0) =====
+// ===== EFFEKSEER NATIVO =====
 const efk = await ligaEffekseer(window.__cena);
-efk.toca('faisca',        { pos: [0.84, 1.82, 0.14], ini: 17.6, escala: 0.24, dur: 1.4 });
-efk.toca('brilho_magico', { pos: [0.84, 1.82, 0.14], ini: 35.4, escala: 0.22, dur: 2.8 });
-efk.toca('anel',          { pos: [0.84, 1.82, 0.14], ini: 35.4, escala: 0.24, dur: 1.8 });
+efk.toca('faisca',        { pos: [0.74, 1.82, 0.14], ini: 23.8, escala: 0.14, dur: 1.2 });
+efk.toca('faisca',        { pos: [0.74, 1.82, 0.14], ini: 34.6, escala: 0.14, dur: 1.2 });
+efk.toca('brilho_magico', { pos: [0.74, 1.82, 0.14], ini: 47.4, escala: 0.22, dur: 2.8 });
+efk.toca('anel',          { pos: [0.74, 1.82, 0.14], ini: 47.4, escala: 0.24, dur: 1.8 });
 
 // Motion blur acumulado de verdade só com ?render=1 (12 sub-quadros)
 window.__mbSub = 0;
@@ -1014,7 +1198,6 @@ if (on('mblur') && RENDER) {
   };
 }
 
-// Estado dos 15 efeitos (conferido automaticamente pelo painel Regras do Estúdio)
 window.__fx15 = {
   ruido: on('ruido'), normal: !!chaoMat.normalMap, aspereza: !!chaoMat.roughnessMap,
   ao: on('ao'), env: !!(on('env') && hdri), sombra: r.shadowMap.type === THREE.PCFSoftShadowMap,

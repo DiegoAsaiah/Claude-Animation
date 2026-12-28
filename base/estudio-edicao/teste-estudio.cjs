@@ -8,7 +8,7 @@ const html=est.slice(0,j)+"window.__T={g:()=>({W,C,PECAS,TH}),puxa,gira,snapDe,r
 const tipos={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.mp3':'audio/mpeg','.png':'image/png','.md':'text/plain'};
 const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u==='/'||u==='/index.html'){r.writeHead(200,{'content-type':'text/html'});return r.end(html);}
  const f=path.join(dir,u);fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end();}r.writeHead(200,{'content-type':tipos[path.extname(f)]||'application/octet-stream'});r.end(d);});}).listen(0);
-(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:640}});let falhas=0;p.on('pageerror',e=>{console.log('ERRO na página',e.message);falhas++;});
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1366,height:640}});let falhas=0;p.on('pageerror',e=>{console.log('ERRO na página',e.message,(e.stack||'').split('\n').slice(0,3).join(' | '));falhas++;});
  await p.goto('http://localhost:'+srv.address().port+'/');await p.waitForFunction(()=>window.__T&&__T.g().W&&__T.g().PECAS.size>5,null,{timeout:150000});
  const r=await p.evaluate(()=>{const {PECAS,TH,W}=__T.g(),out=[];const top=o=>{while(o.parent&&!o.parent.isScene)o=o.parent;return o;};
   const ok=(n,c,d)=>out.push([c,n+(d?' — '+d:'')]);const limpa=()=>{for(const c in __T.mex())delete __T.mex()[c];__T.ren();};
@@ -34,4 +34,14 @@ const srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]
   return out;});
  for(const [c,n] of r){console.log((c?'OK      ':'FALHOU  ')+n);if(!c)falhas++;}
  await p.waitForTimeout(1500);const [mb,ih]=await p.evaluate(()=>{const bs=[...document.querySelectorAll('main>section button')].filter(x=>x.offsetParent&&/Tocar|quadro|Visão livre|Som/.test(x.textContent));return [Math.max(...bs.map(x=>x.getBoundingClientRect().bottom)),innerHeight];});const bt=mb<=ih;console.log((bt?'OK      ':'FALHOU  ')+'botões Tocar/quadro/Som/Visão livre cabem na tela (1366×640) — '+mb.toFixed(0)+' de '+ih+' px');if(!bt)falhas++;
+ // câmera livre igual ao Blender + seleção pela câmera livre
+ {const lv=await p.$('#livre');if(lv){await lv.click();await p.waitForTimeout(300);const bx=await p.locator('#arrasto').boundingBox();const cx=bx.x+bx.width/2,cy=bx.y+bx.height/2;
+  const cam=()=>p.evaluate(()=>{const c=__T.g().C.camera,T=__T.g().TH;return {p:c.position.toArray(),r:new T.Vector3(1,0,0).applyQuaternion(c.quaternion).toArray(),u:new T.Vector3(0,1,0).applyQuaternion(c.quaternion).toArray(),d:c.position.length()};});
+  const arr=async(dx,dy,btn)=>{const a=await cam();await p.mouse.move(cx,cy);await p.mouse.down({button:btn});await p.mouse.move(cx+dx,cy+dy,{steps:5});await p.mouse.up({button:btn});const z=await cam();const d=z.p.map((v,i)=>v-a.p[i]);return [d.reduce((s,v,i)=>s+v*a.r[i],0),d.reduce((s,v,i)=>s+v*a.u[i],0)];};
+  const [l1]=await arr(100,0,'right');const [,u1]=await arr(0,-100,'right');const ok1=l1<-.01&&u1<-.01;console.log((ok1?'OK      ':'FALHOU  ')+'Visão livre: arrastar p/ direita vai p/ esquerda, p/ cima vai p/ baixo — '+l1.toFixed(2)+' '+u1.toFixed(2));if(!ok1)falhas++;
+  const [l2]=await arr(150,0,'middle');const d0=(await cam()).d;await p.mouse.move(cx,cy);await p.mouse.wheel(0,-300);await p.waitForTimeout(200);const d1=(await cam()).d;const ok2=Math.abs(l2)>.1&&Math.abs(d1-d0)>.01;console.log((ok2?'OK      ':'FALHOU  ')+'Visão livre: rodinha apertada orbita, rodinha dá zoom');if(!ok2)falhas++;
+  const alvo=await p.evaluate(()=>{const {C,PECAS,TH}=__T.g();const r=document.getElementById('arrasto').getBoundingClientRect();const rc=new TH.Raycaster();const ms=[];C.cena.traverse(o=>{if(o.isMesh&&o.visible)ms.push(o);});
+   for(let y=-.6;y<=.6;y+=.15)for(let x=-.6;x<=.6;x+=.15){rc.setFromCamera(new TH.Vector2(x,y),C.camera);const h=rc.intersectObjects(ms,false)[0];if(!h)continue;const P=[...PECAS.values()].find(P=>P.o===h.object);if(P)return {x:r.left+(x+1)/2*r.width,y:r.top+(1-y)/2*r.height,n:P.nome};}return null;});
+  if(alvo){await p.mouse.click(alvo.x,alvo.y);await p.waitForTimeout(200);const sn=await p.evaluate(()=>document.getElementById('selNome').textContent);const ok3=/Selecionado/.test(sn);console.log((ok3?'OK      ':'FALHOU  ')+'clique pega a peça vista na Visão livre — '+alvo.n+' → '+sn.slice(0,50));if(!ok3)falhas++;}
+ }}
  await b.close();srv.close();console.log(falhas?falhas+' FALHA(S)':'TUDO OK');process.exit(falhas?1:0);})();

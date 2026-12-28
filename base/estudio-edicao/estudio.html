@@ -61,7 +61,7 @@ h2{margin:0 0 4px;font-size:17px}h3{margin:10px 0 2px;font-size:14px}
 <aside class="jan" id="jPecas" aria-label="Peças"><header><button class="s" data-fecha="jPecas" title="Recolher/abrir">◧</button><b>Peças</b></header><div class="so" style="padding:4px 6px"><input id="pBusca" placeholder="buscar peça..." style="width:100%"></div><div class="corpo" id="pLista"></div></aside>
 <section>
 <div class="tela" id="tela"><iframe id="cena" src="cena.html?w=540&h=960&parado=1" title="Cena 3D"></iframe>
-<div id="arrasto"><svg id="giz"></svg><div id="dica">Clique em qualquer parte e arraste: peça presa não descola, puxar dobra as juntas de cima e girar leva junto o que está preso nela (Alt+clique = peça de trás, Ctrl/Shift = somar). Setas movem, anéis giram (L = Local/Global, H = raios). Na "Visão livre": direito = andar para os lados, rodinha apertada = girar, rodinha = frente/trás.</div><div id="tip" hidden></div></div>
+<div id="arrasto"><svg id="giz"></svg><div id="dica">Clique em qualquer parte e arraste: peça presa não descola, puxar dobra as juntas de cima e girar leva junto o que está preso nela (Alt+clique = peça de trás, Ctrl/Shift = somar). Setas movem, anéis giram (L = Local/Global, H = raios). Na "Visão livre" (igual ao Blender): rodinha apertada = orbitar, Shift+rodinha apertada ou botão direito = deslocar, rodinha = zoom.</div><div id="tip" hidden></div></div>
 <div class="esp" id="esp">Carregando a cena…</div></div>
 <div class="lt"><div id="marcas"></div><div id="ktip" hidden></div><input type="range" id="barra" min="0" max="70.6" step="0.0333" value="0" aria-label="Linha do tempo"></div>
 <div class="ctl"><button id="play">▶ Tocar</button><button class="s" id="qv">◀ quadro</button><button class="s" id="qa">quadro ▶</button><span class="t" id="tempo">0,00 s</span><button class="s" id="mudo">Som: ligado</button><button class="s" id="livre">Visão livre: não</button><button class="s" id="camvid">🎥 Câmera do vídeo</button></div>
@@ -199,12 +199,11 @@ function sombraNitida(C) {
 function liga(){W=fr.contentWindow;DUR=W.DUR||DUR;$("barra").max=DUR;TH=W.__cena.THREE;L=W.__lobo;C=W.__cena;cortes=W.CORTES||C.cortes||[];
  const r0=W.renderAt;W.renderAt=x=>{desfaz();r0(x);desenha();};
  W.__edicao={depois(){aplica();},cam(){const k=C.camera,pk="o_camera";ORIG.delete(pk);aplicaPeca(pk,k,true);
-  if(livre){const cq=k.quaternion.clone(),fw=new TH.Vector3(0,0,-1).applyQuaternion(cq),rt=new TH.Vector3(1,0,0).applyQuaternion(cq),up=new TH.Vector3(0,1,0).applyQuaternion(cq),R=3;
-   // visão livre (27/12, pedido do Asaiah): direito = andar para os lados/cima/baixo, rodinha apertada = girar, rodinha = frente/trás
-   const al=k.position.clone().addScaledVector(fw,R).addScaledVector(rt,orb.px).addScaledVector(up,orb.py);
-   const v=k.position.clone().sub(k.position.clone().addScaledVector(fw,R)),sph=new TH.Spherical().setFromVector3(v);sph.theta+=orb.az;sph.phi=Math.min(3.1,Math.max(.05,sph.phi-orb.el));
+  if(livre){// visão livre IGUAL AO BLENDER (27/12, pedido do Asaiah): rodinha apertada = orbitar, Shift+rodinha apertada (ou direito) = deslocar, rodinha = zoom
+   if(!orb.pv){const fw=new TH.Vector3(0,0,-1).applyQuaternion(k.quaternion);orb.pv=k.position.clone().addScaledVector(fw,3);orb.off=k.position.clone().sub(orb.pv);}
+   const sph=new TH.Spherical().setFromVector3(orb.off);sph.theta+=orb.az;sph.phi=Math.min(3.1,Math.max(.05,sph.phi-orb.el));sph.radius=Math.max(.05,sph.radius*Math.exp(orb.d||0));
    if(!APLIC.some(a=>a[0]===k))APLIC.push([k,k.position.clone(),k.quaternion.clone(),k.scale.clone(),k.visible,k.fov]);
-   k.position.copy(al).add(new TH.Vector3().setFromSpherical(sph));k.lookAt(al);const vd=al.clone().sub(k.position).normalize();k.position.addScaledVector(vd,orb.fw||0);}}};
+   k.position.copy(orb.pv).add(new TH.Vector3().setFromSpherical(sph));k.lookAt(orb.pv);}}};
  sombraNitida(C); achaPecas();lista();janelas();painel();marcas();vai(0);$("esp").hidden=true;ajusta();}
 // todas as peças: ossos dos bichos, malhas, grupos, luzes e a câmera
 function achaPecas(){PECAS=new Map();const raiz=C.cena,G=o=>{let y=o;while(y.parent&&y.parent!==raiz)y=y.parent;return y;};
@@ -294,7 +293,8 @@ const ehIK=b=>/^(IK|Pole)/.test(b.name);
 function ossoDoPonto(h){const m=h.object,sk=m.skeleton,g=m.geometry,si=g.attributes.skinIndex,sw=g.attributes.skinWeight;if(!sk||!si||!h.face)return null;const ac=new Map();
  for(const v of[h.face.a,h.face.b,h.face.c])for(let j=0;j<4;j++){const w=sw.getComponent(v,j);if(w<=0)continue;let b=sk.bones[si.getComponent(v,j)];while(b&&ehIK(b))b=b.parent&&b.parent.isBone?b.parent:null;if(!b)continue;ac.set(b,(ac.get(b)||0)+w);}
  let best=null,bw=0;for(const[b,w]of ac)if(w>bw){bw=w;best=b;}return best;}
-function candidatos(e){const rc=new TH.Raycaster();rc.setFromCamera(ndc(e),C.camera);const ms=[];C.cena.traverse(o=>{if(o.isMesh&&o.visible&&vis(o))ms.push(o);});
+function candidatos(e){const rc=new TH.Raycaster();C.camera.updateMatrixWorld();C.camera.updateProjectionMatrix();rc.setFromCamera(ndc(e),C.camera);// seleção sempre pela câmera que está na tela (inclusive a Visão livre)
+const ms=[];C.cena.traverse(o=>{if(o.isMesh&&o.visible&&vis(o))ms.push(o);});
  const out=[];for(const h of rc.intersectObjects(ms,false)){let o=h.object.isSkinnedMesh?ossoDoPonto(h):h.object;if(!o)continue;let k=chaveObj(o);if(!PECAS.has(k))continue;if(trava.has(k))continue;if(!out.includes(k))out.push(k);}
  if(out[0]&&/^Rosto/.test(PECAS.get(out[0]).nome)){const r=rect(),mx=e.clientX-r.left,my=e.clientY-r.top,top=topoDe(PECAS.get(out[0]).o);let best=null,bd=1e9;for(const[k,P]of PECAS){if(!/^(Olho (esquerdo|direito)|Pupila (esquerda|direita)|Boca)$/.test(P.nome)||topoDe(P.o)!==top||!vis(P.o))continue;const c=tela(pivo(P.o)),d=Math.hypot(c.x-mx,c.y-my)*(/^Pupila/.test(P.nome)?.6:1);if(d<bd){bd=d;best=k;}}if(best&&bd<45)out.unshift(best);}
  return out;}
@@ -354,7 +354,7 @@ let dr=null;
 const AR=$("arrasto");
 AR.addEventListener("contextmenu",e=>e.preventDefault());
 AR.addEventListener("pointerdown",e=>{if(!W)return;AR.setPointerCapture(e.pointerId);
- if(livre&&(e.button===2||e.button===1)){dr={orb:e.button,x:e.clientX,y:e.clientY,az:orb.az,el:orb.el,px:orb.px,py:orb.py};return;}
+ if(livre&&(e.button===2||e.button===1)){e.preventDefault();const gira=e.button===1&&!e.shiftKey;dr={orb:gira?1:2,x:e.clientX,y:e.clientY,az:orb.az,el:orb.el,pv:orb.pv?orb.pv.clone():null,q:C.camera.quaternion.clone(),r:orb.off?orb.off.length()*Math.exp(orb.d||0):3};return;}
  if(e.button!==0)return;if(tocando)toca();
  const al=sel.length&&raiosOn?alcaPerto(e):null;
  if(!al){const cs=candidatos(e),k=e.altKey?(cs[1]||cs[0]):cs[0],soma=e.ctrlKey||e.metaKey||e.shiftKey;
@@ -366,9 +366,9 @@ AR.addEventListener("pointermove",e=>{
  if(!dr){if(!W||!C)return;const al=sel.length&&raiosOn?alcaPerto(e):null,nh=al?al.id:null;if(nh!==hot){hot=nh;desenha();}
   const tp=$("tip");if(al){tp.hidden=true;return;}const cs=candidatos(e);if(cs[0]){const r=rect();tp.hidden=false;tp.textContent=PECAS.get(cs[0]).nome;tp.style.left=(e.clientX-r.left+12)+"px";tp.style.top=(e.clientY-r.top+12)+"px";}else tp.hidden=true;return;}
  const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
- if(dr.orb!=null){if(dr.orb===1){orb.az=dr.az-dx*.01;orb.el=dr.el+dy*.01;}else{orb.px=dr.px-dx*.006;orb.py=dr.py+dy*.006;}W.renderAt(t);return;}
+ if(dr.orb!=null){if(!dr.pv&&dr.orb!==1){dr.pv=orb.pv?orb.pv.clone():null;dr.q=C.camera.quaternion.clone();}if(dr.orb===1){orb.az=dr.az-dx*.008;orb.el=dr.el-dy*.008;}else if(dr.pv){const h=rect().height,f=dr.r*2*Math.tan((C.camera.fov||50)*Math.PI/360)/h;orb.pv=dr.pv.clone().addScaledVector(new TH.Vector3(1,0,0).applyQuaternion(dr.q),-dx*f).addScaledVector(new TH.Vector3(0,1,0).applyQuaternion(dr.q),dy*f);}W.renderAt(t);return;}
  if(!dr.anda&&Math.hypot(dx,dy)<3)return;dr.anda=true;$("tip").hidden=true;
- const S0=dr.snaps[0];if(!S0)return;const pp=ppm(S0.P);
+ const S0=dr.snaps&&dr.snaps[0];if(!S0)return;const pp=ppm(S0.P);
  if(dr.al&&dr.al.tipo==="seta"){const a=dr.al.pts,sx=a[1][0]-a[0][0],sy=a[1][1]-a[0][1],l=Math.hypot(sx,sy)||1,px=(dx*sx+dy*sy)/l,m=px/l*(100/pp);
   const dW=dr.al.eixo.clone().multiplyScalar(m);for(const S of dr.snaps)if(PECAS.get(S.s.k).tipo!=="osso"||!(S.s.o.parent&&S.s.o.parent.isBone))puxa(S,dW);}
  else if(dr.al&&dr.al.tipo==="anel"){const c=tela(S0.P),r=rect(),a0=Math.atan2(dr.y-r.top-c.y,dr.x-r.left-c.x),a1=Math.atan2(e.clientY-r.top-c.y,e.clientX-r.left-c.x);
@@ -381,7 +381,7 @@ AR.addEventListener("pointermove",e=>{
  ren();});
 const solta=()=>{if(!dr)return;const anda=dr.anda,orb0=dr.orb!=null;dr=null;if(anda&&!orb0)gravar(true);};
 ["pointerup","pointercancel","lostpointercapture"].forEach(x=>AR.addEventListener(x,solta));addEventListener("blur",solta);
-AR.addEventListener("wheel",e=>{if(!livre)return;e.preventDefault();orb.fw=(orb.fw||0)-e.deltaY*.004;W.renderAt(t);},{passive:false});
+AR.addEventListener("wheel",e=>{if(!livre)return;e.preventDefault();orb.d=(orb.d||0)+Math.sign(e.deltaY)*.1;W.renderAt(t);},{passive:false});
 // ===== chaves
 const snap=()=>JSON.stringify(chaves);
 function historico(){pilha.push(snap());if(pilha.length>150)pilha.shift();refazP=[];botoes();}

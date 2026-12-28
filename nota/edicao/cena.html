@@ -68,8 +68,8 @@ const H = +Q.get('h') || innerHeight;
 const on = n => Q.get('fx') !== '0' && Q.get(n) !== '0';
 const RENDER = Q.get('render') === '1';
 
-// 60.0 s · 11 batidas (todos os planos entre 4.0 s e 6.2 s, fim seco após a última fala)
-const DUR = 60.0;
+// 60.5 s · 11 batidas (todos os planos entre 4.0 s e 6.3 s, +0.5 s de respiro no final)
+const DUR = 60.5;
 const CORTES = [5.2, 11.4, 16.8, 21.8, 28.0, 33.4, 39.2, 44.8, 50.2, 54.2];
 
 // Renderer & Scene
@@ -90,31 +90,46 @@ cena.fog = new THREE.Fog('#d9e8f5', 16, 42);
 const cam = new THREE.PerspectiveCamera(42, W / H, 0.08, 90);
 cam.name = 'camera';
 
-// Luzes
-const hemi = new THREE.HemisphereLight('#f2f7ff', '#c9b396', 0.95);
+// Luzes (ajustadas dinamicamente por ambiente: banheiro = luminária, rua = sol aberto, cozinha = janela + luminária)
+const hemi = new THREE.HemisphereLight('#f2f7ff', '#c9b396', 0.45);
 hemi.name = 'luz_ambiente';
 cena.add(hemi);
 
-const sol = new THREE.DirectionalLight('#fff2dc', 2.1);
+const sol = new THREE.DirectionalLight('#fff1d6', 2.4);
 sol.name = 'sol';
-sol.position.set(4.5, 6.2, 4.0);
+sol.position.set(-1.6, 3.8, -5.8);
+sol.target.position.set(0.3, 0.7, 0.6);
 sol.castShadow = true;
 sol.shadow.mapSize.set(2048, 2048);
 sol.shadow.radius = on('sombra') ? 4 : 1;
-sol.shadow.bias = -0.0004;
-sol.shadow.normalBias = 0.03;
-Object.assign(sol.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 0.5, far: 28 });
+sol.shadow.bias = -0.0005;
+sol.shadow.normalBias = 0.035;
+Object.assign(sol.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.5, far: 26 });
 cena.add(sol);
+cena.add(sol.target);
 
-const luzQuente = new THREE.PointLight('#ffe0a8', 1.4, 9);
+// Luz natural suave entrando pela janela da cozinha
+const luzJanela = new THREE.PointLight('#dceeff', 2.0, 8.5, 1.3);
+luzJanela.name = 'luz_janela';
+luzJanela.position.set(0.0, 1.95, -1.45);
+cena.add(luzJanela);
+
+// Luz quente da luminária pendente no teto da cozinha
+const luzQuente = new THREE.PointLight('#ffd896', 3.4, 10, 1.25);
 luzQuente.name = 'luz_cozinha';
-luzQuente.position.set(0.0, 2.55, 0.1);
+luzQuente.position.set(0.0, 2.44, 0.0);
 cena.add(luzQuente);
 
-const luzBanheiro = new THREE.PointLight('#eef6ff', 1.3, 8);
+// Luz da luminária do banheiro + rebote suave do espelho
+const luzBanheiro = new THREE.PointLight('#fff3d9', 3.6, 9, 1.2);
 luzBanheiro.name = 'luz_banheiro';
-luzBanheiro.position.set(-6.0, 2.3, 0.8);
+luzBanheiro.position.set(-6.0, 2.48, -0.88);
 cena.add(luzBanheiro);
+
+const luzEspelho = new THREE.PointLight('#d8ecff', 1.1, 6, 1.4);
+luzEspelho.name = 'luz_espelho';
+luzEspelho.position.set(-6.0, 1.68, 0.95);
+cena.add(luzEspelho);
 
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const sm = (t, a, b) => {
@@ -273,6 +288,24 @@ parBanho.name = 'parede_banheiro';
 parBanho.position.set(-6.0, 1.6, -1.35);
 parBanho.receiveShadow = true;
 banheiro.add(parBanho);
+
+// Teto e paredes laterais do banheiro (ambiente fechado, sem céu vazando)
+const matTetoBanho = new THREE.MeshStandardMaterial({ color: '#f3f7fa', roughness: 0.9 });
+const tetoBanho = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.14, 5.4), matTetoBanho);
+tetoBanho.name = 'teto_banheiro';
+tetoBanho.position.set(-6.0, 3.22, 1.28);
+tetoBanho.receiveShadow = true;
+banheiro.add(tetoBanho);
+const sancaBanho = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 0.08), matTetoBanho);
+sancaBanho.position.set(-6.0, 3.13, -1.26);
+banheiro.add(sancaBanho);
+const matParLatBanho = new THREE.MeshStandardMaterial({ map: texReboco, color: '#e1eef6', roughness: 0.78 });
+for (const bx of [-8.28, -3.72]) {
+  const pl = new THREE.Mesh(new THREE.BoxGeometry(0.14, 3.2, 5.4), matParLatBanho);
+  pl.position.set(bx, 1.6, 1.28);
+  pl.receiveShadow = true;
+  banheiro.add(pl);
+}
 
 const faixaAz = new THREE.Mesh(
   new THREE.BoxGeometry(4.58, 1.22, 0.16),
@@ -479,56 +512,76 @@ cena.add(rua);
 const cozinha = new THREE.Group();
 cozinha.name = 'cozinha';
 
-// Parede de fundo com reboco texturizado + rodapé de madeira + azulejo metrô
+// Parede de fundo com reboco texturizado + teto + sanca + rodapé de madeira + azulejo metrô
 const paredeFundo = new THREE.Group();
 paredeFundo.name = 'parede_cozinha';
 const matPar = new THREE.MeshStandardMaterial({ map: texReboco, roughness: 0.88 });
 const matMad = new THREE.MeshStandardMaterial({ map: texMadeira, roughness: 0.55 });
+const matTeto = new THREE.MeshStandardMaterial({ color: '#f6f1e7', roughness: 0.92 });
 const addPar = (w, h, x, y, z = -1.9) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.16), matPar);
   m.position.set(x, y, z);
   m.receiveShadow = true;
-  m.castShadow = false;
+  m.castShadow = true;
   paredeFundo.add(m);
 };
 addPar(2.6, 3.4, -2.3, 1.7);
 addPar(2.6, 3.4,  2.3, 1.7);
 addPar(2.0, 1.15, 0.0, 0.575);
 addPar(2.0, 0.85, 0.0, 2.975);
-const parEsq = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.4, 5.2), matPar);
-parEsq.position.set(-3.5, 1.7, 0.6);
+const parEsq = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.4, 7.6), matPar);
+parEsq.position.set(-3.5, 1.7, 1.82);
 parEsq.receiveShadow = true;
+parEsq.castShadow = true;
 paredeFundo.add(parEsq);
-const parDir = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.4, 5.2), matPar);
-parDir.position.set(3.4, 1.7, 0.6);
+const parDir = new THREE.Mesh(new THREE.BoxGeometry(0.16, 3.4, 7.6), matPar);
+parDir.position.set(3.4, 1.7, 1.82);
 parDir.receiveShadow = true;
+parDir.castShadow = true;
 paredeFundo.add(parDir);
 
-// Rodapé de madeira + backsplash de azulejo metrô na cozinha
+// Teto da cozinha + sanca de gesso (bloqueia o sol de cima; luz entra só pela janela e pela lâmpada)
+const tetoCoz = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.18, 7.8), matTeto);
+tetoCoz.name = 'teto_cozinha';
+tetoCoz.position.set(-0.05, 3.46, 1.82);
+tetoCoz.receiveShadow = true;
+tetoCoz.castShadow = true;
+paredeFundo.add(tetoCoz);
+const sancaCoz = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.09, 0.09), matTeto);
+sancaCoz.position.set(-0.05, 3.34, -1.79);
+sancaCoz.receiveShadow = true;
+paredeFundo.add(sancaCoz);
+
+// Rodapé de madeira + backsplash de azulejo metrô (respeitando o vão da janela x ∈ [-1.0, +1.0], y ∈ [1.15, 2.55])
 const rodape = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.14, 0.04), matMad);
 rodape.position.set(0, 0.07, -1.80);
 paredeFundo.add(rodape);
-const backsplash = new THREE.Mesh(
-  new THREE.PlaneGeometry(2.7, 0.72),
-  new THREE.MeshStandardMaterial({ map: texAzulejoCoz, roughness: 0.25 })
-);
-backsplash.position.set(-1.3, 1.28, -1.80);
+const matAzCoz = new THREE.MeshStandardMaterial({ map: texAzulejoCoz, roughness: 0.25 });
+const backsplash = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 0.72), matAzCoz);
+backsplash.position.set(-1.76, 1.28, -1.80);
 backsplash.receiveShadow = true;
 paredeFundo.add(backsplash);
+const backsplashBaixo = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.23), matAzCoz);
+backsplashBaixo.position.set(-0.54, 1.035, -1.80);
+backsplashBaixo.receiveShadow = true;
+paredeFundo.add(backsplashBaixo);
 cozinha.add(paredeFundo);
 
-// Moldura da janela + peitoril + cortinas leves nas laterais
+// Moldura da janela + peitoril + cortinas leves nas laterais (projetam sombra da luz solar)
 const janela = new THREE.Group();
 janela.name = 'janela';
 const peitoril = new THREE.Mesh(new THREE.BoxGeometry(2.18, 0.08, 0.28), matMad);
 peitoril.position.set(0, 1.15, -1.84);
 peitoril.receiveShadow = true;
+peitoril.castShadow = true;
 janela.add(peitoril);
 const travV = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.4, 0.08), matMad);
 travV.position.set(0, 1.85, -1.88);
+travV.castShadow = true;
 janela.add(travV);
 const travH = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.06, 0.08), matMad);
 travH.position.set(0, 1.85, -1.88);
+travH.castShadow = true;
 janela.add(travH);
 const varao = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.45, 10), matMad);
 varao.rotation.z = Math.PI / 2;
@@ -676,11 +729,14 @@ quadro.position.set(1.75, 2.26, -1.80);
 decor.add(quadro);
 cozinha.add(decor);
 
-// 14 EMISSIVO: Luminária pendente da cozinha
+// 14 EMISSIVO: Luminária pendente da cozinha presa no teto
 const luminaria = new THREE.Group();
 luminaria.name = 'luminaria';
-const fioL = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.7, 8), new THREE.MeshStandardMaterial({ color: '#222' }));
-fioL.position.set(0, 3.05, 0);
+const canopla = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 0.04, 18), new THREE.MeshStandardMaterial({ color: '#2b2b2b', roughness: 0.4 }));
+canopla.position.set(0, 3.35, 0);
+luminaria.add(canopla);
+const fioL = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.68, 8), new THREE.MeshStandardMaterial({ color: '#222' }));
+fioL.position.set(0, 3.03, 0);
 luminaria.add(fioL);
 const cupula = new THREE.Mesh(
   new THREE.ConeGeometry(0.28, 0.22, 24, 1, true),
@@ -849,12 +905,12 @@ feixes.name = 'luz_volumetrica';
 feixes.visible = on('vol');
 feixes.userData.semColisao = true;
 for (let i = 0; i < 5; i++) {
-  const g = new THREE.PlaneGeometry(0.45 + s01(i, 40) * 0.55, 3.6);
-  g.translate(0, -1.8, 0);
+  const g = new THREE.PlaneGeometry(0.36 + s01(i, 40) * 0.34, 3.2);
+  g.translate(0, -1.6, 0);
   g.setAttribute('semente', new THREE.Float32BufferAttribute(Array(g.attributes.position.count).fill(s01(i, 41)), 1));
   const m = new THREE.Mesh(g, feixeMat);
-  m.position.set(-0.6 + i * 0.32, 2.75, -1.35 + (i % 2) * 0.25);
-  m.rotation.set(0.35, (s01(i, 44) - 0.5) * 0.35, -0.25);
+  m.position.set(-0.68 + i * 0.34, 2.46, -1.78 + (i % 2) * 0.08);
+  m.rotation.set(-0.52, (s01(i, 44) - 0.5) * 0.18, 0.16);
   m.renderOrder = 5;
   feixes.add(m);
 }
@@ -1100,8 +1156,8 @@ function actTito(t) {
     P.slouch = 0.06;
     P.mCurve = 0.55;
     P.browUp = 0.22;
-    const batida = Math.sin((t - 55.3) * 7.2) * 0.024 * sm(t, 55.3, 55.7) * (1 - sm(t, 59.4, 59.8));
-    P.armR = [[54.2, 'rest'], [55.3, V(0.68, 1.12 + batida, 0.40)], [60.0, V(0.68, 1.12 + batida, 0.40)]];
+    const batida = Math.sin((t - 55.3) * 7.2) * 0.024 * sm(t, 55.3, 55.7) * (1 - sm(t, 59.4, 59.9));
+    P.armR = [[54.2, 'rest'], [55.3, V(0.68, 1.12 + batida, 0.40)], [60.5, V(0.68, 1.12 + batida, 0.40)]];
     P.modeR = t > 54.7 ? 'grip' : 'relax';
     P.olhar = cam.position.clone();
   }
@@ -1248,16 +1304,33 @@ function atualizaLegenda(t) {
 function renderBase(t) {
   t = Math.min(DUR, Math.max(0, t));
 
-  // Visibilidade e posições por cenário
+  // Visibilidade, posições e iluminação realista por ambiente
   if (t < 5.2) {
-    // B1: Banheiro
+    // B1: Banheiro fechado — luz vem da luminária sobre o espelho
+    hemi.intensity = 0.42;
+    sol.intensity = 0.0;
+    luzJanela.intensity = 0.0;
+    luzQuente.intensity = 0.0;
+    luzBanheiro.intensity = 3.8;
+    luzEspelho.intensity = 1.2;
+    feixes.visible = false;
     PT.grupo.position.set(-6.0, 0, 0.35);
     PT.grupo.rotation.y = 0.08;
     PN.grupo.visible = false;
     PL.grupo.visible = false;
     PC.grupo.visible = false;
   } else if (t < 11.4) {
-    // B2: Rua / Calçada — Tito em primeiro plano, Lara (★ 4.8) e Caio (★ 2.6) passando!
+    // B2: Rua / Calçada ao ar livre — luz solar aberta
+    hemi.intensity = 0.95;
+    sol.intensity = 2.2;
+    sol.position.set(9.5, 7.2, 4.5);
+    sol.target.position.set(6.5, 0.8, -0.5);
+    sol.target.updateMatrixWorld();
+    luzJanela.intensity = 0.0;
+    luzQuente.intensity = 0.0;
+    luzBanheiro.intensity = 0.0;
+    luzEspelho.intensity = 0.0;
+    feixes.visible = false;
     const u = (t - 5.2) / 6.2;
     PT.grupo.position.set(6.48, 0, 0.92);
     PT.grupo.rotation.y = -0.35;
@@ -1269,7 +1342,17 @@ function renderBase(t) {
     PC.grupo.position.set(lerp(7.95, 6.95, u), 0, -0.35);
     PC.grupo.rotation.y = -0.95;
   } else {
-    // B3-B11: Cozinha
+    // B3-B11: Cozinha fechada com teto — luz entra pela janela + luminária pendente quente
+    hemi.intensity = 0.38;
+    sol.intensity = 2.5;
+    sol.position.set(-1.6, 3.8, -5.8);
+    sol.target.position.set(0.3, 0.7, 0.6);
+    sol.target.updateMatrixWorld();
+    luzJanela.intensity = 2.2;
+    luzQuente.intensity = 3.5;
+    luzBanheiro.intensity = 0.0;
+    luzEspelho.intensity = 0.0;
+    feixes.visible = on('vol');
     PN.grupo.visible = true;
     PL.grupo.visible = false;
     const kAnda = sm(t, 11.4, 13.4);
@@ -1521,7 +1604,7 @@ if (on('mblur') && RENDER) {
 window.__fx15 = {
   ruido: on('ruido'), normal: !!chaoMat.normalMap, aspereza: !!chaoMat.roughnessMap,
   ao: on('ao'), env: !!(on('env') && hdri), sombra: r.shadowMap.type === THREE.PCFSoftShadowMap,
-  refl: on('refl'), scat: on('scat'), part: part.visible, vol: feixes.visible,
+  refl: on('refl'), scat: on('scat'), part: part.visible, vol: on('vol'),
   mblur: on('mblur'), mblurSub: window.__mbSub, grade: on('grade'),
   recorte: on('recorte'), emissivo: on('emissivo'), verniz: on('verniz'),
 };

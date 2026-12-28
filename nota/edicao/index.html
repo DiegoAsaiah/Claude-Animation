@@ -60,7 +60,7 @@ h2{margin:0 0 4px;font-size:17px}h3{margin:10px 0 2px;font-size:14px}
 <main>
 <aside class="jan" id="jPecas" aria-label="Peças"><header><button class="s" data-fecha="jPecas" title="Recolher/abrir">◧</button><b>Peças</b></header><div class="so" style="padding:4px 6px"><input id="pBusca" placeholder="buscar peça..." style="width:100%"></div><div class="corpo" id="pLista"></div></aside>
 <section>
-<div class="tela" id="tela"><iframe id="cena" src="cena.html?w=540&h=960&parado=1&v=1798432324" title="Cena 3D"></iframe>
+<div class="tela" id="tela"><iframe id="cena" src="cena.html?w=540&h=960&parado=1&v=1798432932" title="Cena 3D"></iframe>
 <div id="arrasto"><svg id="giz"></svg><div id="dica">Clique em qualquer parte e arraste: peça presa não descola, puxar dobra as juntas de cima e girar leva junto o que está preso nela (Alt+clique = peça de trás, Ctrl/Shift = somar). Setas movem, anéis giram (L = Local/Global, H = raios). Na "Visão livre" (igual ao Blender): rodinha apertada = orbitar, Shift+rodinha apertada ou botão direito = deslocar, rodinha = andar para frente/trás.</div><div id="tip" hidden></div></div>
 <div class="esp" id="esp">Carregando a cena…</div></div>
 <div class="lt"><div id="marcas"></div><div id="ktip" hidden></div><input type="range" id="barra" min="0" max="70.6" step="0.0333" value="0" aria-label="Linha do tempo"></div>
@@ -118,7 +118,7 @@ Este texto aparece no painel "Regras" do estúdio. Editar aqui; o estúdio e o h
 <div id="resumoFundo" hidden></div>
 <div id="resumoBox" hidden role="dialog" aria-label="Resumo das minhas mudanças"><div class="ctl" style="justify-content:space-between;padding:6px 10px;margin:0;border-bottom:2px solid #0002"><b>Resumo das minhas mudanças</b><span><button class="s mini" id="resumoVolta">← Voltar</button> <button class="s mini" id="resumoMin">_ Minimizar</button> <button class="s mini" id="resumoX" aria-label="Fechar">✕</button></span></div><pre id="resumoTxt"></pre></div>
 <button class="s" id="resumoAbre" hidden style="position:fixed;right:12px;bottom:12px;z-index:9">▲ Resumo (abrir)</button>
-<audio id="voz" src="voz/mix.mp3?v=1798432324" preload="auto"></audio>
+<audio id="voz" src="voz/mix.mp3?v=1798432932" preload="auto"></audio>
 <script>
 {
 const $=i=>document.getElementById(i),QD=1/30,fr=$("cena");
@@ -501,7 +501,7 @@ const FXN=["fx","env","ao","bloom","dof","scat","mblur","grade","refl","ruido","
 const FXK="ed_fx:"+location.pathname,FXP=FXK+":propria",FXD=n=>n!=="ao";let fxF=LS.get(FXK,{}),FXC=null;
 const fxV=n=>n in fxF?fxF[n]:FXD(n);
 // cena com efeitos próprios: as flags vão na URL da cena (só se diferentes do padrão, então o padrão fica igual ao de antes)
-if(LS.get(FXP,false)){const q=FXN.filter(n=>fxV(n)!==FXD(n)).map(n=>n==="ao"?"ao=1":n+"=0").join("&");if(q)fr.src="cena.html?w=540&h=960&parado=1&v=1798432324&"+q;}
+if(LS.get(FXP,false)){const q=FXN.filter(n=>fxV(n)!==FXD(n)).map(n=>n==="ao"?"ao=1":n+"=0").join("&");if(q)fr.src="cena.html?w=540&h=960&parado=1&v=1798432932&"+q;}
 async function ligaFx(){const C=W.__cena;
  if(W.__efeitos){LS.set(FXP,true);fxPainel("A cena tem efeitos próprios. Mudar recarrega a página.");return;}
  LS.set(FXP,false);$("fxInfo").textContent="Ligando efeitos…";

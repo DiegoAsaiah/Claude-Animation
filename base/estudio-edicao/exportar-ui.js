@@ -1,5 +1,6 @@
 import { sombraNitida } from './sombra.js';
 import { ligaEdicoes } from './edicoes.js';
+import { camadas, desenhaTexto } from './camada-texto.js';
 // Painel "Exportar" da página do exportar-navegador.sh: quadro a quadro com renderAt, H.264 por WebCodecs (placa de vídeo), mp4 sem som.
 import { Muxer, ArrayBufferTarget } from 'mp4-muxer';
 const FPS = __FPS__;
@@ -12,6 +13,10 @@ const espera = () => new Promise(ok => { const v = () => window.pronto ? ok() : 
 await espera();
 const nEd = ligaEdicoes(window); // edicoes.json do estúdio: aplicado em todo renderAt
 const tela = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+const comp = document.createElement('canvas'); comp.width = tela.width; comp.height = tela.height; const cx = comp.getContext('2d');
+const textos = camadas(tela, [box]); // título, legenda e selos da cena: entram no quadro (sem isto o vídeo sai SEM LEGENDA)
+const quadro = async t => { await window.renderAt(t); cx.drawImage(tela, 0, 0); desenhaTexto(cx, tela, textos); return comp; };
+window.__quadro = quadro; // teste: base/estudio-edicao/teste-estudio.cjs confere a legenda no quadro exportado
 const N = location.hash === '#teste' ? FPS * 3 : Math.round(window.DUR * FPS); // #teste = só 3 s, para conferir som e imagem rápido
 info.textContent = `Pronto: ${N} quadros, ${tela.width}×${tela.height}, ${FPS} fps${nEd ? ', ' + nEd + ' chaves do estúdio' : ''}. Deixe esta aba aberta e na frente.`;
 if (!('VideoEncoder' in window)) { info.textContent = 'Este navegador não tem WebCodecs: use o Chrome ou o Edge atualizado.'; }
@@ -37,8 +42,8 @@ bt.onclick = async () => {
   sombraNitida(window.__cena);
   for (let g = 0; g < N; g++) {
     if (erro) { info.textContent = 'Erro: ' + erro.message; return; }
-    await window.renderAt(g / FPS);
-    const f = new VideoFrame(tela, { timestamp: Math.round(g * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+    await quadro(g / FPS);
+    const f = new VideoFrame(comp, { timestamp: Math.round(g * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
     enc.encode(f, { keyFrame: g % (FPS * 2) === 0 }); f.close();
     while (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 5));
     if (g % 10 === 0) { const s = (performance.now() - t0) / 1000, falta = s / (g + 1) * (N - g - 1); info.textContent = `Quadro ${g + 1}/${N} · ${(s / (g + 1)).toFixed(2)} s/quadro · faltam ~${Math.ceil(falta / 60)} min`; await new Promise(r => setTimeout(r, 0)); }

@@ -180,3 +180,5 @@ Fonte completa: branch claude/ecstatic-albattani-iyohiv, base/APRENDIZADOS.md.
 - 27/12: Regras também no HTML do estúdio, conferidas sozinhas (painel "Regras": ✅/❌ ao abrir; qualquer ❌ bloqueia o render final; texto em base/estudio-edicao/regras-resumo.md).
 - (27/12/2026) Publicação: NÃO marcar como feito por IA; vídeo no maior tamanho que o conector aceitar (não 35 MB fixo). Outro chat tinha posto o contrário; corrigido por ele.
 - (27/12/2026, conferência do painel Regras) "o estúdio não deixa exportar": o botão do estúdio era só visual; agora o render final de verdade (captura.mjs com render=1/FINAL=1 e shorts/*/exporta.mjs) chama base/ferramentas/confere-regras.mjs e para com ❌. Voz × efeitos sem faixas separadas virou ❌ (antes ⚠ passava). "Parado" conta pixels que mudaram (boca num close conta). O commit do painel tinha apagado 3 lições do GOSTO: depois de puxar do main, conferir `git diff` do GOSTO antes do commit.
+
+- **60 fps SEMPRE (28/12/2026):** "eu quero 60, sempre pedi". Todo vídeo exporta em 1080×1920 a 60 fps (padrão do exportar-navegador.sh). Antes saía 30 sem ninguém ter anotado.

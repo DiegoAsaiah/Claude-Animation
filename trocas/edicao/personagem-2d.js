@@ -98,7 +98,36 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
       <path d="M66 64 L194 190 L182 214 L54 88 Z" fill="#ffd166" stroke="${INK}" stroke-width="7"/>
     `;
   }
-  tronco.add(svgMesh('Malha_Tronco', torsoSvg, 0.34, 0.36, 0.5, 0.06, 256, 256, 0.012, true));
+  const troncoFrente = svgMesh('Malha_Tronco', torsoSvg, 0.34, 0.36, 0.5, 0.06, 256, 256, 0.012, true);
+  tronco.add(troncoFrente);
+
+  // Tronco em perfil lateral (olhando para a direita)
+  let torsoPerfilSvg = `
+    <path d="M84 28 Q128 18 176 30 L186 234 Q128 242 74 234 Z" fill="${blusa}" stroke="${INK}" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M80 104 L182 104 L184 136 L78 136 Z" fill="#f4b942" stroke="${INK}" stroke-width="7"/>
+    <line x1="158" y1="40" x2="162" y2="86" stroke="#fffdf7" stroke-width="7" stroke-linecap="round"/>
+    <path d="M126 166 L180 166 L184 224 L120 224 Z" fill="${blusaEsc}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>
+  `;
+  if (estilo === 'dudu') {
+    torsoPerfilSvg = `
+      <path d="M84 28 Q128 18 174 30 L184 234 Q128 242 76 234 Z" fill="${blusa}" stroke="${INK}" stroke-width="11" stroke-linejoin="round"/>
+      <path d="M80 118 L180 118 L182 148 L78 148 Z" fill="#2f855a" stroke="${INK}" stroke-width="7"/>
+    `;
+  } else if (estilo === 'pai') {
+    torsoPerfilSvg = `
+      <path d="M82 28 Q128 18 176 30 L186 234 Q128 242 74 234 Z" fill="#f3e5cc" stroke="${INK}" stroke-width="11" stroke-linejoin="round"/>
+      <path d="M82 86 L180 86 L186 236 L74 236 Z" fill="${blusa}" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+      <rect x="118" y="28" width="24" height="66" fill="${blusa}" stroke="${INK}" stroke-width="8"/>
+    `;
+  } else if (estilo === 'valdo') {
+    torsoPerfilSvg = `
+      <path d="M80 28 Q128 18 178 30 L188 234 Q128 242 72 234 Z" fill="${blusa}" stroke="${INK}" stroke-width="11" stroke-linejoin="round"/>
+      <path d="M86 72 L182 184 L172 208 L76 96 Z" fill="#ffd166" stroke="${INK}" stroke-width="7"/>
+    `;
+  }
+  const troncoPerfil = svgMesh('Malha_Tronco_Perfil', torsoPerfilSvg, 0.34, 0.36, 0.5, 0.06, 256, 256, 0.012, true);
+  troncoPerfil.visible = false;
+  tronco.add(troncoPerfil);
 
   // Quadril com separação Z ampla (zero flicker na cintura!)
   const quadril = grp('Quadril', 0, 0.02, 0.020);
@@ -106,7 +135,11 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   const qSvg = estilo === 'tito'
     ? `<rect x="44" y="88" width="168" height="92" rx="22" fill="${calca}" stroke="${INK}" stroke-width="11"/>`
     : `<rect x="48" y="96" width="160" height="76" rx="18" fill="${calca}" stroke="${INK}" stroke-width="11"/>`;
-  quadril.add(svgMesh('Malha_Quadril', qSvg, 0.34, 0.18, 0.5, 0.65, 256, 256, 0.006, true));
+  const quadrilFrente = svgMesh('Malha_Quadril', qSvg, 0.34, 0.18, 0.5, 0.65, 256, 256, 0.006, true);
+  const qPerfilSvg = `<rect x="72" y="88" width="114" height="88" rx="22" fill="${calca}" stroke="${INK}" stroke-width="11"/>`;
+  const quadrilPerfil = svgMesh('Malha_Quadril_Perfil', qPerfilSvg, 0.34, 0.18, 0.5, 0.65, 256, 256, 0.006, true);
+  quadrilPerfil.visible = false;
+  quadril.add(quadrilFrente, quadrilPerfil);
 
   function fazPerna(lado) {
     const esq = lado === 'esquerdo';
@@ -122,10 +155,13 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     canela.add(svgMesh(`Malha_Canela_${ladoF}`, `<rect x="82" y="0" width="92" height="240" rx="24" fill="${canFill}" stroke="${INK}" stroke-width="13"/><rect x="90" y="0" width="76" height="44" fill="${canFill}"/>`, 0.135, 0.22, 0.5, 0.90, 256, 256, 0, true));
 
     const pe = grp(`Pé ${lado}`, 0, -0.185, 0.010);
-    pe.add(svgMesh(`Malha_Pe_${lado}`, `<path d="M44 128 Q44 74 128 74 Q212 74 212 128 Q212 168 182 174 L74 174 Q44 168 44 128 Z" fill="${sapato}" stroke="${INK}" stroke-width="13"/><path d="M52 146 Q128 156 204 146 L200 172 Q128 180 56 172 Z" fill="#ffffff" stroke="${INK}" stroke-width="10"/>`, 0.165, 0.105, 0.5, 0.62, 256, 256, 0, true));
+    const peFrente = svgMesh(`Malha_Pe_${lado}`, `<path d="M44 128 Q44 74 128 74 Q212 74 212 128 Q212 168 182 174 L74 174 Q44 168 44 128 Z" fill="${sapato}" stroke="${INK}" stroke-width="13"/><path d="M52 146 Q128 156 204 146 L200 172 Q128 180 56 172 Z" fill="#ffffff" stroke="${INK}" stroke-width="10"/>`, 0.165, 0.105, 0.5, 0.62, 256, 256, 0, true);
+    const pePerfil = svgMesh(`Malha_Pe_Perfil_${lado}`, `<path d="M44 134 Q48 76 114 78 Q178 80 226 126 Q236 158 206 172 L62 172 Q42 164 44 134 Z" fill="${sapato}" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/><path d="M48 148 Q138 156 222 146 L216 172 Q132 178 54 172 Z" fill="#ffffff" stroke="${INK}" stroke-width="10"/>`, 0.185, 0.105, 0.36, 0.62, 256, 256, 0, true);
+    pePerfil.visible = false;
+    pe.add(peFrente, pePerfil);
 
     canela.add(pe); coxa.add(canela); quadril.add(coxa);
-    return { coxa, canela, pe };
+    return { coxa, canela, pe, peFrente, pePerfil };
   }
   const pernaE = fazPerna('esquerdo');
   const pernaD = fazPerna('direito');
@@ -357,12 +393,16 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   costasCab.visible = false;
   cabeca.add(costasCab);
 
-  // Modo PERFIL LATERAL (andando/correndo estilo @Aprendendocomvitinho — traço e proporção 100% no padrão!)
+  // Modo PERFIL LATERAL (andando/correndo estilo @Aprendendocomvitinho — corpo + cabeça 100% de perfil!)
+  let perfilCabelo = '';
   let perfilExtra = '';
   if (estilo === 'tito') {
+    perfilCabelo = `
+      <!-- Cabelo na nuca e costeleta limpos acompanhando a curva da cabeça sob o boné -->
+      <path d="M58 102 C46 132 50 176 74 206 Q92 198 104 176 Q112 146 122 104 Z" fill="${cabelo}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>
+      <path d="M114 102 L128 102 L124 148 Q114 144 110 132 Z" fill="${cabelo}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+    `;
     perfilExtra = `
-      <!-- Costeleta/cabelo na nuca -->
-      <path d="M56 122 Q54 166 84 188 L106 168 Q94 136 96 112 Z" fill="${cabelo}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>
       <!-- Boné vinho de perfil com aba para frente -->
       <path d="M54 106 Q70 20 160 18 Q242 22 252 102 Z" fill="#8f2d3c" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
       <path d="M168 94 Q254 84 304 104 Q264 118 166 110 Z" fill="#5e1b26" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>
@@ -376,19 +416,20 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
       <path d="M214 190 Q252 178 264 202 Q238 214 212 204 Z" fill="${cabelo}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>
     `;
   } else if (estilo === 'valdo') {
+    perfilCabelo = `<path d="M58 102 C48 134 52 170 76 196 Q94 186 102 162 Q108 136 114 102 Z" fill="${cabelo}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
     perfilExtra = `
-      <path d="M58 118 Q62 152 86 172 L104 156 Q96 128 98 104 Z" fill="${cabelo}" stroke="${INK}" stroke-width="8"/>
       <rect x="86" y="10" width="144" height="72" rx="14" fill="#3a2342" stroke="${INK}" stroke-width="10"/>
       <rect x="86" y="56" width="144" height="22" fill="#f4b942" stroke="${INK}" stroke-width="7"/>
       <path d="M50 86 Q160 68 272 86 Q270 100 160 92 Q50 100 50 86 Z" fill="#3a2342" stroke="${INK}" stroke-width="9"/>
     `;
   }
   const perfilSvg = `
-    <!-- Cabeça de perfil contínua com nariz integrado (sem linha cortando a base do nariz!) -->
+    <!-- Cabeça de perfil contínua com nariz integrado -->
     <path d="M154 70 C94 70 52 112 52 164 C52 216 94 258 154 258 C206 258 242 228 248 184 Q276 172 248 152 C244 104 206 70 154 70 Z" fill="${pele}" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+    ${perfilCabelo}
     <!-- Bochecha corada igual ao modo frontal -->
     <ellipse cx="198" cy="196" rx="18" ry="10" fill="#e56f6f" opacity="0.38"/>
-    <!-- Olho lateral expressivo (mesmo padrão de íris colorida + 2 brilhos) -->
+    <!-- Olho lateral expressivo -->
     <ellipse cx="204" cy="146" rx="25" ry="31" fill="#ffffff" stroke="${INK}" stroke-width="9"/>
     <ellipse cx="213" cy="146" rx="14" ry="18" fill="${corOlho}"/>
     <circle cx="216" cy="146" r="8" fill="#1a120e"/>
@@ -398,8 +439,8 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     <path d="M178 109 Q206 96 232 111" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
     <!-- Sorriso natural de perfil -->
     <path d="M206 208 Q228 220 242 204" fill="none" stroke="${INK}" stroke-width="9.5" stroke-linecap="round"/>
-    <!-- Orelha lateral sutil em arco (nunca círculo solto na bochecha!) -->
-    <path d="M124 156 Q106 158 106 174 Q106 190 124 190" fill="${peleSombra}" stroke="${INK}" stroke-width="7.5" stroke-linecap="round"/>
+    <!-- Orelha lateral por cima da linha do cabelo -->
+    <path d="M114 154 Q96 156 96 172 Q96 188 114 188" fill="${peleSombra}" stroke="${INK}" stroke-width="7.5" stroke-linecap="round"/>
     ${perfilExtra}
   `;
   const perfilCab = svgMesh('Cabeca_Perfil', perfilSvg, 0.56, 0.49, 0.5, 0.14, 320, 280, 0.046, false);
@@ -443,6 +484,27 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     if (oculos) oculos.visible = frente;
     costasCab.visible = costas;
     perfilCab.visible = perfil;
+
+    // Corpo inteiro acompanha o ângulo de perfil lateral (tronco, quadril, braços, pernas e tênis!)
+    troncoFrente.visible = !perfil;
+    troncoPerfil.visible = perfil;
+    quadrilFrente.visible = !perfil;
+    quadrilPerfil.visible = perfil;
+    pernaE.peFrente.visible = !perfil;
+    pernaE.pePerfil.visible = perfil;
+    pernaD.peFrente.visible = !perfil;
+    pernaD.pePerfil.visible = perfil;
+    if (perfil) {
+      bracoE.ombro.position.set(-0.008, 0.295, 0.036);
+      bracoD.ombro.position.set(0.016, 0.295, -0.024);
+      pernaE.coxa.position.set(0.010, -0.03, 0.014);
+      pernaD.coxa.position.set(-0.012, -0.03, -0.028);
+    } else {
+      bracoE.ombro.position.set(0.104, 0.295, 0.032);
+      bracoD.ombro.position.set(-0.104, 0.295, 0.026);
+      pernaE.coxa.position.set(0.068, -0.03, -0.018);
+      pernaD.coxa.position.set(-0.068, -0.03, -0.012);
+    }
 
     const pisca = (t % 3.7) > 3.56;
     const fechado = p.eyeClosed || pisca;

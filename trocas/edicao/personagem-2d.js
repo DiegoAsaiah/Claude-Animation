@@ -317,16 +317,41 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   bocaTriste.visible = false;
   const bocaChoque = svgMesh('Boca choque', `<ellipse cx="128" cy="128" rx="44" ry="56" fill="#8b1e24" stroke="${INK}" stroke-width="16"/><ellipse cx="128" cy="160" rx="22" ry="14" fill="#e86a76"/>`, 0.068, 0.074, 0.5, 0.5, 256, 256, 0.004, false);
   bocaChoque.visible = false;
+  const bocaGrimace = svgMesh('Boca tensa', `<rect x="44" y="64" width="168" height="72" rx="24" fill="#ffffff" stroke="${INK}" stroke-width="16"/><line x1="48" y1="100" x2="208" y2="100" stroke="${INK}" stroke-width="10"/><line x1="96" y1="68" x2="96" y2="132" stroke="${INK}" stroke-width="8"/><line x1="160" y1="68" x2="160" y2="132" stroke="${INK}" stroke-width="8"/>`, 0.096, 0.056, 0.5, 0.5, 256, 180, 0.004, false);
+  bocaGrimace.visible = false;
 
-  boca.add(bocaAb, labios, bocaTriste, bocaChoque);
+  boca.add(bocaAb, labios, bocaTriste, bocaChoque, bocaGrimace);
   cabeca.add(boca);
 
   // Bigode do Pai em camada própria na frente e acima da boca (nunca fica atrás da boca!)
+  let bigode = null;
   if (estilo === 'pai') {
-    const bigode = svgMesh('Bigode', `<path d="M36 138 Q88 86 128 122 Q168 86 220 138 Q168 164 128 144 Q88 164 36 138 Z" fill="${cabelo}" stroke="${INK}" stroke-width="14" stroke-linejoin="round"/>`, 0.165, 0.068, 0.5, 0.5, 256, 256, 0.030, false);
+    bigode = svgMesh('Bigode', `<path d="M36 138 Q88 86 128 122 Q168 86 220 138 Q168 164 128 144 Q88 164 36 138 Z" fill="${cabelo}" stroke="${INK}" stroke-width="14" stroke-linejoin="round"/>`, 0.165, 0.068, 0.5, 0.5, 256, 256, 0.030, false);
     bigode.position.set(0, 0.088, 0.030);
     cabeca.add(bigode);
   }
+
+  // Modo COSTAS (over-the-shoulder estilo @Aprendendocomvitinho!)
+  let costasSvg = `<ellipse cx="160" cy="162" rx="112" ry="98" fill="${cabelo}" stroke="${INK}" stroke-width="10"/>`;
+  if (estilo === 'tito') {
+    costasSvg = `
+      <circle cx="50" cy="166" r="12" fill="${peleSombra}" stroke="${INK}" stroke-width="8"/>
+      <circle cx="270" cy="166" r="12" fill="${peleSombra}" stroke="${INK}" stroke-width="8"/>
+      <ellipse cx="160" cy="168" rx="108" ry="92" fill="${cabelo}" stroke="${INK}" stroke-width="10"/>
+      <path d="M52 122 Q64 18 160 14 Q256 18 268 122 Z" fill="#8f2d3c" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+      <rect x="122" y="102" width="76" height="22" rx="10" fill="#5e1b26" stroke="${INK}" stroke-width="7"/>
+    `;
+  } else if (estilo === 'valdo') {
+    costasSvg = `
+      <ellipse cx="160" cy="168" rx="108" ry="92" fill="${cabelo}" stroke="${INK}" stroke-width="10"/>
+      <rect x="86" y="10" width="148" height="72" rx="14" fill="#3a2342" stroke="${INK}" stroke-width="10"/>
+      <rect x="86" y="56" width="148" height="22" fill="#f4b942" stroke="${INK}" stroke-width="7"/>
+      <path d="M50 86 Q160 68 270 86 Q270 100 160 92 Q50 100 50 86 Z" fill="#3a2342" stroke="${INK}" stroke-width="9"/>
+    `;
+  }
+  const costasCab = svgMesh('Cabeca_Costas', costasSvg, 0.55, 0.49, 0.5, 0.14, 320, 280, 0.044, false);
+  costasCab.visible = false;
+  cabeca.add(costasCab);
 
   function anima(t) {
     const p = fnPose ? fnPose(t) : {};
@@ -336,6 +361,11 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
 
     tronco.position.y = 0.44 + breathe + Math.abs(Math.sin(step)) * walkAmp * 0.022;
     tronco.rotation.z = p.lean || 0;
+
+    // Squash & stretch elástico estilo cutout 2D HQ
+    const pop = p.pop || 0;
+    const fx = p.flipX ? -1 : 1;
+    corpo.scale.set(fx * (1 + pop * 0.08), 1 - pop * 0.06, 1);
 
     pernaE.coxa.rotation.z = Math.sin(step) * walkAmp * 0.35 + (p.legL || 0);
     pernaE.canela.rotation.z = -Math.max(0, Math.sin(step + 0.6)) * walkAmp * 0.35;
@@ -353,12 +383,25 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     if (apitoMao) apitoMao.visible = !!p.whistle;
 
     cabeca.rotation.z = p.headRot || 0;
+    const costas = !!p.backView;
+    costasCab.visible = costas;
+
     const pisca = (t % 3.7) > 3.56;
     const fechado = p.eyeClosed || pisca;
-    olhoD.olho.visible = !fechado;
-    olhoD.palp.visible = fechado;
-    olhoE.olho.visible = !fechado;
-    olhoE.palp.visible = fechado;
+    olhoD.olho.visible = !costas && !fechado;
+    olhoD.palp.visible = !costas && fechado;
+    olhoE.olho.visible = !costas && !fechado;
+    olhoE.palp.visible = !costas && fechado;
+    olhoD.sobr.visible = !costas;
+    olhoE.sobr.visible = !costas;
+    nariz.visible = !costas;
+    boca.visible = !costas;
+    if (bigode) bigode.visible = !costas;
+
+    // Pupilas encolhem para pontinho minúsculo em choque/medo (assinatura @Aprendendocomvitinho!)
+    const pScale = p.pupilShock ? 0.38 : 1.0;
+    olhoD.pupila.scale.setScalar(pScale);
+    olhoE.pupila.scale.setScalar(pScale);
 
     const lx = Math.max(-0.016, Math.min(0.016, p.lookX || 0));
     const ly = Math.max(-0.014, Math.min(0.014, p.lookY || 0));
@@ -372,15 +415,18 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     olhoD.sobr.rotation.z = browR;
     olhoE.sobr.rotation.z = -browR;
 
-    suor.visible = !!p.sweat;
+    suor.visible = !costas && !!p.sweat;
+    if (suor.visible) suor.position.y = 0.20 - ((t * 0.08) % 0.025);
 
     const open = (p.mouthOpen || 0) > 0.18;
     const shock = !!p.mouthShock && !open;
-    const sad = (p.mouthCurve || 0) < -0.15 && !open && !shock;
+    const grim = !!p.mouthGrimace && !open && !shock;
+    const sad = (p.mouthCurve || 0) < -0.15 && !open && !shock && !grim;
     bocaAb.visible = open;
     bocaAb.scale.set(1, open ? (0.65 + (p.mouthOpen || 0) * 0.55) : 1, 1);
     bocaChoque.visible = shock;
-    labios.visible = !open && !sad && !shock;
+    bocaGrimace.visible = grim;
+    labios.visible = !open && !sad && !shock && !grim;
     bocaTriste.visible = sad;
   }
 

@@ -181,16 +181,16 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   const bracoE = fazBraco('esquerdo');
   const bracoD = fazBraco('direito');
 
-  // Apito de madeira na mão direita do Dudu (visível quando levanta o apito no clímax!)
+  // Apito de madeira grande e bem visível na mão direita do Dudu quando levanta!
   let apitoMao = null;
   if (estilo === 'dudu') {
     const apitoSvg = `
-      <rect x="74" y="102" width="110" height="58" rx="22" fill="#c98e55" stroke="${INK}" stroke-width="14"/>
-      <rect x="164" y="114" width="38" height="30" rx="8" fill="#a86d3b" stroke="${INK}" stroke-width="12"/>
-      <circle cx="112" cy="131" r="12" fill="${INK}"/>
+      <path d="M56 116 Q56 88 94 88 L158 88 Q174 88 174 108 L216 108 Q232 108 232 126 Q232 144 216 144 L174 144 L174 152 Q174 172 130 172 Q56 172 56 116 Z" fill="#d4924c" stroke="${INK}" stroke-width="14" stroke-linejoin="round"/>
+      <circle cx="108" cy="128" r="18" fill="#5e3a1c" stroke="${INK}" stroke-width="8"/>
+      <line x1="146" y1="88" x2="146" y2="168" stroke="${INK}" stroke-width="10"/>
     `;
-    apitoMao = svgMesh('apito_mao', apitoSvg, 0.125, 0.125, 0.5, 0.5, 256, 256, 0.018, false);
-    apitoMao.position.set(-0.02, -0.02, 0.018);
+    apitoMao = svgMesh('apito_mao', apitoSvg, 0.175, 0.175, 0.5, 0.5, 256, 256, 0.024, false);
+    apitoMao.position.set(-0.02, -0.055, 0.024);
     apitoMao.visible = false;
     bracoD.palma.add(apitoMao);
   }
@@ -319,8 +319,10 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   bocaChoque.visible = false;
   const bocaGrimace = svgMesh('Boca tensa', `<rect x="44" y="64" width="168" height="72" rx="24" fill="#ffffff" stroke="${INK}" stroke-width="16"/><line x1="48" y1="100" x2="208" y2="100" stroke="${INK}" stroke-width="10"/><line x1="96" y1="68" x2="96" y2="132" stroke="${INK}" stroke-width="8"/><line x1="160" y1="68" x2="160" y2="132" stroke="${INK}" stroke-width="8"/>`, 0.096, 0.056, 0.5, 0.5, 256, 180, 0.004, false);
   bocaGrimace.visible = false;
+  const bocaRaiva = svgMesh('Boca raiva', `<path d="M46 102 Q128 32 210 102" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/>`, 0.096, 0.048, 0.5, 0.5, 256, 128, 0.004, false);
+  bocaRaiva.visible = false;
 
-  boca.add(bocaAb, labios, bocaTriste, bocaChoque, bocaGrimace);
+  boca.add(bocaAb, labios, bocaTriste, bocaChoque, bocaGrimace, bocaRaiva);
   cabeca.add(boca);
 
   // Bigode do Pai em camada própria na frente e acima da boca (nunca fica atrás da boca!)
@@ -357,7 +359,7 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     const p = fnPose ? fnPose(t) : {};
     const step = p.walk || 0;
     const walkAmp = p.walkAmp || 0;
-    const breathe = Math.sin(t * 2.2) * 0.005;
+    const breathe = Math.sin(t * 2.2) * 0.004;
 
     tronco.position.y = 0.44 + breathe + Math.abs(Math.sin(step)) * walkAmp * 0.022;
     tronco.rotation.z = p.lean || 0;
@@ -420,13 +422,15 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
 
     const open = (p.mouthOpen || 0) > 0.18;
     const shock = !!p.mouthShock && !open;
-    const grim = !!p.mouthGrimace && !open && !shock;
-    const sad = (p.mouthCurve || 0) < -0.15 && !open && !shock && !grim;
+    const angry = !!p.mouthAngry && !open && !shock;
+    const grim = !!p.mouthGrimace && !open && !shock && !angry;
+    const sad = (p.mouthCurve || 0) < -0.15 && !open && !shock && !angry && !grim;
     bocaAb.visible = open;
     bocaAb.scale.set(1, open ? (0.65 + (p.mouthOpen || 0) * 0.55) : 1, 1);
     bocaChoque.visible = shock;
+    bocaRaiva.visible = angry;
     bocaGrimace.visible = grim;
-    labios.visible = !open && !sad && !shock && !grim;
+    labios.visible = !open && !sad && !shock && !angry && !grim;
     bocaTriste.visible = sad;
   }
 

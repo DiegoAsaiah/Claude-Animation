@@ -92,12 +92,13 @@
     z-index: 11;
     pointer-events: none;
     display: none;
-    font-size: 7.4vw;
+    font-size: 6.0vw;
+    max-width: 86vw;
     font-weight: 900;
     letter-spacing: 0.03em;
     color: #FFD60A;
     white-space: nowrap;
-    padding: 0.8vw 3.0vw;
+    padding: 0.8vw 2.6vw;
     border-radius: 2.2vw;
     border: 0.75vw solid #231610;
     background: #d93829;
@@ -131,12 +132,10 @@ const RENDER = Q.get('render') === '1';
 
 const DUR = 105.8;
 const CORTES = [
-   2.2,  3.1,  5.4,  7.6,  8.6, 11.4, 13.6, 15.6, 17.2, 19.6,
-  21.4, 23.2, 25.4, 27.6, 29.6, 31.2, 32.8, 34.5, 36.8, 38.2,
-  40.0, 41.2, 43.2, 44.5, 47.2, 49.6, 51.4, 53.3, 55.2, 56.2,
-  58.4, 61.0, 62.6, 63.8, 65.8, 67.2, 68.8, 70.0, 71.6, 73.8,
-  75.5, 78.2, 80.5, 83.1, 86.2, 88.2, 89.8, 91.8, 93.8, 95.4,
-  98.2, 100.6, 102.6
+   2.2,  3.4,  5.4,  8.6, 11.4, 14.4, 15.6, 17.0, 20.0, 21.8,
+  24.6, 27.1, 30.2, 32.6, 34.4, 37.0, 38.6, 41.4, 44.0, 46.8,
+  48.2, 50.8, 53.3, 56.2, 57.3, 61.2, 64.2, 66.2, 69.0, 71.1,
+  72.3, 75.5, 78.0, 81.2, 83.9, 88.2, 91.2, 94.8, 97.6, 100.3, 102.6
 ];
 
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -334,7 +333,7 @@ const cadernoSvg = `
   <text x="276" y="274" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="28" fill="${INK}">COM RELÓGIO</text>
   <text x="276" y="346" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="38" fill="#d93829">PARADO!</text>
 `;
-const cardCaderno = svgCard('insert_caderno', cadernoSvg, 0.92, 0.92, 512, 512, true);
+const cardCaderno = svgCard('insert_caderno', cadernoSvg, 0.78, 0.78, 512, 512, true);
 cardCaderno.visible = false;
 cardCaderno.userData.semColisao = true;
 inserts.add(cardCaderno);
@@ -350,7 +349,7 @@ const patineteSvg = `
   <circle cx="355" cy="396" r="34" fill="#333" stroke="${INK}" stroke-width="10"/>
   <circle cx="355" cy="396" r="14" fill="#ffd166"/>
 `;
-const cardPatinete = svgCard('insert_patinete', patineteSvg, 0.92, 0.92, 512, 512, true);
+const cardPatinete = svgCard('insert_patinete', patineteSvg, 0.82, 0.82, 512, 512, true);
 cardPatinete.visible = false;
 cardPatinete.userData.emissivo = { cor: '#ffd166', forca: 1.0 };
 cardPatinete.userData.verniz = { forca: 0.85, aspereza: 0.08 };
@@ -393,70 +392,77 @@ const trocaSvg = `
   <text x="256" y="314" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="30" fill="${INK}">OBJETO ⇄ TALENTO</text>
   <text x="256" y="366" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="24" fill="#b33939">SÓ VOLTA NO PÔR DO SOL</text>
 `;
-const cardTroca = svgCard('insert_troca', trocaSvg, 0.96, 0.96, 512, 512, true);
+const cardTroca = svgCard('insert_troca', trocaSvg, 0.78, 0.78, 512, 512, true);
 cardTroca.visible = false;
 cardTroca.userData.semColisao = true;
 inserts.add(cardTroca);
 
 // 5. Insert Sino do Pôr do Sol (Ato 5 — badala no clímax!)
 const sinoSvg = `
-  <circle cx="256" cy="256" r="200" fill="#ffd166" opacity="0.35"/>
+  <circle cx="256" cy="256" r="196" fill="#ffd166" opacity="0.35"/>
   <path d="M168 320 Q176 150 256 126 Q336 150 344 320 Z" fill="#f4b942" stroke="${INK}" stroke-width="16" stroke-linejoin="round"/>
   <rect x="148" y="316" width="216" height="32" rx="14" fill="#ffd166" stroke="${INK}" stroke-width="14"/>
   <circle cx="256" cy="368" r="24" fill="#8f5b30" stroke="${INK}" stroke-width="12"/>
   <path d="M90 210 Q120 256 90 302" fill="none" stroke="#ff9f1c" stroke-width="14" stroke-linecap="round"/>
   <path d="M422 210 Q392 256 422 302" fill="none" stroke="#ff9f1c" stroke-width="14" stroke-linecap="round"/>
 `;
-const cardSino = svgCard('insert_sino', sinoSvg, 0.94, 0.94, 512, 512, true);
+const cardSino = svgCard('insert_sino', sinoSvg, 0.80, 0.80, 512, 512, true);
 cardSino.visible = false;
 cardSino.userData.emissivo = { cor: '#ffd166', forca: 1.1 };
 cardSino.userData.semColisao = true;
 inserts.add(cardSino);
 
-// 6. Tira de 3 painéis (Ato 1 — Regra do Pôr do Sol estilo quadrinho!)
+// 6. Tira de 3 painéis (Ato 1 — Regra do Pôr do Sol, texto 100% dentro das margens!)
 const tiraSvg = `
   <rect x="24" y="24" width="464" height="464" rx="22" fill="#231610"/>
   <!-- Painel 1: Manhã -->
   <rect x="42" y="42" width="428" height="132" rx="14" fill="#cbe6f8" stroke="#fffdf5" stroke-width="6"/>
-  <circle cx="96" cy="96" r="28" fill="#ffd166" stroke="${INK}" stroke-width="8"/>
-  <text x="148" y="96" font-family="sans-serif" font-weight="900" font-size="30" fill="${INK}">1. TROCA FEITA!</text>
-  <text x="148" y="134" font-family="sans-serif" font-weight="800" font-size="22" fill="#1d8a99">Habilidade muda na hora</text>
+  <circle cx="94" cy="108" r="26" fill="#ffd166" stroke="${INK}" stroke-width="8"/>
+  <text x="140" y="98" font-family="sans-serif" font-weight="900" font-size="27" fill="${INK}">1. TROCA FEITA!</text>
+  <text x="140" y="132" font-family="sans-serif" font-weight="800" font-size="20" fill="#1d8a99">Habilidade muda na hora</text>
   <!-- Painel 2: Tarde -->
   <rect x="42" y="190" width="428" height="132" rx="14" fill="#f7d794" stroke="#fffdf5" stroke-width="6"/>
-  <circle cx="96" cy="256" r="28" fill="#e15f41" stroke="${INK}" stroke-width="8"/>
-  <line x1="96" y1="256" x2="96" y2="236" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-  <line x1="96" y1="256" x2="112" y2="256" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-  <text x="148" y="248" font-family="sans-serif" font-weight="900" font-size="30" fill="${INK}">2. TRAVADO!</text>
-  <text x="148" y="286" font-family="sans-serif" font-weight="800" font-size="22" fill="#b33939">Ninguém desfaz antes da hora</text>
+  <circle cx="94" cy="256" r="26" fill="#e15f41" stroke="${INK}" stroke-width="8"/>
+  <line x1="94" y1="256" x2="94" y2="238" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <line x1="94" y1="256" x2="108" y2="256" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <text x="140" y="246" font-family="sans-serif" font-weight="900" font-size="27" fill="${INK}">2. TRAVADO!</text>
+  <text x="140" y="280" font-family="sans-serif" font-weight="800" font-size="20" fill="#b33939">Sem volta antes do sol</text>
   <!-- Painel 3: Pôr do sol -->
   <rect x="42" y="338" width="428" height="132" rx="14" fill="#f19066" stroke="#fffdf5" stroke-width="6"/>
-  <path d="M64 432 Q96 376 128 432 Z" fill="#ffd166" stroke="${INK}" stroke-width="8"/>
-  <text x="148" y="396" font-family="sans-serif" font-weight="900" font-size="30" fill="${INK}">3. PÔR DO SOL</text>
-  <text x="148" y="434" font-family="sans-serif" font-weight="800" font-size="22" fill="#231610">Sino toca e tudo volta!</text>
+  <path d="M64 426 Q94 374 124 426 Z" fill="#ffd166" stroke="${INK}" stroke-width="8"/>
+  <text x="140" y="394" font-family="sans-serif" font-weight="900" font-size="27" fill="${INK}">3. PÔR DO SOL</text>
+  <text x="140" y="428" font-family="sans-serif" font-weight="800" font-size="20" fill="#231610">Sino toca e tudo volta!</text>
 `;
-const cardTira = svgCard('insert_tira3', tiraSvg, 1.02, 1.02, 512, 512, true);
+const cardTira = svgCard('insert_tira3', tiraSvg, 0.80, 0.80, 512, 512, true);
 cardTira.visible = false; cardTira.userData.semColisao = true;
 inserts.add(cardTira);
 
-// 7. Insert POV só de MÃOS escrevendo no caderninho (Ato 2 — assinatura @Aprendendocomvitinho!)
+// 7. Insert Caderninho do Pai com lápis amarelo bem ilustrado (limpo, sem mão geométrica tosca!)
 const maosCadSvg = `
-  <rect x="30" y="30" width="452" height="452" rx="28" fill="#8b5a2b" stroke="${INK}" stroke-width="14"/>
+  <rect x="34" y="34" width="444" height="444" rx="28" fill="#8b5a2b" stroke="${INK}" stroke-width="14"/>
   <rect x="78" y="64" width="356" height="384" rx="16" fill="#fff8e1" stroke="${INK}" stroke-width="12"/>
-  <line x1="112" y1="138" x2="400" y2="138" stroke="#d9c6a3" stroke-width="6"/>
-  <line x1="112" y1="202" x2="400" y2="202" stroke="#d9c6a3" stroke-width="6"/>
-  <line x1="112" y1="266" x2="400" y2="266" stroke="#d9c6a3" stroke-width="6"/>
-  <line x1="112" y1="330" x2="400" y2="330" stroke="#d9c6a3" stroke-width="6"/>
-  <text x="116" y="124" font-family="sans-serif" font-weight="900" font-size="32" fill="#b33939">REGRA DE OURO:</text>
-  <text x="116" y="188" font-family="sans-serif" font-weight="800" font-size="28" fill="${INK}">OLHE O PULSO!</text>
-  <text x="116" y="252" font-family="sans-serif" font-weight="800" font-size="28" fill="${INK}">RELÓGIO PARADO</text>
-  <text x="116" y="316" font-family="sans-serif" font-weight="900" font-size="28" fill="#b33939">= ARMADILHA!</text>
-  <!-- Mão direita segurando caneta -->
-  <path d="M350 448 L444 334 L474 360 L380 474 Z" fill="#c2835b" stroke="${INK}" stroke-width="12" stroke-linejoin="round"/>
-  <circle cx="358" cy="346" r="40" fill="#c2835b" stroke="${INK}" stroke-width="12"/>
-  <line x1="290" y1="306" x2="412" y2="226" stroke="#1d8a99" stroke-width="18" stroke-linecap="round"/>
-  <polygon points="274,316 296,296 306,314" fill="${INK}"/>
+  <!-- Espiral do caderno -->
+  <circle cx="96" cy="112" r="8" fill="#8b5a2b"/><circle cx="96" cy="176" r="8" fill="#8b5a2b"/>
+  <circle cx="96" cy="240" r="8" fill="#8b5a2b"/><circle cx="96" cy="304" r="8" fill="#8b5a2b"/><circle cx="96" cy="368" r="8" fill="#8b5a2b"/>
+  <line x1="120" y1="146" x2="404" y2="146" stroke="#d9c6a3" stroke-width="5"/>
+  <line x1="120" y1="210" x2="404" y2="210" stroke="#d9c6a3" stroke-width="5"/>
+  <line x1="120" y1="274" x2="404" y2="274" stroke="#d9c6a3" stroke-width="5"/>
+  <line x1="120" y1="338" x2="404" y2="338" stroke="#d9c6a3" stroke-width="5"/>
+  <text x="124" y="132" font-family="sans-serif" font-weight="900" font-size="28" fill="#b33939">REGRA DE OURO:</text>
+  <text x="124" y="196" font-family="sans-serif" font-weight="800" font-size="26" fill="${INK}">OLHE O PULSO!</text>
+  <text x="124" y="260" font-family="sans-serif" font-weight="800" font-size="26" fill="${INK}">RELÓGIO PARADO</text>
+  <text x="124" y="324" font-family="sans-serif" font-weight="900" font-size="26" fill="#b33939">= ARMADILHA!</text>
+  <line x1="124" y1="334" x2="322" y2="334" stroke="#b33939" stroke-width="6" stroke-linecap="round"/>
+  <!-- Lápis vetorial limpo apoiado no caderno -->
+  <g transform="translate(330 375) rotate(-36)">
+    <rect x="-78" y="-13" width="128" height="26" rx="4" fill="#f4b942" stroke="${INK}" stroke-width="8"/>
+    <rect x="44" y="-13" width="22" height="26" rx="4" fill="#e86a76" stroke="${INK}" stroke-width="8"/>
+    <rect x="36" y="-13" width="10" height="26" fill="#cfd8dc" stroke="${INK}" stroke-width="6"/>
+    <polygon points="-78,-13 -110,0 -78,13" fill="#f2d2a9" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>
+    <polygon points="-98,-5 -110,0 -98,5" fill="${INK}"/>
+  </g>
 `;
-const cardMaosCaderno = svgCard('insert_maos_caderno', maosCadSvg, 1.02, 1.02, 512, 512, true);
+const cardMaosCaderno = svgCard('insert_maos_caderno', maosCadSvg, 0.80, 0.80, 512, 512, true);
 cardMaosCaderno.visible = false; cardMaosCaderno.userData.semColisao = true;
 inserts.add(cardMaosCaderno);
 
@@ -477,52 +483,33 @@ const topDownSvg = `
   <path d="M226 256 L282 256" stroke="#b33939" stroke-width="8" stroke-dasharray="10,8"/>
   <text x="256" y="162" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="26" fill="${INK}">FEIRA DA PRAÇA</text>
 `;
-const cardTopDown = svgCard('insert_topdown', topDownSvg, 1.02, 1.02, 512, 512, true);
+const cardTopDown = svgCard('insert_topdown', topDownSvg, 0.80, 0.80, 512, 512, true);
 cardTopDown.visible = false; cardTopDown.userData.semColisao = true;
 inserts.add(cardTopDown);
 
-// 9. Split-Screen 2 Painéis (Ato 5 — Dudu apitando + Valdo virando os olhos!)
+// 9. Split-Screen 2 Painéis (Ato 5 — Dudu levantando o apito + Valdo olhando pro lado!)
 const splitSvg = `
   <rect x="18" y="18" width="476" height="476" rx="22" fill="${INK}"/>
   <!-- Painel Esquerdo: Dudu apitando -->
   <rect x="34" y="34" width="214" height="444" rx="14" fill="#ffeaa7"/>
-  <circle cx="141" cy="220" r="68" fill="#d9a47c" stroke="${INK}" stroke-width="10"/>
-  <path d="M78 186 Q141 130 204 186 Z" fill="#4a2f1d" stroke="${INK}" stroke-width="9"/>
-  <circle cx="116" cy="220" r="22" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="122" cy="220" r="9" fill="#2b6cb0"/>
-  <circle cx="166" cy="220" r="22" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="172" cy="220" r="9" fill="#2b6cb0"/>
-  <rect x="128" y="256" width="66" height="30" rx="12" fill="#c98e55" stroke="${INK}" stroke-width="8"/>
-  <text x="141" y="114" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="34" fill="#d93829">PRIII!!</text>
+  <circle cx="141" cy="220" r="64" fill="#d9a47c" stroke="${INK}" stroke-width="10"/>
+  <path d="M82 186 Q141 132 200 186 Z" fill="#4a2f1d" stroke="${INK}" stroke-width="9"/>
+  <circle cx="118" cy="220" r="20" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="124" cy="220" r="8" fill="#2b6cb0"/>
+  <circle cx="164" cy="220" r="20" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="170" cy="220" r="8" fill="#2b6cb0"/>
+  <rect x="128" y="256" width="66" height="28" rx="12" fill="#c98e55" stroke="${INK}" stroke-width="8"/>
+  <text x="141" y="114" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="32" fill="#d93829">PRIII!!</text>
   <!-- Painel Direito: Valdo olhando pro lado -->
   <rect x="264" y="34" width="214" height="444" rx="14" fill="#dfe6e9"/>
-  <circle cx="371" cy="220" r="68" fill="#e5bc9a" stroke="${INK}" stroke-width="10"/>
-  <rect x="316" y="106" width="110" height="58" rx="10" fill="#3a2342" stroke="${INK}" stroke-width="9"/>
-  <circle cx="346" cy="220" r="22" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="336" cy="220" r="7" fill="${INK}"/>
-  <circle cx="396" cy="220" r="22" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="386" cy="220" r="7" fill="${INK}"/>
+  <circle cx="371" cy="220" r="64" fill="#e5bc9a" stroke="${INK}" stroke-width="10"/>
+  <rect x="318" y="110" width="106" height="54" rx="10" fill="#3a2342" stroke="${INK}" stroke-width="9"/>
+  <circle cx="348" cy="220" r="20" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="338" cy="220" r="7" fill="${INK}"/>
+  <circle cx="394" cy="220" r="20" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="384" cy="220" r="7" fill="${INK}"/>
   <ellipse cx="371" cy="264" rx="16" ry="20" fill="#8b1e24" stroke="${INK}" stroke-width="8"/>
-  <text x="371" y="362" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="34" fill="${INK}">HÃ?!</text>
+  <text x="371" y="362" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="32" fill="${INK}">HÃ?!</text>
 `;
-const cardSplit = svgCard('insert_split', splitSvg, 1.04, 1.04, 512, 512, true);
+const cardSplit = svgCard('insert_split', splitSvg, 0.80, 0.80, 512, 512, true);
 cardSplit.visible = false; cardSplit.userData.semColisao = true;
 inserts.add(cardSplit);
-
-// 10. Grade 3x2 da Cidade Rindo (Ato 6 — reação coletiva estilo @Aprendendocomvitinho!)
-const gradeFaces = [
-  ['#f2c29b', '#8f2d3c', '#ffeaa7'], ['#c8865c', '#241812', '#81ecec'], ['#e5bc9a', '#6c5ce7', '#fab1a0'],
-  ['#d9a47c', '#4a2f1d', '#55efc4'], ['#c2835b', '#38251a', '#74b9ff'], ['#f2c29b', '#d63031', '#ffeaa7'],
-].map(([skin, hair, bg], i) => {
-  const gx = 38 + (i % 2) * 224, gy = 38 + Math.floor(i / 2) * 148;
-  return `
-    <rect x="${gx}" y="${gy}" width="212" height="136" rx="14" fill="${bg}" stroke="${INK}" stroke-width="8"/>
-    <circle cx="${gx+106}" cy="${gy+72}" r="44" fill="${skin}" stroke="${INK}" stroke-width="8"/>
-    <path d="M${gx+64} ${gy+54} Q${gx+106} ${gy+18} ${gx+148} ${gy+54} Z" fill="${hair}" stroke="${INK}" stroke-width="7"/>
-    <path d="M${gx+84} ${gy+64} Q${gx+94} ${gy+54} ${gx+104} ${gy+64}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
-    <path d="M${gx+112} ${gy+64} Q${gx+122} ${gy+54} ${gx+132} ${gy+64}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
-    <path d="M${gx+84} ${gy+82} Q${gx+106} ${gy+112} ${gx+128} ${gy+82} Z" fill="#8b1e24" stroke="${INK}" stroke-width="7"/>
-  `;
-}).join('');
-const cardGrade = svgCard('insert_grade3x2', `<rect x="18" y="18" width="476" height="476" rx="22" fill="${INK}"/>${gradeFaces}<text x="256" y="486" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="30" fill="#FFD60A">HAHAHAHA!</text>`, 1.04, 1.04, 512, 512, true);
-cardGrade.visible = false; cardGrade.userData.semColisao = true;
-inserts.add(cardGrade);
 cena.add(inserts);
 
 // Planta com recorte alpha (13 RECORTE) + superfície reflexo planar (7 REFLEXO PLANAR)
@@ -570,28 +557,28 @@ for (let i = 0; i < 3; i++) {
 }
 cena.add(feixes);
 
-// ===== FALAS & LEGENDAS (alinhadas aos 2 blocos Puck em 105.8 s) =====
+// ===== FALAS & LEGENDAS (100% medidas segundo a segundo no voz.mp3 REAL!) =====
 const FALAS = [
   // Parte 1 (0.25 .. 52.87)
   { ini:  0.25, fim:  5.40, txt: 'Nessa cidade, toda vez que você troca um objeto com alguém, você também troca uma habilidade!' },
   { ini:  5.40, fim: 11.40, txt: 'Se eu te der meu lápis pela sua borracha, eu ganho o seu jeito de desenhar... e você leva a minha coragem!' },
   { ini: 11.40, fim: 15.60, txt: 'E tem uma regra: ninguém pode desfazer uma troca antes do pôr do sol.' },
-  { ini: 15.60, fim: 19.80, txt: 'Por isso meu pai sempre anota tudo num caderninho.' },
-  { ini: 19.80, fim: 27.60, txt: 'Filho, nunca troque nada com quem usa um relógio parado... porque o pôr do sol dele nunca chega!' },
-  { ini: 27.60, fim: 34.50, txt: 'Já o meu amigo Dudu só carregava um apito velho de madeira... e vivia segurando um soluço que não passava.' },
-  { ini: 34.50, fim: 41.20, txt: 'Na feira da praça, o Seu Valdo estendeu um patinete dourado pra mim em troca de uma simples borracha!' },
-  { ini: 41.20, fim: 47.20, txt: 'Eu nem olhei pro pulso dele. Na hora, a luz bateu... eu perdi a coragem e esqueci até o caminho de casa!' },
-  { ini: 47.20, fim: 52.87, txt: 'Tentei devolver o patinete correndo, mas ele riu: o sol ainda não se pôs, garoto!' },
+  { ini: 15.60, fim: 20.80, txt: 'Por isso, meu pai sempre anota tudo num caderninho. E ele me deu um aviso que eu quase esqueci:' },
+  { ini: 20.80, fim: 27.10, txt: 'Filho, nunca troque nada com quem usa um relógio parado... porque o pôr do sol dele nunca chega!' },
+  { ini: 27.10, fim: 34.40, txt: 'Já o meu amigo Dudu só carregava um apito velho de madeira que ninguém nunca quis, e vivia segurando um soluço que não passava.' },
+  { ini: 34.40, fim: 42.10, txt: 'Na feira da praça, o Seu Valdo, o homem mais rico da cidade, estendeu um patinete dourado pra mim em troca de uma simples borracha!' },
+  { ini: 42.10, fim: 48.20, txt: 'Eu nem olhei pro pulso dele. Na hora, a luz bateu... eu perdi a coragem e esqueci até o caminho de casa!' },
+  { ini: 48.20, fim: 52.87, txt: 'Tentei devolver o patinete correndo, mas ele riu: o sol ainda não se pôs, garoto!' },
   // Parte 2 (53.30 .. 105.24)
-  { ini: 53.30, fim: 58.20, txt: 'Foi aí que eu peguei o caderninho do meu pai no bolso e olhei pro pulso do Seu Valdo!' },
-  { ini: 58.20, fim: 63.80, txt: 'O ponteiro do relógio de bolso dele estava travado! Ele roubava talentos da cidade inteira sem nunca devolver.' },
-  { ini: 63.80, fim: 70.00, txt: 'Só que ele esqueceu de uma coisa: a regra vale pra qualquer objeto! Eu só precisava trocar pelo relógio!' },
-  { ini: 70.00, fim: 75.50, txt: 'Chamei o Dudu! Ele levantou o apito velho e gritou que era o apito raro do antigo prefeito.' },
-  { ini: 75.50, fim: 80.50, txt: 'Quando o Valdo virou os olhos pro apito, eu estendi o patinete e pedi o relógio dele em troca!' },
-  { ini: 80.50, fim: 86.20, txt: 'Três! Dois! Um! Girei a coroa do relógio, o ponteiro voltou a andar e o sino bateu o pôr do sol!' },
-  { ini: 86.20, fim: 91.80, txt: 'Uma luz dourada varreu a praça inteira e cada pessoa recebeu de volta o que tinha perdido!' },
-  { ini: 91.80, fim: 98.20, txt: 'O Seu Valdo tentou fazer um discurso furioso... mas só saiu o soluço que o Dudu passou pra ele!' },
-  { ini: 98.20, fim: 105.24, txt: 'Hoje, nessa cidade, antes de trocar até uma figurinha... todo mundo olha pro pulso primeiro!' },
+  { ini: 53.30, fim: 57.30, txt: 'Foi aí que eu peguei o caderninho do meu pai no bolso e olhei pro pulso do Seu Valdo!' },
+  { ini: 57.30, fim: 64.20, txt: 'O ponteiro do relógio de bolso dele estava travado! Ele usava o relógio parado pra roubar talentos da cidade inteira sem nunca devolver.' },
+  { ini: 64.20, fim: 71.10, txt: 'Só que ele esqueceu de uma coisa: a regra vale pra qualquer objeto! Eu não precisava tomar o relógio, eu só precisava trocar por ele!' },
+  { ini: 71.10, fim: 77.20, txt: 'Chamei o Dudu e a turma inteira na praça. O Dudu levantou o apito velho e gritou que era o apito raro do antigo prefeito.' },
+  { ini: 77.20, fim: 83.90, txt: 'Quando o Valdo virou os olhos pro apito, eu estendi o patinete dourado e pedi o relógio dele em troca. Ganancioso, ele bateu a mão na troca!' },
+  { ini: 83.90, fim: 90.60, txt: 'Três! Dois! Um! Girei a coroa do relógio, o ponteiro voltou a andar e o sino da praça bateu o pôr do sol!' },
+  { ini: 90.60, fim: 94.80, txt: 'Uma luz dourada varreu a praça inteira e cada pessoa recebeu de volta o que tinha perdido!' },
+  { ini: 94.80, fim: 100.30, txt: 'O Seu Valdo tentou fazer um discurso furioso... mas só saiu o soluço que o Dudu tinha passado pra ele na troca do apito!' },
+  { ini: 100.30, fim: 105.24, txt: 'Hoje, nessa cidade, antes de trocar até uma figurinha... todo mundo olha pro pulso primeiro!' },
 ];
 
 function falaAtiva(t) {
@@ -605,116 +592,123 @@ function falaAtiva(t) {
   return 0;
 }
 
-// ===== 4 PERSONAGENS 2D (multi-ângulo + pupilShock + squash-stretch HQ) =====
+// ===== 4 PERSONAGENS 2D (braços estáveis e naturais, gestos pontuais, emoções 100% coerentes!) =====
 function poseTito(t) {
   const m = falaAtiva(t);
-  const gF = Math.sin(t * 7.6) * 0.095 * (m > 0.12 ? 1 : 0);
-  const hF = Math.sin(t * 5.4) * 0.045 * (m > 0.12 ? 1 : 0);
-  const walkAmp = (t >= 36.8 && t < 38.0) || (t >= 70.0 && t < 71.1) ? 0.8 : 0;
-  let armR = [-0.12 + gF, 0.14, 0];
-  let armL = [0.12 - gF * 0.6, -0.14, 0];
-  let headRot = hF, lookX = 0, browUp = 0, browTilt = 0, mouthCurve = 0.2;
-  let sweat = false, mouthShock = false, mouthGrimace = false, pupilShock = false, backView = false, pop = 0;
+  const hF = Math.sin(t * 3.8) * 0.022 * (m > 0.15 ? 1 : 0);
+  const walkAmp = (t >= 37.0 && t < 38.2) || (t >= 71.1 && t < 72.1) ? 0.8 : 0;
+  // Braços sempre estáveis por padrão (ZERO pêndulo frenético!)
+  let armR = [-0.12, 0.12, 0];
+  let armL = [0.12, -0.12, 0];
+  let headRot = hF, lookX = 0, browUp = 0, browTilt = 0, mouthCurve = 0.25;
+  let sweat = false, mouthShock = false, mouthGrimace = false, mouthAngry = false, pupilShock = false, backView = false, pop = 0;
 
   // Over-the-shoulder (costas) olhando pro Pai na oficina e pro Valdo na feira!
-  if ((t >= 15.6 && t < 17.2) || (t >= 36.8 && t < 38.2) || (t >= 55.2 && t < 56.2)) {
+  if ((t >= 15.6 && t < 17.0) || (t >= 37.0 && t < 38.4) || (t >= 56.2 && t < 57.3)) {
     backView = true;
   }
 
   if (t < 15.6) {
-    armR = [-0.55 + gF, 0.34, 0];
-    browUp = 0.35;
-    if (t >= 2.2 && t < 2.5) pop = Math.sin((t - 2.2) / 0.3 * Math.PI);
-  } else if (t < 27.6) {
-    lookX = 0.012; headRot = 0.03 + hF * 0.5;
-  } else if (t < 34.5) {
+    // Braço calmo e estável (sem balançar!)
+    armR = [-0.14, 0.12, 0];
+    armL = [0.14, -0.12, 0];
+    browUp = 0.25;
+  } else if (t < 27.1) {
+    lookX = 0.012; headRot = 0.02;
+  } else if (t < 34.4) {
     lookX = 0.012;
-  } else if (t < 41.2) {
-    const k = sm(t, 38.2, 39.4);
-    armL = [lerp(0.12, 0.85, k), lerp(-0.12, 0.25, k), 0];
+  } else if (t < 43.9) {
+    // Estende a mão aceitando a troca na feira
+    const k = sm(t, 41.5, 42.6);
+    armL = [lerp(0.12, 0.82, k), lerp(-0.12, 0.22, k), 0];
     lookX = 0.014;
-    if (t >= 38.2 && t < 38.55) pop = Math.sin((t - 38.2) / 0.35 * Math.PI);
   } else if (t < 53.3) {
+    // 43.9s: A LUZ BATEU! Choque, pupilas minúsculas, suando
     sweat = true; pupilShock = true;
-    mouthShock = t >= 41.2 && t < 44.5;
-    mouthGrimace = t >= 44.5 && m < 0.18;
+    mouthShock = t >= 43.9 && t < 47.0;
+    mouthGrimace = t >= 47.0 && m < 0.18;
     mouthCurve = -0.5; browUp = 0.90; browTilt = 0.18;
-    armR = [-0.45 + gF, 0.55, 0];
-    armL = [0.45 - gF, -0.55, 0];
-    if (t >= 41.2 && t < 41.6) pop = Math.sin((t - 41.2) / 0.4 * Math.PI) * 1.4;
-  } else if (t < 70.0) {
-    const kEstalo = sm(t, 63.8, 64.6);
-    armR = [lerp(-0.2, -0.95, kEstalo) + gF, lerp(0.2, 0.42, kEstalo), 0];
-    browUp = 0.45 + 0.45 * kEstalo;
-    pupilShock = t >= 58.4 && t < 61.0;
-    mouthCurve = kEstalo > 0.3 ? 0.60 : -0.2;
-    if (t >= 63.8 && t < 64.2) pop = Math.sin((t - 63.8) / 0.4 * Math.PI) * 1.3;
-  } else if (t < 86.2) {
-    const kTr = sm(t, 75.5, 76.6);
-    armL = [lerp(0.12, 0.92, kTr), lerp(-0.12, 0.35, kTr), 0];
-    armR = [-0.52 + gF, 0.35, 0];
-    browUp = 0.6; mouthCurve = 0.45;
+    armR = [-0.36, 0.45, 0];
+    armL = [0.36, -0.45, 0];
+    if (t >= 43.9 && t < 44.3) pop = Math.sin((t - 43.9) / 0.4 * Math.PI) * 1.3;
+  } else if (t < 71.1) {
+    // Estalo mental em 64.2s!
+    const kEstalo = sm(t, 64.2, 65.0) * (1 - sm(t, 68.5, 69.5));
+    armR = [lerp(-0.14, -0.88, kEstalo), lerp(0.12, 0.36, kEstalo), 0];
+    browUp = 0.35 + 0.50 * kEstalo;
+    pupilShock = t >= 57.3 && t < 60.5;
+    mouthCurve = kEstalo > 0.3 ? 0.60 : -0.15;
+    if (t >= 64.2 && t < 64.6) pop = Math.sin((t - 64.2) / 0.4 * Math.PI) * 1.2;
+  } else if (t < 88.4) {
+    // Estende o patinete pro Valdo (78.2..83.8)
+    const kTr = sm(t, 78.0, 79.0) * (1 - sm(t, 83.2, 83.9));
+    armL = [lerp(0.12, 0.95, kTr), lerp(-0.12, 0.25, kTr), 0];
+    armR = [-0.16, 0.14, 0];
+    browUp = 0.45; mouthCurve = 0.35;
   } else {
-    const kVit = sm(t, 86.2, 87.2) * (1 - sm(t, 91.2, 91.8));
-    armR = [lerp(-0.48, -1.25, kVit) + gF, 0.30, 0];
-    armL = [lerp(0.22, 1.25, kVit) - gF * 0.5, -0.22, 0];
+    // Comemoração após o sino do pôr do sol (90.6..94.8) e risada do Valdo (94.8..100.3)
+    const kVit = sm(t, 90.6, 91.4) * (1 - sm(t, 94.4, 95.2));
+    armR = [lerp(-0.14, -1.18, kVit), lerp(0.12, 0.25, kVit), 0];
+    armL = [lerp(0.14, 1.18, kVit), lerp(-0.12, -0.22, kVit), 0];
     mouthCurve = 0.78;
-    if (t >= 86.2 && t < 86.6) pop = Math.sin((t - 86.2) / 0.4 * Math.PI) * 1.2;
+    if (t >= 90.6 && t < 91.0) pop = Math.sin((t - 90.6) / 0.4 * Math.PI) * 1.1;
   }
-  return { walk: t * 5.2, walkAmp, armR, armL, headRot, lookX, browUp, browTilt, mouthOpen: m, mouthCurve, sweat, mouthShock, mouthGrimace, pupilShock, backView, pop };
+  return { walk: t * 5.2, walkAmp, armR, armL, headRot, lookX, browUp, browTilt, mouthOpen: m, mouthCurve, sweat, mouthShock, mouthGrimace, mouthAngry, pupilShock, backView, pop };
 }
 
 function poseDudu(t) {
-  const soluco = (t >= 27.6 && t < 34.5) ? Math.sin(t * 7.8) * 0.07 : 0;
-  const popHic = (t >= 29.8 && t < 34.0) ? Math.max(0, Math.sin(t * 7.8)) * 0.65 : 0;
-  const levanta = sm(t, 70.4, 71.3) * (1 - sm(t, 76.8, 77.6));
-  const feliz = sm(t, 86.2, 87.2);
+  const soluco = (t >= 27.1 && t < 34.4) ? Math.sin(t * 7.8) * 0.065 : 0;
+  const popHic = (t >= 29.8 && t < 34.0) ? Math.max(0, Math.sin(t * 7.8)) * 0.60 : 0;
+  // Levanta o braço BEM ALTO com o apito de madeira grande quando a narração fala (72.0..77.6)!
+  const levanta = sm(t, 71.8, 72.5) * (1 - sm(t, 77.2, 78.0));
+  const feliz = sm(t, 90.6, 91.4);
   return {
-    armR: [lerp(-0.12, -0.72, levanta), lerp(0.10, 0.62, levanta), 0],
-    armL: [lerp(0.12, 1.15, feliz), -0.15, 0],
+    armR: [lerp(-0.12, -2.25, levanta), lerp(0.10, 0.32, levanta), 0],
+    armL: [lerp(0.12, 1.12, feliz), -0.15, 0],
     headRot: soluco,
-    lookX: t < 34.5 ? -0.012 : 0.012,
+    lookX: t < 34.4 ? -0.012 : 0.012,
     browUp: levanta * 0.75,
     mouthCurve: feliz > 0.3 ? 0.80 : 0.25,
     mouthShock: (t >= 30.0 && t < 33.8) && Math.sin(t * 7.8) > 0.45,
-    sweat: t >= 27.6 && t < 34.5,
-    whistle: t >= 70.2 && t < 77.8,
+    sweat: t >= 27.1 && t < 34.4,
+    whistle: t >= 71.8 && t < 78.0,
     pop: popHic,
   };
 }
 
 function posePai(t) {
-  const falaP = t >= 19.6 && t <= 27.6 ? 1 : 0;
-  const gP = Math.sin(t * 6.4) * 0.09 * falaP;
+  const falaP = t >= 20.8 && t <= 27.1 ? 1 : 0;
   return {
-    armR: [-0.45 * falaP - 0.10 + gP, 0.32 * falaP + 0.08, 0],
+    armR: [-0.32 * falaP - 0.10, 0.24 * falaP + 0.08, 0],
     armL: [0.10, -0.08, 0],
-    headRot: Math.sin(t * 4.2) * 0.035 * falaP,
+    headRot: Math.sin(t * 3.2) * 0.02 * falaP,
     lookX: -0.012,
-    browUp: 0.35 * falaP,
+    browUp: 0.25 * falaP,
     mouthOpen: falaP ? falaAtiva(t) : 0,
-    mouthCurve: 0.35,
+    mouthCurve: 0.20,
   };
 }
 
 function poseValdo(t) {
-  const oferece = sm(t, 36.8, 37.8) * (1 - sm(t, 41.2, 42.0));
-  const rindo = t >= 47.2 && t < 53.3;
-  const ganancioso = sm(t, 75.5, 76.6) * (1 - sm(t, 80.5, 81.5));
-  const solucoV = t >= 91.8 && t < 98.2;
+  const oferece = sm(t, 37.5, 38.5) * (1 - sm(t, 43.2, 44.0));
+  const rindo = t >= 48.2 && t < 53.3;
+  const ganancioso = sm(t, 78.0, 79.0) * (1 - sm(t, 83.2, 84.0));
+  const furioso = t >= 84.0 && t < 96.2;
+  const solucoV = t >= 96.2 && t < 100.5;
   const pulo = solucoV ? Math.sin(t * 9.5) * 0.095 : 0;
   return {
-    armR: [lerp(-0.12, -0.82, Math.max(oferece, ganancioso)), lerp(0.10, 0.32, Math.max(oferece, ganancioso)), 0],
-    armL: [0.12 + (solucoV ? 0.45 : 0), -0.12, 0],
+    armR: [lerp(-0.12, -0.82, Math.max(oferece, ganancioso)), lerp(0.10, 0.28, Math.max(oferece, ganancioso)), 0],
+    armL: [0.12 + ((furioso || solucoV) ? 0.42 : 0), -0.12, 0],
     headRot: pulo,
     lookX: -0.014,
-    browUp: solucoV ? 0.90 : (rindo ? 0.35 : 0),
-    browTilt: rindo ? -0.22 : (solucoV ? 0.18 : 0),
+    browUp: solucoV ? 0.90 : (rindo ? 0.35 : (furioso ? -0.15 : 0)),
+    browTilt: rindo ? -0.18 : (furioso ? -0.32 : (solucoV ? 0.18 : 0)),
     pupilShock: solucoV,
+    mouthAngry: furioso,
     mouthShock: solucoV && Math.sin(t * 9.5) > 0.15,
     mouthGrimace: solucoV && Math.sin(t * 9.5) <= 0.15,
-    mouthCurve: solucoV ? -0.6 : (rindo ? 0.85 : 0.1),
-    sweat: solucoV,
+    mouthCurve: (furioso || solucoV) ? -0.8 : (rindo ? 0.85 : 0.05),
+    sweat: solucoV || furioso,
     pop: solucoV ? Math.max(0, Math.sin(t * 9.5)) * 0.85 : 0,
   };
 }
@@ -735,52 +729,53 @@ const elFlash = document.getElementById('fx-flash');
 const elHQ    = document.getElementById('fx-hq');
 
 const WHIPS = [
-  3.1, 5.4, 8.6, 11.4, 15.6, 19.6, 23.2, 27.6, 31.2, 34.5,
-  38.2, 44.5, 47.2, 50.2, 53.3, 56.2, 61.0, 63.8, 67.2, 70.0,
-  73.8, 75.5, 78.2, 86.2, 89.2, 91.8, 95.4, 98.2, 102.0
+  3.1, 5.4, 8.6, 11.4, 15.6, 20.0, 24.4, 27.1, 31.0, 34.4,
+  38.4, 44.0, 48.2, 53.3, 57.3, 61.2, 64.2, 68.5, 71.1, 75.5,
+  78.0, 83.9, 88.2, 91.2, 94.8, 97.6, 100.3
 ];
 const HQ_POPS = [
-  { ini:  5.7, fim:  7.5, txt: '⇄ TROCA!', bg: '#1d8a99', rot: -4, top: '22%' },
-  { ini: 21.4, fim: 23.8, txt: '⚠️ RELÓGIO PARADO!', bg: '#b33939', rot: 2, top: '21%' },
-  { ini: 30.0, fim: 33.4, txt: 'HIC! 🫧', bg: '#e8a838', rot: -6, top: '23%' },
-  { ini: 37.2, fim: 39.8, txt: '✨ OPA!', bg: '#d97706', rot: 5, top: '22%' },
-  { ini: 41.3, fim: 43.8, txt: '⚡ ZUM!', bg: '#3b82f6', rot: -5, top: '22%' },
-  { ini: 58.2, fim: 60.8, txt: 'TIC... ❌', bg: '#b33939', rot: 3, top: '20%' },
-  { ini: 64.0, fim: 66.8, txt: '💡 ESTALO!', bg: '#f59e0b', rot: -4, top: '22%' },
-  { ini: 71.5, fim: 74.8, txt: 'PRIIII!! 📣', bg: '#d93829', rot: 4, top: '21%' },
-  { ini: 80.5, fim: 81.3, txt: '3...', bg: '#d93829', rot: -3, top: '21%' },
-  { ini: 81.3, fim: 82.1, txt: '2...', bg: '#d93829', rot: 3, top: '21%' },
-  { ini: 82.1, fim: 83.0, txt: '1!!', bg: '#f59e0b', rot: -2, top: '21%' },
-  { ini: 83.1, fim: 85.8, txt: '🔔 BLÉÉM!', bg: '#d97706', rot: 4, top: '20%' },
-  { ini: 93.6, fim: 95.3, txt: 'HIC!! 😂', bg: '#e15f41', rot: -5, top: '22%' },
+  { ini:  5.6, fim:  8.2, txt: '⇄ TROCA!', bg: '#1d8a99', rot: -4, top: '20%' },
+  { ini: 21.8, fim: 24.4, txt: '⚠️ RELÓGIO PARADO!', bg: '#b33939', rot: 2, top: '19%' },
+  { ini: 30.8, fim: 33.8, txt: 'HIC! 🫧', bg: '#e8a838', rot: -6, top: '21%' },
+  { ini: 38.6, fim: 41.2, txt: '✨ OPA!', bg: '#d97706', rot: 5, top: '20%' },
+  { ini: 44.0, fim: 46.8, txt: '⚡ A LUZ BATEU!', bg: '#2563eb', rot: -4, top: '20%' },
+  { ini: 57.8, fim: 60.8, txt: 'TIC... ❌', bg: '#b33939', rot: 3, top: '18%' },
+  { ini: 64.3, fim: 66.8, txt: '💡 ESTALO!', bg: '#f59e0b', rot: -4, top: '20%' },
+  { ini: 72.4, fim: 75.5, txt: 'PRIIII!! 📣', bg: '#d93829', rot: 4, top: '19%' },
+  { ini: 83.9, fim: 84.8, txt: '3...', bg: '#d93829', rot: -3, top: '19%' },
+  { ini: 84.8, fim: 85.6, txt: '2...', bg: '#d93829', rot: 3, top: '19%' },
+  { ini: 85.6, fim: 86.5, txt: '1!!', bg: '#f59e0b', rot: -2, top: '19%' },
+  { ini: 88.3, fim: 91.0, txt: '🔔 BLÉÉM!', bg: '#d97706', rot: 4, top: '18%' },
+  { ini: 96.4, fim: 99.8, txt: 'HIC!! 😂', bg: '#e15f41', rot: -5, top: '20%' },
 ];
 
 function atualizaFxCinema(t) {
-  // 1) Flashback Sépia na oficina do pai (15.6..27.6) + relâmpago de memória (64.2..65.6)
-  const sep = (t >= 15.6 && t < 27.6) ? 0.85 : ((t >= 64.2 && t < 65.6) ? 0.65 : 0);
+  // 1) Flashback Sépia na oficina do pai (15.6..27.1) + relâmpago de memória (64.3..65.8)
+  const sep = (t >= 15.6 && t < 27.1) ? 0.82 : ((t >= 64.3 && t < 65.8) ? 0.60 : 0);
   elSepia.style.opacity = sep;
 
-  // 2) Isolamento de Cor (mundo P&B enquanto Tito perde a coragem: 41.4..53.3)
-  const des = (t >= 41.4 && t < 53.3) ? sm(t, 41.4, 42.0) : 0;
+  // 2) Isolamento de Cor (mundo P&B exatamente quando a luz bate: 44.0..53.3)
+  const des = (t >= 44.0 && t < 53.3) ? sm(t, 44.0, 44.5) : 0;
   elDesat.style.opacity = des;
 
-  // 3) Máscara circular de Lupa no pulso do Seu Valdo (56.2..61.0)
-  const msk = (t >= 56.2 && t < 61.0) ? 1 : 0;
+  // 3) Máscara circular de Lupa no pulso do Seu Valdo (57.3..61.2)
+  const msk = (t >= 57.3 && t < 61.2) ? 1 : 0;
   elMask.style.opacity = msk;
 
-  // 4) Whip-pan motion blur nas transições rápidas (±0.11 s em volta de cada whip)
+  // 4) Whip-pan motion blur nas transições rápidas (±0.10 s)
   let wOp = 0;
   for (const wt of WHIPS) {
     const d = Math.abs(t - wt);
-    if (d < 0.11) { wOp = Math.max(wOp, (1 - d / 0.11) * 0.82); }
+    if (d < 0.10) { wOp = Math.max(wOp, (1 - d / 0.10) * 0.78); }
   }
   elWhip.style.opacity = wOp;
 
-  // 5) Flash branco/dourado de impacto
+  // 5) Flash de impacto 100% sincronizado ao áudio REAL!
+  //    43.95s = "Na hora, a luz bateu!" · 64.25s = Estalo mental · 88.35s = Sino bateu o pôr do sol!
   let fOp = 0;
-  if (t >= 41.15 && t < 41.55) { fOp = (1 - (t - 41.15) / 0.40) * 0.85; elFlash.style.background = '#e0f2fe'; }
-  else if (t >= 63.8 && t < 64.15) { fOp = (1 - (t - 63.8) / 0.35) * 0.70; elFlash.style.background = '#fffbe6'; }
-  else if (t >= 83.05 && t < 83.65) { fOp = (1 - (t - 83.05) / 0.60) * 0.90; elFlash.style.background = '#ffe58f'; }
+  if (t >= 43.95 && t < 44.75) { fOp = (1 - (t - 43.95) / 0.80) * 0.92; elFlash.style.background = '#e0f2fe'; }
+  else if (t >= 64.25 && t < 64.65) { fOp = (1 - (t - 64.25) / 0.40) * 0.72; elFlash.style.background = '#fffbe6'; }
+  else if (t >= 88.35 && t < 89.15) { fOp = (1 - (t - 88.35) / 0.80) * 0.92; elFlash.style.background = '#ffe58f'; }
   elFlash.style.opacity = fOp;
 
   // 6) Onomatopeias e balões HQ com pop elástico
@@ -790,8 +785,8 @@ function atualizaFxCinema(t) {
   }
   if (hqAtivo) {
     const u = Math.min(1, (t - hqAtivo.ini) / 0.16);
-    const sc = u < 0.7 ? lerp(0.2, 1.15, u / 0.7) : lerp(1.15, 1.0, (u - 0.7) / 0.3);
-    const wob = Math.sin((t - hqAtivo.ini) * 14) * 1.8;
+    const sc = u < 0.7 ? lerp(0.2, 1.12, u / 0.7) : lerp(1.12, 1.0, (u - 0.7) / 0.3);
+    const wob = Math.sin((t - hqAtivo.ini) * 14) * 1.6;
     elHQ.style.display = 'block';
     elHQ.textContent = hqAtivo.txt;
     elHQ.style.background = hqAtivo.bg;
@@ -835,21 +830,21 @@ function setCam(u, x0, x1, y0, y1, z0, z1, lx0, lx1, ly0, ly1, lz = 0.22, fov = 
 function renderBase(t) {
   t = Math.min(DUR, Math.max(0, t));
 
-  // Clima de cor dinâmico
-  if (t < 41.2) {
+  // Clima de cor 100% sincronizado ao áudio REAL (44.0s luz bateu -> 88.4s luz dourada!)
+  if (t < 44.0) {
     cena.background.copy(colClaro);
     sol.color.set('#fff4df'); sol.intensity = 1.55;
-  } else if (t < 83.1) {
-    const k = sm(t, 41.2, 42.4);
+  } else if (t < 88.4) {
+    const k = sm(t, 44.0, 45.2);
     cena.background.copy(colClaro).lerp(colTenso, k);
     sol.color.set('#c9dcff'); sol.intensity = lerp(1.55, 1.12, k);
   } else {
-    const k = sm(t, 83.1, 84.8);
+    const k = sm(t, 88.4, 90.2);
     cena.background.copy(colTenso).lerp(colOuro, k);
     sol.color.set('#ffe2a8'); sol.intensity = lerp(1.12, 1.75, k);
   }
 
-  // Reset de todos os 10 inserts e visibilidade
+  // Reset de inserts e visibilidade
   cardCaderno.visible = false;
   cardPatinete.visible = false;
   cardTroca.visible = false;
@@ -858,302 +853,240 @@ function renderBase(t) {
   cardMaosCaderno.visible = false;
   cardTopDown.visible = false;
   cardSplit.visible = false;
-  cardGrade.visible = false;
   relGrupo.visible = false;
   PTito.grupo.visible = true;
   PDudu.grupo.visible = false;
   PPai.grupo.visible = false;
   PVald.grupo.visible = false;
 
-  // ===== 54 TAKES DINÂMICOS 10/10 (1.6–2.8 s cada · 100% compatível com @Aprendendocomvitinho!) =====
+  // ===== TAKES 10/10 — 100% SINCRONIZADOS AO ÁUDIO REAL + CARTÕES PROPORCIONAIS + LEITURA FOLGADA =====
   if (t < 2.2) {
     // T1: Gancho Aberto Entrada da Cidade + Zoom-in
     PTito.grupo.position.set(-12.0, 0, 0.25);
     setCam(t / 2.2, -12.0, -12.0, 1.04, 0.94, 3.45, 2.85, -12.0, -12.0, 0.90, 0.86, 0.22, 40);
-  } else if (t < 3.1) {
-    // T2: PUNCH-IN seco no rosto do Tito!
+  } else if (t < 3.4) {
+    // T2: PUNCH-IN seco no rosto do Tito
     PTito.grupo.position.set(-12.0, 0, 0.25);
-    setCam((t - 2.2) / 0.9, -12.0, -12.0, 0.88, 0.86, 2.02, 1.84, -12.0, -12.0, 0.82, 0.80, 0.25, 35);
+    setCam((t - 2.2) / 1.2, -12.0, -12.0, 0.88, 0.86, 2.02, 1.84, -12.0, -12.0, 0.82, 0.80, 0.25, 35);
   } else if (t < 5.4) {
-    // T3: Plano médio lateral + pan suave
+    // T3: Plano médio + pan suave
     PTito.grupo.position.set(-12.0, 0, 0.25);
-    setCam((t - 3.1) / 2.3, -12.16, -11.86, 0.90, 0.88, 2.55, 2.25, -12.0, -12.0, 0.84, 0.82, 0.25, 38);
-  } else if (t < 7.6) {
-    // T4: INSERT Lápis ⇄ Borracha + popup "⇄ TROCA!"
-    PTito.grupo.position.set(-12.0, 0, 0.25);
-    cardTroca.visible = true; cardTroca.position.set(-12.0, 1.05, 1.25);
-    setCam((t - 5.4) / 2.2, -12.0, -12.0, 1.05, 1.05, 3.05, 2.66, -12.0, -12.0, 1.05, 1.05, 1.25, 38);
+    setCam((t - 3.4) / 2.0, -12.14, -11.88, 0.90, 0.88, 2.55, 2.28, -12.0, -12.0, 0.84, 0.82, 0.25, 38);
   } else if (t < 8.6) {
-    // T5: Close expressão empolgada Tito (punch-in)
-    PTito.grupo.position.set(-12.0, 0, 0.25);
-    setCam((t - 7.6) / 1.0, -12.0, -12.0, 0.86, 0.84, 1.98, 1.82, -12.0, -12.0, 0.80, 0.80, 0.25, 35);
+    // T4: INSERT Lápis ⇄ Borracha (3.2 s — tamanho confortável com folga!)
+    PTito.grupo.visible = false;
+    cardTroca.visible = true; cardTroca.position.set(-12.0, 1.06, 1.25);
+    setCam((t - 5.4) / 3.2, -12.0, -12.0, 1.06, 1.06, 3.65, 3.40, -12.0, -12.0, 1.06, 1.06, 1.25, 40);
   } else if (t < 11.4) {
-    // T6: Zoom-out revelando a entrada da Cidade das Trocas
+    // T5: Zoom-out revelando a entrada da Cidade das Trocas (braço calmo!)
     PTito.grupo.position.set(-12.0, 0, 0.25);
     setCam((t - 8.6) / 2.8, -12.0, -12.0, 0.88, 1.00, 2.35, 3.35, -12.0, -12.0, 0.82, 0.90, 0.22, 42);
-  } else if (t < 13.6) {
-    // T7: TIRA DE 3 PAINÉIS HQ — Regra do Pôr do Sol!
+  } else if (t < 14.4) {
+    // T6: TIRA DE 3 PAINÉIS HQ (3.0 s — texto 100% dentro das margens!)
     PTito.grupo.visible = false;
     cardTira.visible = true; cardTira.position.set(-12.0, 1.08, 1.25);
-    setCam((t - 11.4) / 2.2, -12.0, -12.0, 1.12, 1.04, 3.65, 3.42, -12.0, -12.0, 1.10, 1.06, 1.25, 42);
+    setCam((t - 11.4) / 3.0, -12.0, -12.0, 1.08, 1.06, 3.72, 3.48, -12.0, -12.0, 1.08, 1.06, 1.25, 40);
   } else if (t < 15.6) {
-    // T8: Close sério no Tito fechando o Ato 1
+    // T7: Close sério no Tito fechando o Ato 1
     PTito.grupo.position.set(-12.0, 0, 0.25);
-    setCam((t - 13.6) / 2.0, -12.04, -11.96, 0.86, 0.84, 2.15, 1.88, -12.0, -12.0, 0.80, 0.80, 0.25, 36);
-  } else if (t < 17.2) {
-    // T9: FLASHBACK SÉPIA — Oficina do Pai (Tito de COSTAS over-the-shoulder!)
+    setCam((t - 14.4) / 1.2, -12.04, -11.96, 0.86, 0.84, 2.15, 1.92, -12.0, -12.0, 0.80, 0.80, 0.25, 36);
+  } else if (t < 17.0) {
+    // T8: FLASHBACK SÉPIA — Oficina do Pai (Tito de COSTAS over-the-shoulder!)
     PTito.grupo.position.set(-4.36, 0, 0.24);
     PPai.grupo.visible = true; PPai.grupo.position.set(-3.62, 0, 0.20);
-    setCam((t - 15.6) / 1.6, -4.25, -3.95, 0.98, 0.96, 3.45, 3.15, -4.05, -3.85, 0.88, 0.88, 0.20, 42);
-  } else if (t < 19.6) {
-    // T10: INSERT POV SÓ DE MÃOS escrevendo no Caderninho do Pai!
+    setCam((t - 15.6) / 1.4, -4.25, -3.95, 0.98, 0.96, 3.45, 3.15, -4.05, -3.85, 0.88, 0.88, 0.20, 42);
+  } else if (t < 20.0) {
+    // T9: INSERT Caderninho ilustrado com lápis limpo (3.0 s — leitura folgada!)
     PTito.grupo.visible = false;
     cardMaosCaderno.visible = true; cardMaosCaderno.position.set(-4.0, 1.08, 1.25);
-    setCam((t - 17.2) / 2.4, -4.0, -4.0, 1.08, 1.08, 3.68, 3.38, -4.0, -4.0, 1.08, 1.08, 1.25, 42);
-  } else if (t < 21.4) {
-    // T11: Close no Seu Marcos (Pai) falando sério
+    setCam((t - 17.0) / 3.0, -4.0, -4.0, 1.08, 1.08, 3.70, 3.45, -4.0, -4.0, 1.08, 1.08, 1.25, 40);
+  } else if (t < 21.8) {
+    // T10: Close no Seu Marcos (Pai) dando o aviso
     PTito.grupo.position.set(-4.36, 0, 0.24);
     PPai.grupo.visible = true; PPai.grupo.position.set(-3.62, 0, 0.20);
-    setCam((t - 19.6) / 1.8, -3.62, -3.62, 1.16, 1.14, 2.38, 2.02, -3.62, -3.62, 1.08, 1.08, 0.20, 36);
-  } else if (t < 23.2) {
-    // T12: INSERT Caderninho aberto ("NUNCA TROQUE COM RELÓGIO PARADO!")
+    setCam((t - 20.0) / 1.8, -3.62, -3.62, 1.16, 1.14, 2.38, 2.04, -3.62, -3.62, 1.08, 1.08, 0.20, 36);
+  } else if (t < 24.6) {
+    // T11: INSERT Caderninho aberto "NUNCA TROQUE COM RELÓGIO PARADO!" (2.8 s — +0.8 s extra!)
     PTito.grupo.visible = false;
-    cardCaderno.visible = true; cardCaderno.position.set(-4.0, 1.12, 1.18);
-    setCam((t - 21.4) / 1.8, -4.0, -4.0, 1.12, 1.12, 3.55, 3.25, -4.0, -4.0, 1.10, 1.10, 1.18, 40);
-  } else if (t < 25.4) {
-    // T13: Contra-plano close no Tito ouvindo o pai (zoom-in)
+    cardCaderno.visible = true; cardCaderno.position.set(-4.0, 1.10, 1.20);
+    setCam((t - 21.8) / 2.8, -4.0, -4.0, 1.10, 1.10, 3.65, 3.40, -4.0, -4.0, 1.10, 1.10, 1.20, 40);
+  } else if (t < 27.1) {
+    // T12: Contra-plano close no Tito ouvindo o aviso
     PTito.grupo.position.set(-4.36, 0, 0.24);
     PPai.grupo.visible = true; PPai.grupo.position.set(-3.62, 0, 0.20);
-    setCam((t - 23.2) / 2.2, -4.34, -4.36, 0.86, 0.84, 2.22, 1.88, -4.36, -4.36, 0.78, 0.78, 0.24, 36);
-  } else if (t < 27.6) {
-    // T14: Plano médio Pai + Tito fechando flashback
-    PTito.grupo.position.set(-4.36, 0, 0.24);
-    PPai.grupo.visible = true; PPai.grupo.position.set(-3.62, 0, 0.20);
-    setCam((t - 25.4) / 2.2, -3.95, -4.05, 0.96, 1.00, 3.10, 3.45, -3.98, -4.02, 0.88, 0.90, 0.20, 42);
-  } else if (t < 29.6) {
-    // T15: Plano médio Tito + Dudu (pan esquerda -> direita)
+    setCam((t - 24.6) / 2.5, -4.34, -4.36, 0.86, 0.84, 2.22, 1.88, -4.36, -4.36, 0.78, 0.78, 0.24, 36);
+  } else if (t < 30.2) {
+    // T13: Plano médio Tito + Dudu (pan esquerda -> direita)
     PTito.grupo.position.set(-12.34, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(-11.66, 0, 0.22);
-    setCam((t - 27.6) / 2.0, -12.18, -11.82, 0.90, 0.90, 3.20, 2.95, -12.12, -11.88, 0.80, 0.80, 0.22, 40);
-  } else if (t < 31.2) {
-    // T16: PUNCH-IN Close no Dudu soluçando ("HIC!")
+    setCam((t - 27.1) / 3.1, -12.18, -11.82, 0.90, 0.90, 3.20, 2.95, -12.12, -11.88, 0.80, 0.80, 0.22, 40);
+  } else if (t < 32.6) {
+    // T14: PUNCH-IN Close no Dudu soluçando ("HIC!")
     PTito.grupo.position.set(-12.34, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(-11.66, 0, 0.22);
-    setCam((t - 29.6) / 1.6, -11.66, -11.66, 0.84, 0.82, 2.15, 1.84, -11.66, -11.66, 0.76, 0.76, 0.22, 35);
-  } else if (t < 32.8) {
-    // T17: Contra-plano reação cômica do Tito
+    setCam((t - 30.2) / 2.4, -11.66, -11.66, 0.84, 0.82, 2.15, 1.86, -11.66, -11.66, 0.76, 0.76, 0.22, 35);
+  } else if (t < 34.4) {
+    // T15: Plano médio Tito + Dudu (zoom-out antes do whip-pan pra Feira)
     PTito.grupo.position.set(-12.34, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(-11.66, 0, 0.22);
-    setCam((t - 31.2) / 1.6, -12.34, -12.34, 0.86, 0.84, 2.18, 1.92, -12.34, -12.34, 0.78, 0.78, 0.24, 36);
-  } else if (t < 34.5) {
-    // T18: Plano médio Tito + Dudu (zoom-out antes do whip-pan pra Feira)
-    PTito.grupo.position.set(-12.34, 0, 0.24);
-    PDudu.grupo.visible = true; PDudu.grupo.position.set(-11.66, 0, 0.22);
-    setCam((t - 32.8) / 1.7, -12.0, -12.0, 0.88, 0.96, 2.95, 3.40, -12.0, -12.0, 0.80, 0.86, 0.22, 42);
-  } else if (t < 36.8) {
-    // T19: VISTA TOP-DOWN da Feira da Praça!
+    setCam((t - 32.6) / 1.8, -12.0, -12.0, 0.88, 0.96, 2.95, 3.40, -12.0, -12.0, 0.80, 0.86, 0.22, 42);
+  } else if (t < 37.0) {
+    // T16: VISTA TOP-DOWN da Feira da Praça (2.6 s — tamanho confortável!)
     PTito.grupo.visible = false;
     cardTopDown.visible = true; cardTopDown.position.set(4.0, 1.08, 1.25);
-    setCam((t - 34.5) / 2.3, 4.0, 4.0, 1.08, 1.08, 3.70, 3.40, 4.0, 4.0, 1.08, 1.08, 1.25, 42);
-  } else if (t < 38.2) {
-    // T20: Feira — Tito de COSTAS caminhando até o Seu Valdo!
-    const xT = lerp(3.22, 3.62, sm(t, 36.8, 38.0));
+    setCam((t - 34.4) / 2.6, 4.0, 4.0, 1.08, 1.08, 3.72, 3.48, 4.0, 4.0, 1.08, 1.08, 1.25, 40);
+  } else if (t < 38.6) {
+    // T17: Feira — Tito de COSTAS caminhando até o Seu Valdo
+    const xT = lerp(3.22, 3.62, sm(t, 37.0, 38.2));
     PTito.grupo.position.set(xT, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
     cardPatinete.visible = true; cardPatinete.position.set(4.0, 0.62, 0.35); cardPatinete.scale.setScalar(0.58);
-    setCam((t - 36.8) / 1.4, 3.78, 4.02, 0.98, 0.96, 3.55, 3.20, 3.90, 4.02, 0.88, 0.86, 0.22, 42);
-  } else if (t < 40.0) {
-    // T21: Close brilhante no Patinete Dourado ("✨ OPA!")
+    setCam((t - 37.0) / 1.6, 3.78, 4.02, 0.98, 0.96, 3.55, 3.20, 3.90, 4.02, 0.88, 0.86, 0.22, 42);
+  } else if (t < 41.4) {
+    // T18: Close brilhante no Patinete Dourado ("✨ OPA!" — 2.8 s)
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    cardPatinete.visible = true; cardPatinete.position.set(4.0, 0.78, 0.85); cardPatinete.scale.setScalar(0.88);
-    setCam((t - 38.2) / 1.8, 4.0, 4.0, 0.82, 0.80, 2.60, 2.22, 4.0, 4.0, 0.78, 0.78, 0.85, 38);
-  } else if (t < 41.2) {
-    // T22: Close Valdo estendendo a mão (tensão!)
+    cardPatinete.visible = true; cardPatinete.position.set(4.0, 0.78, 0.85); cardPatinete.scale.setScalar(0.84);
+    setCam((t - 38.6) / 2.8, 4.0, 4.0, 0.82, 0.80, 2.75, 2.40, 4.0, 4.0, 0.78, 0.78, 0.85, 38);
+  } else if (t < 44.0) {
+    // T19: "Eu nem olhei pro pulso dele" — Tito estendendo a mão pro Valdo!
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    setCam((t - 40.0) / 1.2, 4.28, 4.05, 1.08, 1.02, 2.45, 2.20, 4.22, 4.04, 1.00, 0.96, 0.20, 36);
-  } else if (t < 43.2) {
-    // T23: IMPACTO + FLASH + SCREEN SHAKE + ISOLAMENTO DE COR! Pupilas minúsculas no Tito!
+    cardPatinete.visible = true; cardPatinete.position.set(4.0, 0.60, 0.35); cardPatinete.scale.setScalar(0.56);
+    setCam((t - 41.4) / 2.6, 4.18, 3.88, 1.00, 0.94, 3.05, 2.72, 4.12, 3.92, 0.92, 0.88, 0.22, 38);
+  } else if (t < 46.8) {
+    // T20: 44.0s — "NA HORA, A LUZ BATEU!" Flash + Shake + Isolamento P&B + Pupilas minúsculas!
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    const shk = t < 41.8 ? 0.028 : 0.006;
-    setCam((t - 41.2) / 2.0, 3.62, 3.62, 0.88, 0.84, 2.25, 1.78, 3.62, 3.62, 0.80, 0.78, 0.24, 34, shk);
-  } else if (t < 44.5) {
-    // T24: Zoom-out dramático mostrando Tito pequeno no mundo cinza
+    const shk = t < 44.8 ? 0.028 : 0.006;
+    setCam((t - 44.0) / 2.8, 3.62, 3.62, 0.88, 0.84, 2.25, 1.78, 3.62, 3.62, 0.80, 0.78, 0.24, 34, shk);
+  } else if (t < 48.2) {
+    // T21: Zoom-out dramático mostrando Tito pequeno no mundo cinza
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    setCam((t - 43.2) / 1.3, 3.78, 4.00, 0.92, 1.02, 2.85, 3.65, 3.92, 4.00, 0.86, 0.88, 0.20, 44);
-  } else if (t < 47.2) {
-    // T25: Close Tito tremendo tentando devolver
+    setCam((t - 46.8) / 1.4, 3.78, 4.00, 0.92, 1.02, 2.85, 3.65, 3.92, 4.00, 0.86, 0.88, 0.20, 44);
+  } else if (t < 50.8) {
+    // T22: Contra-plano PUNCH-IN no Seu Valdo rindo malicioso!
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    setCam((t - 44.5) / 2.7, 3.62, 3.64, 0.86, 0.84, 2.15, 1.90, 3.62, 3.62, 0.78, 0.78, 0.24, 36);
-  } else if (t < 49.6) {
-    // T26: Contra-plano PUNCH-IN no Seu Valdo rindo malicioso!
-    PTito.grupo.position.set(3.62, 0, 0.24);
-    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    setCam((t - 47.2) / 2.4, 4.38, 4.38, 1.18, 1.14, 2.38, 1.92, 4.38, 4.38, 1.10, 1.08, 0.20, 35);
-  } else if (t < 51.4) {
-    // T27: Plano médio tensão (pan Valdo -> Tito)
-    PTito.grupo.position.set(3.62, 0, 0.24);
-    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    setCam((t - 49.6) / 1.8, 4.25, 3.72, 1.02, 0.90, 3.05, 2.85, 4.18, 3.75, 0.94, 0.86, 0.22, 40);
+    setCam((t - 48.2) / 2.6, 4.38, 4.38, 1.18, 1.14, 2.38, 1.94, 4.38, 4.38, 1.10, 1.08, 0.20, 35);
   } else if (t < 53.3) {
-    // T28: Close Tito encurralado (Ken Burns)
+    // T23: Plano médio tensão (pan Valdo -> Tito)
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    setCam((t - 51.4) / 1.9, 3.62, 3.62, 0.86, 0.84, 2.22, 1.94, 3.62, 3.62, 0.80, 0.78, 0.24, 36);
-  } else if (t < 55.2) {
-    // T29: INSERT Caderninho puxado do bolso!
-    PTito.grupo.position.set(3.62, 0, 0.24);
-    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    cardCaderno.visible = true; cardCaderno.position.set(4.0, 1.08, 1.22);
-    setCam((t - 53.3) / 1.9, 4.0, 4.0, 1.08, 1.08, 2.98, 2.68, 4.0, 4.0, 1.08, 1.08, 1.22, 38);
+    setCam((t - 50.8) / 2.5, 4.25, 3.70, 1.02, 0.90, 3.05, 2.80, 4.18, 3.74, 0.94, 0.86, 0.22, 40);
   } else if (t < 56.2) {
-    // T30: Over-the-shoulder (Tito de COSTAS mirando o pulso do Valdo!)
+    // T24: INSERT Caderninho puxado do bolso (2.9 s — tamanho confortável, ZERO estouro!)
+    PTito.grupo.visible = false;
+    cardCaderno.visible = true; cardCaderno.position.set(4.0, 1.08, 1.22);
+    setCam((t - 53.3) / 2.9, 4.0, 4.0, 1.08, 1.08, 3.68, 3.44, 4.0, 4.0, 1.08, 1.08, 1.22, 40);
+  } else if (t < 57.3) {
+    // T25: Over-the-shoulder (Tito de COSTAS mirando o pulso do Valdo!)
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    setCam((t - 55.2) / 1.0, 3.85, 4.12, 0.94, 0.98, 2.85, 2.55, 4.08, 4.28, 0.88, 0.94, 0.20, 38);
-  } else if (t < 58.4) {
-    // T31: MÁSCARA DE LUPA no pulso do Seu Valdo!
-    PTito.grupo.position.set(3.62, 0, 0.24);
-    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    relGrupo.visible = true; relGrupo.position.set(4.0, 1.05, 1.20); relPonteiro.rotation.z = -0.5;
-    setCam((t - 56.2) / 2.2, 4.0, 4.0, 1.05, 1.05, 2.98, 2.62, 4.0, 4.0, 1.05, 1.05, 1.20, 36);
-  } else if (t < 61.0) {
-    // T32: MÁSCARA DE LUPA — Zoom extremo no ponteiro travado ("TIC... ❌")
-    PTito.grupo.position.set(3.62, 0, 0.24);
-    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    setCam((t - 56.2) / 1.1, 3.85, 4.12, 0.94, 0.98, 2.85, 2.55, 4.08, 4.28, 0.88, 0.94, 0.20, 38);
+  } else if (t < 61.2) {
+    // T26: MÁSCARA DE LUPA no relógio travado do Seu Valdo ("TIC... ❌" — 3.9 s!)
+    PTito.grupo.visible = false;
     relGrupo.visible = true; relGrupo.position.set(4.0, 1.05, 1.20);
-    relPonteiro.rotation.z = -0.5 + Math.sin(t * 28) * 0.03;
-    setCam((t - 58.4) / 2.6, 4.0, 4.0, 1.05, 1.05, 2.62, 2.34, 4.0, 4.0, 1.05, 1.05, 1.20, 34);
-  } else if (t < 62.6) {
-    // T33: Close Valdo convencido exibindo o relógio
+    relPonteiro.rotation.z = -0.5 + (t > 58.2 ? Math.sin(t * 28) * 0.03 : 0);
+    setCam((t - 57.3) / 3.9, 4.0, 4.0, 1.05, 1.05, 3.30, 2.85, 4.0, 4.0, 1.05, 1.05, 1.20, 38);
+  } else if (t < 64.2) {
+    // T27: Close Valdo convencido exibindo o relógio
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    setCam((t - 61.0) / 1.6, 4.38, 4.38, 1.14, 1.12, 2.40, 2.08, 4.38, 4.38, 1.06, 1.06, 0.20, 36);
-  } else if (t < 63.8) {
-    // T34: Close Tito conectando as pistas
+    setCam((t - 61.2) / 3.0, 4.38, 4.38, 1.14, 1.12, 2.40, 2.04, 4.38, 4.38, 1.06, 1.06, 0.20, 36);
+  } else if (t < 66.2) {
+    // T28: PUNCH-IN ESTALO MENTAL! ("💡 ESTALO!" + flash + relâmpago sépia!)
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    setCam((t - 62.6) / 1.2, 3.62, 3.62, 0.88, 0.86, 2.28, 2.02, 3.62, 3.62, 0.80, 0.80, 0.24, 36);
-  } else if (t < 65.8) {
-    // T35: PUNCH-IN ESTALO MENTAL! ("💡 ESTALO!" + flash + relâmpago sépia!)
-    PTito.grupo.position.set(3.62, 0, 0.24);
-    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    setCam((t - 63.8) / 2.0, 3.62, 3.62, 0.86, 0.84, 1.98, 1.76, 3.62, 3.62, 0.80, 0.78, 0.24, 34);
-  } else if (t < 67.2) {
-    // T36: INSERT Lápis ⇄ Relógio (lembrando a regra!)
-    PTito.grupo.position.set(3.62, 0, 0.24);
+    setCam((t - 64.2) / 2.0, 3.62, 3.62, 0.86, 0.84, 1.98, 1.78, 3.62, 3.62, 0.80, 0.78, 0.24, 34);
+  } else if (t < 69.0) {
+    // T29: INSERT Regra da Troca (2.8 s — tamanho proporcional e confortável!)
+    PTito.grupo.visible = false;
     cardTroca.visible = true; cardTroca.position.set(4.0, 1.06, 1.22);
-    setCam((t - 65.8) / 1.4, 4.0, 4.0, 1.06, 1.06, 2.95, 2.68, 4.0, 4.0, 1.06, 1.06, 1.22, 38);
-  } else if (t < 68.8) {
-    // T37: Plano médio Tito confiante olhando pro Valdo
+    setCam((t - 66.2) / 2.8, 4.0, 4.0, 1.06, 1.06, 3.68, 3.44, 4.0, 4.0, 1.06, 1.06, 1.22, 40);
+  } else if (t < 71.1) {
+    // T30: Plano médio Tito confiante olhando pro Valdo
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    setCam((t - 67.2) / 1.6, 3.85, 4.05, 0.94, 0.96, 3.15, 2.85, 3.92, 4.02, 0.88, 0.88, 0.20, 40);
-  } else if (t < 70.0) {
-    // T38: Plano aberto Praça — Dudu entrando em cena (bem separados!)
-    PTito.grupo.position.set(3.64, 0, 0.24);
-    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.12, 0, 0.22);
-    PVald.grupo.visible = true; PVald.grupo.position.set(4.40, 0, 0.20);
-    setCam((t - 68.8) / 1.2, 3.80, 3.80, 0.94, 0.98, 3.55, 4.05, 3.80, 3.80, 0.86, 0.88, 0.20, 44);
-  } else if (t < 71.6) {
-    // T39: Tito anda + faz sinal pro Dudu
-    const xT = lerp(3.64, 3.78, sm(t, 70.0, 71.0));
+    setCam((t - 69.0) / 2.1, 3.85, 4.05, 0.94, 0.96, 3.15, 2.85, 3.92, 4.02, 0.88, 0.88, 0.20, 40);
+  } else if (t < 72.3) {
+    // T31: "Chamei o Dudu e a turma inteira na praça" — plano aberto!
+    const xT = lerp(3.64, 3.78, sm(t, 71.1, 72.1));
     PTito.grupo.position.set(xT, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(3.12, 0, 0.22);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.40, 0, 0.20);
-    setCam((t - 70.0) / 1.6, 3.65, 3.35, 0.92, 0.88, 3.35, 2.85, 3.58, 3.32, 0.84, 0.82, 0.22, 40);
-  } else if (t < 73.8) {
-    // T40: Close PUNCH-IN no Dudu assoprando o apito de madeira! ("PRIIII!!") + shake!
+    setCam((t - 71.1) / 1.2, 3.80, 3.55, 0.94, 0.92, 3.65, 3.30, 3.80, 3.55, 0.86, 0.84, 0.20, 42);
+  } else if (t < 75.5) {
+    // T32: 72.3s — "O Dudu levantou o apito velho!" Close no Dudu levantando o braço BEM ALTO com o apito!
     PTito.grupo.position.set(3.78, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(3.12, 0, 0.22);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.40, 0, 0.20);
-    setCam((t - 71.6) / 2.2, 3.12, 3.12, 0.86, 0.84, 2.22, 1.84, 3.12, 3.12, 0.78, 0.78, 0.22, 35, 0.012);
-  } else if (t < 75.5) {
-    // T41: Pan veloz Dudu -> Valdo se assustando
-    PTito.grupo.position.set(3.74, 0, 0.24);
-    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.26, 0, 0.22);
-    PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
-    setCam((t - 73.8) / 1.7, 3.50, 4.22, 0.92, 1.00, 3.05, 2.65, 3.58, 4.20, 0.86, 0.92, 0.20, 40);
-  } else if (t < 78.2) {
-    // T42: SPLIT-SCREEN 2 PAINÉIS (Dudu apitando + Valdo distraído "HÃ?!")
+    setCam((t - 72.3) / 3.2, 3.12, 3.12, 0.92, 0.88, 2.45, 2.10, 3.12, 3.12, 0.86, 0.84, 0.22, 38, 0.010);
+  } else if (t < 78.0) {
+    // T33: SPLIT-SCREEN 2 PAINÉIS (Dudu apitando + Valdo virando os olhos "HÃ?!")
     PTito.grupo.visible = false;
     cardSplit.visible = true; cardSplit.position.set(4.0, 1.08, 1.25);
-    setCam((t - 75.5) / 2.7, 4.0, 4.0, 1.08, 1.08, 3.72, 3.42, 4.0, 4.0, 1.08, 1.08, 1.25, 42);
-  } else if (t < 80.5) {
-    // T43: Plano médio aperto da troca do relógio! (zoom-in tensão!)
-    PTito.grupo.position.set(3.74, 0, 0.24);
-    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.26, 0, 0.22);
-    PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
-    setCam((t - 78.2) / 2.3, 4.04, 4.04, 0.94, 0.90, 3.05, 2.52, 4.04, 4.04, 0.88, 0.86, 0.22, 38);
-  } else if (t < 83.1) {
-    // T44: INSERT Relógio Girando ("3... 2... 1!!") + screen shake dramático!
+    setCam((t - 75.5) / 2.5, 4.0, 4.0, 1.08, 1.08, 3.74, 3.48, 4.0, 4.0, 1.08, 1.08, 1.25, 40);
+  } else if (t < 81.2) {
+    // T34: 78.0s — "Eu estendi o patinete dourado e pedi o relógio dele em troca!" PATINETE BEM VISÍVEL NA CENA!
+    PTito.grupo.position.set(3.64, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.10, 0, 0.22);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.42, 0, 0.20);
+    cardPatinete.visible = true; cardPatinete.position.set(4.04, 0.64, 0.44); cardPatinete.scale.setScalar(0.64);
+    setCam((t - 78.0) / 3.2, 3.98, 4.04, 0.94, 0.90, 3.25, 2.82, 3.98, 4.04, 0.84, 0.82, 0.28, 40);
+  } else if (t < 83.9) {
+    // T35: "Ganancioso, ele bateu a mão na troca!" Close tensão na troca!
+    PTito.grupo.position.set(3.64, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.10, 0, 0.22);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.42, 0, 0.20);
+    cardPatinete.visible = true; cardPatinete.position.set(4.04, 0.64, 0.44); cardPatinete.scale.setScalar(0.60);
+    setCam((t - 81.2) / 2.7, 4.10, 4.04, 0.96, 0.92, 2.95, 2.55, 4.08, 4.04, 0.88, 0.86, 0.24, 38);
+  } else if (t < 88.2) {
+    // T36: 83.9s..88.2s — "TRÊS! DOIS! UM! Girei a coroa do relógio, o ponteiro voltou a andar..."
     PTito.grupo.visible = false;
     relGrupo.visible = true; relGrupo.position.set(3.95, 1.08, 1.20);
-    relPonteiro.rotation.z = -0.5 - (t - 80.5) * 5.6;
-    setCam((t - 80.5) / 2.6, 3.95, 3.95, 1.08, 1.08, 3.15, 2.78, 3.95, 3.95, 1.08, 1.08, 1.20, 38, 0.018);
-  } else if (t < 86.2) {
-    // T45: INSERT Sino do Pôr do Sol badalando em luz dourada ("🔔 BLÉÉM!") + shake!
+    relPonteiro.rotation.z = -0.5 - Math.max(0, t - 85.6) * 5.8;
+    setCam((t - 83.9) / 4.3, 3.95, 3.95, 1.08, 1.08, 3.45, 2.98, 3.95, 3.95, 1.08, 1.08, 1.20, 38, t >= 85.5 ? 0.016 : 0.006);
+  } else if (t < 91.2) {
+    // T37: 88.2s..91.2s — "...e o sino da praça bateu o pôr do sol!" ("🔔 BLÉÉM!")
     PTito.grupo.visible = false;
-    cardSino.visible = true; cardSino.position.set(3.95, 1.12, 1.20);
+    cardSino.visible = true; cardSino.position.set(3.95, 1.10, 1.20);
     cardSino.rotation.z = Math.sin(t * 15) * 0.18;
-    setCam((t - 83.1) / 3.1, 3.95, 3.95, 1.12, 1.12, 3.35, 2.95, 3.95, 3.95, 1.12, 1.12, 1.20, 40, t < 84.2 ? 0.016 : 0.004);
-  } else if (t < 88.2) {
-    // T46: Plano aberto Praça Dourada comemorando (zoom-out glorioso!)
+    setCam((t - 88.2) / 3.0, 3.95, 3.95, 1.10, 1.10, 3.55, 3.15, 3.95, 3.95, 1.10, 1.10, 1.20, 40, t < 89.4 ? 0.016 : 0.004);
+  } else if (t < 94.8) {
+    // T38: 91.2s..94.8s — "Uma luz dourada varreu a praça inteira!" (Tito e Dudu comemorando, Valdo FURIOSO!)
     PTito.grupo.position.set(3.65, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(3.16, 0, 0.22);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
-    setCam((t - 86.2) / 2.0, 3.78, 3.78, 0.94, 1.00, 3.15, 4.00, 3.78, 3.78, 0.86, 0.90, 0.20, 44);
-  } else if (t < 89.8) {
-    // T47: Close alegria no Tito recuperando a coragem!
+    setCam((t - 91.2) / 3.6, 3.78, 3.78, 0.94, 1.00, 3.25, 4.05, 3.78, 3.78, 0.86, 0.90, 0.20, 44);
+  } else if (t < 97.6) {
+    // T39: 94.8s..97.6s — "O Seu Valdo tentou fazer um discurso furioso..." -> Close Valdo FURIOSO + HIC!
     PTito.grupo.position.set(3.65, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(3.16, 0, 0.22);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
-    setCam((t - 88.2) / 1.6, 3.65, 3.65, 0.86, 0.84, 2.15, 1.88, 3.65, 3.65, 0.80, 0.78, 0.24, 36);
-  } else if (t < 91.8) {
-    // T48: Contra-plano médio Valdo furioso preparando o sermão
+    setCam((t - 94.8) / 2.8, 4.36, 4.36, 1.12, 1.08, 2.38, 1.94, 4.36, 4.36, 1.04, 1.02, 0.20, 35, t > 96.2 ? 0.012 : 0);
+  } else if (t < 100.3) {
+    // T40: 97.6s..100.3s — "...o soluço que o Dudu tinha passado pra ele!" (Tito, Dudu e Valdo enquadrados limpos!)
     PTito.grupo.position.set(3.65, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(3.16, 0, 0.22);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
-    setCam((t - 89.8) / 2.0, 4.28, 4.36, 1.08, 1.12, 2.85, 2.42, 4.32, 4.36, 1.02, 1.04, 0.20, 38);
-  } else if (t < 93.8) {
-    // T49: PUNCH-IN cômico no Seu Valdo soluçando com pupilas minúsculas!
-    PTito.grupo.position.set(3.65, 0, 0.24);
-    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.16, 0, 0.22);
-    PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
-    setCam((t - 91.8) / 2.0, 4.36, 4.36, 1.12, 1.08, 2.28, 1.92, 4.36, 4.36, 1.04, 1.02, 0.20, 35, 0.010);
-  } else if (t < 95.4) {
-    // T50: Pan de volta pro Tito e Dudu rindo do Valdo!
-    PTito.grupo.position.set(3.65, 0, 0.24);
-    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.16, 0, 0.22);
-    PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
-    setCam((t - 93.8) / 1.6, 4.10, 3.40, 0.98, 0.90, 2.90, 2.58, 3.95, 3.40, 0.90, 0.84, 0.22, 40);
-  } else if (t < 98.2) {
-    // T51: GRADE 3x2 DA CIDADE INTEIRA RINDO ("HAHAHAHA!")
-    PTito.grupo.visible = false;
-    cardGrade.visible = true; cardGrade.position.set(4.0, 1.08, 1.25);
-    setCam((t - 95.4) / 2.8, 4.0, 4.0, 1.08, 1.08, 3.74, 3.44, 4.0, 4.0, 1.08, 1.08, 1.25, 42);
-  } else if (t < 100.6) {
-    // T52: Volta pra entrada da Cidade das Trocas (zoom-out leve)
-    PTito.grupo.position.set(-12.0, 0, 0.28);
-    setCam((t - 98.2) / 2.4, -12.0, -12.0, 0.90, 0.96, 2.45, 3.05, -12.0, -12.0, 0.84, 0.88, 0.24, 40);
+    setCam((t - 97.6) / 2.7, 3.85, 3.68, 0.96, 0.94, 3.85, 3.55, 3.82, 3.68, 0.88, 0.86, 0.22, 42);
   } else if (t < 102.6) {
-    // T53: Close no Tito piscando/sorrindo
+    // T41: Volta pra entrada da Cidade das Trocas (zoom-out leve)
     PTito.grupo.position.set(-12.0, 0, 0.28);
-    setCam((t - 100.6) / 2.0, -12.0, -12.0, 0.90, 0.86, 2.38, 2.06, -12.0, -12.0, 0.84, 0.80, 0.24, 36);
+    setCam((t - 100.3) / 2.3, -12.0, -12.0, 0.90, 0.96, 2.45, 3.05, -12.0, -12.0, 0.84, 0.88, 0.24, 40);
   } else {
-    // T54: PUNCHLINE FINAL — Punch-in lento no Tito olhando direto na câmera!
+    // T42: PUNCHLINE FINAL — Close lento no Tito olhando direto na câmera!
     PTito.grupo.position.set(-12.0, 0, 0.28);
-    setCam((t - 102.6) / 3.2, -12.0, -12.0, 0.86, 0.84, 2.06, 1.84, -12.0, -12.0, 0.80, 0.78, 0.24, 35);
+    setCam((t - 102.6) / 3.2, -12.0, -12.0, 0.86, 0.84, 2.15, 1.88, -12.0, -12.0, 0.80, 0.78, 0.24, 35);
   }
   cam.updateProjectionMatrix();
 
   const pa = partG.attributes.position;
   for (let i = 0; i < NP; i++) {
-    const cx = (t < 15.6 || (t >= 27.6 && t < 34.5) || t >= 98.2) ? -12.0 : (t < 27.6 ? -4.0 : 4.0);
+    const cx = (t < 15.6 || (t >= 27.1 && t < 34.4) || t >= 100.3) ? -12.0 : (t < 27.1 ? -4.0 : 4.0);
     pa.setXYZ(i, cx + (s01(i, 1) - 0.5) * 4.4, 0.2 + ((s01(i, 2) * 2.4 + t * 0.06) % 2.4), -0.4 + s01(i, 3) * 1.4);
   }
   pa.needsUpdate = true;
@@ -1207,8 +1140,8 @@ window.__efeitos = true;
 
 // ===== EFFEKSEER NATIVO =====
 const efk = await ligaEffekseer(window.__cena);
-efk.toca('brilho_magico', { pos: [4.0, 1.05, 0.35], ini: 41.0, escala: 0.16, dur: 1.0 });
-efk.toca('brilho_magico', { pos: [3.95, 1.15, 0.35], ini: 82.0, escala: 0.24, dur: 1.8 });
+efk.toca('brilho_magico', { pos: [3.62, 0.92, 0.45], ini: 44.0, escala: 0.22, dur: 1.2 });
+efk.toca('brilho_magico', { pos: [3.95, 1.15, 0.45], ini: 88.4, escala: 0.28, dur: 2.0 });
 
 // Motion blur 12 sub-quadros (?render=1)
 window.__mbSub = 0;

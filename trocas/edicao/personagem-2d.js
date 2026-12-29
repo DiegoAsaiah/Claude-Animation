@@ -14,22 +14,22 @@ function svgTex(svgBody, w = 256, h = 256) {
   return tex;
 }
 
-function svgMesh(name, svgBody, wWorld, hWorld, pivX = 0.5, pivY = 0.5, svgW = 256, svgH = 256, z = 0) {
+function svgMesh(name, svgBody, wWorld, hWorld, pivX = 0.5, pivY = 0.5, svgW = 256, svgH = 256, z = 0, cast = true) {
   const geo = new THREE.PlaneGeometry(wWorld, hWorld);
   geo.translate((0.5 - pivX) * wWorld, (0.5 - pivY) * hWorld, 0);
   const mat = new THREE.MeshStandardMaterial({
     map: svgTex(svgBody, svgW, svgH),
     transparent: true,
-    alphaTest: 0.08,
-    roughness: 0.72,
+    alphaTest: 0.12,
+    roughness: 0.78,
     metalness: 0.0,
     side: THREE.DoubleSide,
   });
   const m = new THREE.Mesh(geo, mat);
   m.name = name;
   m.position.z = z;
-  m.castShadow = true;
-  m.receiveShadow = true;
+  m.castShadow = cast;
+  m.receiveShadow = false;
   return m;
 }
 
@@ -98,15 +98,15 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
       <path d="M66 64 L194 190 L182 214 L54 88 Z" fill="#ffd166" stroke="${INK}" stroke-width="7"/>
     `;
   }
-  tronco.add(svgMesh('Malha_Tronco', torsoSvg, 0.34, 0.36, 0.5, 0.06, 256, 256, 0.008));
+  tronco.add(svgMesh('Malha_Tronco', torsoSvg, 0.34, 0.36, 0.5, 0.06, 256, 256, 0.012, true));
 
-  // Quadril com separação Z firme (zero flicker na cintura!)
-  const quadril = grp('Quadril', 0, 0.02, 0.006);
+  // Quadril com separação Z ampla (zero flicker na cintura!)
+  const quadril = grp('Quadril', 0, 0.02, 0.020);
   tronco.add(quadril);
   const qSvg = estilo === 'tito'
     ? `<rect x="44" y="88" width="168" height="92" rx="22" fill="${calca}" stroke="${INK}" stroke-width="11"/>`
     : `<rect x="48" y="96" width="160" height="76" rx="18" fill="${calca}" stroke="${INK}" stroke-width="11"/>`;
-  quadril.add(svgMesh('Malha_Quadril', qSvg, 0.34, 0.18, 0.5, 0.65, 256, 256, 0.009));
+  quadril.add(svgMesh('Malha_Quadril', qSvg, 0.34, 0.18, 0.5, 0.65, 256, 256, 0.006, true));
 
   function fazPerna(lado) {
     const esq = lado === 'esquerdo';
@@ -114,15 +114,15 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     const x = esq ? 0.068 : -0.068;
     const isCalcaComprida = estilo !== 'tito';
 
-    const coxa = grp(`Coxa ${ladoF}`, x, -0.03, esq ? -0.002 : 0.0);
-    coxa.add(svgMesh(`Malha_Coxa_${ladoF}`, `<rect x="76" y="10" width="104" height="232" rx="28" fill="${calca}" stroke="${INK}" stroke-width="13"/>`, 0.145, 0.21, 0.5, 0.86, 256, 256, 0));
+    const coxa = grp(`Coxa ${ladoF}`, x, -0.03, esq ? -0.018 : -0.012);
+    coxa.add(svgMesh(`Malha_Coxa_${ladoF}`, `<rect x="76" y="10" width="104" height="232" rx="28" fill="${calca}" stroke="${INK}" stroke-width="13"/>`, 0.145, 0.21, 0.5, 0.86, 256, 256, 0, true));
 
-    const canela = grp(`Canela ${ladoF}`, 0, -0.155, -0.002);
+    const canela = grp(`Canela ${ladoF}`, 0, -0.155, -0.006);
     const canFill = isCalcaComprida ? calca : pele;
-    canela.add(svgMesh(`Malha_Canela_${ladoF}`, `<rect x="82" y="0" width="92" height="240" rx="24" fill="${canFill}" stroke="${INK}" stroke-width="13"/><rect x="90" y="0" width="76" height="44" fill="${canFill}"/>`, 0.135, 0.22, 0.5, 0.90, 256, 256, 0));
+    canela.add(svgMesh(`Malha_Canela_${ladoF}`, `<rect x="82" y="0" width="92" height="240" rx="24" fill="${canFill}" stroke="${INK}" stroke-width="13"/><rect x="90" y="0" width="76" height="44" fill="${canFill}"/>`, 0.135, 0.22, 0.5, 0.90, 256, 256, 0, true));
 
-    const pe = grp(`Pé ${lado}`, 0, -0.185, 0.004);
-    pe.add(svgMesh(`Malha_Pe_${lado}`, `<path d="M44 128 Q44 74 128 74 Q212 74 212 128 Q212 168 182 174 L74 174 Q44 168 44 128 Z" fill="${sapato}" stroke="${INK}" stroke-width="13"/><path d="M52 146 Q128 156 204 146 L200 172 Q128 180 56 172 Z" fill="#ffffff" stroke="${INK}" stroke-width="10"/>`, 0.165, 0.105, 0.5, 0.62, 256, 256, 0));
+    const pe = grp(`Pé ${lado}`, 0, -0.185, 0.010);
+    pe.add(svgMesh(`Malha_Pe_${lado}`, `<path d="M44 128 Q44 74 128 74 Q212 74 212 128 Q212 168 182 174 L74 174 Q44 168 44 128 Z" fill="${sapato}" stroke="${INK}" stroke-width="13"/><path d="M52 146 Q128 156 204 146 L200 172 Q128 180 56 172 Z" fill="#ffffff" stroke="${INK}" stroke-width="10"/>`, 0.165, 0.105, 0.5, 0.62, 256, 256, 0, true));
 
     canela.add(pe); coxa.add(canela); quadril.add(coxa);
     return { coxa, canela, pe };
@@ -130,12 +130,12 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   const pernaE = fazPerna('esquerdo');
   const pernaD = fazPerna('direito');
 
-  // Ombros ancorados dentro do tronco (sx = ±0.104, pivY = 0.86) -> nunca desgruda!
+  // Ombros ancorados dentro do tronco (sx = ±0.104, pivY = 0.86) + camadas Z amplas
   function fazBraco(lado) {
     const esq = lado === 'esquerdo';
     const ladoF = esq ? 'esquerda' : 'direita';
     const sx = esq ? 0.104 : -0.104;
-    const ombro = grp(`Ombro ${lado}`, sx, 0.295, 0.012);
+    const ombro = grp(`Ombro ${lado}`, sx, 0.295, esq ? 0.032 : 0.026);
     const braco = grp(`Braço ${lado}`, 0, 0, 0);
     const mangaCor = estilo === 'pai' ? '#f3e5cc' : blusa;
     const brSvg = `
@@ -144,9 +144,9 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
       <line x1="172" y1="120" x2="170" y2="246" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
       <path d="M72 46 Q72 8 128 8 Q184 8 184 46 L186 138 Q128 148 70 138 Z" fill="${mangaCor}" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/>
     `;
-    braco.add(svgMesh(`Malha_Braco_${lado}`, brSvg, 0.145, 0.195, 0.5, 0.86, 256, 256, 0));
+    braco.add(svgMesh(`Malha_Braco_${lado}`, brSvg, 0.145, 0.195, 0.5, 0.86, 256, 256, 0, true));
 
-    const cotovelo = grp(`Cotovelo ${lado}`, 0, -0.145, 0.001);
+    const cotovelo = grp(`Cotovelo ${lado}`, 0, -0.145, 0.005);
     const ant = grp(`Antebraço ${lado}`, 0, 0, 0);
     const antSvg = `
       <circle cx="128" cy="36" r="44" fill="${pele}"/>
@@ -154,9 +154,9 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
       <line x1="84" y1="36" x2="86" y2="238" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
       <line x1="172" y1="36" x2="170" y2="238" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
     `;
-    ant.add(svgMesh(`Malha_Antebraco_${lado}`, antSvg, 0.135, 0.165, 0.5, 0.86, 256, 256, 0));
+    ant.add(svgMesh(`Malha_Antebraco_${lado}`, antSvg, 0.135, 0.165, 0.5, 0.86, 256, 256, 0, true));
 
-    const punho = grp(`Punho ${lado}`, 0, -0.132, 0.001);
+    const punho = grp(`Punho ${lado}`, 0, -0.132, 0.005);
     const mao = grp(`Mão ${ladoF}`, 0, 0, 0);
     const palma = grp(`Palma ${ladoF}`, 0, 0, 0);
     const tx = esq ? 72 : 184;
@@ -165,9 +165,9 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
       <ellipse cx="${tx}" cy="108" rx="22" ry="30" transform="rotate(${esq ? -25 : 25} ${tx} 108)" fill="${pele}" stroke="${INK}" stroke-width="12"/>
       <rect x="82" y="34" width="92" height="54" fill="${pele}"/>
     `;
-    palma.add(svgMesh(`Malha_Palma_${ladoF}`, palmaSvg, 0.125, 0.125, 0.5, 0.72, 256, 256, 0));
+    palma.add(svgMesh(`Malha_Palma_${ladoF}`, palmaSvg, 0.125, 0.125, 0.5, 0.72, 256, 256, 0, true));
 
-    const ind = grp(`Indicador ${lado}`, 0, -0.055, 0.002);
+    const ind = grp(`Indicador ${lado}`, 0, -0.055, 0.004);
     const indHit = new THREE.Mesh(
       new THREE.PlaneGeometry(0.04, 0.04),
       new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.0, depthWrite: false })
@@ -189,13 +189,13 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
       <line x1="128" y1="128" x2="128" y2="86" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>
       <line x1="128" y1="128" x2="162" y2="128" stroke="#d93829" stroke-width="10" stroke-linecap="round"/>
     `;
-    const rel = svgMesh('relogio_pulso', relSvg, 0.075, 0.075, 0.5, 0.5, 256, 256, 0.012);
-    rel.position.set(0, -0.10, 0.012);
+    const rel = svgMesh('relogio_pulso', relSvg, 0.075, 0.075, 0.5, 0.5, 256, 256, 0.016, false);
+    rel.position.set(0, -0.10, 0.016);
     rel.userData.emissivo = { cor: '#ffd166', forca: 0.9 };
     bracoD.ant.add(rel);
   }
 
-  const pescoco = grp('Pescoço', 0, 0.31, 0.015);
+  const pescoco = grp('Pescoço', 0, 0.31, 0.045);
   tronco.add(pescoco);
   const cabeca = grp('Cabeça', 0, 0.02, 0.005);
   pescoco.add(cabeca);
@@ -236,27 +236,27 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
       <path d="M50 86 Q160 68 270 86 Q270 100 160 92 Q50 100 50 86 Z" fill="#3a2342" stroke="${INK}" stroke-width="9"/>
     `;
   }
-  cabeca.add(svgMesh('Malha_Cabeca', cabecaSvg, 0.54, 0.48, 0.5, 0.14, 320, 280, 0));
+  cabeca.add(svgMesh('Malha_Cabeca', cabecaSvg, 0.54, 0.48, 0.5, 0.14, 320, 280, 0, true));
 
-  // Olhos expressivos com íris colorida
+  // Olhos expressivos com íris colorida (sem castShadow e com Z bem espaçado -> zero flicker!)
   function fazOlho(lado, ox) {
     const ladoF = lado === 'esquerdo' ? 'esquerda' : 'direita';
-    const olho = grp(`Olho ${lado}`, ox, 0.146, 0.008);
-    const branco = svgMesh(`Branco do olho ${lado}`, `<ellipse cx="128" cy="128" rx="92" ry="102" fill="#ffffff" stroke="${INK}" stroke-width="14"/>`, 0.112, 0.122, 0.5, 0.5, 256, 256, 0);
+    const olho = grp(`Olho ${lado}`, ox, 0.146, 0.010);
+    const branco = svgMesh(`Branco do olho ${lado}`, `<ellipse cx="128" cy="128" rx="92" ry="102" fill="#ffffff" stroke="${INK}" stroke-width="14"/>`, 0.112, 0.122, 0.5, 0.5, 256, 256, 0, false);
     const pupila = svgMesh(`Pupila ${ladoF}`, `
       <ellipse cx="128" cy="128" rx="76" ry="86" fill="${corOlho}" stroke="${INK}" stroke-width="8"/>
       <ellipse cx="128" cy="128" rx="46" ry="52" fill="#1a120e"/>
       <circle cx="154" cy="96" r="24" fill="#ffffff"/>
       <circle cx="102" cy="158" r="11" fill="#ffffff" opacity="0.85"/>
-    `, 0.080, 0.088, 0.5, 0.5, 256, 256, 0.003);
+    `, 0.080, 0.088, 0.5, 0.5, 256, 256, 0.006, false);
     olho.add(branco, pupila);
 
-    const palp = svgMesh(`Pálpebra ${ladoF} (fechada)`, `<path d="M36 132 Q128 178 220 132" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/>`, 0.112, 0.082, 0.5, 0.5, 256, 256, 0.009);
-    palp.position.set(ox, 0.146, 0.009);
+    const palp = svgMesh(`Pálpebra ${ladoF} (fechada)`, `<path d="M36 132 Q128 178 220 132" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/>`, 0.112, 0.082, 0.5, 0.5, 256, 256, 0.018, false);
+    palp.position.set(ox, 0.146, 0.018);
     palp.visible = false;
 
-    const sobr = svgMesh(`Sobrancelha ${lado}`, `<path d="M52 138 Q128 106 204 138" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round"/>`, 0.088, 0.040, 0.5, 0.5, 256, 256, 0.011);
-    sobr.position.set(ox, 0.222, 0.011);
+    const sobr = svgMesh(`Sobrancelha ${lado}`, `<path d="M36 156 Q128 96 220 156" fill="none" stroke="${INK}" stroke-width="30" stroke-linecap="round"/>`, 0.105, 0.052, 0.5, 0.5, 256, 256, 0.036, false);
+    sobr.position.set(ox, 0.210, 0.036);
 
     cabeca.add(olho, palp, sobr);
     return { olho, branco, pupila, palp, sobr };
@@ -271,38 +271,38 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
       <circle cx="232" cy="128" r="56" fill="#ffffff" fill-opacity="0.14" stroke="${INK}" stroke-width="11"/>
       <line x1="144" y1="128" x2="176" y2="128" stroke="${INK}" stroke-width="11"/>
     `;
-    const oc = svgMesh('Oculos', ocSvg, 0.28, 0.14, 0.5, 0.5, 320, 256, 0.013);
-    oc.position.set(0, 0.146, 0.013);
+    const oc = svgMesh('Oculos', ocSvg, 0.28, 0.14, 0.5, 0.5, 320, 256, 0.028, false);
+    oc.position.set(0, 0.146, 0.028);
     cabeca.add(oc);
   }
 
-  // Gotas de suor de nervosismo/choque (referência Vitinho!)
-  const suor = svgMesh('Suor', `<path d="M210 56 Q230 92 210 112 Q190 92 210 56 Z" fill="#63c5ff" stroke="${INK}" stroke-width="9"/>`, 0.12, 0.12, 0.5, 0.5, 256, 256, 0.016);
-  suor.position.set(0.11, 0.20, 0.016);
+  // Gotas de suor de nervosismo/choque
+  const suor = svgMesh('Suor', `<path d="M210 56 Q230 92 210 112 Q190 92 210 56 Z" fill="#63c5ff" stroke="${INK}" stroke-width="9"/>`, 0.12, 0.12, 0.5, 0.5, 256, 256, 0.032, false);
+  suor.position.set(0.11, 0.20, 0.032);
   suor.visible = false;
   cabeca.add(suor);
 
-  // Nariz curvo de traço fino (padrão oficial aprovado!)
+  // Nariz curvo de traço fino
   const nariz = svgMesh('Nariz', `
     <ellipse cx="128" cy="142" rx="34" ry="16" fill="${peleSombra}" opacity="0.55"/>
     <path d="M90 120 Q128 164 166 120" fill="none" stroke="${INK}" stroke-width="18" stroke-linecap="round"/>
-  `, 0.044, 0.036, 0.5, 0.5, 256, 256, 0.012);
-  nariz.position.set(0, 0.106, 0.012);
+  `, 0.044, 0.036, 0.5, 0.5, 256, 256, 0.024, false);
+  nariz.position.set(0, 0.106, 0.024);
   cabeca.add(nariz);
 
   // Boca (normal, aberta falando, preocupada, choque "O")
-  const boca = grp('Boca', 0, 0.064, 0.010);
+  const boca = grp('Boca', 0, 0.064, 0.020);
   const bocaAb = svgMesh('Boca aberta (dentes)', `
     <path d="M60 76 Q128 68 196 76 Q190 186 128 186 Q66 186 60 76 Z" fill="#8b1e24" stroke="${INK}" stroke-width="14" stroke-linejoin="round"/>
     <path d="M74 80 L182 80 L176 108 L80 108 Z" fill="#ffffff"/>
     <ellipse cx="128" cy="162" rx="38" ry="18" fill="#e86a76"/>
-  `, 0.095, 0.072, 0.5, 0.5, 256, 256, 0.002);
+  `, 0.095, 0.072, 0.5, 0.5, 256, 256, 0.004, false);
   bocaAb.visible = false;
 
-  const labios = svgMesh('Lábios (boca fechada)', `<path d="M54 40 Q128 96 202 40" fill="none" stroke="${INK}" stroke-width="18" stroke-linecap="round"/>`, 0.088, 0.044, 0.5, 0.5, 256, 128, 0.002);
-  const bocaTriste = svgMesh('Boca preocupada', `<path d="M40 72 Q68 42 96 72 T152 72 T216 72" fill="none" stroke="${INK}" stroke-width="17" stroke-linecap="round"/>`, 0.095, 0.044, 0.5, 0.5, 256, 128, 0.002);
+  const labios = svgMesh('Lábios (boca fechada)', `<path d="M54 40 Q128 96 202 40" fill="none" stroke="${INK}" stroke-width="18" stroke-linecap="round"/>`, 0.088, 0.044, 0.5, 0.5, 256, 128, 0.004, false);
+  const bocaTriste = svgMesh('Boca preocupada', `<path d="M40 72 Q68 42 96 72 T152 72 T216 72" fill="none" stroke="${INK}" stroke-width="17" stroke-linecap="round"/>`, 0.095, 0.044, 0.5, 0.5, 256, 128, 0.004, false);
   bocaTriste.visible = false;
-  const bocaChoque = svgMesh('Boca choque', `<ellipse cx="128" cy="128" rx="44" ry="56" fill="#8b1e24" stroke="${INK}" stroke-width="16"/><ellipse cx="128" cy="160" rx="22" ry="14" fill="#e86a76"/>`, 0.068, 0.074, 0.5, 0.5, 256, 256, 0.002);
+  const bocaChoque = svgMesh('Boca choque', `<ellipse cx="128" cy="128" rx="44" ry="56" fill="#8b1e24" stroke="${INK}" stroke-width="16"/><ellipse cx="128" cy="160" rx="22" ry="14" fill="#e86a76"/>`, 0.068, 0.074, 0.5, 0.5, 256, 256, 0.004, false);
   bocaChoque.visible = false;
 
   boca.add(bocaAb, labios, bocaTriste, bocaChoque);
@@ -344,7 +344,7 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     olhoD.pupila.position.set(lx, ly, 0.003);
     olhoE.pupila.position.set(lx, ly, 0.003);
 
-    const browY = 0.222 + (p.browUp || 0) * 0.020;
+    const browY = 0.210 + (p.browUp || 0) * 0.018;
     const browR = p.browTilt || 0;
     olhoD.sobr.position.y = browY;
     olhoE.sobr.position.y = browY;

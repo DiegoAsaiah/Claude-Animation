@@ -23,5 +23,5 @@ Antes de enviar qualquer animação 2D para o Estúdio de Edição, comparar **p
 | 17 | **Sincronia real de boca e props** | Boca só abre em quem fala no áudio real (`voz.mp3`); todo prop citado (apito, patinete, relógio) aparece visível na sílaba exata |
 | 18 | **Cache-busting & prova visual** | `?v=` atualizado em `index.html` (`iframe` + `audio`) e `cena.html` (`personagem-2d.js`), selo `(vNN)`, build `gh-pages` `built` e quadros conferidos |
 
-- [ ] **Nenhuma explicação via cartão/tira/diagrama com texto** — regra e virada mostradas na cena (ação → consequência visível). Texto só legenda + onomatopeia curta.
+- [ ] **Nenhuma explicação via cartão** — regra e virada mostradas na cena (ação → consequência visível). Painel e diagrama podem.
 - [ ] **Uma voz só (Puck, padrão da conta), com o Tito como protagonista e narrador**; nenhuma outra voz; boca abre só no Tito.

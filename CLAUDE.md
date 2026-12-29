@@ -4,6 +4,8 @@
 
 **PRIMEIRO DE TUDO, EM TODA CONVERSA NOVA E EM QUALQUER ANIMAÇÃO (de qualquer tema):** ler com prioridade .claude/skills/regras-asaiah/SKILL.md e base/GOSTO-ASAIAH.md — são GERAIS e valem para todas as animações futuras. Só depois, se houver, os arquivos do projeto (animacoes/<projeto>/PASSAGEM.md e GOSTO-PROJETO.md). Conhecimento geral vai em base/ e no skill; o que é só de um vídeo vai na pasta dele. É obrigação, não sugestão.
 
+**ANIMAÇÃO 2D — PASTA OBRIGATÓRIA (decisão do Asaiah, 29/12/2026):** sempre que o assunto for **animação 2D**, é OBRIGATÓRIO ler 100% da pasta `base/animacao-2d/` (`LEIA-OBRIGATORIO.md`, `CHECKLIST-2D.md` e a referência visual `referencia_vitinho_grade.png`). Ela é 100% a inspiração, referência e fator de comparação criativa para todo vídeo 2D do canal (sempre com histórias e personagens originais nossos).
+
 **REVISOR COM PROVA (decisão do Asaiah, 26/12/2026 — substitui a regra "revisão é do Asaiah, sem revisor").** O revisor-asaiah (.claude/agents/revisor-asaiah.md) VOLTA e é extremamente detalhista. Toda correção (achado dele ou nota do Asaiah; objeto, som ou animação) só é aceita com PROVA REAL de antes e depois: quadros lado a lado no mesmo tempo e câmera, detectores antes/depois, medições de som antes/depois. Sem prova = reprovado. Fluxo: criar → detectores zerados → revisor (com provas) → Estúdio → Asaiah anota → corrigir → revisor confere as provas → republicar estúdio. Especialistas (mãos, corpo, movimento, olhos) continuam fora; subagentes de criação continuam.
 
 **ECONOMIA DE TOKENS (autorizado pelo Asaiah, 26/12/2026 — vale acima das regras de leitura abaixo para subagentes).**

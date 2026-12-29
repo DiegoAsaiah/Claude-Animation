@@ -10,6 +10,7 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 |---|---|
 | `../CLAUDE.md` | Regras que valem por cima de tudo (revisão é do Asaiah, economia de tokens) |
 | `../.claude/skills/regras-asaiah/SKILL.md` | Regras do Asaiah: como falar, o que nunca fazer, publicação, fluxo |
+| `animacao-2d/` (LEIA-OBRIGATORIO.md + CHECKLIST-2D.md) | **Vídeo 2D** (formato do canal de referência): ler a pasta inteira antes de qualquer vídeo 2D. Duração 2:00–2:45; personagens e histórias sempre nossos |
 | `GOSTO-ASAIAH.md` | Gosto e decisões dele; "Ele sempre pega" |
 | `LICOES-ANIMACAO.md` | Erros já cometidos e técnicas; §8 Estúdio ao vivo |
 | `../.claude/skills/animar-cena/SKILL.md` | Como animar (tempos, easing, detectores) |

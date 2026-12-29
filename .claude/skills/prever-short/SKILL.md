@@ -33,18 +33,19 @@ Cada item vale 1 ponto (base/ESTRATEGIA-SHORTS.md e GOSTO-ASAIAH):
    `Instagram: 900–1.600 views · 40–90 curtidas · 0–3 comentários · engaj. 5–8% (confiança baixa, parecido com: Dona Neide, Varinha)`
 5. Anotar a previsão em `base/metricas/previsoes.md` (data, short, faixa por rede, nota).
 
-## 4. Base atual (28/12/2026, 45 posts no Buffer, 18–28/12; tabela só com posts de 48 h+)
+## 4. Base atual (29/12/2026, 51 posts no Buffer, 18–29/12; tabela só com posts de 48 h+)
 | Rede | Posts | Views mediana | Faixa típica (p25–p75) | Máx | Engaj. mediano |
 |---|---|---|---|---|---|
-| Instagram | 12 | 860 | 155–1.447 | 1.699 (Dona Neide, 26/12) | 7,0% |
-| YouTube | 14 | 1.235 | 542–1.276 | 2.920 (Bateria das pessoas) | 2,1% |
-| TikTok | 9 | 1 | 0–60 | 496 (Não olha pra trás) | 6,7% |
-- Instagram é bimodal: ou ~1.100–1.700 (alcance ~1.100) ou ~130–450. Os altos: varinha, carregador, Dona Neide, regra, Tito invisível, placa NÃO APERTE.
+| Instagram | 14 | 863 | 178–1.462 | 1.700 (Dona Neide, 26/12) | 6,9% |
+| YouTube | 17 | 1.198 | 985–1.264 | 2.921 (Bateria das pessoas) | 2,1% |
+| TikTok | 13 | 28 | 0–62 | 496 (Não olha pra trás) | 3,0% |
+- Instagram é bimodal: ou ~1.100–1.700 (alcance ~1.100) ou ~130–450. Os altos: varinha, carregador, Dona Neide, regra, Tito invisível, placa NÃO APERTE. Os baixos recentes: caçador de tesouros (389), mão cibernética (449, parou de crescer), Rei Arthur (78 em 26 h).
 - Instagram pode crescer depois de 48 h: "Mão cibernética" foi de 260 para 449 em 1 dia. Conferir de novo antes de dar a previsão como errada.
-- Mais engajamento/retenção no IG: varinha (9,4%, 66 s vistos), carregador (8,1%, 65 s), Dona Neide (8,7%) = histórias de afeto/escolha.
-- YouTube: a maioria fica em ~1.000–1.400; os fracos (72–376) foram dias com 2–3 vídeos parecidos (22/12) e "Coisas se mexendo" (140). Os de 27–28/12 ainda estão em 0–56 (menos de 48 h).
-- TikTok: conta nova, quase tudo 0–66 views; só "Não olha pra trás" passou (496, mistério/medo).
-- Comentários ~0 em tudo (no máximo 1 por post desde 25/12): a chamada final ainda não converte.
+- Mais engajamento/retenção no IG: varinha (9,7%, 66 s vistos), carregador (8,4%, 65 s), Dona Neide (8,6%) = histórias de afeto/escolha.
+- YouTube: a maioria fica em ~1.000–1.400 e costuma chegar lá só no 2º dia (penhasco/caçador: 56 → 985; reflexo no espelho: 820 → 1.052). Os fracos (72–376) foram dias com 2–3 vídeos parecidos (22/12) e "Coisas se mexendo" (143). "24 horas sem dormir" (curiosidade com o Tito) fez 733 em 22 h, 5% de engaj. e 2 comentários: acompanhar.
+- TikTok: conta nova, quase tudo 0–70 views; só "Não olha pra trás" passou (496, mistério/medo). Dona Neide teve o maior engaj. (11,8%, 68 views).
+- Comentários ~0 em tudo (no máximo 1 por post desde 25/12, exceto "24 h sem dormir" no YT com 2): a chamada final ainda não converte.
+- Previsões de 27/12 (Lobo vira orca, Telecinese corte 1): nenhum post com esse tema no Buffer até 29/12.
 
 ## 5. Aprender (48 h depois de publicar)
 1. Atualizar o CSV (§1) e comparar com `previsoes.md`: acertou a faixa? Anotar o erro.

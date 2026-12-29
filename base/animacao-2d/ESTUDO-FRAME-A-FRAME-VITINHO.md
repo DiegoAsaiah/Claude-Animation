@@ -96,23 +96,22 @@ Todos os 4 vídeos seguem a mesma **arquitetura de 6 atos (2:00 a 2:45 min)** �
 
 ---
 
-## 6. Nota Honesta (0–10): Nosso `A Cidade das Trocas` Atual vs Referência Real
+## 6. O Que Já Está Implementado e Pronto para Reuso (`v15`)
 
-| Pilar | Nota Atual | O que falta para bater **10/10** |
-|---|---|---|
-| História & Emoção | **7,5 / 10** | Falta o **Ato 2 de Montagem *Worldbuilding*** (3–4 gags rápidos) e uma virada lógica mais "caramba!" com *loop* final |
-| Personagens 2D (Frente) | **8,0 / 10** | Falta desenhar **costas**, **perfil correndo** e **inserts POV de mãos** + *pose-to-pose pop* com pupilas encolhendo |
-| Cadência de Cortes | **5,5 / 10** | Estamos com ~30 takes (a cada `3,5 s`). Precisamos de **55–75 batidas visuais** (`1,0–2,5 s`) |
-| Câmera & Composição | **5,0 / 10** | Falta ***whip-pan* com blur**, ***punch-in* seco**, ***top-down***, **costas**, ***split-screen***, **máscaras**, **sépia** e **isolamento de cor** |
-| Onomatopeias & HQ | **4,0 / 10** | Falta `POC!`, `OPA!`, `?`, `!`, gotas de suor e *flashes* sincronizados |
-| Voz & Ritmo | **6,5 / 10** | Voz precisa ficar mais ágil/cristalina, zero buraco morto e pausas cirúrgicas só na palavra de virada |
-| Densidade de SFX | **5,0 / 10** | Precisamos de **SFX a cada 1–2 s** (*whoosh* em toda transição, *pop* em todo texto/prop, *ding* em pista) |
-| **MÉDIA GERAL** | **5,9 / 10** | **Agora temos o mapa completo para saltar direto para 9,5–10/10!** |
+Todo o padrão técnico extraído deste estudo já foi implementado, validado (`0` colisões, `0` velocidades anômalas) e consolidado na pasta `base/animacao-2d/` para reuso direto em qualquer novo vídeo 2D:
+
+| Pilar | Onde já está pronto na `main` |
+|---|---|
+| **Personagens 2D multi-ângulo** | `base/animacao-2d/personagem-2d-padrao.js` (`frente`, `costas` e `perfil` de corpo inteiro — cabeça + cabelo na nuca + tronco + quadril + braços frente/trás + pernas + tênis — + 6 bocas HQ + `pupilShock` + suor) |
+| **Cena 2D completa & figurantes** | `base/animacao-2d/cena-2d-referencia.html` (5 cenários ilustrados ricos, `fazMoradorSvg` no mesmo padrão visual dos protagonistas, *speed-lines*, onda dourada, balões flutuantes, sépia, isolamento de cor, lupa, *whip-pan*, Effekseer) |
+| **Cadência real 1x (`1,8–3,5 s`)** | Calibrada para 1x (`45–65` batidas em ~2 min) e **sem limite rígido de tempo** (decisão Asaiah 29/12: dura o tempo que a história precisar) |
+| **Áudio Foley + Trilha 4 climas** | `base/animacao-2d/sintese-mix-2d-modelo.py` (EQ de estúdio + 4 climas + banco Foley completo + garantia `Voz RMS ≥ +10 dB`) |
+| **Roteiro 6 Atos + Ato 2 *Worldbuilding*** | Obrigatório incluir o **Ato 2** (3–4 gags visuais rápidos mostrando a cidade vivendo a regra) e fechar com *punchline*/loop sem CTA genérico |
 
 ---
 
-## 7. O Que Já Foi Atualizado no Repositório
+## 7. Arquivos Obrigatórios em `base/animacao-2d/`
 
-O padrão completo acima já foi gravado como **leitura obrigatória** em:
-- `base/animacao-2d/LEIA-OBRIGATORIO.md`
-- `base/animacao-2d/CHECKLIST-2D.md`
+- `LEIA-OBRIGATORIO.md` — Bíblia técnica, 9 Regras de Ouro e fluxo passo a passo.
+- `CHECKLIST-2D.md` — Checklist de 18 critérios antes de publicar qualquer estúdio.
+- `personagem-2d-padrao.js`, `cena-2d-referencia.html`, `sintese-mix-2d-modelo.py` e `referencia_vitinho_grade.png`.

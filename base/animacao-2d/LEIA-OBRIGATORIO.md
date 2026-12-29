@@ -72,7 +72,9 @@ O estilo de referência **NÃO é um boneco rígido parado de frente num palco f
 
 ---
 
-## 5. Arquitetura Narrativa de Alta Retenção (6 Atos · 2:00 a 2:45 min)
+## 5. Arquitetura Narrativa de Alta Retenção (6 Atos · Sem Limite Rígido de Tempo)
+
+> **Duração (Asaiah, 29/12/2026):** vídeos 2D **não têm limite rígido de tempo** — o vídeo dura o tempo que a história precisar para ser bem contada (o estúdio reconhece `personagem-2d` ou `window.__formato = "2d"` automaticamente e não bloqueia por duração). Os tempos abaixo (`~2:00–2:45 min`) são apenas a referência típica do canal.
 
 Todo Short 2D narrativo é um **mini-filme completo** com humor, mistério, lógica impecável e emoção:
 
@@ -153,5 +155,14 @@ Todo novo chat sobre animação 2D **NÃO precisa recriar motor, estudo ou expor
   bash base/estudio-edicao/exportar-navegador.sh shorts/<proj>/edicao shorts/<proj>/edicao/exportar.html 60
   ```
 - Publicar `exportar.html` no `gh-pages` para o Asaiah exportar na GPU do PC em ~2–4 minutos (na nuvem sem GPU, SwiftShader leva ~25–30 min em 30 fps / ~50–55 min em 60 fps em 1 passada, ou ~14 h com `?render=1`).
-- **Publicação/Agendamento:** Só com `"pode publicar"` explícito; horário padrão atualizado pelo Asaiah: **12:00 BRT (meio-dia)**.
+- **Publicação/Agendamento:** Só com `"pode publicar"` explícito; horário padrão atualizado pelo Asaiah: **12:00 BRT (meio-dia)**, 1 vídeo por dia em cada rede (YouTube, Instagram e TikTok).
+
+### Passo a Passo Rápido para um Chat Novo Replicar 100% Este Padrão
+1. **Roteiro & Storyboard:** Criar história 100% original em **6 atos** (com **Ato 2 de *Worldbuilding* Cômico** e *Chekhov's Gun* sem CTA genérico) e mostrar imagem/resumo dos atos para aprovação do Asaiah.
+2. **Áudio real primeiro:** Gerar a narração em 1ª pessoa (voz masculina BR limpa, calma e ágil, zero ar morto), ouvir/medir `voz.mp3` segundo a segundo e mixar com `base/animacao-2d/sintese-mix-2d-modelo.py` (trilha em 4 climas + SFX Foley a cada 1–2 s + `Voz RMS ≥ +10 dB`).
+3. **Montar a cena a partir do modelo pronto:** Copiar `base/animacao-2d/cena-2d-referencia.html` → `shorts/<proj>/cena.html` e `base/animacao-2d/personagem-2d-padrao.js` → `shorts/<proj>/personagem-2d.js`, e montar o estúdio a partir de `base/estudio-edicao/estudio.html` (symlink `edicao/base → ../../../base`).
+4. **Cravar sincronia & visuais:** Adaptar cenários, personagens (frente/costas/perfil de corpo inteiro), figurantes no padrão completo (`fazMoradorSvg`), `FALAS`, `CORTES`, efeitos HQ (`#fx-speed`, `#fx-wave`, `#cb1`/`#cb2`, sépia, lupa, *whip-pan*) e Effekseer exatamente nos segundos reais do áudio.
+5. **Validar com prova visual:** Sincronizar cópias em `edicao/`, zerar `checa-colisao` (`0`) + `checa-velocidade` (`0`) + `teste-estudio` (`16/16`), renderizar folha de contato em Playwright e conferir todos os 18 itens de `CHECKLIST-2D.md`.
+6. **Publicar com anti-cache & exportar só após aprovação:** Atualizar `?v=YYYYMMDDHHMM` (`iframe`, `audio`, `personagem-2d.js`) + selo `(vNN)`, publicar no `gh-pages` e confirmar `status: built` antes de mandar o link. Só rodar `exportar-navegador.sh` após `"pode exportar"` explícito.
+
 

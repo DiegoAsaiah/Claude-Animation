@@ -1,16 +1,20 @@
-# Checklist de Comparação Criativa 2D (Fator de Aprovação)
+# Checklist de Comparação Criativa & Técnica 2D (Meta 10/10)
 
-Antes de enviar qualquer animação 2D para o Estúdio de Edição, comparar ponto a ponto com a referência (`base/animacao-2d/LEIA-OBRIGATORIO.md`):
+Antes de enviar qualquer animação 2D para o Estúdio de Edição, comparar **ponto a ponto** com a bíblia de referência (`base/animacao-2d/LEIA-OBRIGATORIO.md`):
 
-| # | Critério | Meta Obrigatória |
+| # | Critério | Meta Obrigatória (Padrão 10/10) |
 |---|---|---|
-| 1 | **Gancho `0,00 s`** | Abre direto na regra/mistério ("Nessa cidade...") com título na tela no quadro `0,00 s` |
-| 2 | **Estrutura 6 Atos** | Premissa → Pista (*Chekhov's Gun*) → Crise/Falha → Conquista de Conhecimento → Clímax → *Punchline* final |
-| 3 | **Sem CTA genérico** | Última frase é uma *punchline* memorável (irônica, engraçada ou emocionante) |
-| 4 | **Variedade de takes** | Troca de enquadramento a cada 2–4 s, incluindo **inserts legíveis** (placa, caderno, relógio, jornal) e closes |
-| 5 | **Câmera viva** | Ken Burns suave (zoom/pan), nunca estática > 4 s, e deslocamento real nas caminhadas |
-| 6 | **Personagens 2D** | Altura criança vs adulto clara, roupas próprias, olhos variados, nariz curvo, ombros firmes, zero *flicker* na cintura |
-| 7 | **Expressões & Falas** | Boca abre/fecha entre sílabas + gestos de cabeça/mãos/sobrancelhas em todas as falas |
-| 8 | **Clima de cor** | Paleta muda do claro/pastel (início) → frio/tenso (crise) → quente/dourado (resolução) |
-| 9 | **Áudio completo** | Voz em 1ª pessoa calma com pausas dramáticas (sem buracos > 0,8 s) + trilha em 3 fases + SFX (`voz/mix.mp3` completo) |
-| 10 | **Qualidade técnica** | `checa-colisao` = 0, `checa-velocidade` = 0, `teste-estudio` = 16/16 `TUDO OK`, 15 efeitos + Effekseer |
+| 1 | **Gancho `0,00 s`** | Abre direto na regra absurda ("Nesta cidade...") com visual impactante e título no quadro `0,00 s` |
+| 2 | **Montagem de *Worldbuilding* (Ato 2)** | 3 a 4 exemplos rápidos e cômicos/tocantes de como a regra afeta a cidade antes da crise começar |
+| 3 | **Estrutura 6 Atos + *Chekhov's Gun*** | Premissa → Montagem → Pista escondida → Crise + Falsa Conclusão → Estalo/Virada Lógica → Clímax + *Punchline* / Loop |
+| 4 | **Sem CTA genérico** | Última frase é uma *punchline* memorável (irônica, engraçada ou emocionante) que convida loop/comentário |
+| 5 | **Cadência real de cortes** | Troca visual (enquadramento, cena, pop ou máscara) a cada **`1,0–2,5 s`** (50–85 batidas visuais em ~2 min) |
+| 6 | **Variedade de câmera & composição** | Alterna plano aberto, médio, close, *top-down*, costas/*over-the-shoulder*, POV de mãos, *whip-pan* com blur, *punch-in* seco e *Ken Burns* |
+| 7 | **Recursos gráficos de HQ/cinema** | Usa ao menos 2 recursos marcantes por vídeo: *split-screen*, tira de 3 painéis, máscara de forma, grade de rostos, sépia em *flashback* ou isolamento de cor |
+| 8 | **Personagens 2D multi-ângulo** | Frente + costas + perfil (além de mãos POV), altura criança vs adulto clara, sobrancelhas expressivas, nariz curvo, olhos variados, zero *flicker* e zero sobreposição |
+| 9 | **Animação *pose-to-pose* + HQ** | Troca nítida de expressões/poses (pupilas encolhem no susto, bocas de quadrinho) + onomatopeias visuais (`POC!`, `OPA!`, `?`, `!`, suor, brilho) |
+| 10 | **Voz em 1ª pessoa ágil** | Tom calmo, cristalino e ritmo ágil (zero cansaço, zero buraco morto `> 0,3 s`), com pausas cirúrgicas (`0,35–0,50 s`) antes das palavras de virada |
+| 11 | **Densidade sonora (SFX + Trilha)** | SFX pontual a cada `1–2 s` (*whoosh*, *pop*, *ding*, trovão, porta, etc.) + trilha dinâmica em 4 climas com *ducking* limpo (`Voz RMS` ≥ 10 dB acima) |
+| 12 | **Legendas limpas** | Centro-inferior (~80%), bold arredondada branca com contorno preto, 2–3 palavras por bloco, destaque palavra ativa em `#FFD60A` (sem caixa amarela) |
+| 13 | **Clima de cor por ato** | Paleta acompanha emoção: claro/vibrante → frio/tempestade/sépia → dourado/quente + isolamento de cor nos momentos-chave |
+| 14 | **Qualidade técnica** | `checa-colisao` = 0, `checa-velocidade` = 0, `teste-estudio` = 16/16 `TUDO OK`, sem `receiveShadow` flicando em 2D, `mix.mp3` completo |

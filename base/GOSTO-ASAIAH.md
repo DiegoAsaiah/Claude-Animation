@@ -186,3 +186,5 @@ Fonte completa: branch claude/ecstatic-albattani-iyohiv, base/APRENDIZADOS.md.
 - **Notas do Estúdio via Issue no GitHub (28/12/2026):** o próprio botão **"Anotar em ..."** no estúdio (sem criar botão extra) abre uma Issue já preenchida no repositório para o agente ler pelo `gh`. **Obrigatório:** assim que a nota da Issue for resolvida, **apagar a Issue imediatamente** (`gh issue delete <N> --yes`) para não deixar lixo no repositório.
 - **Horário de publicação (28/12/2026):** programar a partir de agora **sempre às 12h (meio-dia, Brasília `-03:00`), 1 vídeo por dia em cada rede** (YouTube, Instagram e TikTok — inclusive TikTok é 1 por dia, não vários no mesmo dia; substituiu o antigo horário das 8h).
 
+
+- **Effekseer no próximo vídeo (29/12/2026):** o Asaiah pediu para usar um efeito do Effekseer (anel, brilho_magico, faisca, laser, raio, rastro) no PRÓXIMO vídeo. Ao planejar o roteiro, escolher o momento e o efeito e mostrar no Estúdio.

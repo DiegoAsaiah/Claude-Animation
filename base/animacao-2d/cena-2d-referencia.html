@@ -162,9 +162,11 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { criaPersonagem2D } from './personagem-2d.js?v=202612291650';
+import { criaPersonagem2D } from './personagem-2d.js';
 import { ligaEfeitos } from './efeitos.js';
 import { ligaEffekseer } from './efeitos-effekseer.js';
+
+window.__formato = '2d';
 
 const Q = new URLSearchParams(location.search);
 const W = +Q.get('w') || innerWidth;

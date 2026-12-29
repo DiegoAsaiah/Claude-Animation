@@ -1,3 +1,16 @@
+/**
+ * MOTOR DE PERSONAGEM 2D PADRÃO (v15 · 3 ângulos completos, zero flicker)
+ * Copiar para `shorts/<proj>/personagem-2d.js` e adaptar estilos de roupa/cabelo se necessário.
+ *
+ * criaPersonagem2D(fnPose, cfg):
+ * - cfg: { nome, escala (criança ~0.82, adulto ~1.12), estilo ('tito'|'dudu'|'pai'|'valdo'|novo),
+ *          pele, peleSombra, cabelo, corOlho, blusa, blusaEsc, calca, sapato }
+ * - fnPose(t) retorna:
+ *   walk, walkAmp, lean, legL, legR, armR: [ombro, ant, mao], armL: [ombro, ant, mao],
+ *   headRot, lookX, lookY, browUp, browTilt, eyeClosed, sweat, pop, flipX, whistle,
+ *   mouthOpen (0..1), mouthCurve (< -0.15 triste), mouthShock, mouthGrimace, mouthAngry,
+ *   pupilShock (pupila minúscula de susto), backView (costas), sideView ('right'|'left' — gira CORPO INTEIRO!)
+ */
 import * as THREE from 'three';
 
 const INK = '#231610';

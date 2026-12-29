@@ -1,3 +1,11 @@
+"""
+MODELO DE MIXAGEM CINEMA 2D (Voz EQ + Trilha 4 Climas + Banco Foley SFX)
+Como reutilizar em um novo vídeo 2D:
+  1. Copiar para `shorts/<proj>/som/fonte/sintese_mix.py`
+  2. Ajustar `DUR`, os WAVs de narração em `VOZ_DIR` e os tempos de trilha/SFX
+  3. Rodar `python3 shorts/<proj>/som/fonte/sintese_mix.py` -> gera `voz/voz.mp3`, `voz/efeitos.mp3` e `voz/mix.mp3`
+     e valida automaticamente `Voz RMS >= +10 dB` acima dos efeitos/trilha.
+"""
 import os, subprocess, wave
 import numpy as np
 

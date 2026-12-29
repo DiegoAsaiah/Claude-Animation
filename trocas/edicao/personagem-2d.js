@@ -181,6 +181,20 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   const bracoE = fazBraco('esquerdo');
   const bracoD = fazBraco('direito');
 
+  // Apito de madeira na mão direita do Dudu (visível quando levanta o apito no clímax!)
+  let apitoMao = null;
+  if (estilo === 'dudu') {
+    const apitoSvg = `
+      <rect x="74" y="102" width="110" height="58" rx="22" fill="#c98e55" stroke="${INK}" stroke-width="14"/>
+      <rect x="164" y="114" width="38" height="30" rx="8" fill="#a86d3b" stroke="${INK}" stroke-width="12"/>
+      <circle cx="112" cy="131" r="12" fill="${INK}"/>
+    `;
+    apitoMao = svgMesh('apito_mao', apitoSvg, 0.125, 0.125, 0.5, 0.5, 256, 256, 0.018, false);
+    apitoMao.position.set(-0.02, -0.02, 0.018);
+    apitoMao.visible = false;
+    bracoD.palma.add(apitoMao);
+  }
+
   // Relógio de bolso dourado no pulso do Seu Valdo
   if (estilo === 'valdo') {
     const relSvg = `
@@ -223,9 +237,8 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     `;
   } else if (estilo === 'pai') {
     cabecaSvg += `
-      <!-- Cabelo curto de pai + bigode amigável -->
+      <!-- Cabelo curto de pai (bigode fica em camada própria acima/na frente da boca!) -->
       <path d="M54 116 Q60 36 160 30 Q260 36 266 116 Q216 86 160 90 Q104 86 54 116 Z" fill="${cabelo}" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
-      <path d="M108 214 Q134 192 160 208 Q186 192 212 214 Q186 226 160 218 Q134 226 108 214 Z" fill="${cabelo}" stroke="${INK}" stroke-width="7"/>
     `;
   } else if (estilo === 'valdo') {
     cabecaSvg += `
@@ -308,6 +321,13 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   boca.add(bocaAb, labios, bocaTriste, bocaChoque);
   cabeca.add(boca);
 
+  // Bigode do Pai em camada própria na frente e acima da boca (nunca fica atrás da boca!)
+  if (estilo === 'pai') {
+    const bigode = svgMesh('Bigode', `<path d="M36 138 Q88 86 128 122 Q168 86 220 138 Q168 164 128 144 Q88 164 36 138 Z" fill="${cabelo}" stroke="${INK}" stroke-width="14" stroke-linejoin="round"/>`, 0.165, 0.068, 0.5, 0.5, 256, 256, 0.030, false);
+    bigode.position.set(0, 0.088, 0.030);
+    cabeca.add(bigode);
+  }
+
   function anima(t) {
     const p = fnPose ? fnPose(t) : {};
     const step = p.walk || 0;
@@ -330,6 +350,7 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     bracoE.braco.rotation.z = al[0] + Math.sin(step) * walkAmp * 0.3;
     bracoE.ant.rotation.z = al[1];
     bracoE.mao.rotation.z = al[2];
+    if (apitoMao) apitoMao.visible = !!p.whistle;
 
     cabeca.rotation.z = p.headRot || 0;
     const pisca = (t % 3.7) > 3.56;

@@ -33,3 +33,11 @@ Nunca publicar ou programar sem o Asaiah dizer "pode publicar". "Pode fazer" nã
 - (27/12/2026, Asaiah) NÃO marcar como IA: `isAiGenerated` fica desligado (false) em todas as redes.
 - (27/12/2026) Nunca usar `addToQueue`: a fila joga em horários aleatórios (20:48, 22:34, 9:34). Sempre `customScheduled` às **12h (meio-dia)** do próximo dia livre de CADA rede, **1 por dia em cada rede** (YouTube, Instagram e TikTok; atualizado em 28/12/2026).
 - Antes de agendar, ver o próximo dia livre às 12h em cada rede (YouTube, Instagram e TikTok podem estar em dias diferentes).
+
+## YouTube no Buffer grátis travou (29/12/2026)
+- O Buffer Free **não publica mais sozinho no YouTube** (post novo nem edição): "Automatic publishing to YouTube is not available on the Free plan… Use Notify Me". TikTok e Instagram seguem funcionando no Buffer.
+- Enquanto não voltar: **YouTube é programado pelo Asaiah no YouTube Studio** (12h). O Claude entrega título, descrição e configurações prontos (não é para crianças; conteúdo sintético "Não"; categoria Filmes e animação). Miniatura de Short só pelo app do celular.
+- Nunca apagar post de YouTube no Buffer para "liberar": não dá para recriar (planta perdeu o post assim).
+- Testados e descartados (não são grátis de verdade ou travam YouTube): Taisly free (postLimit 0), JuzPost, Sentworth, Postiz nuvem (só teste 7 dias com cartão), API própria do YouTube/Postiz self-host (app não auditado → vídeos ficam privados). Possível: Metricool Free (20 posts/mês, MCP oficial; YouTube Shorts não confirmado).
+- Vídeo exportado perdido? O asset do Buffer tem link público em `assets[].source` (get_post) — dá para baixar de volta.
+- Gemini: o Claude não tem acesso; para miniatura, passar o prompt + um quadro do vídeo para ele usar no Gemini.

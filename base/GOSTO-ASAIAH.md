@@ -195,3 +195,4 @@ Fonte completa: branch claude/ecstatic-albattani-iyohiv, base/APRENDIZADOS.md.
 
 - **2D sem explicação via cartão (29/12/2026):** ele não gosta de regra/aviso explicado por cartão. Mostrar dentro da cena (ação + consequência visível, props no mundo, reação). Split-screen de rostos simplificados e mapa visto de cima também são "muito ruins": trocar por take real do local ou do acontecimento. Tira de painéis não foi vetada.
 - **2D: uma voz só e protagonista fixo (29/12/2026):** voz padrão da conta = Gemini Puck (biblioteca); o Tito é o protagonista e narrador de todos os vídeos. Falas dos outros vêm na voz do Tito; sem multi-speaker no 2D.
+- **2D: escrita sobre a cena no lugar do cartão (29/12/2026):** ele gosta de texto curto na tela dizendo o que está acontecendo enquanto a cena acontece (estilo "1. TROCA FEITA! / 2. TRAVADO! / 3. PÔR DO SOL"), por cima do take real, no tempo exato da ação, fora da zona vermelha.

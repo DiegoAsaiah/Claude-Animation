@@ -22,3 +22,5 @@ Antes de enviar qualquer animação 2D para o Estúdio de Edição, comparar **p
 | 16 | **Figurantes no padrão completo** | Multidão/moradores de fundo com olhos brancos + íris + sobrancelhas + nariz + roupas/braços/tênis (zero cápsulas simplistas) apoiados no chão |
 | 17 | **Sincronia real de boca e props** | Boca só abre em quem fala no áudio real (`voz.mp3`); todo prop citado (apito, patinete, relógio) aparece visível na sílaba exata |
 | 18 | **Cache-busting & prova visual** | `?v=` atualizado em `index.html` (`iframe` + `audio`) e `cena.html` (`personagem-2d.js`), selo `(vNN)`, build `gh-pages` `built` e quadros conferidos |
+
+- [ ] **Nenhuma explicação via cartão/tira/diagrama com texto** — regra e virada mostradas na cena (ação → consequência visível). Texto só legenda + onomatopeia curta.

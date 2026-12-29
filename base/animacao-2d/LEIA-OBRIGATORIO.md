@@ -1,5 +1,8 @@
 # ANIMAÇÃO 2D — Bíblia Técnica & Manual Obrigatório (Padrão 10/10)
 
+> **⚠️ SEM EXPLICAÇÃO VIA CARTÃO (decisão do Asaiah, 29/12/2026 — vale acima de qualquer linha abaixo):** regra do mundo, aviso, plano ou virada **nunca** é explicada com cartão/tira de painéis/diagrama com texto ("OBJETO ⇄ TALENTO", "REGRA DE OURO", tira 1-2-3). Explicar **mostrando dentro da cena**: personagens fazendo a ação e a consequência acontecendo na hora (ex.: trocam o lápis → o traço do outro muda na mão dele), props reais no cenário, close de objeto no mundo (não flutuando), reação de rosto. Texto na tela só legenda + onomatopeia curta HQ. Os cartões de `cena-2d-referencia.html` (`insert_troca`, `insert_tira3`, `insert_caderno`, `insert_maos_caderno`, `insert_topdown`, `insert_split`) são **exemplo do que NÃO repetir**.
+
+
 > **OBRIGATÓRIO:** Sempre que o assunto for **animação 2D**, toda IA (principal ou subagente) DEVE ler este diretório inteiro (`base/animacao-2d/`) antes de criar roteiro, personagens, cenários, áudio, efeitos ou câmera.
 > **Referência 100% criativa e benchmark técnico oficial:** `@Aprendendocomvitinho` — estudado **frame a frame com áudio** em 4 Shorts completos (*O Dente*, *A Cidade das Trocas* [6,9M], *O Dia Apagado* [4,6M] e *Nessa cidade, ninguém mente* [4,5M]).
 > **Regra de ouro:** **100% compatível no nível técnico, ritmo de cortes, linguagem de câmera, densidade sonora e arquitetura narrativa, mas SEMPRE com histórias, personagens e soluções 100% originais do nosso canal.**

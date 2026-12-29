@@ -60,7 +60,7 @@ h2{margin:0 0 4px;font-size:17px}h3{margin:10px 0 2px;font-size:14px}
 <main>
 <aside class="jan" id="jPecas" aria-label="Peças"><header><button class="s" data-fecha="jPecas" title="Recolher/abrir">◧</button><b>Peças</b></header><div class="so" style="padding:4px 6px"><input id="pBusca" placeholder="buscar peça..." style="width:100%"></div><div class="corpo" id="pLista"></div></aside>
 <section>
-<div class="tela" id="tela"><iframe id="cena" src="cena.html?w=540cena.html?w=540&h=960&parado=1h=960cena.html?w=540&h=960&parado=1parado=1&v=1798499310" title="Cena 3D"></iframe>
+<div class="tela" id="tela"><iframe id="cena" src="cena.html?w=540cena.html?w=540&h=960&parado=1h=960cena.html?w=540&h=960&parado=1parado=1&v=1798500333" title="Cena 3D"></iframe>
 <div id="arrasto"><svg id="giz"></svg><div id="dica">Clique em qualquer parte e arraste: peça presa não descola, puxar dobra as juntas de cima e girar leva junto o que está preso nela (Alt+clique = peça de trás, Ctrl/Shift = somar). Setas movem, anéis giram (L = Local/Global, H = raios). Na "Visão livre" (igual ao Blender): rodinha apertada = orbitar, Shift+rodinha apertada ou botão direito = deslocar, rodinha = andar para frente/trás.</div><div id="tip" hidden></div></div>
 <div class="esp" id="esp">Carregando a cena…</div></div>
 <div class="lt"><div id="marcas"></div><div id="ktip" hidden></div><input type="range" id="barra" min="0" max="70.6" step="0.0333" value="0" aria-label="Linha do tempo"></div>
@@ -80,7 +80,7 @@ h2{margin:0 0 4px;font-size:17px}h3{margin:10px 0 2px;font-size:14px}
 <h3>Nota para o Claude</h3>
 <div class="ctl"><input type="text" id="nota" placeholder="ex.: aqui o lobo devia tremer mais" maxlength="300" style="flex:1"><button class="s" id="addNota">Anotar em <span id="tnota">0,00</span> s</button></div>
 <div id="notas"></div>
-<div class="ctl"><button class="s" id="resumo">Resumo das minhas mudanças</button></div>
+<div class="ctl"><button class="s" id="resumo">Resumo das minhas mudanças</button><button class="s" id="copiaNotas" title="Copia todas as notas e mudanças para colar no chat">📋 Copiar notas</button></div>
 <details id="rgBox" open style="margin-top:6px"><summary style="font-weight:900;cursor:pointer">Regras (conferidas sozinhas)</summary><div id="rgLista" style="font-size:13px;line-height:1.35">Conferindo…</div><div class="ctl"><button class="s" id="rgRefaz">Conferir de novo</button><button class="r" id="rgExp" disabled title="Bloqueado até todas as regras ficarem ✅">⬇ Render final (exportar)</button></div><p class="p" id="rgExpInfo"></p><details><summary style="cursor:pointer;font-weight:800">Resumo das regras</summary><div id="rgResumo" style="font-size:12.5px;line-height:1.35"></div></details></details>
 <script type="text/markdown" id="rgTexto"># Regras (resumo) — a fonte completa são os .md de base/
 Este texto aparece no painel "Regras" do estúdio. Editar aqui; o estúdio e o html-unico.sh embutem este arquivo.
@@ -118,7 +118,7 @@ Este texto aparece no painel "Regras" do estúdio. Editar aqui; o estúdio e o h
 <div id="resumoFundo" hidden></div>
 <div id="resumoBox" hidden role="dialog" aria-label="Resumo das minhas mudanças"><div class="ctl" style="justify-content:space-between;padding:6px 10px;margin:0;border-bottom:2px solid #0002"><b>Resumo das minhas mudanças</b><span><button class="s mini" id="resumoVolta">← Voltar</button> <button class="s mini" id="resumoMin">_ Minimizar</button> <button class="s mini" id="resumoX" aria-label="Fechar">✕</button></span></div><pre id="resumoTxt"></pre></div>
 <button class="s" id="resumoAbre" hidden style="position:fixed;right:12px;bottom:12px;z-index:9">▲ Resumo (abrir)</button>
-<audio id="voz" src="voz/mix.mp3?v=1798499310" preload="auto"></audio>
+<audio id="voz" src="voz/mix.mp3?v=1798500333" preload="auto"></audio>
 <script>
 {
 const $=i=>document.getElementById(i),QD=1/30,fr=$("cena");
@@ -453,13 +453,15 @@ function resumoAbre(){$("resumoTxt").textContent=resumo();$("resumoBox").hidden=
 function resumoFecha(min){$("resumoBox").hidden=true;$("resumoFundo").hidden=true;$("resumoAbre").hidden=!min;}
 $("resumo").onclick=async()=>{resumoAbre();if(db)try{await db.doc("edicoes/_resumo").set({texto:resumo(),quando:new Date().toISOString()});ok("Resumo salvo ✓ (o Claude lê)");}catch(e){aviso("Resumo não salvou");}};
 $("resumoX").onclick=()=>resumoFecha(false);$("resumoVolta").onclick=()=>resumoFecha(false);$("resumoMin").onclick=()=>resumoFecha(true);$("resumoFundo").onclick=()=>resumoFecha(false);$("resumoAbre").onclick=resumoAbre;
-// ===== notas (salva também no navegador local para não perder ao recarregar; botão envia pro GitHub como Issue)
+// ===== notas (salva localmente no próprio estúdio, sem abrir site externo)
 const NK="ed_notas:"+location.pathname;
 const salvaNotasL=()=>{if(!db)LS.set(NK,notas);};
 if(!db){const nl=LS.get(NK,[]);if(Array.isArray(nl)&&nl.length){notas=nl;}}
 function nLista(){$("notas").innerHTML=[...notas].sort((a,b)=>a.t-b.t).map(n=>`<div class="kc" data-n="${esc(n.id)}"><b>${fmt(n.t)} s</b> ${esc(n.texto)} <button class="s mini" data-ir>ir</button> <button class="s mini" data-del>apagar</button></div>`).join("");}
 nLista();
-$("addNota").onclick=async()=>{const tx=$("nota").value.trim();if(!tx)return;const n={id:"n"+Date.now().toString(36),t,texto:tx};notas.push(n);$("nota").value="";nLista();marcas();salvaNotasL();if(db){try{await db.doc("notas/"+n.id).set({t:n.t,texto:n.texto});ok("Nota salva ✓");}catch(e){aviso("Nota não salvou");}}else{const p=(location.pathname.split("/").filter(Boolean).filter(x=>x!=="Claude-Animation"&&x!=="edicao"&&x!=="index.html").pop()||"video");const tit=`Nota ${fmt(n.t)} s — ${p}`;const corpo=`NOTA ${fmt(n.t)} s: ${n.texto}\n\n_(Apagar esta Issue assim que a nota for resolvida)_`;const url="https://github.com/DiegoAsaiah/Claude-Animation/issues/new?title="+encodeURIComponent(tit)+"&body="+encodeURIComponent(corpo);window.open(url,"_blank","noopener");ok("Nota anotada e Issue aberta no GitHub ✓");}};
+$("addNota").onclick=async()=>{const tx=$("nota").value.trim();if(!tx)return;const n={id:"n"+Date.now().toString(36),t,texto:tx};notas.push(n);$("nota").value="";nLista();marcas();salvaNotasL();if(db){try{await db.doc("notas/"+n.id).set({t:n.t,texto:n.texto});ok("Nota salva ✓");}catch(e){aviso("Nota não salvou");}}else{ok("Nota salva em "+fmt(n.t)+" s ✓");}};
+$("nota").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("addNota").click();}};
+$("copiaNotas").onclick=async()=>{const txt=resumo();if(!chaves.length&&!notas.length)return aviso("Nenhuma nota ou mudança para copiar.");try{await navigator.clipboard.writeText(txt);ok("Notas copiadas ✓ (cole no chat)");}catch(e){resumoAbre();ok("Selecione e copie o resumo acima.");}};
 $("notas").onclick=async e=>{const d=e.target.closest(".kc");if(!d)return;const n=notas.find(x=>x.id===d.dataset.n);if(!n)return;if(e.target.dataset.del!==undefined){notas=notas.filter(x=>x!==n);nLista();marcas();salvaNotasL();if(db)try{await db.doc("notas/"+n.id).delete();}catch(e){}}else vai(n.t);};
 // ===== banco (coleção edicoes; dados chegam congelados: sempre copiar; eco da própria escrita não desfaz o Ctrl+Z)
 let salvos={},salvando=false,fila=false;
@@ -505,7 +507,7 @@ const FXN=["fx","env","ao","bloom","dof","scat","mblur","grade","refl","ruido","
 const FXK="ed_fx:"+location.pathname,FXP=FXK+":propria",FXD=n=>n!=="ao";let fxF=LS.get(FXK,{}),FXC=null;
 const fxV=n=>n in fxF?fxF[n]:FXD(n);
 // cena com efeitos próprios: as flags vão na URL da cena (só se diferentes do padrão, então o padrão fica igual ao de antes)
-if(LS.get(FXP,false)){const q=FXN.filter(n=>fxV(n)!==FXD(n)).map(n=>n==="ao"?"ao=1":n+"=0").join("&");if(q)fr.src="cena.html?w=540cena.html?w=540&h=960&parado=1h=960cena.html?w=540&h=960&parado=1parado=1&v=1798499310&"+q;}
+if(LS.get(FXP,false)){const q=FXN.filter(n=>fxV(n)!==FXD(n)).map(n=>n==="ao"?"ao=1":n+"=0").join("&");if(q)fr.src="cena.html?w=540cena.html?w=540&h=960&parado=1h=960cena.html?w=540&h=960&parado=1parado=1&v=1798500333&"+q;}
 async function ligaFx(){const C=W.__cena;
  if(W.__efeitos){LS.set(FXP,true);fxPainel("A cena tem efeitos próprios. Mudar recarrega a página.");return;}
  LS.set(FXP,false);$("fxInfo").textContent="Ligando efeitos…";

@@ -8,7 +8,7 @@ Antes de enviar qualquer animação 2D para o Estúdio de Edição, comparar **p
 | 2 | **Montagem de *Worldbuilding* (Ato 2)** | 3 a 4 exemplos rápidos e cômicos/tocantes de como a regra afeta a cidade antes da crise começar |
 | 3 | **Estrutura 6 Atos + *Chekhov's Gun*** | Premissa → Montagem → Pista escondida → Crise + Falsa Conclusão → Estalo/Virada Lógica → Clímax + *Punchline* / Loop |
 | 4 | **Sem CTA genérico** | Última frase é uma *punchline* memorável (irônica, engraçada ou emocionante) que convida loop/comentário |
-| 5 | **Cadência real de cortes** | Troca visual (enquadramento, cena, pop ou máscara) a cada **`1,0–2,5 s`** (50–85 batidas visuais em ~2 min) |
+| 5 | **Cadência real de cortes (1x)** | Troca visual (enquadramento, cena, pop ou máscara) a cada **`1,8–3,5 s`** (45–65 batidas visuais em ~2 min) |
 | 6 | **Variedade de câmera & composição** | Alterna plano aberto, médio, close, *top-down*, costas/*over-the-shoulder*, POV de mãos, *whip-pan* com blur, *punch-in* seco e *Ken Burns* |
 | 7 | **Recursos gráficos de HQ/cinema** | Usa ao menos 2 recursos marcantes por vídeo: *split-screen*, tira de 3 painéis, máscara de forma, grade de rostos, sépia em *flashback* ou isolamento de cor |
 | 8 | **Personagens 2D multi-ângulo** | Frente + costas + perfil (além de mãos POV), altura criança vs adulto clara, sobrancelhas expressivas, nariz curvo, olhos variados, zero *flicker* e zero sobreposição |

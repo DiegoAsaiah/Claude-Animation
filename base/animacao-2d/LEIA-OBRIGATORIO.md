@@ -16,9 +16,9 @@ O estilo de referência **NÃO é um boneco rígido parado de frente num palco f
 
 ---
 
-## 2. Cadência de Cortes & Linguagem de Câmera (Regra dos 1,0–2,5 s)
+## 2. Cadência de Cortes & Linguagem de Câmera (Regra dos 1,8–3,5 s em 1x)
 
-- **Ritmo real medido:** **1 troca visual a cada `1,0 s` a `2,5 s`** (50 a 85 batidas visuais em um Short de ~2 min). **NUNCA** deixar a mesma imagem estática sem mudança de enquadramento, pop de prop, corte ou movimento de câmera por mais de `2,5 s`.
+- **Ritmo real medido (velocidade 1x):** **1 troca visual a cada `1,8 s` a `3,5 s`** (45 a 65 batidas visuais em um Short de ~2:00–2:30 min). **NUNCA** deixar a mesma imagem estática sem mudança de enquadramento, pop de prop, corte ou movimento de câmera por mais de `3,5 s`.
 - **Cada frase curta da narração = 1 evento visual próprio.**
 
 ### Dicionário Obrigatório de Takes & Transições

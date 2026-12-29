@@ -249,7 +249,8 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
       <path d="M50 86 Q160 68 270 86 Q270 100 160 92 Q50 100 50 86 Z" fill="#3a2342" stroke="${INK}" stroke-width="9"/>
     `;
   }
-  cabeca.add(svgMesh('Malha_Cabeca', cabecaSvg, 0.54, 0.48, 0.5, 0.14, 320, 280, 0, true));
+  const cabecaFrente = svgMesh('Malha_Cabeca', cabecaSvg, 0.54, 0.48, 0.5, 0.14, 320, 280, 0, true);
+  cabeca.add(cabecaFrente);
 
   // Olhos expressivos com íris colorida (sem castShadow e com Z bem espaçado -> zero flicker!)
   function fazOlho(lado, ox) {
@@ -278,15 +279,16 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   const olhoE = fazOlho('esquerdo', 0.066);
 
   // Óculos redondos do Dudu
+  let oculos = null;
   if (estilo === 'dudu') {
     const ocSvg = `
       <circle cx="88" cy="128" r="56" fill="#ffffff" fill-opacity="0.14" stroke="${INK}" stroke-width="11"/>
       <circle cx="232" cy="128" r="56" fill="#ffffff" fill-opacity="0.14" stroke="${INK}" stroke-width="11"/>
       <line x1="144" y1="128" x2="176" y2="128" stroke="${INK}" stroke-width="11"/>
     `;
-    const oc = svgMesh('Oculos', ocSvg, 0.28, 0.14, 0.5, 0.5, 320, 256, 0.028, false);
-    oc.position.set(0, 0.146, 0.028);
-    cabeca.add(oc);
+    oculos = svgMesh('Oculos', ocSvg, 0.28, 0.14, 0.5, 0.5, 320, 256, 0.028, false);
+    oculos.position.set(0, 0.146, 0.028);
+    cabeca.add(oculos);
   }
 
   // Gotas de suor de nervosismo/choque
@@ -355,42 +357,49 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   costasCab.visible = false;
   cabeca.add(costasCab);
 
-  // Modo PERFIL LATERAL (andando/correndo estilo @Aprendendocomvitinho!)
+  // Modo PERFIL LATERAL (andando/correndo estilo @Aprendendocomvitinho — traço e proporção 100% no padrão!)
   let perfilExtra = '';
   if (estilo === 'tito') {
     perfilExtra = `
-      <path d="M58 110 Q72 22 162 20 Q238 22 252 104 Z" fill="#8f2d3c" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
-      <path d="M168 96 Q256 84 304 106 Q268 120 168 112 Z" fill="#5e1b26" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>
+      <!-- Costeleta/cabelo na nuca -->
+      <path d="M56 122 Q54 166 84 188 L106 168 Q94 136 96 112 Z" fill="${cabelo}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>
+      <!-- Boné vinho de perfil com aba para frente -->
+      <path d="M54 106 Q70 20 160 18 Q242 22 252 102 Z" fill="#8f2d3c" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M168 94 Q254 84 304 104 Q264 118 166 110 Z" fill="#5e1b26" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>
+      <circle cx="158" cy="22" r="9" fill="#f4b942" stroke="${INK}" stroke-width="5"/>
     `;
   } else if (estilo === 'dudu') {
-    perfilExtra = `<path d="M54 120 Q68 30 164 28 Q242 32 250 112 Q188 86 124 104 Z" fill="${cabelo}" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>`;
+    perfilExtra = `<path d="M54 126 Q66 28 162 26 Q244 32 250 108 Q186 84 112 108 Q90 132 76 168 Z" fill="${cabelo}" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>`;
   } else if (estilo === 'pai') {
     perfilExtra = `
-      <path d="M56 120 Q70 34 162 32 Q240 36 248 112 Q186 88 120 106 Z" fill="${cabelo}" stroke="${INK}" stroke-width="10"/>
-      <path d="M214 190 Q254 176 266 202 Q238 214 212 204 Z" fill="${cabelo}" stroke="${INK}" stroke-width="9"/>
+      <path d="M56 126 Q68 32 160 30 Q242 36 248 108 Q184 86 112 110 Q90 132 78 166 Z" fill="${cabelo}" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M214 190 Q252 178 264 202 Q238 214 212 204 Z" fill="${cabelo}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>
     `;
   } else if (estilo === 'valdo') {
     perfilExtra = `
-      <rect x="88" y="10" width="144" height="72" rx="14" fill="#3a2342" stroke="${INK}" stroke-width="10"/>
-      <rect x="88" y="56" width="144" height="22" fill="#f4b942" stroke="${INK}" stroke-width="7"/>
-      <path d="M52 86 Q160 68 272 86 Q270 100 160 92 Q50 100 52 86 Z" fill="#3a2342" stroke="${INK}" stroke-width="9"/>
+      <path d="M58 118 Q62 152 86 172 L104 156 Q96 128 98 104 Z" fill="${cabelo}" stroke="${INK}" stroke-width="8"/>
+      <rect x="86" y="10" width="144" height="72" rx="14" fill="#3a2342" stroke="${INK}" stroke-width="10"/>
+      <rect x="86" y="56" width="144" height="22" fill="#f4b942" stroke="${INK}" stroke-width="7"/>
+      <path d="M50 86 Q160 68 272 86 Q270 100 160 92 Q50 100 50 86 Z" fill="#3a2342" stroke="${INK}" stroke-width="9"/>
     `;
   }
   const perfilSvg = `
-    <ellipse cx="152" cy="164" rx="100" ry="94" fill="${pele}" stroke="${INK}" stroke-width="10"/>
-    <!-- Nariz de perfil apontando pra direita -->
-    <path d="M244 150 Q274 164 244 180" fill="${pele}" stroke="${INK}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-    <!-- Olho lateral expressivo -->
-    <ellipse cx="206" cy="148" rx="26" ry="32" fill="#ffffff" stroke="${INK}" stroke-width="9"/>
-    <ellipse cx="216" cy="148" rx="14" ry="18" fill="${corOlho}"/>
-    <circle cx="219" cy="148" r="8" fill="#1a120e"/>
-    <circle cx="222" cy="138" r="6" fill="#ffffff"/>
-    <!-- Sobrancelha -->
-    <path d="M180 112 Q208 98 234 114" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>
-    <!-- Sorriso/boca lateral -->
-    <path d="M204 206 Q230 218 244 202" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
-    <!-- Orelha -->
-    <circle cx="102" cy="172" r="14" fill="${peleSombra}" stroke="${INK}" stroke-width="8"/>
+    <!-- Cabeça de perfil contínua com nariz integrado (sem linha cortando a base do nariz!) -->
+    <path d="M154 70 C94 70 52 112 52 164 C52 216 94 258 154 258 C206 258 242 228 248 184 Q276 172 248 152 C244 104 206 70 154 70 Z" fill="${pele}" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+    <!-- Bochecha corada igual ao modo frontal -->
+    <ellipse cx="198" cy="196" rx="18" ry="10" fill="#e56f6f" opacity="0.38"/>
+    <!-- Olho lateral expressivo (mesmo padrão de íris colorida + 2 brilhos) -->
+    <ellipse cx="204" cy="146" rx="25" ry="31" fill="#ffffff" stroke="${INK}" stroke-width="9"/>
+    <ellipse cx="213" cy="146" rx="14" ry="18" fill="${corOlho}"/>
+    <circle cx="216" cy="146" r="8" fill="#1a120e"/>
+    <circle cx="219" cy="136" r="5.5" fill="#ffffff"/>
+    <circle cx="208" cy="156" r="2.8" fill="#ffffff" opacity="0.85"/>
+    <!-- Sobrancelha expressiva -->
+    <path d="M178 109 Q206 96 232 111" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
+    <!-- Sorriso natural de perfil -->
+    <path d="M206 208 Q228 220 242 204" fill="none" stroke="${INK}" stroke-width="9.5" stroke-linecap="round"/>
+    <!-- Orelha lateral sutil em arco (nunca círculo solto na bochecha!) -->
+    <path d="M124 156 Q106 158 106 174 Q106 190 124 190" fill="${peleSombra}" stroke="${INK}" stroke-width="7.5" stroke-linecap="round"/>
     ${perfilExtra}
   `;
   const perfilCab = svgMesh('Cabeca_Perfil', perfilSvg, 0.56, 0.49, 0.5, 0.14, 320, 280, 0.046, false);
@@ -430,6 +439,8 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     const costas = !!p.backView;
     const perfil = !!p.sideView && !costas;
     const frente = !costas && !perfil;
+    cabecaFrente.visible = frente;
+    if (oculos) oculos.visible = frente;
     costasCab.visible = costas;
     perfilCab.visible = perfil;
 

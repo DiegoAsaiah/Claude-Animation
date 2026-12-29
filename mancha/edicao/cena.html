@@ -370,7 +370,7 @@ const FALAS = [
   { quem: 'Leo', ini: 19.35, fim: 21.44, txt: 'É... é só alergia de pão!' },
   { quem: 'Leo', ini: 23.00, fim: 26.16, txt: 'Não sai nem lavando! Quanto mais eu minto, pior fica!' },
   { quem: 'Leo', ini: 29.20, fim: 31.45, txt: 'Tia Clara... você também mentiu?!' },
-  { quem: 'Tia', ini: 34.10, fim: 38.92, txt: 'Menti sim, meu bem. Disse que não tava com fome, pra sobrar o último pão pra você.' },
+  { quem: 'Tia', ini: 32.35, fim: 37.17, txt: 'Menti sim, meu bem. Disse que não tava com fome, pra sobrar o último pão pra você.' },
   { quem: 'Leo', ini: 41.40, fim: 44.06, txt: 'Bia, eu não estudei nada... me ajuda?' },
   { quem: 'Leo', ini: 47.00, fim: 50.02, txt: 'Come metade comigo, tia! Agora a gente tá limpinho!' },
   { quem: 'Leo', ini: 52.00, fim: 57.73, txt: 'E você, ia ficar limpinho ou todo roxo hoje? Comenta: limpo ou roxo!' },
@@ -394,42 +394,43 @@ function poseLeo(t) {
     forehead: t >= 21.25 && t < 44.2,
     arm:    false,
   };
-  const walkAmp = (t >= 10.2 && t < 11.4) || (t >= 21.8 && t < 23.0) || (t >= 40.4 && t < 41.6) ? 0.8 : 0;
-  let armR = [0.06, -0.08, 0];
-  let armL = [-0.06, 0.08, 0];
+  const walkAmp = (t >= 10.2 && t < 11.4) || (t >= 21.8 && t < 22.85) || (t >= 40.4 && t < 41.5) ? 0.8 : 0;
+  let armR = [-0.10, 0.08, 0];
+  let armL = [0.10, -0.08, 0];
   let headRot = 0, lookX = 0, lookY = 0, browUp = 0, browTilt = 0, mouthCurve = 0.2;
 
   if (t < 5.6) {
     // B1: Padaria — aponta confiante ao mentir
     const k = sm(t, 3.2, 4.1) * (1 - sm(t, 5.1, 5.5));
-    armR = [lerp(0.06, 0.85, k), lerp(-0.08, 0.45, k), 0];
+    armR = [lerp(-0.10, -0.75, k), lerp(0.08, 0.35, k), 0];
     lookX = 0.012;
   } else if (t < 10.2) {
-    // B2: Susto olhando mancha no rosto
+    // B2: Susto olhando mancha no rosto (mão ao lado da bochecha, nunca atrás da cabeça)
     const k = sm(t, 5.9, 6.7);
-    armR = [lerp(0.06, 1.35, k), lerp(-0.08, 0.85, k), 0];
+    armR = [lerp(-0.10, -0.92, k), lerp(0.08, 0.58, k), 0];
     browUp = 0.8; mouthCurve = -0.4; headRot = 0.06;
   } else if (t < 16.0) {
     // B3: Rua — mente pra Bia (gabaritei!)
     const k = sm(t, 13.8, 14.5);
-    armR = [lerp(0.06, 1.1, k), lerp(-0.08, 0.35, k), 0];
+    armR = [lerp(-0.10, -0.82, k), lerp(0.08, 0.35, k), 0];
     lookX = -0.014;
   } else if (t < 21.8) {
-    // B4: Esconde mãos atrás / desculpa esfarrapada
-    const k = sm(t, 18.8, 19.6);
-    armR = [lerp(0.8, -0.35, k), -0.3, 0];
-    armL = [lerp(-0.1, 0.35, k), 0.3, 0];
+    // B4: Desculpa nervosa com cotovelos naturais (sem dobrar ao contrário)
+    const k = sm(t, 16.8, 17.8);
+    armR = [lerp(-0.10, -0.38, k), lerp(0.08, 0.48, k), 0];
+    armL = [lerp(0.10, 0.38, k), lerp(-0.08, -0.48, k), 0];
     mouthCurve = -0.35; browUp = 0.6;
   } else if (t < 27.6) {
-    // B5: Esfrega mão na pia (movimento de vaivém suave)
-    const esf = Math.sin(t * 9.0) * 0.18 * sm(t, 22.8, 23.4);
-    armR = [0.85 + esf, 0.45, 0];
-    armL = [-0.75 - esf, -0.35, 0];
+    // B5: Entra andando até a pia (21.8..22.85) e só então esfrega as mãos sem cruzar os braços
+    const kLav = sm(t, 22.85, 23.45);
+    const esf = Math.sin(t * 9.0) * 0.14 * kLav;
+    armR = [lerp(-0.10, -0.38, kLav) + esf, lerp(0.12, 0.52, kLav), 0];
+    armL = [lerp(0.10, 0.38, kLav) - esf, lerp(-0.12, -0.52, kLav), 0];
     mouthCurve = -0.5; browUp = 0.5; lookX = -0.01;
   } else if (t < 33.4) {
     // B6: Assusta vendo mancha gigante no braço da Tia Clara
     const k = sm(t, 28.4, 29.4);
-    armR = [lerp(0.1, 0.9, k), lerp(-0.1, 0.55, k), 0];
+    armR = [lerp(-0.10, -0.78, k), lerp(0.08, 0.50, k), 0];
     browUp = 0.9; mouthCurve = -0.5; lookX = 0.014;
   } else if (t < 40.4) {
     // B7: Escuta emocionado
@@ -437,19 +438,19 @@ function poseLeo(t) {
   } else if (t < 46.2) {
     // B8: Confessa pra Bia e comemora quando manchas somem!
     const k = sm(t, 44.1, 44.8);
-    armR = [lerp(0.3, 1.45, k), lerp(0.1, 0.25, k), 0];
-    armL = [lerp(-0.3, -1.45, k), lerp(-0.1, -0.25, k), 0];
+    armR = [lerp(-0.15, -1.35, k), lerp(0.10, 0.25, k), 0];
+    armL = [lerp(0.15, 1.35, k), lerp(-0.10, -0.25, k), 0];
     browUp = 0.6 * k; mouthCurve = lerp(-0.3, 0.6, k);
   } else if (t < 51.6) {
     // B9: Divide o pão com a Tia Clara
     const k = sm(t, 46.8, 47.6);
-    armR = [lerp(0.1, 0.95, k), lerp(-0.1, 0.25, k), 0];
+    armR = [lerp(-0.10, -0.78, k), lerp(0.08, 0.32, k), 0];
     mouthCurve = 0.7; lookX = 0.012;
   } else {
     // B10: Close frontal na câmera ("Comenta: limpo ou roxo!")
     const g = Math.sin((t - 52.0) * 6.0) * 0.12 * sm(t, 52.2, 52.8);
-    armR = [0.75 + g, 0.35, 0];
-    armL = [-0.25, 0.15, 0];
+    armR = [-0.72 + g, 0.35, 0];
+    armL = [0.22, -0.18, 0];
     mouthCurve = 0.5; lookX = 0; lookY = 0;
   }
   return {
@@ -461,13 +462,17 @@ function poseLeo(t) {
 
 function poseTia(t) {
   const mancha = t >= 27.6 && t < 49.9;
-  const acena = sm(t, 34.0, 34.9) * (1 - sm(t, 39.2, 40.0));
+  const reag = sm(t, 29.8, 30.8) * (1 - sm(t, 37.8, 38.8));
+  const acena = sm(t, 32.1, 33.0) * (1 - sm(t, 37.4, 38.4));
   return {
-    armR: [lerp(0.08, 0.95, acena), lerp(-0.08, 0.35, acena), 0],
-    armL: [-0.08, 0.08, 0],
-    lookX: -0.014,
+    armR: [lerp(-0.10, -0.68, acena), lerp(0.08, 0.42, acena), 0],
+    armL: [lerp(0.10, 0.34, reag), lerp(-0.08, -0.58, reag), 0],
+    headRot: -0.07 * reag,
+    browUp: 0.6 * reag,
+    browTilt: -0.12 * reag,
+    lookX: -0.015,
     mouthOpen: falaBoca('Tia', t),
-    mouthCurve: t < 40.4 ? 0.25 : 0.75,
+    mouthCurve: t < 32.2 ? (reag > 0.2 ? -0.25 : 0.25) : (t < 40.4 ? 0.35 : 0.75),
     stains: { arm: mancha },
   };
 }
@@ -476,8 +481,8 @@ function poseBia(t) {
   const aponta = sm(t, 16.5, 17.3) * (1 - sm(t, 19.3, 20.0));
   const feliz = sm(t, 44.1, 44.8);
   return {
-    armR: [lerp(0.06, 1.05, aponta), lerp(-0.06, 0.25, aponta), 0],
-    armL: [lerp(-0.06, -1.25, feliz), -0.1, 0],
+    armR: [lerp(-0.10, -0.92, aponta), lerp(0.08, 0.32, aponta), 0],
+    armL: [lerp(0.10, 1.25, feliz), -0.12, 0],
     lookX: 0.014,
     browUp: aponta * 0.7,
     mouthOpen: falaBoca('Bia', t),
@@ -525,8 +530,9 @@ function renderBase(t) {
     cam.lookAt(t < 5.6 ? -6.0 : -6.28, 0.88, 0.20);
   } else if (t < 21.8 || (t >= 40.4 && t < 46.2)) {
     // B3-B4 e B8: Rua da Padaria (x = 0.0)
-    const walkIn = t < 11.4 ? sm(t, 10.2, 11.4) : 1;
-    PL.grupo.position.set(t < 11.4 ? lerp(-0.85, -0.34, walkIn) : -0.34, 0, 0.22);
+    const walkIn = t < 11.4 ? sm(t, 10.2, 11.4) : (t >= 40.4 && t < 41.5 ? sm(t, 40.4, 41.5) : 1);
+    const xLeo = (t < 11.4 || (t >= 40.4 && t < 41.5)) ? lerp(-0.85, -0.34, walkIn) : -0.34;
+    PL.grupo.position.set(xLeo, 0, 0.22);
     PT.grupo.visible = false;
     PB.grupo.visible = true; PB.grupo.position.set(0.36, 0, 0.20);
     aguaPia.visible = false;
@@ -535,7 +541,8 @@ function renderBase(t) {
     cam.lookAt(0.0, 0.88, 0.20);
   } else if (t < 40.4 || (t >= 46.2 && t < 51.6)) {
     // B5-B7 e B9: Cozinha (x = +6.0)
-    PL.grupo.position.set(t < 27.6 ? 5.38 : 5.66, 0, 0.22);
+    const xCoz = t < 22.85 ? lerp(4.78, 5.38, sm(t, 21.8, 22.85)) : (t < 27.6 ? 5.38 : 5.66);
+    PL.grupo.position.set(xCoz, 0, 0.22);
     PT.grupo.visible = t >= 27.6;
     PT.grupo.position.set(6.36, 0, 0.20);
     PB.grupo.visible = false;
@@ -611,9 +618,6 @@ window.__efeitos = true;
 
 // ===== EFFEKSEER NATIVO =====
 const efk = await ligaEffekseer(window.__cena);
-efk.toca('anel',          { pos: [-6.22, 1.25, 0.28], ini: 5.00,  escala: 0.14, dur: 0.6 });
-efk.toca('anel',          { pos: [-0.25, 0.85, 0.28], ini: 15.65, escala: 0.14, dur: 0.6 });
-efk.toca('anel',          { pos: [-0.35, 1.32, 0.28], ini: 21.25, escala: 0.14, dur: 0.6 });
 efk.toca('brilho_magico', { pos: [-0.35, 1.15, 0.28], ini: 44.15, escala: 0.18, dur: 1.5 });
 efk.toca('brilho_magico', { pos: [ 6.02, 1.15, 0.28], ini: 49.90, escala: 0.18, dur: 1.5 });
 

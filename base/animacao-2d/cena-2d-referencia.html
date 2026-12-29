@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>A Cidade das Trocas 🔃 — Cena 2D SVG</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { margin: 0; background: #000; overflow: hidden; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  canvas { display: block; }
+  #tit {
+    position: fixed;
+    top: 12.2%;
+    left: 15%;
+    right: 15%;
+    text-align: center;
+    pointer-events: none;
+    z-index: 10;
+  }
+  #tit .t1 {
+    display: block;
+    font-size: 3.9vw;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.04em;
+    text-shadow: 0 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000;
+  }
+  #tit .t2 {
+    display: block;
+    margin-top: 0.5vw;
+    font-size: 6.0vw;
+    font-weight: 900;
+    line-height: 1.04;
+    color: #FFD60A;
+    text-shadow: 0 4px 0 #000, -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000, 3px 3px 0 #000;
+  }
+  #leg {
+    position: fixed;
+    bottom: 22.5%;
+    left: 14%;
+    right: 14%;
+    text-align: center;
+    pointer-events: none;
+    z-index: 10;
+    font-size: 5.5vw;
+    font-weight: 900;
+    line-height: 1.15;
+    color: #fff;
+    text-shadow: 0 4px 0 #000, -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000, 3px 3px 0 #000;
+  }
+  #leg .ativo { color: #FFD60A; }
+
+  /* ===== MOTOR CINEMA & HQ 10/10 (padrão @Aprendendocomvitinho) ===== */
+  .fx-ov { position: fixed; inset: 0; pointer-events: none; z-index: 6; opacity: 0; }
+  #fx-sepia {
+    background: radial-gradient(circle at 50% 45%, rgba(212,162,92,0.12) 35%, rgba(62,36,14,0.52) 100%);
+    backdrop-filter: sepia(0.72) contrast(1.06);
+    -webkit-backdrop-filter: sepia(0.72) contrast(1.06);
+    box-shadow: inset 0 0 0 1.4vw rgba(255,244,218,0.55);
+  }
+  #fx-desat {
+    background: radial-gradient(circle at 46% 52%, rgba(0,0,0,0) 20%, rgba(16,24,40,0.62) 86%);
+    backdrop-filter: grayscale(0.88) contrast(1.08) brightness(0.92);
+    -webkit-backdrop-filter: grayscale(0.88) contrast(1.08) brightness(0.92);
+    -webkit-mask-image: radial-gradient(circle at 46% 52%, transparent 0%, transparent 24%, black 48%);
+    mask-image: radial-gradient(circle at 46% 52%, transparent 0%, transparent 24%, black 48%);
+  }
+  #fx-mask {
+    background: radial-gradient(circle at 50% 48%, transparent 33%, rgba(12,14,20,0.88) 34.5%, rgba(8,10,16,0.96) 100%);
+  }
+  #fx-mask::after {
+    content: '';
+    position: absolute;
+    left: 50%; top: 48%;
+    width: 68vw; height: 68vw;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    border: 1.6vw solid #231610;
+    box-shadow: inset 0 0 0 0.7vw #ffd166, 0 0 24px rgba(0,0,0,0.65);
+  }
+  #fx-whip {
+    z-index: 8;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,252,240,0.28) 50%, rgba(255,255,255,0) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  #fx-flash { z-index: 9; background: #fffbe6; }
+  #fx-hq {
+    position: fixed;
+    left: 50%;
+    top: 23%;
+    transform: translate(-50%, -50%) scale(0.1);
+    z-index: 11;
+    pointer-events: none;
+    display: none;
+    font-size: 6.0vw;
+    max-width: 86vw;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: #FFD60A;
+    white-space: nowrap;
+    padding: 0.8vw 2.6vw;
+    border-radius: 2.2vw;
+    border: 0.75vw solid #231610;
+    background: #d93829;
+    box-shadow: 0 1.0vw 0 #231610;
+    text-shadow: 0 0.45vw 0 #231610, -0.3vw -0.3vw 0 #231610, 0.3vw -0.3vw 0 #231610, -0.3vw 0.3vw 0 #231610, 0.3vw 0.3vw 0 #231610;
+  }
+  #fx-speed {
+    z-index: 7;
+    background: repeating-conic-gradient(from 0deg at 50% 48%, rgba(255,255,255,0.28) 0deg 3deg, transparent 3deg 15deg);
+    -webkit-mask-image: radial-gradient(circle at 50% 48%, transparent 0%, transparent 28%, black 66%);
+    mask-image: radial-gradient(circle at 50% 48%, transparent 0%, transparent 28%, black 66%);
+  }
+  #fx-wave {
+    position: fixed;
+    left: 50%; top: 48%;
+    width: 24vw; height: 24vw;
+    border-radius: 50%;
+    border: 2.2vw solid #ffd166;
+    box-shadow: 0 0 28px #ff9f1c, inset 0 0 20px #fff3c4;
+    transform: translate(-50%, -50%) scale(0.2);
+    pointer-events: none;
+    z-index: 8;
+    opacity: 0;
+  }
+  .cbub {
+    position: fixed;
+    z-index: 10;
+    pointer-events: none;
+    display: none;
+    font-size: 4.2vw;
+    font-weight: 900;
+    color: #231610;
+    background: #fffdf5;
+    border: 0.55vw solid #231610;
+    border-radius: 3vw;
+    padding: 0.5vw 2.0vw;
+    box-shadow: 0 0.6vw 0 #231610;
+  }
+</style>
+<script type="importmap">{"imports":{"three":"./base/node_modules/three/build/three.module.js","three/addons/":"./base/node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="fx-sepia" class="fx-ov"></div>
+<div id="fx-desat" class="fx-ov"></div>
+<div id="fx-mask" class="fx-ov"></div>
+<div id="fx-speed" class="fx-ov"></div>
+<div id="fx-wave"></div>
+<div id="fx-whip" class="fx-ov"></div>
+<div id="fx-flash" class="fx-ov"></div>
+<div id="fx-hq"></div>
+<div id="cb1" class="cbub" style="left:16%;top:34%">HAHAHA!</div>
+<div id="cb2" class="cbub" style="right:14%;top:31%">👏 😂</div>
+<div id="tit"><span class="t1">NESSA CIDADE,</span><span class="t2">TODA TROCA MUDA VOCÊ!</span></div>
+<div id="leg"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { criaPersonagem2D } from './personagem-2d.js?v=202612291650';
+import { ligaEfeitos } from './efeitos.js';
+import { ligaEffekseer } from './efeitos-effekseer.js';
+
+const Q = new URLSearchParams(location.search);
+const W = +Q.get('w') || innerWidth;
+const H = +Q.get('h') || innerHeight;
+const on = n => Q.get('fx') !== '0' && Q.get(n) !== '0';
+const RENDER = Q.get('render') === '1';
+
+const DUR = 105.8;
+const CORTES = [
+   2.2,  3.4,  5.4,  8.6, 11.4, 14.4, 15.6, 17.0, 20.0, 21.8,
+  24.6, 27.1, 30.2, 32.6, 34.4, 37.0, 38.6, 41.4, 44.0, 46.8,
+  48.2, 50.8, 53.3, 56.2, 57.3, 61.2, 64.2, 66.2, 69.0, 71.1,
+  72.3, 75.5, 78.0, 81.2, 83.9, 88.2, 91.2, 94.8, 97.6, 100.3, 102.6
+];
+
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(W, H);
+r.setPixelRatio(1);
+r.shadowMap.enabled = true;
+r.shadowMap.type = on('sombra') ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+r.toneMapping = THREE.ACESFilmicToneMapping;
+r.toneMappingExposure = 1.04;
+document.body.appendChild(r.domElement);
+const rrBase = r.render.bind(r);
+
+const cena = new THREE.Scene();
+cena.background = new THREE.Color('#cbe6f8');
+cena.fog = new THREE.Fog('#dcebf7', 18, 48);
+
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.4, 35);
+cam.name = 'camera';
+
+const hemi = new THREE.HemisphereLight('#fffdf5', '#cbb799', 1.15);
+hemi.name = 'luz_ambiente';
+cena.add(hemi);
+
+const sol = new THREE.DirectionalLight('#fff4df', 1.55);
+sol.name = 'sol';
+sol.position.set(2.5, 6.5, 7.0);
+sol.castShadow = true;
+sol.shadow.mapSize.set(2048, 2048);
+sol.shadow.radius = on('sombra') ? 4 : 1;
+sol.shadow.bias = -0.0006;
+sol.shadow.normalBias = 0.04;
+Object.assign(sol.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 0.5, far: 28 });
+cena.add(sol);
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const sm = (t, a, b) => {
+  const u = clamp((t - a) / Math.max(1e-4, b - a));
+  return u * u * u * (u * (u * 6 - 15) + 10);
+};
+const lerp = (a, b, k) => a + (b - a) * k;
+
+const INK = '#231610';
+function svgTex(svgBody, w = 512, h = 512) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${svgBody}</svg>`;
+  const img = new Image();
+  const tex = new THREE.Texture(img);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  img.onload = () => { tex.needsUpdate = true; };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  return tex;
+}
+function svgCard(name, svgBody, wWorld, hWorld, wPx = 512, hPx = 512, alpha = true) {
+  const mat = new THREE.MeshStandardMaterial({
+    map: svgTex(svgBody, wPx, hPx),
+    transparent: alpha,
+    alphaTest: alpha ? 0.12 : 0,
+    roughness: 0.78,
+    side: THREE.DoubleSide,
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(wWorld, hWorld), mat);
+  m.name = name;
+  m.receiveShadow = !alpha;
+  return m;
+}
+
+// ===== CHÃO PBR =====
+const makeTex = (fn, repX = 24, repY = 6) => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'), im = g.createImageData(256, 256);
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+    const v = fn(x, y), i = (y * 256 + x) * 4;
+    im.data[i] = v[0]; im.data[i+1] = v[1]; im.data[i+2] = v[2]; im.data[i+3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repX, repY);
+  return t;
+};
+const P2 = Math.PI * 2 / 256;
+const altP = (x, y) => ((x % 64 < 3 || y % 64 < 3) ? -0.5 : 0) + Math.sin(x * P2 * 6) * Math.sin(y * P2 * 6) * 0.08;
+const pisoN = makeTex((x, y) => {
+  const dx = altP(x+1, y) - altP(x-1, y), dy = altP(x, y+1) - altP(x, y-1);
+  const n = new THREE.Vector3(-dx * 1.2, -dy * 1.2, 1).normalize();
+  return [(n.x*.5+.5)*255, (n.y*.5+.5)*255, (n.z*.5+.5)*255];
+}, 24, 6);
+const pisoR = makeTex((x, y) => { const v = (x%64<3||y%64<3)?240:180; return [v,v,v]; }, 24, 6);
+const cPiso = document.createElement('canvas'); cPiso.width = cPiso.height = 256;
+const gp = cPiso.getContext('2d');
+gp.fillStyle = '#cfc1a7'; gp.fillRect(0, 0, 256, 256);
+for (let r0 = 0; r0 < 4; r0++) for (let c0 = 0; c0 < 4; c0++) {
+  gp.fillStyle = (r0 + c0) % 2 ? '#ede2cb' : '#e3d5ba';
+  gp.fillRect(c0 * 64 + 3, r0 * 64 + 3, 58, 58);
+}
+const texPiso = new THREE.CanvasTexture(cPiso);
+texPiso.colorSpace = THREE.SRGBColorSpace;
+texPiso.wrapS = texPiso.wrapT = THREE.RepeatWrapping; texPiso.repeat.set(24, 6);
+
+const chaoMat = new THREE.MeshStandardMaterial({ map: texPiso, roughness: 0.78, envMapIntensity: 0.25 });
+if (on('normal')) { chaoMat.normalMap = pisoN; chaoMat.normalScale.set(0.35, 0.35); }
+if (on('aspereza')) chaoMat.roughnessMap = pisoR;
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(64, 14), chaoMat);
+chao.name = 'chao';
+chao.rotation.x = -Math.PI / 2;
+chao.receiveShadow = true;
+cena.add(chao);
+
+// ===== CENÁRIO 1: ENTRADA RICA DA CIDADE DAS TROCAS (x = -12) =====
+const cidade = new THREE.Group(); cidade.name = 'cidade';
+cidade.position.set(0.03, -0.03, 0);
+const cidSvg = `
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87cefa"/><stop offset="100%" stop-color="#dff3ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="720" fill="url(#sky1)"/>
+  <circle cx="840" cy="108" r="54" fill="#fff2a6" stroke="#f4b942" stroke-width="8"/>
+  <!-- Nuvens fofas -->
+  <g fill="#ffffff" opacity="0.94">
+    <ellipse cx="190" cy="118" rx="74" ry="28"/><ellipse cx="236" cy="106" rx="52" ry="24"/><ellipse cx="145" cy="122" rx="44" ry="20"/>
+    <ellipse cx="600" cy="94" rx="68" ry="24"/><ellipse cx="645" cy="86" rx="44" ry="20"/>
+  </g>
+  <!-- Colinas suaves ao fundo -->
+  <path d="M0 540 Q240 420 520 510 T1024 480 L1024 720 L0 720 Z" fill="#8fd19e" stroke="${INK}" stroke-width="8"/>
+  <!-- Casinha esquerda com toldo e jardineira -->
+  <rect x="52" y="325" width="224" height="395" fill="#f7d7b5" stroke="${INK}" stroke-width="10"/>
+  <polygon points="32,325 164,218 296,325" fill="#d96459" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+  <rect x="108" y="395" width="104" height="86" rx="8" fill="#9cd0f0" stroke="${INK}" stroke-width="8"/>
+  <line x1="160" y1="395" x2="160" y2="481" stroke="${INK}" stroke-width="6"/>
+  <rect x="98" y="476" width="124" height="24" rx="6" fill="#8b5a2b" stroke="${INK}" stroke-width="7"/>
+  <circle cx="122" cy="472" r="12" fill="#e86a76"/><circle cx="160" cy="468" r="12" fill="#ffd166"/><circle cx="198" cy="472" r="12" fill="#e86a76"/>
+  <rect x="122" y="560" width="84" height="160" rx="10" fill="#8b5a2b" stroke="${INK}" stroke-width="8"/>
+  <circle cx="188" cy="642" r="7" fill="#ffd166"/>
+  <!-- Casinha direita (Livraria / Padaria) -->
+  <rect x="742" y="310" width="230" height="410" fill="#d4ecc9" stroke="${INK}" stroke-width="10"/>
+  <polygon points="722,310 857,204 992,310" fill="#4f8fc0" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+  <rect x="795" y="388" width="120" height="88" rx="8" fill="#fff3c4" stroke="${INK}" stroke-width="8"/>
+  <line x1="855" y1="388" x2="855" y2="476" stroke="${INK}" stroke-width="6"/>
+  <path d="M742 520 L972 520 L962 560 L752 560 Z" fill="#e15f41" stroke="${INK}" stroke-width="8"/>
+  <!-- Árvores frondosas -->
+  <rect x="304" y="540" width="26" height="180" fill="#8b5a2b" stroke="${INK}" stroke-width="7"/>
+  <circle cx="317" cy="510" r="56" fill="#4caf50" stroke="${INK}" stroke-width="8"/>
+  <rect x="692" y="540" width="26" height="180" fill="#8b5a2b" stroke="${INK}" stroke-width="7"/>
+  <circle cx="705" cy="510" r="56" fill="#4caf50" stroke="${INK}" stroke-width="8"/>
+  <!-- Placa grande legível: CIDADE DAS TROCAS -->
+  <rect x="498" y="485" width="28" height="235" fill="#8b5a2b" stroke="${INK}" stroke-width="9"/>
+  <rect x="330" y="365" width="364" height="132" rx="20" fill="#f6e3b4" stroke="${INK}" stroke-width="12"/>
+  <text x="512" y="418" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="36" fill="${INK}">CIDADE DAS</text>
+  <text x="512" y="470" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="46" fill="#b33939">TROCAS</text>
+`;
+const cidCard = svgCard('fundo_cidade', cidSvg, 5.2, 3.7, 1024, 720, false);
+cidCard.position.set(-12.0, 1.85, -0.80);
+cidade.add(cidCard);
+cena.add(cidade);
+
+// ===== CENÁRIO 2: OFICINA DO PAI RICA (x = -4) =====
+const oficina = new THREE.Group(); oficina.name = 'oficina';
+const ofiSvg = `
+  <rect x="0" y="0" width="1024" height="720" fill="#ebd9be"/>
+  <!-- Tábuas sutis da parede -->
+  <line x1="0" y1="120" x2="1024" y2="120" stroke="#d8c3a3" stroke-width="4"/>
+  <line x1="0" y1="240" x2="1024" y2="240" stroke="#d8c3a3" stroke-width="4"/>
+  <line x1="0" y1="360" x2="1024" y2="360" stroke="#d8c3a3" stroke-width="4"/>
+  <rect x="0" y="470" width="1024" height="250" fill="#c7b293" stroke="${INK}" stroke-width="8"/>
+  <!-- Painel de ferramentas + relógios antigos -->
+  <rect x="108" y="108" width="412" height="248" rx="16" fill="#a87544" stroke="${INK}" stroke-width="11"/>
+  <rect x="150" y="156" width="26" height="128" rx="6" fill="#777e8a" stroke="${INK}" stroke-width="7"/>
+  <rect x="130" y="142" width="66" height="34" rx="8" fill="#4f5663" stroke="${INK}" stroke-width="7"/>
+  <circle cx="290" cy="216" r="46" fill="#fffdf5" stroke="#f4b942" stroke-width="12"/>
+  <line x1="290" y1="216" x2="290" y2="184" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+  <line x1="290" y1="216" x2="314" y2="216" stroke="#d93829" stroke-width="7" stroke-linecap="round"/>
+  <line x1="394" y1="154" x2="458" y2="306" stroke="#d9534f" stroke-width="18" stroke-linecap="round"/>
+  <rect x="380" y="144" width="38" height="24" rx="6" fill="#cfd8dc" stroke="${INK}" stroke-width="6"/>
+  <!-- Prateleira com potes e luminária -->
+  <rect x="572" y="376" width="340" height="24" rx="6" fill="#8b5a2b" stroke="${INK}" stroke-width="8"/>
+  <rect x="606" y="318" width="44" height="58" rx="10" fill="#81d4fa" stroke="${INK}" stroke-width="7"/>
+  <rect x="668" y="328" width="44" height="48" rx="10" fill="#ffd166" stroke="${INK}" stroke-width="7"/>
+  <rect x="730" y="312" width="48" height="64" rx="10" fill="#a5d6a7" stroke="${INK}" stroke-width="7"/>
+  <!-- Janela quente mostrando o céu -->
+  <rect x="620" y="96" width="276" height="210" rx="14" fill="#cde8f8" stroke="#6c4527" stroke-width="12"/>
+  <circle cx="835" cy="144" r="24" fill="#fff2a6"/>
+  <path d="M620 264 Q750 220 896 264 L896 306 L620 306 Z" fill="#8fd19e"/>
+  <line x1="758" y1="96" x2="758" y2="306" stroke="#6c4527" stroke-width="10"/>
+  <line x1="620" y1="201" x2="896" y2="201" stroke="#6c4527" stroke-width="10"/>
+  <!-- Bancada -->
+  <rect x="60" y="450" width="904" height="54" rx="10" fill="#8f5b30" stroke="${INK}" stroke-width="10"/>
+`;
+const ofiCard = svgCard('fundo_oficina', ofiSvg, 5.2, 3.7, 1024, 720, false);
+ofiCard.position.set(-4.0, 1.85, -0.80);
+oficina.add(ofiCard);
+cena.add(oficina);
+
+// ===== CENÁRIO 3: CALÇADA / PARQUE DO DUDU (x = -20) =====
+const calcada = new THREE.Group(); calcada.name = 'calcada';
+const calSvg = `
+  <rect x="0" y="0" width="1024" height="720" fill="#b8e2f8"/>
+  <ellipse cx="260" cy="110" rx="76" ry="26" fill="#ffffff" opacity="0.92"/>
+  <ellipse cx="760" cy="130" rx="68" ry="24" fill="#ffffff" opacity="0.90"/>
+  <!-- Pipa colorida no céu -->
+  <polygon points="730,170 764,132 798,170 764,218" fill="#e86a76" stroke="${INK}" stroke-width="7"/>
+  <path d="M764 218 Q748 268 776 312" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="10,8"/>
+  <!-- Muro de tijolinhos aconchegante -->
+  <rect x="0" y="430" width="1024" height="290" fill="#e6b08a" stroke="${INK}" stroke-width="10"/>
+  <rect x="0" y="410" width="1024" height="30" fill="#c98b54" stroke="${INK}" stroke-width="9"/>
+  <!-- Árvore grande à esquerda -->
+  <rect x="118" y="340" width="46" height="380" fill="#7a4c28" stroke="${INK}" stroke-width="9"/>
+  <circle cx="140" cy="280" r="110" fill="#52b788" stroke="${INK}" stroke-width="10"/>
+  <circle cx="220" cy="316" r="76" fill="#40916c" stroke="${INK}" stroke-width="9"/>
+  <!-- Banco de praça -->
+  <rect x="570" y="520" width="320" height="34" rx="8" fill="#9c6644" stroke="${INK}" stroke-width="8"/>
+  <rect x="570" y="566" width="320" height="32" rx="8" fill="#b07d62" stroke="${INK}" stroke-width="8"/>
+  <rect x="604" y="598" width="22" height="100" fill="#495057" stroke="${INK}" stroke-width="7"/>
+  <rect x="836" y="598" width="22" height="100" fill="#495057" stroke="${INK}" stroke-width="7"/>
+`;
+const calCard = svgCard('fundo_calcada', calSvg, 5.2, 3.7, 1024, 720, false);
+calCard.position.set(-20.0, 1.85, -0.80);
+calcada.add(calCard);
+cena.add(calcada);
+
+// ===== CENÁRIO 4: FEIRA DA PRAÇA RICA + TORRE + BANDEIRINHAS + MULTIDÃO (x = +4) =====
+const praca = new THREE.Group(); praca.name = 'praca';
+const praSvg = `
+  <defs>
+    <linearGradient id="skyP" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9ad0f5"/><stop offset="100%" stop-color="#e3f4ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="720" fill="url(#skyP)"/>
+  <ellipse cx="180" cy="110" rx="70" ry="24" fill="#ffffff" opacity="0.88"/>
+  <ellipse cx="830" cy="100" rx="74" ry="26" fill="#ffffff" opacity="0.88"/>
+  <!-- Torre do sino ao fundo -->
+  <rect x="420" y="76" width="184" height="644" fill="#e6d3b3" stroke="${INK}" stroke-width="11"/>
+  <polygon points="396,76 512,8 628,76" fill="#a84438" stroke="${INK}" stroke-width="11" stroke-linejoin="round"/>
+  <circle cx="512" cy="176" r="56" fill="#fffdf5" stroke="${INK}" stroke-width="10"/>
+  <line x1="512" y1="176" x2="512" y2="138" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
+  <line x1="512" y1="176" x2="544" y2="176" stroke="#d93829" stroke-width="8" stroke-linecap="round"/>
+  <!-- Sino dourado no arco da torre -->
+  <path d="M466 340 L466 286 Q512 246 558 286 L558 340 Z" fill="#5e4934" stroke="${INK}" stroke-width="8"/>
+  <path d="M490 326 Q494 282 512 276 Q530 282 534 326 Z" fill="#f4b942" stroke="${INK}" stroke-width="6"/>
+  <!-- Bandeirinhas de festa na feira -->
+  <path d="M20 230 Q220 286 420 218" fill="none" stroke="${INK}" stroke-width="6"/>
+  <polygon points="100,248 122,286 144,252" fill="#e63946" stroke="${INK}" stroke-width="5"/>
+  <polygon points="210,258 232,298 254,258" fill="#ffd166" stroke="${INK}" stroke-width="5"/>
+  <polygon points="320,242 342,282 364,236" fill="#2a9d8f" stroke="${INK}" stroke-width="5"/>
+  <path d="M604 218 Q804 286 1004 230" fill="none" stroke="${INK}" stroke-width="6"/>
+  <polygon points="660,236 682,282 704,242" fill="#f4a261" stroke="${INK}" stroke-width="5"/>
+  <polygon points="770,258 792,298 814,258" fill="#457b9d" stroke="${INK}" stroke-width="5"/>
+  <polygon points="880,252 902,286 924,248" fill="#e63946" stroke="${INK}" stroke-width="5"/>
+  <!-- Barracas listradas da feira -->
+  <rect x="34" y="348" width="326" height="372" fill="#f2e4cc" stroke="${INK}" stroke-width="10"/>
+  <rect x="24" y="304" width="346" height="72" fill="#d94e4e" stroke="${INK}" stroke-width="10"/>
+  <rect x="110" y="304" width="86" height="72" fill="#fffdf7" stroke="${INK}" stroke-width="8"/>
+  <rect x="282" y="304" width="88" height="72" fill="#fffdf7" stroke="${INK}" stroke-width="8"/>
+  <rect x="664" y="348" width="326" height="372" fill="#e4eed6" stroke="${INK}" stroke-width="10"/>
+  <rect x="654" y="304" width="346" height="72" fill="#2e86ab" stroke="${INK}" stroke-width="10"/>
+  <rect x="740" y="304" width="86" height="72" fill="#fffdf7" stroke="${INK}" stroke-width="8"/>
+  <rect x="912" y="304" width="88" height="72" fill="#fffdf7" stroke="${INK}" stroke-width="8"/>
+  <!-- Caixas de frutas nas barracas -->
+  <circle cx="105" cy="540" r="24" fill="#e63946" stroke="${INK}" stroke-width="6"/>
+  <circle cx="152" cy="540" r="24" fill="#f4a261" stroke="${INK}" stroke-width="6"/>
+  <circle cx="200" cy="540" r="24" fill="#ffd166" stroke="${INK}" stroke-width="6"/>
+  <rect x="760" y="514" width="120" height="54" rx="10" fill="#8b5a2b" stroke="${INK}" stroke-width="7"/>
+`;
+const praCard = svgCard('fundo_praca', praSvg, 5.2, 3.7, 1024, 720, false);
+praCard.position.set(4.0, 1.85, -0.80);
+praca.add(praCard);
+
+// Multidão animada ao fundo da Praça — moradores 2D completos no MESMO padrão visual dos personagens principais!
+function fazMoradorSvg(x, cfg) {
+  const { pele, peleS, cabelo, olho, blusa, faixa, calca, sapato, estiloCabelo, bracoAlto } = cfg;
+  const hairSvg = estiloCabelo === 'franja'
+    ? `<path d="M-40 -14 Q-36 -54 0 -56 Q36 -54 40 -14 Q18 -30 0 -26 Q-18 -30 -40 -14 Z" fill="${cabelo}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`
+    : estiloCabelo === 'rabo'
+    ? `<circle cx="38" cy="-24" r="14" fill="${cabelo}" stroke="${INK}" stroke-width="5"/><path d="M-40 -12 Q-36 -54 0 -56 Q36 -54 40 -12 Q16 -28 -6 -24 Q-24 -28 -40 -12 Z" fill="${cabelo}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`
+    : estiloCabelo === 'bone'
+    ? `<path d="M-38 -18 Q-34 -56 0 -56 Q34 -56 38 -18 Z" fill="#2e86ab" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M-44 -18 Q0 -28 44 -18 Q40 -10 0 -14 Q-40 -10 -44 -18 Z" fill="#1d5f7a" stroke="${INK}" stroke-width="4.5"/>`
+    : `<path d="M-42 -12 Q-46 -46 -18 -56 Q0 -62 18 -56 Q46 -46 42 -12 Q22 -28 0 -24 Q-22 -28 -42 -12 Z" fill="${cabelo}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  const armL = bracoAlto
+    ? `<path d="M-28 46 Q-50 22 -48 -4" fill="none" stroke="${pele}" stroke-width="14" stroke-linecap="round"/><path d="M-28 46 Q-50 22 -48 -4" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><circle cx="-48" cy="-8" r="8" fill="${pele}" stroke="${INK}" stroke-width="4.5"/>`
+    : `<rect x="-42" y="42" width="13" height="44" rx="6" fill="${pele}" stroke="${INK}" stroke-width="4.5"/><circle cx="-36" cy="88" r="7.5" fill="${pele}" stroke="${INK}" stroke-width="4.5"/>`;
+  const armR = bracoAlto
+    ? `<path d="M28 46 Q50 22 48 -4" fill="none" stroke="${pele}" stroke-width="14" stroke-linecap="round"/><path d="M28 46 Q50 22 48 -4" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><circle cx="48" cy="-8" r="8" fill="${pele}" stroke="${INK}" stroke-width="4.5"/>`
+    : `<rect x="29" y="42" width="13" height="44" rx="6" fill="${pele}" stroke="${INK}" stroke-width="4.5"/><circle cx="36" cy="88" r="7.5" fill="${pele}" stroke="${INK}" stroke-width="4.5"/>`;
+  return `<g transform="translate(${x}, 115)">
+    <!-- Pernas e tênis -->
+    <rect x="-20" y="102" width="15" height="58" rx="6" fill="${calca}" stroke="${INK}" stroke-width="4.5"/>
+    <rect x="5" y="102" width="15" height="58" rx="6" fill="${calca}" stroke="${INK}" stroke-width="4.5"/>
+    <ellipse cx="-13" cy="164" rx="13" ry="7.5" fill="${sapato}" stroke="${INK}" stroke-width="4.5"/>
+    <ellipse cx="13" cy="164" rx="13" ry="7.5" fill="${sapato}" stroke="${INK}" stroke-width="4.5"/>
+    <!-- Braços e mangas -->
+    ${armL}${armR}
+    <rect x="-44" y="34" width="18" height="22" rx="7" fill="${blusa}" stroke="${INK}" stroke-width="4.5"/>
+    <rect x="26" y="34" width="18" height="22" rx="7" fill="${blusa}" stroke="${INK}" stroke-width="4.5"/>
+    <!-- Tronco / roupa detalhada -->
+    <rect x="-28" y="32" width="56" height="66" rx="14" fill="${blusa}" stroke="${INK}" stroke-width="5"/>
+    <rect x="-26" y="54" width="52" height="11" fill="${faixa}" stroke="${INK}" stroke-width="3.5"/>
+    <rect x="-28" y="90" width="56" height="18" rx="7" fill="${calca}" stroke="${INK}" stroke-width="4.5"/>
+    <!-- Cabeça completa no mesmo padrão dos protagonistas -->
+    <circle cx="-41" cy="2" r="7" fill="${peleS}" stroke="${INK}" stroke-width="4"/>
+    <circle cx="41" cy="2" r="7" fill="${peleS}" stroke="${INK}" stroke-width="4"/>
+    <ellipse cx="0" cy="0" rx="40" ry="36" fill="${pele}" stroke="${INK}" stroke-width="5"/>
+    <ellipse cx="-24" cy="12" rx="8" ry="4.5" fill="#e56f6f" opacity="0.38"/>
+    <ellipse cx="24" cy="12" rx="8" ry="4.5" fill="#e56f6f" opacity="0.38"/>
+    <!-- Olhos brancos com íris colorida, pupila e brilho -->
+    <ellipse cx="-15" cy="-4" rx="10" ry="11.5" fill="#ffffff" stroke="${INK}" stroke-width="4"/>
+    <ellipse cx="-14" cy="-4" rx="6.2" ry="7.2" fill="${olho}"/>
+    <circle cx="-14" cy="-4" r="3.6" fill="#1a120e"/>
+    <circle cx="-11.5" cy="-7" r="2.2" fill="#ffffff"/>
+    <ellipse cx="15" cy="-4" rx="10" ry="11.5" fill="#ffffff" stroke="${INK}" stroke-width="4"/>
+    <ellipse cx="14" cy="-4" rx="6.2" ry="7.2" fill="${olho}"/>
+    <circle cx="14" cy="-4" r="3.6" fill="#1a120e"/>
+    <circle cx="16.5" cy="-7" r="2.2" fill="#ffffff"/>
+    <!-- Sobrancelhas -->
+    <path d="M-24 -18 Q-15 -23 -6 -18" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M6 -18 Q15 -23 24 -18" fill="none" stroke="${INK}" stroke-width="4.2" stroke-linecap="round"/>
+    <!-- Nariz curvo fino -->
+    <path d="M-4 6 Q0 10 4 6" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>
+    <!-- Sorriso feliz -->
+    <path d="M-12 16 Q0 27 12 16" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>
+    ${hairSvg}
+  </g>`;
+}
+const multidaoSvg = [
+  fazMoradorSvg(130, { pele:'#e0a980', peleS:'#c98f65', cabelo:'#3a2518', olho:'#5e3a20', blusa:'#e76f51', faixa:'#ffd166', calca:'#2b3a4a', sapato:'#232830', estiloCabelo:'franja', bracoAlto:true }),
+  fazMoradorSvg(365, { pele:'#c8865c', peleS:'#ae6f47', cabelo:'#1e1510', olho:'#3d6b47', blusa:'#2a9d8f', faixa:'#f4f1de', calca:'#33415c', sapato:'#232830', estiloCabelo:'rabo', bracoAlto:false }),
+  fazMoradorSvg(655, { pele:'#f0c4a0', peleS:'#d9a882', cabelo:'#7c4a2d', olho:'#34699a', blusa:'#457b9d', faixa:'#ffd166', calca:'#2d3748', sapato:'#232830', estiloCabelo:'bone', bracoAlto:true }),
+  fazMoradorSvg(890, { pele:'#d9a47c', peleS:'#be8962', cabelo:'#231610', olho:'#6b4423', blusa:'#e9a84c', faixa:'#8f2d3c', calca:'#3b4252', sapato:'#232830', estiloCabelo:'cacheado', bracoAlto:false }),
+].join('');
+const multidaoPraca = svgCard('multidao_praca', multidaoSvg, 2.85, 0.96, 1024, 340, true);
+multidaoPraca.position.set(3.95, 0.42, -0.45);
+multidaoPraca.userData.semColisao = true;
+praca.add(multidaoPraca);
+cena.add(praca);
+
+// ===== CENÁRIO 5: TORRE DO SINO AO PÔR DO SOL DOURADO (x = +12) =====
+const torreSino = new THREE.Group(); torreSino.name = 'torre_sino';
+const torSvg = `
+  <defs>
+    <linearGradient id="sunSet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f28444"/><stop offset="55%" stop-color="#f7b267"/><stop offset="100%" stop-color="#ffe599"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="720" fill="url(#sunSet)"/>
+  <circle cx="512" cy="480" r="185" fill="#fff3b0" opacity="0.72"/>
+  <path d="M0 540 L180 460 L340 540 L680 540 L840 450 L1024 540 L1024 720 L0 720 Z" fill="#5e3a2c" stroke="${INK}" stroke-width="8"/>
+  <rect x="330" y="120" width="364" height="600" fill="#c99c6b" stroke="${INK}" stroke-width="12"/>
+  <polygon points="300,120 512,18 724,120" fill="#8f2d3c" stroke="${INK}" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M402 480 L402 260 Q512 170 622 260 L622 480 Z" fill="#3a231c" stroke="${INK}" stroke-width="12"/>
+`;
+const torCard = svgCard('fundo_torre_sino', torSvg, 5.2, 3.7, 1024, 720, false);
+torCard.position.set(12.0, 1.85, -0.80);
+torreSino.add(torCard);
+cena.add(torreSino);
+
+// ===== 4 INSERTS LEGÍVEIS (padrão @Aprendendocomvitinho!) =====
+const inserts = new THREE.Group(); inserts.name = 'inserts';
+// 1. Caderninho do Pai
+const cadernoSvg = `
+  <rect x="70" y="40" width="372" height="432" rx="24" fill="#f7e6b7" stroke="${INK}" stroke-width="14"/>
+  <rect x="70" y="40" width="44" height="432" rx="10" fill="#8f2d3c" stroke="${INK}" stroke-width="12"/>
+  <line x1="140" y1="150" x2="410" y2="150" stroke="#bfa97a" stroke-width="6"/>
+  <line x1="140" y1="220" x2="410" y2="220" stroke="#bfa97a" stroke-width="6"/>
+  <line x1="140" y1="290" x2="410" y2="290" stroke="#bfa97a" stroke-width="6"/>
+  <line x1="140" y1="360" x2="410" y2="360" stroke="#bfa97a" stroke-width="6"/>
+  <text x="276" y="132" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="26" fill="#8f2d3c">AVISO DO PAI:</text>
+  <text x="276" y="204" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="28" fill="${INK}">NUNCA TROQUE</text>
+  <text x="276" y="274" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="28" fill="${INK}">COM RELÓGIO</text>
+  <text x="276" y="346" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="38" fill="#d93829">PARADO!</text>
+`;
+const cardCaderno = svgCard('insert_caderno', cadernoSvg, 0.78, 0.78, 512, 512, true);
+cardCaderno.visible = false;
+cardCaderno.userData.semColisao = true;
+inserts.add(cardCaderno);
+
+// 2. Patinete Dourado Brilhante
+const patineteSvg = `
+  <circle cx="256" cy="256" r="188" fill="#ffd166" opacity="0.28"/>
+  <line x1="330" y1="110" x2="360" y2="360" stroke="#f4b942" stroke-width="24" stroke-linecap="round"/>
+  <line x1="295" y1="110" x2="365" y2="110" stroke="${INK}" stroke-width="20" stroke-linecap="round"/>
+  <rect x="130" y="350" width="240" height="32" rx="14" fill="#ffd166" stroke="${INK}" stroke-width="12"/>
+  <circle cx="150" cy="396" r="34" fill="#333" stroke="${INK}" stroke-width="10"/>
+  <circle cx="150" cy="396" r="14" fill="#ffd166"/>
+  <circle cx="355" cy="396" r="34" fill="#333" stroke="${INK}" stroke-width="10"/>
+  <circle cx="355" cy="396" r="14" fill="#ffd166"/>
+`;
+const cardPatinete = svgCard('insert_patinete', patineteSvg, 0.82, 0.82, 512, 512, true);
+cardPatinete.visible = false;
+cardPatinete.userData.emissivo = { cor: '#ffd166', forca: 1.0 };
+cardPatinete.userData.verniz = { forca: 0.85, aspereza: 0.08 };
+cardPatinete.userData.semColisao = true;
+inserts.add(cardPatinete);
+
+// 3. Relógio de Bolso Parado (mostrador + ponteiro animado!)
+const relGrupo = new THREE.Group(); relGrupo.name = 'insert_relogio';
+const relBase = svgCard('relogio_base', `
+  <circle cx="256" cy="276" r="175" fill="#f4b942" stroke="${INK}" stroke-width="18"/>
+  <circle cx="256" cy="276" r="138" fill="#fffdf5" stroke="${INK}" stroke-width="10"/>
+  <rect x="226" y="64" width="60" height="44" rx="10" fill="#f4b942" stroke="${INK}" stroke-width="12"/>
+  <text x="256" y="182" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="36" fill="${INK}">12</text>
+  <text x="358" y="288" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="36" fill="${INK}">3</text>
+  <text x="256" y="394" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="36" fill="${INK}">6</text>
+  <text x="154" y="288" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="36" fill="${INK}">9</text>
+`, 0.96, 0.96, 512, 512, true);
+const relPonteiro = svgCard('relogio_ponteiro', `
+  <line x1="256" y1="256" x2="256" y2="132" stroke="#d93829" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="20" fill="${INK}"/>
+`, 0.72, 0.72, 512, 512, true);
+relPonteiro.position.set(0, -0.035, 0.04);
+const relCoroa = svgCard('relogio_coroa', `
+  <rect x="206" y="42" width="100" height="58" rx="16" fill="#ffd166" stroke="${INK}" stroke-width="14"/>
+  <line x1="232" y1="48" x2="232" y2="94" stroke="${INK}" stroke-width="8"/>
+  <line x1="256" y1="48" x2="256" y2="94" stroke="${INK}" stroke-width="8"/>
+  <line x1="280" y1="48" x2="280" y2="94" stroke="${INK}" stroke-width="8"/>
+  <path d="M138 68 Q170 28 202 52" fill="none" stroke="#ff9f1c" stroke-width="14" stroke-linecap="round"/>
+  <polygon points="196,34 214,56 188,62" fill="#ff9f1c"/>
+  <path d="M374 68 Q342 28 310 52" fill="none" stroke="#ff9f1c" stroke-width="14" stroke-linecap="round"/>
+  <polygon points="316,34 298,56 324,62" fill="#ff9f1c"/>
+`, 0.96, 0.96, 512, 512, true);
+relCoroa.position.set(0, 0.0, 0.05);
+relCoroa.visible = false;
+relGrupo.add(relBase, relPonteiro, relCoroa);
+relGrupo.visible = false;
+relGrupo.userData.semColisao = true;
+inserts.add(relGrupo);
+
+// 4. Insert Lápis ⇄ Borracha (Ato 1 — explica visualmente a regra da troca!)
+const trocaSvg = `
+  <rect x="44" y="88" width="424" height="336" rx="28" fill="#fff8e1" stroke="${INK}" stroke-width="14"/>
+  <!-- Lápis -->
+  <rect x="92" y="180" width="90" height="32" rx="6" fill="#f4b942" stroke="${INK}" stroke-width="10"/>
+  <polygon points="182,180 218,196 182,212" fill="#f2d2a9" stroke="${INK}" stroke-width="8"/>
+  <!-- Setas de troca -->
+  <path d="M236 168 L286 168 M272 152 L288 168 L272 184" fill="none" stroke="#1d8a99" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M286 226 L236 226 M250 210 L234 226 L250 242" fill="none" stroke="#d93829" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Borracha -->
+  <rect x="314" y="168" width="94" height="58" rx="10" fill="#e86a76" stroke="${INK}" stroke-width="10"/>
+  <rect x="314" y="168" width="38" height="58" rx="8" fill="#4f8fc0" stroke="${INK}" stroke-width="10"/>
+  <text x="256" y="314" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="30" fill="${INK}">OBJETO ⇄ TALENTO</text>
+  <text x="256" y="366" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="24" fill="#b33939">SÓ VOLTA NO PÔR DO SOL</text>
+`;
+const cardTroca = svgCard('insert_troca', trocaSvg, 0.78, 0.78, 512, 512, true);
+cardTroca.visible = false;
+cardTroca.userData.semColisao = true;
+inserts.add(cardTroca);
+
+// 5. Insert Sino do Pôr do Sol (Ato 5 — badala no clímax!)
+const sinoSvg = `
+  <circle cx="256" cy="256" r="196" fill="#ffd166" opacity="0.35"/>
+  <path d="M168 320 Q176 150 256 126 Q336 150 344 320 Z" fill="#f4b942" stroke="${INK}" stroke-width="16" stroke-linejoin="round"/>
+  <rect x="148" y="316" width="216" height="32" rx="14" fill="#ffd166" stroke="${INK}" stroke-width="14"/>
+  <circle cx="256" cy="368" r="24" fill="#8f5b30" stroke="${INK}" stroke-width="12"/>
+  <path d="M90 210 Q120 256 90 302" fill="none" stroke="#ff9f1c" stroke-width="14" stroke-linecap="round"/>
+  <path d="M422 210 Q392 256 422 302" fill="none" stroke="#ff9f1c" stroke-width="14" stroke-linecap="round"/>
+`;
+const cardSino = svgCard('insert_sino', sinoSvg, 0.80, 0.80, 512, 512, true);
+cardSino.visible = false;
+cardSino.userData.emissivo = { cor: '#ffd166', forca: 1.1 };
+cardSino.userData.semColisao = true;
+inserts.add(cardSino);
+
+// 6. Tira de 3 painéis (Ato 1 — Regra do Pôr do Sol, texto 100% dentro das margens!)
+const tiraSvg = `
+  <rect x="24" y="24" width="464" height="464" rx="22" fill="#231610"/>
+  <!-- Painel 1: Manhã -->
+  <rect x="42" y="42" width="428" height="132" rx="14" fill="#cbe6f8" stroke="#fffdf5" stroke-width="6"/>
+  <circle cx="94" cy="108" r="26" fill="#ffd166" stroke="${INK}" stroke-width="8"/>
+  <text x="140" y="98" font-family="sans-serif" font-weight="900" font-size="27" fill="${INK}">1. TROCA FEITA!</text>
+  <text x="140" y="132" font-family="sans-serif" font-weight="800" font-size="20" fill="#1d8a99">Habilidade muda na hora</text>
+  <!-- Painel 2: Tarde -->
+  <rect x="42" y="190" width="428" height="132" rx="14" fill="#f7d794" stroke="#fffdf5" stroke-width="6"/>
+  <circle cx="94" cy="256" r="26" fill="#e15f41" stroke="${INK}" stroke-width="8"/>
+  <line x1="94" y1="256" x2="94" y2="238" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <line x1="94" y1="256" x2="108" y2="256" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <text x="140" y="246" font-family="sans-serif" font-weight="900" font-size="27" fill="${INK}">2. TRAVADO!</text>
+  <text x="140" y="280" font-family="sans-serif" font-weight="800" font-size="20" fill="#b33939">Sem volta antes do sol</text>
+  <!-- Painel 3: Pôr do sol -->
+  <rect x="42" y="338" width="428" height="132" rx="14" fill="#f19066" stroke="#fffdf5" stroke-width="6"/>
+  <path d="M64 426 Q94 374 124 426 Z" fill="#ffd166" stroke="${INK}" stroke-width="8"/>
+  <text x="140" y="394" font-family="sans-serif" font-weight="900" font-size="27" fill="${INK}">3. PÔR DO SOL</text>
+  <text x="140" y="428" font-family="sans-serif" font-weight="800" font-size="20" fill="#231610">Sino toca e tudo volta!</text>
+`;
+const cardTira = svgCard('insert_tira3', tiraSvg, 0.80, 0.80, 512, 512, true);
+cardTira.visible = false; cardTira.userData.semColisao = true;
+inserts.add(cardTira);
+
+// 7. Insert Caderninho do Pai com lápis amarelo bem ilustrado (limpo, sem mão geométrica tosca!)
+const maosCadSvg = `
+  <rect x="34" y="34" width="444" height="444" rx="28" fill="#8b5a2b" stroke="${INK}" stroke-width="14"/>
+  <rect x="78" y="64" width="356" height="384" rx="16" fill="#fff8e1" stroke="${INK}" stroke-width="12"/>
+  <!-- Espiral do caderno -->
+  <circle cx="96" cy="112" r="8" fill="#8b5a2b"/><circle cx="96" cy="176" r="8" fill="#8b5a2b"/>
+  <circle cx="96" cy="240" r="8" fill="#8b5a2b"/><circle cx="96" cy="304" r="8" fill="#8b5a2b"/><circle cx="96" cy="368" r="8" fill="#8b5a2b"/>
+  <line x1="120" y1="146" x2="404" y2="146" stroke="#d9c6a3" stroke-width="5"/>
+  <line x1="120" y1="210" x2="404" y2="210" stroke="#d9c6a3" stroke-width="5"/>
+  <line x1="120" y1="274" x2="404" y2="274" stroke="#d9c6a3" stroke-width="5"/>
+  <line x1="120" y1="338" x2="404" y2="338" stroke="#d9c6a3" stroke-width="5"/>
+  <text x="124" y="132" font-family="sans-serif" font-weight="900" font-size="28" fill="#b33939">REGRA DE OURO:</text>
+  <text x="124" y="196" font-family="sans-serif" font-weight="800" font-size="26" fill="${INK}">OLHE O PULSO!</text>
+  <text x="124" y="260" font-family="sans-serif" font-weight="800" font-size="26" fill="${INK}">RELÓGIO PARADO</text>
+  <text x="124" y="324" font-family="sans-serif" font-weight="900" font-size="26" fill="#b33939">= ARMADILHA!</text>
+  <line x1="124" y1="334" x2="322" y2="334" stroke="#b33939" stroke-width="6" stroke-linecap="round"/>
+  <!-- Lápis vetorial limpo apoiado no caderno -->
+  <g transform="translate(330 375) rotate(-36)">
+    <rect x="-78" y="-13" width="128" height="26" rx="4" fill="#f4b942" stroke="${INK}" stroke-width="8"/>
+    <rect x="44" y="-13" width="22" height="26" rx="4" fill="#e86a76" stroke="${INK}" stroke-width="8"/>
+    <rect x="36" y="-13" width="10" height="26" fill="#cfd8dc" stroke="${INK}" stroke-width="6"/>
+    <polygon points="-78,-13 -110,0 -78,13" fill="#f2d2a9" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>
+    <polygon points="-98,-5 -110,0 -98,5" fill="${INK}"/>
+  </g>
+`;
+const cardMaosCaderno = svgCard('insert_maos_caderno', maosCadSvg, 0.80, 0.80, 512, 512, true);
+cardMaosCaderno.visible = false; cardMaosCaderno.userData.semColisao = true;
+inserts.add(cardMaosCaderno);
+
+// 8. Vista TOP-DOWN da Feira da Praça (Ato 3 — plano zenital!)
+const topDownSvg = `
+  <rect x="20" y="20" width="472" height="472" rx="28" fill="#e5d5b7" stroke="${INK}" stroke-width="14"/>
+  <!-- Barracas da feira vistas de cima -->
+  <rect x="52" y="56" width="130" height="72" rx="14" fill="#d93829" stroke="${INK}" stroke-width="10"/>
+  <rect x="330" y="56" width="130" height="72" rx="14" fill="#2b6cb0" stroke="${INK}" stroke-width="10"/>
+  <rect x="52" y="384" width="130" height="72" rx="14" fill="#2f855a" stroke="${INK}" stroke-width="10"/>
+  <rect x="330" y="384" width="130" height="72" rx="14" fill="#e8a838" stroke="${INK}" stroke-width="10"/>
+  <!-- Fonte central -->
+  <circle cx="256" cy="256" r="82" fill="#81d4fa" stroke="${INK}" stroke-width="12"/>
+  <circle cx="256" cy="256" r="34" fill="#fffdf5" stroke="${INK}" stroke-width="8"/>
+  <!-- Cabeças vistas de cima (Tito boné vinho + Valdo cartola) -->
+  <circle cx="198" cy="256" r="24" fill="#8f2d3c" stroke="${INK}" stroke-width="8"/>
+  <circle cx="314" cy="256" r="28" fill="#3a2342" stroke="#f4b942" stroke-width="8"/>
+  <path d="M226 256 L282 256" stroke="#b33939" stroke-width="8" stroke-dasharray="10,8"/>
+  <text x="256" y="162" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="26" fill="${INK}">FEIRA DA PRAÇA</text>
+`;
+const cardTopDown = svgCard('insert_topdown', topDownSvg, 0.80, 0.80, 512, 512, true);
+cardTopDown.visible = false; cardTopDown.userData.semColisao = true;
+inserts.add(cardTopDown);
+
+// 9. Split-Screen 2 Painéis (Ato 5 — Dudu levantando o apito + Valdo olhando pro lado!)
+const splitSvg = `
+  <rect x="18" y="18" width="476" height="476" rx="22" fill="${INK}"/>
+  <!-- Painel Esquerdo: Dudu apitando -->
+  <rect x="34" y="34" width="214" height="444" rx="14" fill="#ffeaa7"/>
+  <circle cx="141" cy="220" r="64" fill="#d9a47c" stroke="${INK}" stroke-width="10"/>
+  <path d="M82 186 Q141 132 200 186 Z" fill="#4a2f1d" stroke="${INK}" stroke-width="9"/>
+  <circle cx="118" cy="220" r="20" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="124" cy="220" r="8" fill="#2b6cb0"/>
+  <circle cx="164" cy="220" r="20" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="170" cy="220" r="8" fill="#2b6cb0"/>
+  <rect x="128" y="256" width="66" height="28" rx="12" fill="#c98e55" stroke="${INK}" stroke-width="8"/>
+  <text x="141" y="114" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="32" fill="#d93829">PRIII!!</text>
+  <!-- Painel Direito: Valdo olhando pro lado -->
+  <rect x="264" y="34" width="214" height="444" rx="14" fill="#dfe6e9"/>
+  <circle cx="371" cy="220" r="64" fill="#e5bc9a" stroke="${INK}" stroke-width="10"/>
+  <rect x="318" y="110" width="106" height="54" rx="10" fill="#3a2342" stroke="${INK}" stroke-width="9"/>
+  <circle cx="348" cy="220" r="20" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="338" cy="220" r="7" fill="${INK}"/>
+  <circle cx="394" cy="220" r="20" fill="#fff" stroke="${INK}" stroke-width="7"/><circle cx="384" cy="220" r="7" fill="${INK}"/>
+  <ellipse cx="371" cy="264" rx="16" ry="20" fill="#8b1e24" stroke="${INK}" stroke-width="8"/>
+  <text x="371" y="362" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="32" fill="${INK}">HÃ?!</text>
+`;
+const cardSplit = svgCard('insert_split', splitSvg, 0.80, 0.80, 512, 512, true);
+cardSplit.visible = false; cardSplit.userData.semColisao = true;
+inserts.add(cardSplit);
+cena.add(inserts);
+
+// Planta com recorte alpha (13 RECORTE) + superfície reflexo planar (7 REFLEXO PLANAR)
+const cvF = document.createElement('canvas'); cvF.width = cvF.height = 128;
+const gf = cvF.getContext('2d');
+gf.fillStyle = '#000'; gf.fillRect(0, 0, 128, 128);
+gf.fillStyle = '#fff'; gf.beginPath(); gf.ellipse(64, 64, 28, 54, 0.15, 0, Math.PI * 2); gf.fill();
+const folha = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.24), new THREE.MeshStandardMaterial({ color: '#3b8c3f', roughness: 0.6, side: THREE.DoubleSide }));
+folha.name = 'folha_recorte';
+folha.position.set(-4.85, 0.96, -0.50);
+folha.userData.recorte = { mapa: new THREE.CanvasTexture(cvF), limiar: 0.5 };
+oficina.add(folha);
+
+const tampoRefl = new THREE.Mesh(
+  new THREE.PlaneGeometry(1.4, 0.25),
+  new THREE.MeshStandardMaterial({ color: '#c98b54', roughness: 0.14, metalness: 0.08, transparent: true, opacity: 0.24 })
+);
+tampoRefl.name = 'tampo_reflexo';
+tampoRefl.rotation.x = -Math.PI / 2;
+tampoRefl.position.set(-4.0, 0.72, -0.20);
+tampoRefl.userData.semColisao = true;
+oficina.add(tampoRefl);
+
+// 9 PARTÍCULAS + 10 LUZ VOLUMÉTRICA
+const NP = 180;
+const s01 = (i, k) => Math.abs(Math.sin(i * 12.9898 + k * 78.233) * 43758.5453 % 1);
+const partG = new THREE.BufferGeometry();
+partG.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(NP * 3), 3));
+const part = new THREE.Points(partG, new THREE.PointsMaterial({ color: '#fff6dc', size: 0.025, transparent: true, opacity: 0.55, depthWrite: false }));
+part.name = 'particulas'; part.frustumCulled = false; part.visible = on('part'); part.userData.semColisao = true;
+cena.add(part);
+
+const feixeMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
+  uniforms: { uT: { value: 0 } },
+  vertexShader: 'varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'uniform float uT;varying vec2 vU;void main(){float a=smoothstep(0.,.4,vU.x)*smoothstep(1.,.6,vU.x)*smoothstep(0.,.4,vU.y)*smoothstep(1.,.7,vU.y);gl_FragColor=vec4(vec3(1.,.94,.78)*a*.045,1.);}'
+});
+const feixes = new THREE.Group(); feixes.name = 'luz_volumetrica'; feixes.visible = on('vol'); feixes.userData.semColisao = true;
+for (let i = 0; i < 3; i++) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 2.2), feixeMat);
+  m.position.set(3.65 + i * 0.42, 1.15, -0.45);
+  m.rotation.z = -0.25;
+  feixes.add(m);
+}
+cena.add(feixes);
+
+// ===== FALAS & LEGENDAS (100% medidas segundo a segundo no voz.mp3 REAL!) =====
+const FALAS = [
+  // Parte 1 (0.25 .. 52.87)
+  { ini:  0.25, fim:  5.40, txt: 'Nessa cidade, toda vez que você troca um objeto com alguém, você também troca uma habilidade!' },
+  { ini:  5.40, fim: 11.40, txt: 'Se eu te der meu lápis pela sua borracha, eu ganho o seu jeito de desenhar... e você leva a minha coragem!' },
+  { ini: 11.40, fim: 15.60, txt: 'E tem uma regra: ninguém pode desfazer uma troca antes do pôr do sol.' },
+  { ini: 15.60, fim: 20.80, txt: 'Por isso, meu pai sempre anota tudo num caderninho. E ele me deu um aviso que eu quase esqueci:' },
+  { ini: 20.80, fim: 27.10, txt: 'Filho, nunca troque nada com quem usa um relógio parado... porque o pôr do sol dele nunca chega!' },
+  { ini: 27.10, fim: 34.40, txt: 'Já o meu amigo Dudu só carregava um apito velho de madeira que ninguém nunca quis, e vivia segurando um soluço que não passava.' },
+  { ini: 34.40, fim: 42.10, txt: 'Na feira da praça, o Seu Valdo, o homem mais rico da cidade, estendeu um patinete dourado pra mim em troca de uma simples borracha!' },
+  { ini: 42.10, fim: 48.20, txt: 'Eu nem olhei pro pulso dele. Na hora, a luz bateu... eu perdi a coragem e esqueci até o caminho de casa!' },
+  { ini: 48.20, fim: 52.87, txt: 'Tentei devolver o patinete correndo, mas ele riu: o sol ainda não se pôs, garoto!' },
+  // Parte 2 (53.30 .. 105.24)
+  { ini: 53.30, fim: 57.30, txt: 'Foi aí que eu peguei o caderninho do meu pai no bolso e olhei pro pulso do Seu Valdo!' },
+  { ini: 57.30, fim: 64.20, txt: 'O ponteiro do relógio de bolso dele estava travado! Ele usava o relógio parado pra roubar talentos da cidade inteira sem nunca devolver.' },
+  { ini: 64.20, fim: 71.10, txt: 'Só que ele esqueceu de uma coisa: a regra vale pra qualquer objeto! Eu não precisava tomar o relógio, eu só precisava trocar por ele!' },
+  { ini: 71.10, fim: 77.20, txt: 'Chamei o Dudu e a turma inteira na praça. O Dudu levantou o apito velho e gritou que era o apito raro do antigo prefeito.' },
+  { ini: 77.20, fim: 83.90, txt: 'Quando o Valdo virou os olhos pro apito, eu estendi o patinete dourado e pedi o relógio dele em troca. Ganancioso, ele bateu a mão na troca!' },
+  { ini: 83.90, fim: 90.60, txt: 'Três! Dois! Um! Girei a coroa do relógio, o ponteiro voltou a andar e o sino da praça bateu o pôr do sol!' },
+  { ini: 90.60, fim: 94.80, txt: 'Uma luz dourada varreu a praça inteira e cada pessoa recebeu de volta o que tinha perdido!' },
+  { ini: 94.80, fim: 100.30, txt: 'O Seu Valdo tentou fazer um discurso furioso... mas só saiu o soluço que o Dudu tinha passado pra ele na troca do apito!' },
+  { ini: 100.30, fim: 105.24, txt: 'Hoje, nessa cidade, antes de trocar até uma figurinha... todo mundo olha pro pulso primeiro!' },
+];
+
+function falaAtiva(t) {
+  for (const f of FALAS) {
+    if (t >= f.ini && t <= f.fim) {
+      const env = Math.min(1, (t - f.ini) / 0.08) * Math.min(1, (f.fim - t) / 0.08);
+      const s = 0.5 + 0.35 * Math.sin((t - f.ini) * 18.0) + 0.22 * Math.sin((t - f.ini) * 11.4 + 1.0);
+      return env * clamp(s, 0.06, 1.0);
+    }
+  }
+  return 0;
+}
+
+// ===== 4 PERSONAGENS 2D (braços estáveis e naturais, gestos pontuais, emoções 100% coerentes!) =====
+function poseTito(t) {
+  const falaOutro = (t >= 20.8 && t <= 27.1) || (t >= 50.2 && t <= 52.9);
+  const m = falaOutro ? 0 : falaAtiva(t);
+  const hF = Math.sin(t * 3.8) * 0.022 * (m > 0.15 ? 1 : 0);
+  const walkAmp = (t >= 37.0 && t < 38.2) || (t >= 71.1 && t < 72.1) ? 0.8 : 0;
+  // Braços sempre estáveis por padrão (ZERO pêndulo frenético!)
+  let armR = [-0.12, 0.12, 0];
+  let armL = [0.12, -0.12, 0];
+  let headRot = hF, lookX = 0, browUp = 0, browTilt = 0, mouthCurve = 0.25;
+  let sweat = false, mouthShock = false, mouthGrimace = false, mouthAngry = false, pupilShock = false, backView = false, pop = 0;
+
+  // Over-the-shoulder (costas) olhando pro Pai e pro pulso do Valdo; PERFIL LATERAL caminhando!
+  let sideView = false;
+  if ((t >= 15.6 && t < 17.0) || (t >= 56.2 && t < 57.3)) {
+    backView = true;
+  } else if ((t >= 37.0 && t < 38.2) || (t >= 71.1 && t < 72.1)) {
+    sideView = 'right';
+  }
+
+  if (t < 15.6) {
+    // Braço calmo e estável (sem balançar!)
+    armR = [-0.14, 0.12, 0];
+    armL = [0.14, -0.12, 0];
+    browUp = 0.25;
+  } else if (t < 27.1) {
+    lookX = 0.012; headRot = 0.02;
+  } else if (t < 34.4) {
+    lookX = 0.012;
+  } else if (t < 43.9) {
+    // Estende a mão aceitando a troca na feira
+    const k = sm(t, 41.5, 42.6);
+    armL = [lerp(0.12, 0.82, k), lerp(-0.12, 0.22, k), 0];
+    lookX = 0.014;
+  } else if (t < 53.3) {
+    // 43.9s: A LUZ BATEU! Choque, pupilas minúsculas, suando
+    sweat = true; pupilShock = true;
+    mouthShock = t >= 43.9 && t < 47.0;
+    mouthGrimace = t >= 47.0 && m < 0.18;
+    mouthCurve = -0.5; browUp = 0.90; browTilt = 0.18;
+    armR = [-0.36, 0.45, 0];
+    armL = [0.36, -0.45, 0];
+    if (t >= 43.9 && t < 44.3) pop = Math.sin((t - 43.9) / 0.4 * Math.PI) * 1.3;
+  } else if (t < 71.1) {
+    // Estalo mental em 64.2s!
+    const kEstalo = sm(t, 64.2, 65.0) * (1 - sm(t, 68.5, 69.5));
+    armR = [lerp(-0.14, -0.88, kEstalo), lerp(0.12, 0.36, kEstalo), 0];
+    browUp = 0.35 + 0.50 * kEstalo;
+    pupilShock = t >= 57.3 && t < 60.5;
+    mouthCurve = kEstalo > 0.3 ? 0.60 : -0.15;
+    if (t >= 64.2 && t < 64.6) pop = Math.sin((t - 64.2) / 0.4 * Math.PI) * 1.2;
+  } else if (t < 88.4) {
+    // Estende o patinete pro Valdo (78.2..83.8)
+    const kTr = sm(t, 78.0, 79.0) * (1 - sm(t, 83.2, 83.9));
+    armL = [lerp(0.12, 0.95, kTr), lerp(-0.12, 0.25, kTr), 0];
+    armR = [-0.16, 0.14, 0];
+    browUp = 0.45; mouthCurve = 0.35;
+  } else {
+    // Comemoração após o sino do pôr do sol (90.6..94.8) e risada do Valdo (94.8..100.3)
+    const kVit = sm(t, 90.6, 91.4) * (1 - sm(t, 94.4, 95.2));
+    armR = [lerp(-0.14, -1.18, kVit), lerp(0.12, 0.25, kVit), 0];
+    armL = [lerp(0.14, 1.18, kVit), lerp(-0.12, -0.22, kVit), 0];
+    mouthCurve = 0.78;
+    if (t >= 90.6 && t < 91.0) pop = Math.sin((t - 90.6) / 0.4 * Math.PI) * 1.1;
+  }
+  return { walk: t * 5.2, walkAmp, armR, armL, headRot, lookX, browUp, browTilt, mouthOpen: m, mouthCurve, sweat, mouthShock, mouthGrimace, mouthAngry, pupilShock, backView, sideView, pop };
+}
+
+function poseDudu(t) {
+  const soluco = (t >= 27.1 && t < 34.4) ? Math.sin(t * 7.8) * 0.065 : 0;
+  const popHic = (t >= 29.8 && t < 34.0) ? Math.max(0, Math.sin(t * 7.8)) * 0.60 : 0;
+  // Levanta o braço BEM ALTO com o apito de madeira grande quando a narração fala (72.0..77.6)!
+  const levanta = sm(t, 71.8, 72.5) * (1 - sm(t, 77.2, 78.0));
+  const feliz = sm(t, 90.6, 91.4);
+  return {
+    armR: [lerp(-0.12, -2.25, levanta), lerp(0.10, 0.32, levanta), 0],
+    armL: [lerp(0.12, 1.12, feliz), -0.15, 0],
+    headRot: soluco,
+    lookX: t < 34.4 ? -0.012 : 0.012,
+    browUp: levanta * 0.75,
+    mouthCurve: feliz > 0.3 ? 0.80 : 0.25,
+    mouthShock: (t >= 30.0 && t < 33.8) && Math.sin(t * 7.8) > 0.45,
+    sweat: t >= 27.1 && t < 34.4,
+    whistle: t >= 71.8 && t < 78.0,
+    pop: popHic,
+  };
+}
+
+function posePai(t) {
+  const falaP = t >= 20.8 && t <= 27.1 ? 1 : 0;
+  return {
+    armR: [-0.32 * falaP - 0.10, 0.24 * falaP + 0.08, 0],
+    armL: [0.10, -0.08, 0],
+    headRot: Math.sin(t * 3.2) * 0.02 * falaP,
+    lookX: -0.012,
+    browUp: 0.25 * falaP,
+    mouthOpen: falaP ? falaAtiva(t) : 0,
+    mouthCurve: 0.20,
+  };
+}
+
+function poseValdo(t) {
+  const oferece = sm(t, 37.5, 38.5) * (1 - sm(t, 43.2, 44.0));
+  const rindo = t >= 48.2 && t < 53.3;
+  const falaV = t >= 50.2 && t <= 52.9 ? 1 : 0;
+  const ganancioso = sm(t, 78.0, 79.0) * (1 - sm(t, 83.2, 84.0));
+  const furioso = t >= 84.0 && t < 96.2;
+  const solucoV = t >= 96.2 && t < 100.5;
+  const pulo = solucoV ? Math.sin(t * 9.5) * 0.095 : 0;
+  return {
+    armR: [lerp(-0.12, -0.82, Math.max(oferece, ganancioso)), lerp(0.10, 0.28, Math.max(oferece, ganancioso)), 0],
+    armL: [0.12 + ((furioso || solucoV) ? 0.42 : 0), -0.12, 0],
+    headRot: pulo,
+    lookX: -0.014,
+    browUp: solucoV ? 0.90 : (rindo ? 0.35 : (furioso ? -0.15 : 0)),
+    browTilt: rindo ? -0.18 : (furioso ? -0.32 : (solucoV ? 0.18 : 0)),
+    pupilShock: solucoV,
+    mouthOpen: falaV ? falaAtiva(t) : 0,
+    mouthAngry: furioso,
+    mouthShock: solucoV && Math.sin(t * 9.5) > 0.15,
+    mouthGrimace: solucoV && Math.sin(t * 9.5) <= 0.15,
+    mouthCurve: (furioso || solucoV) ? -0.8 : (rindo ? 0.85 : 0.05),
+    sweat: solucoV || furioso,
+    pop: solucoV ? Math.max(0, Math.sin(t * 9.5)) * 0.85 : 0,
+  };
+}
+
+const PTito = criaPersonagem2D(poseTito, { nome: 'tito', estilo: 'tito', escala: 0.82, pele: '#c8865c', blusa: '#1d8a99', blusaEsc: '#156975', calca: '#2e3545', cabelo: '#241812', corOlho: '#9c5a24' });
+const PDudu = criaPersonagem2D(poseDudu, { nome: 'dudu', estilo: 'dudu', escala: 0.80, pele: '#d9a47c', blusa: '#e8a838', blusaEsc: '#c78820', calca: '#30475e', cabelo: '#4a2f1d', corOlho: '#2b6cb0' });
+const PPai  = criaPersonagem2D(posePai,  { nome: 'pai',  estilo: 'pai',  escala: 1.12, pele: '#c2835b', blusa: '#365b8c', blusaEsc: '#26436b', calca: '#2c3e50', cabelo: '#38251a', corOlho: '#6b4226' });
+const PVald = criaPersonagem2D(poseValdo,{ nome: 'valdo',estilo: 'valdo',escala: 1.12, pele: '#e5bc9a', blusa: '#5e356d', blusaEsc: '#43234f', calca: '#272330', cabelo: '#5c5552', corOlho: '#2f855a' });
+cena.add(PTito.grupo, PDudu.grupo, PPai.grupo, PVald.grupo);
+
+const elTit = document.getElementById('tit');
+const elLeg = document.getElementById('leg');
+const elSepia = document.getElementById('fx-sepia');
+const elDesat = document.getElementById('fx-desat');
+const elMask  = document.getElementById('fx-mask');
+const elWhip  = document.getElementById('fx-whip');
+const elFlash = document.getElementById('fx-flash');
+const elHQ    = document.getElementById('fx-hq');
+const elSpeed = document.getElementById('fx-speed');
+const elWave  = document.getElementById('fx-wave');
+const elCb1   = document.getElementById('cb1');
+const elCb2   = document.getElementById('cb2');
+
+const WHIPS = [
+  3.1, 5.4, 8.6, 11.4, 15.6, 20.0, 24.4, 27.1, 31.0, 34.4,
+  38.4, 44.0, 48.2, 53.3, 57.3, 61.2, 64.2, 68.5, 71.1, 75.5,
+  78.0, 83.9, 88.2, 91.2, 94.8, 97.6, 100.3
+];
+const HQ_POPS = [
+  { ini:  5.6, fim:  8.2, txt: '⇄ TROCA!', bg: '#1d8a99', rot: -4, top: '20%' },
+  { ini: 21.8, fim: 24.4, txt: '⚠️ RELÓGIO PARADO!', bg: '#b33939', rot: 2, top: '19%' },
+  { ini: 30.8, fim: 33.8, txt: 'HIC! 🫧', bg: '#e8a838', rot: -6, top: '21%' },
+  { ini: 38.6, fim: 41.2, txt: '✨ OPA!', bg: '#d97706', rot: 5, top: '20%' },
+  { ini: 44.0, fim: 46.8, txt: '⚡ A LUZ BATEU!', bg: '#2563eb', rot: -4, top: '20%' },
+  { ini: 57.8, fim: 60.8, txt: 'TIC... ❌', bg: '#b33939', rot: 3, top: '18%' },
+  { ini: 64.3, fim: 66.8, txt: '💡 ESTALO!', bg: '#f59e0b', rot: -4, top: '20%' },
+  { ini: 72.4, fim: 75.5, txt: 'PRIIII!! 📣', bg: '#d93829', rot: 4, top: '19%' },
+  { ini: 83.9, fim: 84.8, txt: '3...', bg: '#d93829', rot: -3, top: '19%' },
+  { ini: 84.8, fim: 85.6, txt: '2...', bg: '#d93829', rot: 3, top: '19%' },
+  { ini: 85.6, fim: 86.5, txt: '1!!', bg: '#f59e0b', rot: -2, top: '19%' },
+  { ini: 88.3, fim: 91.0, txt: '🔔 BLÉÉM!', bg: '#d97706', rot: 4, top: '18%' },
+  { ini: 96.4, fim: 99.8, txt: 'HIC!! 😂', bg: '#e15f41', rot: -5, top: '20%' },
+];
+
+function atualizaFxCinema(t) {
+  // 1) Flashback Sépia na oficina do pai (15.6..27.1) + relâmpago de memória (64.3..65.8)
+  const sep = (t >= 15.6 && t < 27.1) ? 0.82 : ((t >= 64.3 && t < 65.8) ? 0.60 : 0);
+  elSepia.style.opacity = sep;
+
+  // 2) Isolamento de Cor (mundo P&B exatamente quando a luz bate: 44.0..53.3)
+  const des = (t >= 44.0 && t < 53.3) ? sm(t, 44.0, 44.5) : 0;
+  elDesat.style.opacity = des;
+
+  // 3) Máscara circular de Lupa no pulso do Seu Valdo (57.3..61.2)
+  const msk = (t >= 57.3 && t < 61.2) ? 1 : 0;
+  elMask.style.opacity = msk;
+
+  // 4) Linhas radiais de velocidade HQ (choque 44s, estalo 64.2s, apito 72.4s)
+  const spd = (t >= 44.0 && t < 45.6) || (t >= 64.2 && t < 66.2) || (t >= 72.4 && t < 74.6);
+  elSpeed.style.opacity = spd ? 0.85 : 0;
+  if (spd) elSpeed.style.transform = `rotate(${(t * 28) % 360}deg)`;
+
+  // 5) Onda dourada expandindo no toque do sino do pôr do sol (88.35..90.8)
+  if (t >= 88.35 && t < 90.8) {
+    const u = (t - 88.35) / 2.45;
+    elWave.style.opacity = (1 - u) * 0.92;
+    elWave.style.transform = `translate(-50%, -50%) scale(${(0.25 + u * 5.8).toFixed(3)})`;
+  } else {
+    elWave.style.opacity = 0;
+  }
+
+  // 6) Balões da multidão rindo no final (97.2..100.3)
+  const rindo = t >= 97.2 && t < 100.3;
+  elCb1.style.display = rindo ? 'block' : 'none';
+  elCb2.style.display = rindo && t >= 97.8 ? 'block' : 'none';
+  if (rindo) {
+    elCb1.style.transform = `translateY(${Math.sin(t * 10) * 6}px) rotate(-4deg)`;
+    elCb2.style.transform = `translateY(${Math.cos(t * 10) * 6}px) rotate(4deg)`;
+  }
+
+  // 7) Whip-pan motion blur nas transições rápidas (±0.10 s)
+  let wOp = 0;
+  for (const wt of WHIPS) {
+    const d = Math.abs(t - wt);
+    if (d < 0.10) { wOp = Math.max(wOp, (1 - d / 0.10) * 0.78); }
+  }
+  elWhip.style.opacity = wOp;
+
+  // 5) Flash de impacto 100% sincronizado ao áudio REAL!
+  //    43.95s = "Na hora, a luz bateu!" · 64.25s = Estalo mental · 88.35s = Sino bateu o pôr do sol!
+  let fOp = 0;
+  if (t >= 43.95 && t < 44.75) { fOp = (1 - (t - 43.95) / 0.80) * 0.92; elFlash.style.background = '#e0f2fe'; }
+  else if (t >= 64.25 && t < 64.65) { fOp = (1 - (t - 64.25) / 0.40) * 0.72; elFlash.style.background = '#fffbe6'; }
+  else if (t >= 88.35 && t < 89.15) { fOp = (1 - (t - 88.35) / 0.80) * 0.92; elFlash.style.background = '#ffe58f'; }
+  elFlash.style.opacity = fOp;
+
+  // 6) Onomatopeias e balões HQ com pop elástico
+  let hqAtivo = null;
+  for (const h of HQ_POPS) {
+    if (t >= h.ini && t <= h.fim) { hqAtivo = h; break; }
+  }
+  if (hqAtivo) {
+    const u = Math.min(1, (t - hqAtivo.ini) / 0.16);
+    const sc = u < 0.7 ? lerp(0.2, 1.12, u / 0.7) : lerp(1.12, 1.0, (u - 0.7) / 0.3);
+    const wob = Math.sin((t - hqAtivo.ini) * 14) * 1.6;
+    elHQ.style.display = 'block';
+    elHQ.textContent = hqAtivo.txt;
+    elHQ.style.background = hqAtivo.bg;
+    elHQ.style.top = hqAtivo.top;
+    elHQ.style.transform = `translate(-50%, -50%) rotate(${hqAtivo.rot + wob}deg) scale(${sc.toFixed(3)})`;
+  } else {
+    elHQ.style.display = 'none';
+  }
+}
+
+function atualizaLegenda(t) {
+  elTit.style.display = t < 2.2 ? 'block' : 'none';
+  let html = '';
+  for (const f of FALAS) {
+    if (t >= f.ini && t <= f.fim) {
+      const palavras = f.txt.split(/\s+/);
+      const frac = clamp((t - f.ini) / Math.max(0.1, f.fim - f.ini));
+      const idx = Math.min(palavras.length - 1, Math.floor(frac * palavras.length));
+      const gIni = Math.floor(idx / 3) * 3;
+      html = palavras.slice(gIni, gIni + 3).map((w, k) => (gIni + k === idx ? `<span class="ativo">${w}</span>` : w)).join(' ');
+      break;
+    }
+  }
+  if (elLeg.innerHTML !== html) elLeg.innerHTML = html;
+}
+
+const colClaro = new THREE.Color('#cbe6f8');
+const colTenso = new THREE.Color('#4a6280');
+const colOuro  = new THREE.Color('#f7cf86');
+
+// Helper de câmera cinematográfica (zoom-in, zoom-out, punch-in, pan ida/volta + screen shake!)
+function setCam(u, x0, x1, y0, y1, z0, z1, lx0, lx1, ly0, ly1, lz = 0.22, fov = 40, shake = 0) {
+  const k = clamp(u);
+  const sx = shake ? Math.sin(u * 95) * shake : 0;
+  const sy = shake ? Math.cos(u * 82) * shake * 0.7 : 0;
+  cam.fov = fov;
+  cam.position.set(lerp(x0, x1, k) + sx, lerp(y0, y1, k) + sy, lerp(z0, z1, k));
+  cam.lookAt(lerp(lx0, lx1, k), lerp(ly0, ly1, k), lz);
+}
+
+function renderBase(t) {
+  t = Math.min(DUR, Math.max(0, t));
+
+  // Clima de cor 100% sincronizado ao áudio REAL (44.0s luz bateu -> 88.4s luz dourada!)
+  if (t < 44.0) {
+    cena.background.copy(colClaro);
+    sol.color.set('#fff4df'); sol.intensity = 1.55;
+  } else if (t < 88.4) {
+    const k = sm(t, 44.0, 45.2);
+    cena.background.copy(colClaro).lerp(colTenso, k);
+    sol.color.set('#c9dcff'); sol.intensity = lerp(1.55, 1.12, k);
+  } else {
+    const k = sm(t, 88.4, 90.2);
+    cena.background.copy(colTenso).lerp(colOuro, k);
+    sol.color.set('#ffe2a8'); sol.intensity = lerp(1.12, 1.75, k);
+  }
+
+  // Reset de inserts e visibilidade
+  cardCaderno.visible = false;
+  cardPatinete.visible = false;
+  cardTroca.visible = false;
+  cardSino.visible = false;
+  cardTira.visible = false;
+  cardMaosCaderno.visible = false;
+  cardTopDown.visible = false;
+  cardSplit.visible = false;
+  relGrupo.visible = false;
+  relCoroa.visible = false;
+  PTito.grupo.visible = true;
+  PDudu.grupo.visible = false;
+  PPai.grupo.visible = false;
+  PVald.grupo.visible = false;
+
+  // ===== TAKES 10/10 — 100% SINCRONIZADOS AO ÁUDIO REAL + CARTÕES PROPORCIONAIS + LEITURA FOLGADA =====
+  if (t < 2.2) {
+    // T1: Gancho Aberto Entrada da Cidade + Zoom-in
+    PTito.grupo.position.set(-12.0, 0, 0.25);
+    setCam(t / 2.2, -12.0, -12.0, 1.04, 0.94, 3.45, 2.85, -12.0, -12.0, 0.90, 0.86, 0.22, 40);
+  } else if (t < 3.4) {
+    // T2: PUNCH-IN seco no rosto do Tito
+    PTito.grupo.position.set(-12.0, 0, 0.25);
+    setCam((t - 2.2) / 1.2, -12.0, -12.0, 0.88, 0.86, 2.02, 1.84, -12.0, -12.0, 0.82, 0.80, 0.25, 35);
+  } else if (t < 5.4) {
+    // T3: Plano médio + pan suave
+    PTito.grupo.position.set(-12.0, 0, 0.25);
+    setCam((t - 3.4) / 2.0, -12.14, -11.88, 0.90, 0.88, 2.55, 2.28, -12.0, -12.0, 0.84, 0.82, 0.25, 38);
+  } else if (t < 8.6) {
+    // T4: INSERT Lápis ⇄ Borracha (3.2 s — tamanho confortável com folga!)
+    PTito.grupo.visible = false;
+    cardTroca.visible = true; cardTroca.position.set(-12.0, 1.06, 1.25);
+    setCam((t - 5.4) / 3.2, -12.0, -12.0, 1.06, 1.06, 3.65, 3.40, -12.0, -12.0, 1.06, 1.06, 1.25, 40);
+  } else if (t < 11.4) {
+    // T5: Zoom-out revelando a entrada da Cidade das Trocas (braço calmo!)
+    PTito.grupo.position.set(-12.0, 0, 0.25);
+    setCam((t - 8.6) / 2.8, -12.0, -12.0, 0.88, 1.00, 2.35, 3.35, -12.0, -12.0, 0.82, 0.90, 0.22, 42);
+  } else if (t < 14.4) {
+    // T6: TIRA DE 3 PAINÉIS HQ (3.0 s — texto 100% dentro das margens!)
+    PTito.grupo.visible = false;
+    cardTira.visible = true; cardTira.position.set(-12.0, 1.08, 1.25);
+    setCam((t - 11.4) / 3.0, -12.0, -12.0, 1.08, 1.06, 3.72, 3.48, -12.0, -12.0, 1.08, 1.06, 1.25, 40);
+  } else if (t < 15.6) {
+    // T7: Close sério no Tito fechando o Ato 1
+    PTito.grupo.position.set(-12.0, 0, 0.25);
+    setCam((t - 14.4) / 1.2, -12.04, -11.96, 0.86, 0.84, 2.15, 1.92, -12.0, -12.0, 0.80, 0.80, 0.25, 36);
+  } else if (t < 17.0) {
+    // T8: FLASHBACK SÉPIA — Oficina do Pai (Tito de COSTAS over-the-shoulder!)
+    PTito.grupo.position.set(-4.36, 0, 0.24);
+    PPai.grupo.visible = true; PPai.grupo.position.set(-3.62, 0, 0.20);
+    setCam((t - 15.6) / 1.4, -4.25, -3.95, 0.98, 0.96, 3.45, 3.15, -4.05, -3.85, 0.88, 0.88, 0.20, 42);
+  } else if (t < 20.0) {
+    // T9: INSERT Caderninho ilustrado com lápis limpo (3.0 s — leitura folgada!)
+    PTito.grupo.visible = false;
+    cardMaosCaderno.visible = true; cardMaosCaderno.position.set(-4.0, 1.08, 1.25);
+    setCam((t - 17.0) / 3.0, -4.0, -4.0, 1.08, 1.08, 3.70, 3.45, -4.0, -4.0, 1.08, 1.08, 1.25, 40);
+  } else if (t < 21.8) {
+    // T10: Close no Seu Marcos (Pai) dando o aviso (só o Pai fala!)
+    PTito.grupo.position.set(-4.36, 0, 0.24);
+    PPai.grupo.visible = true; PPai.grupo.position.set(-3.62, 0, 0.20);
+    setCam((t - 20.0) / 1.8, -3.62, -3.62, 1.16, 1.14, 2.38, 2.04, -3.62, -3.62, 1.08, 1.08, 0.20, 36);
+  } else if (t < 24.6) {
+    // T11: INSERT Caderninho aberto "NUNCA TROQUE COM RELÓGIO PARADO!" (2.8 s)
+    PTito.grupo.visible = false;
+    cardCaderno.visible = true; cardCaderno.position.set(-4.0, 1.10, 1.20);
+    setCam((t - 21.8) / 2.8, -4.0, -4.0, 1.10, 1.10, 3.65, 3.40, -4.0, -4.0, 1.10, 1.10, 1.20, 40);
+  } else if (t < 27.1) {
+    // T12: Contra-plano close no Tito ouvindo calado o aviso do Pai
+    PTito.grupo.position.set(-4.36, 0, 0.24);
+    PPai.grupo.visible = true; PPai.grupo.position.set(-3.62, 0, 0.20);
+    setCam((t - 24.6) / 2.5, -4.34, -4.36, 0.86, 0.84, 2.22, 1.88, -4.36, -4.36, 0.78, 0.78, 0.24, 36);
+  } else if (t < 30.2) {
+    // T13: Calçada/Parque do Dudu (x = -20 — cenário ilustrado próprio com árvore, banco e pipa!)
+    PTito.grupo.position.set(-20.34, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(-19.66, 0, 0.22);
+    setCam((t - 27.1) / 3.1, -20.18, -19.82, 0.90, 0.90, 3.20, 2.95, -20.12, -19.88, 0.80, 0.80, 0.22, 40);
+  } else if (t < 32.6) {
+    // T14: PUNCH-IN Close no Dudu soluçando ("HIC!")
+    PTito.grupo.position.set(-20.34, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(-19.66, 0, 0.22);
+    setCam((t - 30.2) / 2.4, -19.66, -19.66, 0.84, 0.82, 2.15, 1.86, -19.66, -19.66, 0.76, 0.76, 0.22, 35);
+  } else if (t < 34.4) {
+    // T15: Plano médio Tito + Dudu no parque (zoom-out antes do whip-pan pra Feira)
+    PTito.grupo.position.set(-20.34, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(-19.66, 0, 0.22);
+    setCam((t - 32.6) / 1.8, -20.0, -20.0, 0.88, 0.96, 2.95, 3.40, -20.0, -20.0, 0.80, 0.86, 0.22, 42);
+  } else if (t < 37.0) {
+    // T16: CENA REAL da Feira da Praça (plano aberto panorâmico — SEM cartão!)
+    PTito.grupo.position.set(3.22, 0, 0.24);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    cardPatinete.visible = true; cardPatinete.position.set(4.0, 0.62, 0.35); cardPatinete.scale.setScalar(0.55);
+    setCam((t - 34.4) / 2.6, 3.55, 4.18, 1.24, 1.04, 4.45, 3.85, 3.70, 4.08, 1.02, 0.90, 0.20, 44);
+  } else if (t < 38.6) {
+    // T17: Feira — Tito de COSTAS caminhando até o Seu Valdo
+    const xT = lerp(3.22, 3.62, sm(t, 37.0, 38.2));
+    PTito.grupo.position.set(xT, 0, 0.24);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    cardPatinete.visible = true; cardPatinete.position.set(4.0, 0.62, 0.35); cardPatinete.scale.setScalar(0.58);
+    setCam((t - 37.0) / 1.6, 3.78, 4.02, 0.98, 0.96, 3.55, 3.20, 3.90, 4.02, 0.88, 0.86, 0.22, 42);
+  } else if (t < 41.4) {
+    // T18: Close brilhante no Patinete Dourado ("✨ OPA!" — 2.8 s)
+    PTito.grupo.position.set(3.62, 0, 0.24);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    cardPatinete.visible = true; cardPatinete.position.set(4.0, 0.78, 0.85); cardPatinete.scale.setScalar(0.84);
+    setCam((t - 38.6) / 2.8, 4.0, 4.0, 0.82, 0.80, 2.75, 2.40, 4.0, 4.0, 0.78, 0.78, 0.85, 38);
+  } else if (t < 44.0) {
+    // T19: "Eu nem olhei pro pulso dele" — Tito estendendo a mão pro Valdo!
+    PTito.grupo.position.set(3.62, 0, 0.24);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    cardPatinete.visible = true; cardPatinete.position.set(4.0, 0.60, 0.35); cardPatinete.scale.setScalar(0.56);
+    setCam((t - 41.4) / 2.6, 4.18, 3.88, 1.00, 0.94, 3.05, 2.72, 4.12, 3.92, 0.92, 0.88, 0.22, 38);
+  } else if (t < 46.8) {
+    // T20: 44.0s — "NA HORA, A LUZ BATEU!" Flash + Shake + Isolamento P&B + Pupilas minúsculas!
+    PTito.grupo.position.set(3.62, 0, 0.24);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    const shk = t < 44.8 ? 0.028 : 0.006;
+    setCam((t - 44.0) / 2.8, 3.62, 3.62, 0.88, 0.84, 2.25, 1.78, 3.62, 3.62, 0.80, 0.78, 0.24, 34, shk);
+  } else if (t < 48.2) {
+    // T21: Zoom-out dramático mostrando Tito pequeno no mundo cinza
+    PTito.grupo.position.set(3.62, 0, 0.24);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    setCam((t - 46.8) / 1.4, 3.78, 4.00, 0.92, 1.02, 2.85, 3.65, 3.92, 4.00, 0.86, 0.88, 0.20, 44);
+  } else if (t < 50.2) {
+    // T22: Tito tentando devolver o patinete correndo
+    PTito.grupo.position.set(3.62, 0, 0.24);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    cardPatinete.visible = true; cardPatinete.position.set(4.0, 0.62, 0.36); cardPatinete.scale.setScalar(0.56);
+    setCam((t - 48.2) / 2.0, 3.85, 4.10, 0.94, 1.00, 3.15, 2.85, 3.92, 4.12, 0.88, 0.92, 0.22, 40);
+  } else if (t < 53.3) {
+    // T23: 50.2s — Close no SEU VALDO falando "o sol ainda não se pôs, garoto!" (só o Valdo fala!)
+    PTito.grupo.position.set(3.62, 0, 0.24);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    setCam((t - 50.2) / 3.1, 4.38, 4.38, 1.18, 1.14, 2.38, 1.94, 4.38, 4.38, 1.10, 1.08, 0.20, 35);
+  } else if (t < 56.2) {
+    // T24: INSERT Caderninho puxado do bolso (2.9 s — tamanho confortável, ZERO estouro!)
+    PTito.grupo.visible = false;
+    cardCaderno.visible = true; cardCaderno.position.set(4.0, 1.08, 1.22);
+    setCam((t - 53.3) / 2.9, 4.0, 4.0, 1.08, 1.08, 3.68, 3.44, 4.0, 4.0, 1.08, 1.08, 1.22, 40);
+  } else if (t < 57.3) {
+    // T25: Over-the-shoulder (Tito de COSTAS mirando o pulso do Valdo!)
+    PTito.grupo.position.set(3.62, 0, 0.24);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    setCam((t - 56.2) / 1.1, 3.85, 4.12, 0.94, 0.98, 2.85, 2.55, 4.08, 4.28, 0.88, 0.94, 0.20, 38);
+  } else if (t < 61.2) {
+    // T26: MÁSCARA DE LUPA no relógio travado do Seu Valdo ("TIC... ❌" — 3.9 s!)
+    PTito.grupo.visible = false;
+    relGrupo.visible = true; relGrupo.position.set(4.0, 1.05, 1.20);
+    relPonteiro.rotation.z = -0.5 + (t > 58.2 ? Math.sin(t * 28) * 0.03 : 0);
+    setCam((t - 57.3) / 3.9, 4.0, 4.0, 1.05, 1.05, 3.30, 2.85, 4.0, 4.0, 1.05, 1.05, 1.20, 38);
+  } else if (t < 64.2) {
+    // T27: Close Valdo convencido exibindo o relógio
+    PTito.grupo.position.set(3.62, 0, 0.24);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    setCam((t - 61.2) / 3.0, 4.38, 4.38, 1.14, 1.12, 2.40, 2.04, 4.38, 4.38, 1.06, 1.06, 0.20, 36);
+  } else if (t < 66.2) {
+    // T28: PUNCH-IN ESTALO MENTAL! ("💡 ESTALO!" + flash + relâmpago sépia!)
+    PTito.grupo.position.set(3.62, 0, 0.24);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    setCam((t - 64.2) / 2.0, 3.62, 3.62, 0.86, 0.84, 1.98, 1.78, 3.62, 3.62, 0.80, 0.78, 0.24, 34);
+  } else if (t < 69.0) {
+    // T29: INSERT Regra da Troca (2.8 s — tamanho proporcional e confortável!)
+    PTito.grupo.visible = false;
+    cardTroca.visible = true; cardTroca.position.set(4.0, 1.06, 1.22);
+    setCam((t - 66.2) / 2.8, 4.0, 4.0, 1.06, 1.06, 3.68, 3.44, 4.0, 4.0, 1.06, 1.06, 1.22, 40);
+  } else if (t < 71.1) {
+    // T30: Plano médio Tito confiante olhando pro Valdo
+    PTito.grupo.position.set(3.62, 0, 0.24);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
+    setCam((t - 69.0) / 2.1, 3.85, 4.05, 0.94, 0.96, 3.15, 2.85, 3.92, 4.02, 0.88, 0.88, 0.20, 40);
+  } else if (t < 72.3) {
+    // T31: "Chamei o Dudu e a turma inteira na praça" — plano aberto!
+    const xT = lerp(3.64, 3.78, sm(t, 71.1, 72.1));
+    PTito.grupo.position.set(xT, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.12, 0, 0.22);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.40, 0, 0.20);
+    setCam((t - 71.1) / 1.2, 3.80, 3.55, 0.94, 0.92, 3.65, 3.30, 3.80, 3.55, 0.86, 0.84, 0.20, 42);
+  } else if (t < 75.5) {
+    // T32: 72.3s — "O Dudu levantou o apito velho!" Close no Dudu levantando o braço BEM ALTO com o apito!
+    PTito.grupo.position.set(3.78, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.12, 0, 0.22);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.40, 0, 0.20);
+    setCam((t - 72.3) / 3.2, 3.12, 3.12, 0.92, 0.88, 2.45, 2.10, 3.12, 3.12, 0.86, 0.84, 0.22, 38, 0.010);
+  } else if (t < 78.0) {
+    // T33: 75.5s — "...o apito raro do antigo prefeito!" CENA REAL: pan de Dudu com apito alto -> Valdo olhando! (SEM cartão!)
+    PTito.grupo.position.set(3.74, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.12, 0, 0.22);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.40, 0, 0.20);
+    setCam((t - 75.5) / 2.5, 3.28, 4.24, 0.94, 1.04, 2.95, 2.55, 3.35, 4.24, 0.86, 0.98, 0.22, 40);
+  } else if (t < 81.2) {
+    // T34: 78.0s — "Eu estendi o patinete dourado e pedi o relógio dele em troca!" PATINETE BEM VISÍVEL NA CENA!
+    PTito.grupo.position.set(3.64, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.10, 0, 0.22);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.42, 0, 0.20);
+    cardPatinete.visible = true; cardPatinete.position.set(4.04, 0.64, 0.44); cardPatinete.scale.setScalar(0.64);
+    setCam((t - 78.0) / 3.2, 3.98, 4.04, 0.94, 0.90, 3.25, 2.82, 3.98, 4.04, 0.84, 0.82, 0.28, 40);
+  } else if (t < 83.9) {
+    // T35: "Ganancioso, ele bateu a mão na troca!" Close tensão na troca!
+    PTito.grupo.position.set(3.64, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.10, 0, 0.22);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.42, 0, 0.20);
+    cardPatinete.visible = true; cardPatinete.position.set(4.04, 0.64, 0.44); cardPatinete.scale.setScalar(0.60);
+    setCam((t - 81.2) / 2.7, 4.10, 4.04, 0.96, 0.92, 2.95, 2.55, 4.08, 4.04, 0.88, 0.86, 0.24, 38);
+  } else if (t < 88.2) {
+    // T36: 83.9s..88.2s — "TRÊS! DOIS! UM! Girei a coroa do relógio, o ponteiro voltou a andar..." (COROA GIRANDO VISÍVEL!)
+    PTito.grupo.visible = false;
+    relGrupo.visible = true; relGrupo.position.set(3.95, 1.08, 1.20);
+    relCoroa.visible = t >= 85.6;
+    if (relCoroa.visible) {
+      relCoroa.position.x = Math.sin(t * 28) * 0.014;
+      relCoroa.scale.set(0.92 + Math.sin(t * 28) * 0.12, 1, 1);
+    }
+    relPonteiro.rotation.z = -0.5 - Math.max(0, t - 85.6) * 5.8;
+    setCam((t - 83.9) / 4.3, 3.95, 3.95, 1.08, 1.08, 3.45, 2.98, 3.95, 3.95, 1.08, 1.08, 1.20, 38, t >= 85.5 ? 0.016 : 0.006);
+  } else if (t < 91.2) {
+    // T37: 88.2s..91.2s — TORRE DO SINO AO PÔR DO SOL DOURADO (x = +12) ("🔔 BLÉÉM!")
+    PTito.grupo.visible = false;
+    cardSino.visible = true; cardSino.position.set(12.0, 1.18, 1.15);
+    cardSino.rotation.z = Math.sin(t * 15) * 0.18;
+    setCam((t - 88.2) / 3.0, 12.0, 12.0, 1.18, 1.16, 3.55, 3.12, 12.0, 12.0, 1.18, 1.16, 1.15, 40, t < 89.4 ? 0.016 : 0.004);
+  } else if (t < 94.8) {
+    // T38: 91.2s..94.8s — "Uma luz dourada varreu a praça inteira!" (Tito e Dudu comemorando, multidão pulando, Valdo FURIOSO!)
+    PTito.grupo.position.set(3.65, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.16, 0, 0.22);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
+    setCam((t - 91.2) / 3.6, 3.78, 3.78, 0.94, 1.00, 3.25, 4.05, 3.78, 3.78, 0.86, 0.90, 0.20, 44);
+  } else if (t < 97.6) {
+    // T39: 94.8s..97.6s — "O Seu Valdo tentou fazer um discurso furioso..." -> Close Valdo FURIOSO + HIC!
+    PTito.grupo.position.set(3.65, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.16, 0, 0.22);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
+    setCam((t - 94.8) / 2.8, 4.36, 4.36, 1.12, 1.08, 2.38, 1.94, 4.36, 4.36, 1.04, 1.02, 0.20, 35, t > 96.2 ? 0.012 : 0);
+  } else if (t < 100.3) {
+    // T40: 97.6s..100.3s — "...o soluço que o Dudu tinha passado pra ele!" (Tito, Dudu, Valdo + multidão rindo!)
+    PTito.grupo.position.set(3.65, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(3.16, 0, 0.22);
+    PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
+    setCam((t - 97.6) / 2.7, 3.85, 3.68, 0.96, 0.94, 3.85, 3.55, 3.82, 3.68, 0.88, 0.86, 0.22, 42);
+  } else if (t < 102.6) {
+    // T41: Volta pra entrada da Cidade das Trocas (zoom-out leve)
+    PTito.grupo.position.set(-12.0, 0, 0.28);
+    setCam((t - 100.3) / 2.3, -12.0, -12.0, 0.90, 0.96, 2.45, 3.05, -12.0, -12.0, 0.84, 0.88, 0.24, 40);
+  } else {
+    // T42: PUNCHLINE FINAL — Close lento no Tito olhando direto na câmera!
+    PTito.grupo.position.set(-12.0, 0, 0.28);
+    setCam((t - 102.6) / 3.2, -12.0, -12.0, 0.86, 0.84, 2.15, 1.88, -12.0, -12.0, 0.80, 0.78, 0.24, 35);
+  }
+  cam.updateProjectionMatrix();
+
+  // Animação da multidão da praça (pula comemorando/rindo após o sino!)
+  multidaoPraca.visible = t >= 71.1 && t < 100.3;
+  if (multidaoPraca.visible) {
+    const pula = t >= 91.2 ? Math.abs(Math.sin(t * 7.8)) * 0.065 : Math.sin(t * 2.4) * 0.012;
+    multidaoPraca.position.y = 0.42 + pula;
+  }
+
+  const pa = partG.attributes.position;
+  for (let i = 0; i < NP; i++) {
+    const cx = (t < 15.6 || t >= 100.3) ? -12.0 : (t < 27.1 ? -4.0 : (t < 34.4 ? -20.0 : (t >= 88.2 && t < 91.2 ? 12.0 : 4.0)));
+    pa.setXYZ(i, cx + (s01(i, 1) - 0.5) * 4.4, 0.2 + ((s01(i, 2) * 2.4 + t * 0.06) % 2.4), -0.4 + s01(i, 3) * 1.4);
+  }
+  pa.needsUpdate = true;
+  feixeMat.uniforms.uT.value = t;
+
+  window.__edicao?.antes?.({}, t);
+  PTito.anima(t);
+  if (PDudu.grupo.visible) PDudu.anima(t);
+  if (PPai.grupo.visible) PPai.anima(t);
+  if (PVald.grupo.visible) PVald.anima(t);
+  atualizaLegenda(t);
+  atualizaFxCinema(t);
+  window.__edicao?.cam?.(t);
+  window.__edicao?.depois?.(t);
+  r.render(cena, cam);
+}
+
+window.renderAt = renderBase;
+window.DUR = DUR;
+window.CORTES = CORTES;
+window.FAIXAS = { voz: 'voz/voz.mp3', efeitos: 'voz/efeitos.mp3' };
+window.__cena = {
+  THREE, cena, camera: cam, renderer: r,
+  personagens: { tito: PTito, dudu: PDudu, pai: PPai, valdo: PVald },
+  cortes: CORTES, soCortes: true,
+  agua: [tampoRefl], chao: [chao], foco: PTito.grupo,
+  ignorar: [feixes, part, tampoRefl, chao, cidade, oficina, calcada, praca, torreSino, inserts],
+  contatos: [],
+};
+
+// ===== 15 EFEITOS GRÁFICOS OBRIGATÓRIOS =====
+let hdri = Q.get('hdri');
+if (!hdri) {
+  try { hdri = (await import('./texturas/ceu.js')).default; } catch (e) {}
+}
+const fl = { ao: on('ao') };
+const FX = await ligaEfeitos({ THREE, renderer: r, cena, camera: cam, hdri, foco: PTito.grupo, sol, flags: fl });
+const semAO = [feixes, part, tampoRefl, folha];
+{
+  const ao = FX.composer.passes.find(p => p.constructor.name === 'GTAOPass');
+  if (ao) {
+    const rd = ao.render.bind(ao);
+    ao.render = (...a) => {
+      const v = semAO.map(o => o.visible);
+      semAO.forEach(o => (o.visible = false));
+      try { rd(...a); } finally { semAO.forEach((o, i) => (o.visible = v[i])); }
+    };
+  }
+}
+window.__efeitos = true;
+
+// ===== EFFEKSEER NATIVO =====
+const efk = await ligaEffekseer(window.__cena);
+efk.toca('brilho_magico', { pos: [3.62, 0.92, 0.45], ini: 44.0, escala: 0.22, dur: 1.2 });
+efk.toca('brilho_magico', { pos: [12.0, 1.18, 0.55], ini: 88.4, escala: 0.30, dur: 2.0 });
+efk.toca('brilho_magico', { pos: [3.85, 1.05, 0.45], ini: 91.2, escala: 0.26, dur: 1.8 });
+
+// Motion blur 12 sub-quadros (?render=1)
+window.__mbSub = 0;
+if (on('mblur') && RENDER) {
+  const rBase = window.renderAt;
+  const n = +Q.get('mbn') || 12;
+  const OFS = [], DT = 1 / 30;
+  for (let i = 0; i < n - 1; i++) OFS.push(-0.25 + 0.5 * i / (n - 2));
+  OFS.push(0);
+  const pw = r.domElement.width, ph = r.domElement.height;
+  const fb = new THREE.FramebufferTexture(pw, ph);
+  const acc = new THREE.WebGLRenderTarget(pw, ph, { type: THREE.HalfFloatType });
+  const qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const qm = new THREE.ShaderMaterial({
+    uniforms: { tx: { value: fb }, k: { value: 1 } },
+    depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: 'uniform sampler2D tx;uniform float k;varying vec2 vUv;void main(){gl_FragColor=vec4(texture2D(tx,vUv).rgb*k,1.);}',
+  });
+  const qs = new THREE.Scene(), qq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), qm);
+  qq.frustumCulled = false; qs.add(qq);
+  window.__mbSub = OFS.length;
+  window.renderAt = tn => {
+    tn = Math.min(DUR, Math.max(0, tn));
+    let a = 0, b = DUR;
+    for (const c0 of CORTES) { if (c0 <= tn) a = c0; else { b = c0; break; } }
+    OFS.forEach((o, i) => {
+      rBase(Math.min(b - 1e-3, Math.max(a, tn + o * DT)));
+      r.setScissorTest(false); r.setRenderTarget(null); r.copyFramebufferToTexture(fb);
+      qm.uniforms.tx.value = fb; qm.uniforms.k.value = 1 / OFS.length;
+      qm.blending = i ? THREE.CustomBlending : THREE.NoBlending;
+      qm.blendSrc = qm.blendDst = THREE.OneFactor;
+      r.setRenderTarget(acc); const ac = r.autoClear; r.autoClear = false; rrBase(qs, qc); r.autoClear = ac; r.setRenderTarget(null);
+    });
+    qm.uniforms.tx.value = acc.texture; qm.uniforms.k.value = 1; qm.blending = THREE.NoBlending; rrBase(qs, qc);
+    window.__tn = tn;
+  };
+}
+
+window.__fx15 = {
+  ruido: on('ruido'), normal: !!chaoMat.normalMap, aspereza: !!chaoMat.roughnessMap,
+  ao: on('ao'), env: !!(on('env') && hdri), sombra: r.shadowMap.type === THREE.PCFSoftShadowMap,
+  refl: on('refl'), scat: on('scat'), part: part.visible, vol: on('vol'),
+  mblur: on('mblur'), mblurSub: window.__mbSub, grade: on('grade'),
+  recorte: on('recorte'), emissivo: on('emissivo'), verniz: on('verniz'),
+};
+
+window.renderAt(+(Q.get('t') || 0));
+window.pronto = true;
+if (!Q.get('w') && !Q.get('parado')) {
+  const t0 = performance.now();
+  const loop = () => {
+    window.renderAt(((performance.now() - t0) / 1000) % DUR);
+    requestAnimationFrame(loop);
+  };
+  loop();
+}
+</script>
+</body>
+</html>

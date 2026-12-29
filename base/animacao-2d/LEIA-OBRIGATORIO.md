@@ -3,6 +3,7 @@
 > **OBRIGATÓRIO:** Sempre que o assunto for **animação 2D**, toda IA (principal ou subagente) DEVE ler este diretório inteiro (`base/animacao-2d/`) antes de criar roteiro, personagens, cenários, áudio, efeitos ou câmera.
 > **Referência 100% criativa e benchmark técnico oficial:** `@Aprendendocomvitinho` — estudado **frame a frame com áudio** em 4 Shorts completos (*O Dente*, *A Cidade das Trocas* [6,9M], *O Dia Apagado* [4,6M] e *Nessa cidade, ninguém mente* [4,5M]).
 > **Regra de ouro:** **100% compatível no nível técnico, ritmo de cortes, linguagem de câmera, densidade sonora e arquitetura narrativa, mas SEMPRE com histórias, personagens e soluções 100% originais do nosso canal.**
+> **Precedência 2D vs 3D (para não gerar conflito com docs 3D antigos):** em qualquer projeto **2D**, as regras desta pasta `base/animacao-2d/` **prevalecem** sobre regras específicas de 3D em `base/RENDER-FINAL.md` e `base/PUBLICACAO.md` — ou seja: em 2D usamos bochecha rosada sutil (`opacity="0.38"`), `receiveShadow = false` nas malhas 2D (zero *flicker*), sem *path tracing* 3D, e **sem CTA genérico** (*"Comenta SIM ou NÃO"* é só para curiosidades 3D; em 2D fechamos com *punchline*/loop narrativo).
 
 ---
 
@@ -113,7 +114,7 @@ Para atingir 100% de compatibilidade técnica no nosso estúdio/renderizador 2D:
 5. **Continuidade de props citados:** Se a fala diz *"levantou o apito"* ou *"estendi o patinete"*, o prop TEM que estar visivelmente na mão/cena naquele exato segundo, no tamanho e gesto certos.
 6. **Coerência emocional do rosto:** Personagem furioso, frustrado ou em choque **NUNCA** pode ficar com a boca de sorriso padrão — usar expressão de raiva/careta (`mouthAngry` / `mouthGrimace`) e sobrancelhas inclinadas.
 7. **Perfil lateral = CORPO INTEIRO + cabelo na nuca:** Quando um personagem entra em perfil lateral (`sideView`), **NUNCA** girar só a cabeça deixando o corpo de frente. Obrigatório: ocultar `cabecaFrente` (e óculos frontais), trocar tronco (`troncoPerfil`), quadril (`quadrilPerfil`) e tênis (`pePerfil`) para perfil, alinhar braços (um na frente e outro atrás do tronco) e pernas no eixo lateral, e desenhar cabelo cobrindo a nuca sob o boné/chapéu com orelha sutil em arco sobre a linha do cabelo.
-8. **Figurantes/multidão no MESMO padrão 2D dos protagonistas:** **PROIBIDO** desenhar figurantes simplistas (cápsulas, olhos de pontinho preto, sem braços/pernas). Todo morador de fundo deve ter olhos brancos + íris colorida + brilho, sobrancelhas, nariz curvo fino, cabelos/roupas variadas, braços/mãos, pernas e tênis apoiados na linha do chão (modelo pronto `fazMoradorSvg` em `shorts/trocas/cena.html`).
+8. **Figurantes/multidão no MESMO padrão 2D dos protagonistas:** **PROIBIDO** desenhar figurantes simplistas (cápsulas, olhos de pontinho preto, sem braços/pernas). Todo morador de fundo deve ter olhos brancos + íris colorida + brilho, sobrancelhas, nariz curvo fino, cabelos/roupas variadas, braços/mãos, pernas e tênis apoiados na linha do chão (modelo pronto `fazMoradorSvg` em `base/animacao-2d/cena-2d-referencia.html`).
 9. **Boca só mexe em quem está falando:** Durante flashbacks ou diálogos com outro personagem (ex.: Pai falando, antagonista falando), a boca do protagonista DEVE permanecer fechada enquanto apenas a boca do falante real abre.
 
 ---
@@ -124,9 +125,9 @@ Todo novo chat sobre animação 2D **NÃO precisa recriar motor, estudo ou expor
 
 - **`base/animacao-2d/ESTUDO-FRAME-A-FRAME-VITINHO.md`**: Estudo forense completo frame a frame com áudio dos 4 Shorts de referência (`@Aprendendocomvitinho`), ritmo real 1x, linguagem de câmera, efeitos HQ e arquitetura dos 6 atos.
 - **`base/animacao-2d/personagem-2d-padrao.js`**: Motor 2D pronto e validado (`v15`) com 3 ângulos completos (`frente`, `costas`, `perfil` de corpo inteiro + tênis/tronco/quadril/braços/pernas de lado), 6 bocas de quadrinho, `pupilShock`, gota de suor, piscar automático, props na mão e zero *flicker*.
+- **`base/animacao-2d/cena-2d-referencia.html`**: Cena 2D de referência completa (`v15`, pronta na `main`) com 5 cenários ilustrados ricos, `fazMoradorSvg` (multidão 2D completa), speed-lines HQ (`#fx-speed`), onda dourada expansiva (`#fx-wave`), balões flutuantes de reação (`#cb1`/`#cb2`), sépia, isolamento de cor, lupa, *whip-pan* e Effekseer.
 - **`base/animacao-2d/sintese-mix-2d-modelo.py`**: Modelo pronto de mixagem cinema em Python: EQ de voz de estúdio, trilha dinâmica em 4 climas e banco de SFX Foley (sino multi-harmônico, apito com ar, catraca de relógio, passos em pedra, torcida/aplausos, risadas, soluços, *whoosh*, *pop*, papel), com proteção contra `NaN` (`np.maximum(0.0, ...)` em potências) e medição automática garantindo `Voz RMS ≥ +10 dB` sobre efeitos/trilha.
 - **`base/animacao-2d/referencia_vitinho_grade.png`**: Grade visual de referência do canal.
-- **`shorts/trocas/cena.html`**: Cena 2D de referência completa (`v15`) com 5 cenários ilustrados ricos, `fazMoradorSvg` (multidão 2D completa), speed-lines HQ (`#fx-speed`), onda dourada expansiva (`#fx-wave`), balões flutuantes de reação (`#cb1`/`#cb2`), sépia, isolamento de cor, lupa, *whip-pan* e Effekseer.
 
 ### Validação Obrigatória (Comandos Exatos)
 - Sempre sincronizar cópias (`cp shorts/<proj>/cena.html shorts/<proj>/edicao/cena.html` e `personagem-2d.js`) antes de validar ou publicar.

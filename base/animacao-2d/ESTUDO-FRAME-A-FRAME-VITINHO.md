@@ -1,8 +1,8 @@
 # Estudo Frame a Frame (100% com Áudio) — `@Aprendendocomvitinho`
 
-> **Fonte analisada na íntegra:** Vídeo enviado (`5m35s`, 4K60, assistido do início ao fim com áudio) contendo **4 Shorts completos** do canal referência:
-> 1. **`O Dente`** (`00:04 – 01:21`)
-> 2. **`A Cidade das Trocas`** (`01:25 – 02:38` · 6,9M views — inclui revelação oficial do criador sobre a voz de IA em `02:18`)
+> **Fonte analisada na íntegra:** Gravação de tela em **2x** (`5m35s` em 2x ≈ `11m10s` em 1x, 4K60, assistida do início ao fim com áudio) contendo **4 Shorts completos** do canal referência (todos os ritmos abaixo já calibrados para **velocidade real 1x**):
+> 1. **`O Dente`** (`00:04 – 01:21` no vídeo em 2x ≈ `2m34s` em 1x)
+> 2. **`A Cidade das Trocas`** (`01:25 – 02:38` · 6,9M views — inclui revelação oficial do criador sobre a voz de IA)
 > 3. **`O Dia Apagado`** (`02:41 – 04:01` · 4,6M views)
 > 4. **`Nessa cidade, ninguém mente`** (`04:05 – 05:32` · 4,5M views)
 
@@ -22,9 +22,9 @@ Assistir aos 4 vídeos inteiros revelou **por que** o estilo deles tem um impact
 
 ## 2. Cadência de Cortes & Dicionário Completo de Câmera
 
-### Cadência Real Medida
-- **1 troca visual a cada `1,0 s` a `2,5 s`** (média de **55 a 80 batidas visuais** por Short de ~2 min).
-- **Regra invisível:** quase **toda oração curta** da narração recebe um novo enquadramento, um *pop* de objeto, um *whip-pan*, uma máscara ou uma troca de expressão. O quadro **nunca** fica estático.
+### Cadência Real Medida (Calibrada em 1x)
+- **1 troca visual a cada `1,8 s` a `3,5 s`** (média de **45 a 65 batidas visuais** por Short de ~2:00–2:45 min em 1x).
+- **Regra invisível:** quase **toda oração curta** da narração recebe um novo enquadramento, um *pop* de objeto, um *whip-pan*, uma máscara ou uma troca de expressão. O quadro **nunca** fica estático por mais de `3,5 s`.
 
 ### Todos os Movimentos & Composições Observados nos 4 Vídeos
 

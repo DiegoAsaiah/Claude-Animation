@@ -93,7 +93,7 @@ Este texto aparece no painel "Regras" do estúdio. Editar aqui; o estúdio e o h
 - Detectores checa-colisao e checa-velocidade em zero achado sem explicação.
 
 ## Vídeo
-- Gancho: legenda/título na tela já no quadro 0,00 s. Duração 30–65 s (vídeo 2D: 2:00–2:45, ver base/animacao-2d/). Acaba na última fala, sem rabo de loop.
+- Gancho: legenda/título na tela já no quadro 0,00 s. Duração 30–65 s (vídeo 2D: sem limite de tempo, ver base/animacao-2d/). Acaba na última fala, sem rabo de loop.
 - Nada parado mais de 5 s. Plano nunca mais curto que 0,8 s.
 - 15 efeitos gráficos ligados (base/RENDER-FINAL.md §4).
 - Voz sempre acima dos efeitos de som.
@@ -541,9 +541,9 @@ async function regras(){if(RG.rodando)return;RG.rodando=true;RG.itens=[];const t
  else if(FXC){const k=FXN.filter(n=>n!=="fx"),des=k.filter(n=>!FXC.flags[n]&&!(n==="ao"&&!(n in fxF)));rgSet("fx","15 efeitos ligados",des.length?"ruim":"aviso",des.length?"desligados: "+des.map(n=>FXR[n]).join(", "):"os "+k.length+" do efeitos.js ligados (AO fica a cargo da cena no render); os 15 só são medidos se a cena expõe window.__fx15");}
  else rgSet("fx","15 efeitos ligados","ruim","efeitos não ligaram e a cena não expõe window.__fx15");
  // 3. duração
- // vídeo 2D (formato canal de referência, base/animacao-2d/): 2:00–2:45; 3D: 30–65 s. 2D = window.__formato="2d" ou cena que usa personagem-2d
+ // vídeo 2D (formato canal de referência, base/animacao-2d/): sem limite de tempo (Asaiah 29/12); 3D: 30–65 s. 2D = window.__formato="2d" ou cena que usa personagem-2d
  {let e2=W.__formato==="2d";if(!e2)try{e2=[...W.document.scripts].some(s=>/personagem-2d|criaPersonagem2D/.test(s.src+s.textContent))}catch(_){}
- const [mn,mx]=e2?[120,165]:[30,65];rgSet("dur","Duração "+(e2?"2D 2:00–2:45":"30–65 s"),DUR>=mn&&DUR<=mx?"ok":"ruim",fmt(DUR,1)+" s");}
+ if(e2)rgSet("dur","Duração 2D (sem limite)","ok",fmt(DUR,1)+" s");else rgSet("dur","Duração 30–65 s",DUR>=30&&DUR<=65?"ok":"ruim",fmt(DUR,1)+" s");}
  // 5. cortes
  const b=[0,...cortes.slice().sort((a,b)=>a-b),DUR],cur=[];for(let i=1;i<b.length;i++)if(b[i]-b[i-1]<RGMIN-1e-6)cur.push(fmt(b[i-1])+"–"+fmt(b[i])+" s");
  rgSet("corte","Corte rápido demais (plano ≥ 0,8 s)",cur.length?"ruim":"ok",cur.length?"planos curtos: "+cur.join(", "):(b.length-1)+" planos, todos ≥ 0,8 s");

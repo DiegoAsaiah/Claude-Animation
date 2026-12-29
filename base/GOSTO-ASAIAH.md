@@ -189,4 +189,4 @@ Fonte completa: branch claude/ecstatic-albattani-iyohiv, base/APRENDIZADOS.md.
 
 - **Effekseer no próximo vídeo (29/12/2026):** o Asaiah pediu para usar um efeito do Effekseer (anel, brilho_magico, faisca, laser, raio, rastro) no PRÓXIMO vídeo. Ao planejar o roteiro, escolher o momento e o efeito e mostrar no Estúdio.
 
-- **Formato 2D (29/12/2026):** vídeos 2D seguem 100% o formato/técnica do canal de referência (base/animacao-2d/), com personagens e histórias nossos. Duração 2:00–2:45; o estúdio reconhece sozinho (cena com personagem-2d ou window.__formato="2d").
+- **Formato 2D (29/12/2026):** vídeos 2D seguem 100% o formato/técnica do canal de referência (base/animacao-2d/), com personagens e histórias nossos. Sem limite de tempo ("sobre o tempo, pode tirar"); o estúdio reconhece sozinho (cena com personagem-2d ou window.__formato="2d").

@@ -80,7 +80,7 @@ h2{margin:0 0 4px;font-size:17px}h3{margin:10px 0 2px;font-size:14px}
 <h3>Nota para o Claude</h3>
 <div class="ctl"><input type="text" id="nota" placeholder="ex.: aqui o lobo devia tremer mais" maxlength="300" style="flex:1"><button class="s" id="addNota">Anotar em <span id="tnota">0,00</span> s</button></div>
 <div id="notas"></div>
-<div class="ctl"><button class="s" id="resumo">Resumo das minhas mudanças</button></div>
+<div class="ctl"><button class="s" id="resumo">Resumo das minhas mudanças</button><button class="s" id="copiaNotas" title="Copia todas as notas e mudanças para colar no chat">📋 Copiar notas</button></div>
 <details id="rgBox" open style="margin-top:6px"><summary style="font-weight:900;cursor:pointer">Regras (conferidas sozinhas)</summary><div id="rgLista" style="font-size:13px;line-height:1.35">Conferindo…</div><div class="ctl"><button class="s" id="rgRefaz">Conferir de novo</button><button class="r" id="rgExp" disabled title="Bloqueado até todas as regras ficarem ✅">⬇ Render final (exportar)</button></div><p class="p" id="rgExpInfo"></p><details><summary style="cursor:pointer;font-weight:800">Resumo das regras</summary><div id="rgResumo" style="font-size:12.5px;line-height:1.35"></div></details></details>
 <script type="text/markdown" id="rgTexto"># Regras (resumo) — a fonte completa são os .md de base/
 Este texto aparece no painel "Regras" do estúdio. Editar aqui; o estúdio e o html-unico.sh embutem este arquivo.
@@ -453,13 +453,15 @@ function resumoAbre(){$("resumoTxt").textContent=resumo();$("resumoBox").hidden=
 function resumoFecha(min){$("resumoBox").hidden=true;$("resumoFundo").hidden=true;$("resumoAbre").hidden=!min;}
 $("resumo").onclick=async()=>{resumoAbre();if(db)try{await db.doc("edicoes/_resumo").set({texto:resumo(),quando:new Date().toISOString()});ok("Resumo salvo ✓ (o Claude lê)");}catch(e){aviso("Resumo não salvou");}};
 $("resumoX").onclick=()=>resumoFecha(false);$("resumoVolta").onclick=()=>resumoFecha(false);$("resumoMin").onclick=()=>resumoFecha(true);$("resumoFundo").onclick=()=>resumoFecha(false);$("resumoAbre").onclick=resumoAbre;
-// ===== notas (salva também no navegador local para não perder ao recarregar; botão envia pro GitHub como Issue)
+// ===== notas (salva localmente no próprio estúdio, sem abrir site externo)
 const NK="ed_notas:"+location.pathname;
 const salvaNotasL=()=>{if(!db)LS.set(NK,notas);};
 if(!db){const nl=LS.get(NK,[]);if(Array.isArray(nl)&&nl.length){notas=nl;}}
 function nLista(){$("notas").innerHTML=[...notas].sort((a,b)=>a.t-b.t).map(n=>`<div class="kc" data-n="${esc(n.id)}"><b>${fmt(n.t)} s</b> ${esc(n.texto)} <button class="s mini" data-ir>ir</button> <button class="s mini" data-del>apagar</button></div>`).join("");}
 nLista();
-$("addNota").onclick=async()=>{const tx=$("nota").value.trim();if(!tx)return;const n={id:"n"+Date.now().toString(36),t,texto:tx};notas.push(n);$("nota").value="";nLista();marcas();salvaNotasL();if(db){try{await db.doc("notas/"+n.id).set({t:n.t,texto:n.texto});ok("Nota salva ✓");}catch(e){aviso("Nota não salvou");}}else{const p=(location.pathname.split("/").filter(Boolean).filter(x=>x!=="Claude-Animation"&&x!=="edicao"&&x!=="index.html").pop()||"video");const tit=`Nota ${fmt(n.t)} s — ${p}`;const corpo=`NOTA ${fmt(n.t)} s: ${n.texto}\n\n_(Apagar esta Issue assim que a nota for resolvida)_`;const url="https://github.com/DiegoAsaiah/Claude-Animation/issues/new?title="+encodeURIComponent(tit)+"&body="+encodeURIComponent(corpo);window.open(url,"_blank","noopener");ok("Nota anotada e Issue aberta no GitHub ✓");}};
+$("addNota").onclick=async()=>{const tx=$("nota").value.trim();if(!tx)return;const n={id:"n"+Date.now().toString(36),t,texto:tx};notas.push(n);$("nota").value="";nLista();marcas();salvaNotasL();if(db){try{await db.doc("notas/"+n.id).set({t:n.t,texto:n.texto});ok("Nota salva ✓");}catch(e){aviso("Nota não salvou");}}else{ok("Nota salva em "+fmt(n.t)+" s ✓");}};
+$("nota").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("addNota").click();}};
+$("copiaNotas").onclick=async()=>{const txt=resumo();if(!chaves.length&&!notas.length)return aviso("Nenhuma nota ou mudança para copiar.");try{await navigator.clipboard.writeText(txt);ok("Notas copiadas ✓ (cole no chat)");}catch(e){resumoAbre();ok("Selecione e copie o resumo acima.");}};
 $("notas").onclick=async e=>{const d=e.target.closest(".kc");if(!d)return;const n=notas.find(x=>x.id===d.dataset.n);if(!n)return;if(e.target.dataset.del!==undefined){notas=notas.filter(x=>x!==n);nLista();marcas();salvaNotasL();if(db)try{await db.doc("notas/"+n.id).delete();}catch(e){}}else vai(n.t);};
 // ===== banco (coleção edicoes; dados chegam congelados: sempre copiar; eco da própria escrita não desfaz o Ctrl+Z)
 let salvos={},salvando=false,fila=false;

@@ -101,3 +101,14 @@ Para atingir 100% de compatibilidade técnica no nosso estúdio/renderizador 2D:
 - **Camada de quadrinho:** suporte a pop-ups de onomatopeia (`POC!`, `PLOC!`, `OPA!`, `?`, `!`) com *pop* elástico e sincronização no `mix.mp3`.
 - **Banco denso de SFX:** cada corte/transição/pop já dispara o SFX correspondente no script de mixagem (mínimo 1 SFX a cada 2 s de vídeo).
 - **Elenco original recorrente:** Protagonista narrador (**Tito**), Melhor amigo (**Dudu**), **Pai** (**Seu Marcos**), **Ancião/Avó/Antagonista** da cidade — sempre com visual próprio do nosso canal.
+
+---
+
+## 7. Regras de Ouro de Revisão & Polimento (NUNCA Violar)
+
+1. **Braços estáveis e naturais:** NUNCA deixar braço balançando freneticamente como pêndulo durante a fala (`sin(t * 7.6) * 0.095` é proibido). Usar poses estáveis (`pose-to-pose` suave) com respiração mínima (`<= 0.015`); o braço só levanta quando há gesto narrativo real.
+2. **Proporção, margem e leitura de cartões/inserts:** TODO cartão/insert deve caber com folga confortável no quadro `9:16` (margem mínima de `12–15%` nas laterais, nunca colado na lente), **nenhuma palavra pode encostar ou sair da borda do cartão**, e cada cartão precisa de **pelo menos `+0,5 s` extras de leitura** (`2,5–3,2 s` mínimo).
+3. **Ilustração limpa e clara:** Proibido desenhar mãos ou objetos com formas geométricas toscas (mão POV sempre com dedos anatômicos curvados); todo insert deve ser **100% autoexplicativo** no contexto da frase falada naquele segundo.
+4. **Sincronia medida no áudio REAL:** NUNCA chutar tempos de `FALAS`, flashes de luz, contagens regressivas, apitos, sinos ou soluços. Sempre ouvir/medir o áudio real (`voz.mp3`) segundo a segundo para cravar cada evento visual na sílaba exata.
+5. **Continuidade de props citados:** Se a fala diz *"levantou o apito"* ou *"estendi o patinete"*, o prop TEM que estar visivelmente na mão/cena naquele exato segundo, no tamanho e gesto certos.
+6. **Coerência emocional do rosto:** Personagem furioso, frustrado ou em choque **NUNCA** pode ficar com a boca de sorriso padrão — usar expressão de raiva/careta (`mouthAngry` / `mouthGrimace`) e sobrancelhas inclinadas.

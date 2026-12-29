@@ -1,5 +1,7 @@
 # ANIMAÇÃO 2D — Bíblia Técnica & Manual Obrigatório (Padrão 10/10)
 
+> **🎙️ UMA VOZ SÓ + PROTAGONISTA FIXO (decisão do Asaiah, 29/12/2026):** todo vídeo 2D usa **uma única voz**, a voz padrão da conta (Gemini **Puck**, a mesma da Cidade das Trocas, da biblioteca e sem notas de estilo). O protagonista também é fixo, o **Tito**, que narra em 1ª pessoa em todos os vídeos. Falas de outros personagens são **contadas pelo Tito** (discurso indireto ou citação na voz dele: "o Seu Valdo riu: o sol ainda não se pôs, garoto!"), nunca com outra voz. A boca só abre no Tito; os outros reagem com rosto e corpo. Elenco de apoio pode variar por história.
+
 > **⚠️ SEM EXPLICAÇÃO VIA CARTÃO (decisão do Asaiah, 29/12/2026 — vale acima de qualquer linha abaixo):** regra do mundo, aviso, plano ou virada **nunca** é explicada com cartão/tira de painéis/diagrama com texto ("OBJETO ⇄ TALENTO", "REGRA DE OURO", tira 1-2-3). Explicar **mostrando dentro da cena**: personagens fazendo a ação e a consequência acontecendo na hora (ex.: trocam o lápis → o traço do outro muda na mão dele), props reais no cenário, close de objeto no mundo (não flutuando), reação de rosto. Texto na tela só legenda + onomatopeia curta HQ. Os cartões de `cena-2d-referencia.html` (`insert_troca`, `insert_tira3`, `insert_caderno`, `insert_maos_caderno`, `insert_topdown`, `insert_split`) são **exemplo do que NÃO repetir**.
 
 

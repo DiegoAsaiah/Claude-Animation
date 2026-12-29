@@ -53,7 +53,7 @@
 <script type="importmap">{"imports":{"three":"./base/node_modules/three/build/three.module.js","three/addons/":"./base/node_modules/three/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="tit"><span class="t1">E SE TODA MENTIRA</span><span class="t2">DEIXASSE UMA MANCHA?</span></div>
+<div id="tit"><span class="t1">NESSA CIDADE,</span><span class="t2">TODA MENTIRA MANCHA!</span></div>
 <div id="leg"></div>
 
 <script type="module">
@@ -68,8 +68,8 @@ const H = +Q.get('h') || innerHeight;
 const on = n => Q.get('fx') !== '0' && Q.get(n) !== '0';
 const RENDER = Q.get('render') === '1';
 
-const DUR = 58.3;
-const CORTES = [5.6, 10.2, 16.0, 21.8, 27.6, 33.4, 40.4, 46.2, 51.6];
+const DUR = 64.0;
+const CORTES = [8.85, 14.20, 19.90, 22.90, 28.60, 33.70, 37.80, 46.30, 53.60, 57.30];
 
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
 r.setSize(W, H);
@@ -359,27 +359,30 @@ for (let i = 0; i < 3; i++) {
 }
 cena.add(feixes);
 
-// ===== FALAS & LEGENDAS (13 segmentos Gemini TTS em 58.3 s) =====
+// ===== FALAS & LEGENDAS (15 segmentos Gemini TTS em 64.0 s) =====
 const FALAS = [
-  { quem: 'Leo', ini: 0.25,  fim: 3.17,  txt: 'E se toda mentira deixasse uma mancha roxa em você?' },
-  { quem: 'Leo', ini: 3.25,  fim: 5.17,  txt: 'Claro que eu dormi cedo ontem, tia!' },
-  { quem: 'Leo', ini: 6.40,  fim: 8.13,  txt: 'Ué... que tinta roxa é essa na minha cara?' },
-  { quem: 'Bia', ini: 11.10, fim: 13.85, txt: 'Léo, você estudou mesmo pra prova de hoje?' },
-  { quem: 'Leo', ini: 13.95, fim: 15.83, txt: 'Claro! Gabaritei fácil!' },
-  { quem: 'Bia', ini: 16.60, fim: 19.27, txt: 'Léo, tua mão tá ficando toda roxa!' },
-  { quem: 'Leo', ini: 19.35, fim: 21.44, txt: 'É... é só alergia de pão!' },
-  { quem: 'Leo', ini: 23.00, fim: 26.16, txt: 'Não sai nem lavando! Quanto mais eu minto, pior fica!' },
-  { quem: 'Leo', ini: 29.20, fim: 31.45, txt: 'Tia Clara... você também mentiu?!' },
-  { quem: 'Tia', ini: 32.35, fim: 37.17, txt: 'Menti sim, meu bem. Disse que não tava com fome, pra sobrar o último pão pra você.' },
-  { quem: 'Leo', ini: 41.40, fim: 44.06, txt: 'Bia, eu não estudei nada... me ajuda?' },
-  { quem: 'Leo', ini: 47.00, fim: 50.02, txt: 'Come metade comigo, tia! Agora a gente tá limpinho!' },
-  { quem: 'Leo', ini: 52.00, fim: 57.73, txt: 'E você, ia ficar limpinho ou todo roxo hoje? Comenta: limpo ou roxo!' },
+  { quem: 'Leo', ini:  0.25, fim:  8.77, txt: 'Nessa cidade, nenhuma mentira fica escondida. Toda vez que alguém mente, nasce uma mancha roxa na pele — e quanto maior a mentira, mais rápido ela cresce e brilha!' },
+  { quem: 'Leo', ini:  9.05, fim: 17.20, txt: 'Não adianta lavar nem tentar esconder... ela só some com a verdade! E foi assim que começou o pior dia do Tito.' },
+  { quem: 'Leo', ini: 17.45, fim: 19.50, txt: 'Claro que eu dormi cedo ontem, tia!' },
+  { quem: 'Leo', ini: 20.15, fim: 22.80, txt: 'Ué... que tinta roxa é essa na minha cara?!' },
+  { quem: 'Bia', ini: 23.40, fim: 26.42, txt: 'Tito, você estudou mesmo pra prova de hoje?' },
+  { quem: 'Leo', ini: 26.55, fim: 28.43, txt: 'Claro! Gabaritei fácil!' },
+  { quem: 'Bia', ini: 28.90, fim: 31.35, txt: 'Tito, tua mão tá ficando toda roxa!' },
+  { quem: 'Leo', ini: 31.45, fim: 33.54, txt: 'É... é só alergia de pão!' },
+  { quem: 'Leo', ini: 34.10, fim: 37.66, txt: 'Não sai nem com água! Agora eu entendi... só a verdade limpa isso!' },
+  { quem: 'Leo', ini: 38.30, fim: 40.55, txt: 'Tia Clara... até você mentiu?!' },
+  { quem: 'Tia', ini: 41.35, fim: 46.17, txt: 'Menti sim, meu bem. Disse que não tava com fome, pra sobrar o último pão pra você.' },
+  { quem: 'Leo', ini: 46.80, fim: 49.97, txt: 'Bia, eu menti... não estudei nada. Me ajuda?' },
+  { quem: 'Bia', ini: 50.45, fim: 53.42, txt: 'Olha! Quando você assume a verdade, a mancha some na hora!' },
+  { quem: 'Leo', ini: 54.05, fim: 57.07, txt: 'Come metade comigo, tia! Agora a gente tá limpinho!' },
+  { quem: 'Leo', ini: 57.65, fim: 63.38, txt: 'E você, ia ficar limpinho ou todo roxo hoje? Comenta: limpo ou roxo!' },
 ];
 function falaBoca(quem, t) {
   for (const f of FALAS) {
     if (f.quem === quem && t >= f.ini && t <= f.fim) {
       const env = Math.min(1, (t - f.ini) / 0.08) * Math.min(1, (f.fim - t) / 0.08);
-      return env * (0.4 + 0.55 * Math.abs(Math.sin((t - f.ini) * 14)));
+      const s = 0.5 + 0.35 * Math.sin((t - f.ini) * 18.0) + 0.22 * Math.sin((t - f.ini) * 11.3 + 1.1);
+      return env * clamp(s, 0.05, 1.0);
     }
   }
   return 0;
@@ -387,70 +390,102 @@ function falaBoca(quem, t) {
 
 // ===== 3 PERSONAGENS 2D SVG =====
 function poseLeo(t) {
-  const cura = sm(t, 44.0, 44.5);
   const stains = {
-    cheek:  t >= 5.00 && t < 44.2,
-    hand:   t >= 15.65 && t < 44.2,
-    forehead: t >= 21.25 && t < 44.2,
-    arm:    false,
+    cheek:    (t >= 3.20 && t < 12.50) || (t >= 19.30 && t < 50.00),
+    hand:     (t >= 5.50 && t < 12.50) || (t >= 28.25 && t < 50.00),
+    forehead: t >= 33.35 && t < 50.00,
+    arm:      false,
   };
-  const walkAmp = (t >= 10.2 && t < 11.4) || (t >= 21.8 && t < 22.85) || (t >= 40.4 && t < 41.5) ? 0.8 : 0;
+  const walkAmp = (t >= 22.90 && t < 24.05) || (t >= 33.70 && t < 34.70) || (t >= 46.30 && t < 47.30) ? 0.8 : 0;
+  const falaL = falaBoca('Leo', t) > 0.12 ? 1 : 0;
+  const gFala = Math.sin(t * 7.5) * 0.09 * falaL;
+  const hFala = Math.sin(t * 5.2) * 0.045 * falaL;
   let armR = [-0.10, 0.08, 0];
   let armL = [0.10, -0.08, 0];
   let headRot = 0, lookX = 0, lookY = 0, browUp = 0, browTilt = 0, mouthCurve = 0.2;
 
-  if (t < 5.6) {
-    // B1: Padaria — aponta confiante ao mentir
-    const k = sm(t, 3.2, 4.1) * (1 - sm(t, 5.1, 5.5));
-    armR = [lerp(-0.10, -0.75, k), lerp(0.08, 0.35, k), 0];
-    lookX = 0.012;
-  } else if (t < 10.2) {
-    // B2: Susto olhando mancha no rosto (mão ao lado da bochecha, nunca atrás da cabeça)
-    const k = sm(t, 5.9, 6.7);
-    armR = [lerp(-0.10, -0.92, k), lerp(0.08, 0.58, k), 0];
-    browUp = 0.8; mouthCurve = -0.4; headRot = 0.06;
-  } else if (t < 16.0) {
-    // B3: Rua — mente pra Bia (gabaritei!)
-    const k = sm(t, 13.8, 14.5);
-    armR = [lerp(-0.10, -0.82, k), lerp(0.08, 0.35, k), 0];
-    lookX = -0.014;
-  } else if (t < 21.8) {
-    // B4: Desculpa nervosa com cotovelos naturais (sem dobrar ao contrário)
-    const k = sm(t, 16.8, 17.8);
-    armR = [lerp(-0.10, -0.38, k), lerp(0.08, 0.48, k), 0];
-    armL = [lerp(0.10, 0.38, k), lerp(-0.08, -0.48, k), 0];
+  if (t < 8.85) {
+    // Abertura 1: Explica a regra da cidade + mostra mancha na bochecha e mão
+    const kCheek = sm(t, 3.2, 4.0) * (1 - sm(t, 5.2, 5.6));
+    const kHand = sm(t, 5.4, 6.2);
+    armL = [lerp(0.10, 0.88, kCheek) - gFala * 0.6, lerp(-0.08, 0.62, kCheek), 0];
+    armR = [lerp(-0.10, -0.52, kHand) + gFala, lerp(0.08, 0.34, kHand), 0];
+    headRot = hFala;
+    browUp = 0.45 * falaL;
+  } else if (t < 14.20) {
+    // Abertura 2: Demonstra na pia que água não tira + verdade limpa
+    const kLav = sm(t, 9.1, 9.6) * (1 - sm(t, 12.2, 12.6));
+    const esf = Math.sin(t * 9.0) * 0.14 * kLav;
+    const kVerd = sm(t, 12.4, 13.0);
+    armR = [lerp(-0.10, -0.38, kLav) + lerp(0, -0.85, kVerd) + esf, lerp(0.08, 0.48, Math.max(kLav, kVerd)), 0];
+    armL = [lerp(0.10, 0.38, kLav) + lerp(0, 0.85, kVerd) - esf, lerp(-0.08, -0.48, Math.max(kLav, kVerd)), 0];
+    headRot = hFala;
+    browUp = 0.4; mouthCurve = kVerd > 0.3 ? 0.6 : -0.3;
+  } else if (t < 19.90) {
+    // B1: Padaria — introduz história do Tito e mente pra Tia Clara
+    const k = sm(t, 17.4, 18.2) * (1 - sm(t, 19.3, 19.8));
+    armR = [lerp(-0.10, -0.75, k) + gFala, lerp(0.08, 0.36, Math.max(k, falaL * 0.6)), 0];
+    armL = [0.10 - gFala * 0.5, -0.08, 0];
+    headRot = hFala;
+    lookX = t < 17.2 ? 0 : 0.012;
+  } else if (t < 22.90) {
+    // B2: Susto olhando mancha roxa na bochecha (braço esquerdo vai direto para o roxo!)
+    const k = sm(t, 19.95, 20.6);
+    armL = [lerp(0.10, 0.95, k) - gFala * 0.6, lerp(-0.08, 0.72, k), 0];
+    armR = [-0.10 + gFala * 0.4, 0.08, 0];
+    browUp = 0.8; mouthCurve = -0.4; headRot = -0.05 + hFala;
+  } else if (t < 28.60) {
+    // B3: Rua — entra andando (22.9..24.05), ouve Bia e mente (Gabaritei fácil!)
+    const k = sm(t, 26.4, 27.1);
+    armR = [lerp(-0.10, -0.82, k) + gFala, lerp(0.08, 0.35, k), 0];
+    headRot = t < 26.4 ? 0.04 * sm(t, 24.1, 24.8) : hFala;
+    lookX = t < 26.4 ? 0.012 : -0.014;
+  } else if (t < 33.70) {
+    // B4: Desculpa nervosa com cotovelos naturais ("É... é só alergia de pão!")
+    const k = sm(t, 29.2, 30.1);
+    armR = [lerp(-0.10, -0.38, k) + gFala * 1.2, lerp(0.08, 0.48, k), 0];
+    armL = [lerp(0.10, 0.38, k) - gFala * 1.2, lerp(-0.08, -0.48, k), 0];
+    headRot = hFala * 1.2;
     mouthCurve = -0.35; browUp = 0.6;
-  } else if (t < 27.6) {
-    // B5: Entra andando até a pia (21.8..22.85) e só então esfrega as mãos sem cruzar os braços
-    const kLav = sm(t, 22.85, 23.45);
+  } else if (t < 37.80) {
+    // B5: Entra andando até a pia (33.7..34.7) e esfrega mãos descobrindo a regra!
+    const kLav = sm(t, 34.7, 35.3);
     const esf = Math.sin(t * 9.0) * 0.14 * kLav;
     armR = [lerp(-0.10, -0.38, kLav) + esf, lerp(0.12, 0.52, kLav), 0];
     armL = [lerp(0.10, 0.38, kLav) - esf, lerp(-0.12, -0.52, kLav), 0];
-    mouthCurve = -0.5; browUp = 0.5; lookX = -0.01;
-  } else if (t < 33.4) {
+    headRot = hFala * 1.1;
+    mouthCurve = -0.45; browUp = 0.55 + falaL * 0.25; lookX = -0.01;
+  } else if (t < 41.20) {
     // B6: Assusta vendo mancha gigante no braço da Tia Clara
-    const k = sm(t, 28.4, 29.4);
-    armR = [lerp(-0.10, -0.78, k), lerp(0.08, 0.50, k), 0];
+    const k = sm(t, 37.9, 38.7);
+    armR = [lerp(-0.10, -0.78, k) + gFala, lerp(0.08, 0.50, k), 0];
+    headRot = hFala;
     browUp = 0.9; mouthCurve = -0.5; lookX = 0.014;
-  } else if (t < 40.4) {
-    // B7: Escuta emocionado
-    headRot = -0.06; browTilt = 0.14; mouthCurve = -0.25; lookX = 0.014;
-  } else if (t < 46.2) {
-    // B8: Confessa pra Bia e comemora quando manchas somem!
-    const k = sm(t, 44.1, 44.8);
-    armR = [lerp(-0.15, -1.35, k), lerp(0.10, 0.25, k), 0];
-    armL = [lerp(0.15, 1.35, k), lerp(-0.10, -0.25, k), 0];
-    browUp = 0.6 * k; mouthCurve = lerp(-0.3, 0.6, k);
-  } else if (t < 51.6) {
+  } else if (t < 46.30) {
+    // B7: Escuta emocionado a revelação da Tia Clara
+    headRot = -0.06 + Math.sin(t * 2.5) * 0.025;
+    browTilt = 0.14; mouthCurve = -0.25; lookX = 0.014;
+  } else if (t < 53.60) {
+    // B8: Entra andando (46.3..47.3), confessa pra Bia e comemora ao ver manchas sumirem (50.0)!
+    const kConf = sm(t, 47.2, 47.9) * (1 - sm(t, 49.8, 50.2));
+    const k = sm(t, 50.0, 50.6);
+    armR = [lerp(-0.10, -0.45 + gFala, kConf) + lerp(0, -1.25, k), lerp(0.08, 0.38, Math.max(kConf, k)), 0];
+    armL = [lerp(0.10, 0.35 - gFala * 0.7, kConf) + lerp(0, 1.25, k), lerp(-0.08, -0.32, Math.max(kConf, k)), 0];
+    headRot = hFala;
+    browUp = 0.6 * k + 0.3 * kConf; mouthCurve = lerp(-0.3, 0.6, k);
+  } else if (t < 57.30) {
     // B9: Divide o pão com a Tia Clara
-    const k = sm(t, 46.8, 47.6);
-    armR = [lerp(-0.10, -0.78, k), lerp(0.08, 0.32, k), 0];
+    const k = sm(t, 53.9, 54.6);
+    armR = [lerp(-0.10, -0.78, k) + gFala, lerp(0.08, 0.32, k), 0];
+    headRot = hFala;
     mouthCurve = 0.7; lookX = 0.012;
   } else {
     // B10: Close frontal na câmera ("Comenta: limpo ou roxo!")
-    const g = Math.sin((t - 52.0) * 6.0) * 0.12 * sm(t, 52.2, 52.8);
+    const g = Math.sin((t - 57.6) * 6.5) * 0.14 * sm(t, 57.6, 58.2);
     armR = [-0.72 + g, 0.35, 0];
-    armL = [0.22, -0.18, 0];
+    armL = [0.22 - g * 0.5, -0.18, 0];
+    headRot = hFala;
+    browUp = 0.25 * falaL;
     mouthCurve = 0.5; lookX = 0; lookY = 0;
   }
   return {
@@ -461,30 +496,38 @@ function poseLeo(t) {
 }
 
 function poseTia(t) {
-  const mancha = t >= 27.6 && t < 49.9;
-  const reag = sm(t, 29.8, 30.8) * (1 - sm(t, 37.8, 38.8));
-  const acena = sm(t, 32.1, 33.0) * (1 - sm(t, 37.4, 38.4));
+  const mancha = t >= 37.80 && t < 56.90;
+  const falaT = falaBoca('Tia', t) > 0.12 ? 1 : 0;
+  const gT = Math.sin(t * 6.5) * 0.09 * falaT;
+  const reag = sm(t, 38.8, 39.8) * (1 - sm(t, 45.6, 46.2));
+  const acena = sm(t, 41.2, 42.0) * (1 - sm(t, 45.4, 46.1));
+  const feliz = sm(t, 54.0, 55.0);
   return {
-    armR: [lerp(-0.10, -0.68, acena), lerp(0.08, 0.42, acena), 0],
-    armL: [lerp(0.10, 0.34, reag), lerp(-0.08, -0.58, reag), 0],
-    headRot: -0.07 * reag,
-    browUp: 0.6 * reag,
+    armR: [lerp(-0.10, -0.68, Math.max(acena, feliz * 0.7)) + gT, lerp(0.08, 0.42, Math.max(acena, feliz * 0.6)), 0],
+    armL: [lerp(0.10, 0.34, reag) - gT * 0.5, lerp(-0.08, -0.58, reag), 0],
+    headRot: -0.07 * reag + Math.sin(t * 4.5) * 0.035 * falaT,
+    browUp: 0.6 * reag + 0.2 * feliz,
     browTilt: -0.12 * reag,
     lookX: -0.015,
     mouthOpen: falaBoca('Tia', t),
-    mouthCurve: t < 32.2 ? (reag > 0.2 ? -0.25 : 0.25) : (t < 40.4 ? 0.35 : 0.75),
+    mouthCurve: t < 41.3 ? (reag > 0.2 ? -0.25 : 0.25) : (t < 46.3 ? 0.35 : 0.75),
     stains: { arm: mancha },
   };
 }
 
 function poseBia(t) {
-  const aponta = sm(t, 16.5, 17.3) * (1 - sm(t, 19.3, 20.0));
-  const feliz = sm(t, 44.1, 44.8);
+  const falaB = falaBoca('Bia', t) > 0.12 ? 1 : 0;
+  const gB = Math.sin(t * 7.0) * 0.10 * falaB;
+  const perg = sm(t, 23.4, 24.1) * (1 - sm(t, 26.2, 26.7));
+  const aponta = sm(t, 28.8, 29.5) * (1 - sm(t, 31.3, 31.9));
+  const explica = sm(t, 50.4, 51.0) * (1 - sm(t, 53.2, 53.5));
+  const feliz = sm(t, 50.0, 50.6);
   return {
-    armR: [lerp(-0.10, -0.92, aponta), lerp(0.08, 0.32, aponta), 0],
-    armL: [lerp(0.10, 1.25, feliz), -0.12, 0],
-    lookX: 0.014,
-    browUp: aponta * 0.7,
+    armR: [lerp(-0.10, -0.55, Math.max(perg, explica)) + lerp(0, -0.82, aponta) + gB, lerp(0.08, 0.38, Math.max(perg, aponta, explica)), 0],
+    armL: [lerp(0.10, 1.15, feliz) - gB * 0.4, lerp(-0.08, -0.22, Math.max(perg, feliz)), 0],
+    headRot: (perg * 0.05) + Math.sin(t * 5.0) * 0.04 * falaB,
+    lookX: t < 23.0 ? 0 : 0.014,
+    browUp: perg * 0.45 + aponta * 0.7 + explica * 0.5,
     mouthOpen: falaBoca('Bia', t),
     mouthCurve: feliz > 0.3 ? 0.7 : 0.35,
     stains: {},
@@ -518,20 +561,39 @@ function atualizaLegenda(t) {
 function renderBase(t) {
   t = Math.min(DUR, Math.max(0, t));
 
-  if (t < 10.2) {
-    // B1-B2: Padaria (x = -6.0)
+  if (t < 8.85) {
+    // Abertura 1: Rua da Cidade — apresenta a regra da mancha roxa
+    PL.grupo.position.set(0.0, 0, 0.25);
+    PT.grupo.visible = false;
+    PB.grupo.visible = false;
+    aguaPia.visible = false;
+    cam.fov = 40;
+    const u = t / 8.85;
+    cam.position.set(0.0, 0.94, 2.95 - u * 0.18);
+    cam.lookAt(0.0, 0.84, 0.22);
+  } else if (t < 14.20) {
+    // Abertura 2: Cozinha — água não apaga, só a verdade limpa
+    PL.grupo.position.set(5.38, 0, 0.22);
+    PT.grupo.visible = false;
+    PB.grupo.visible = false;
+    aguaPia.visible = t >= 9.2 && t < 12.4;
+    cam.fov = 42;
+    cam.position.set(5.58, 0.96, 3.05);
+    cam.lookAt(5.42, 0.86, 0.20);
+  } else if (t < 22.90) {
+    // B1-B2: Padaria — história do Tito começa + primeira mentira
     PL.grupo.position.set(-6.34, 0, 0.25);
     PT.grupo.visible = true; PT.grupo.position.set(-5.66, 0, 0.22);
     PB.grupo.visible = false;
     aguaPia.visible = false;
     cam.fov = 40;
-    const u = t < 5.6 ? t / 5.6 : (t - 5.6) / 4.6;
-    cam.position.set(-6.0 + (t < 5.6 ? 0 : -0.14), 0.96, (t < 5.6 ? 3.45 : 2.75) - u * 0.10);
-    cam.lookAt(t < 5.6 ? -6.0 : -6.28, 0.88, 0.20);
-  } else if (t < 21.8 || (t >= 40.4 && t < 46.2)) {
+    const u = t < 19.9 ? (t - 14.2) / 5.7 : (t - 19.9) / 3.0;
+    cam.position.set(-6.0 + (t < 19.9 ? 0 : -0.14), 0.96, (t < 19.9 ? 3.45 : 2.75) - u * 0.10);
+    cam.lookAt(t < 19.9 ? -6.0 : -6.28, 0.88, 0.20);
+  } else if (t < 33.70 || (t >= 46.30 && t < 53.60)) {
     // B3-B4 e B8: Rua da Padaria (x = 0.0)
-    const walkIn = t < 11.4 ? sm(t, 10.2, 11.4) : (t >= 40.4 && t < 41.5 ? sm(t, 40.4, 41.5) : 1);
-    const xLeo = (t < 11.4 || (t >= 40.4 && t < 41.5)) ? lerp(-0.85, -0.34, walkIn) : -0.34;
+    const walkIn = t < 24.05 ? sm(t, 22.90, 24.05) : (t >= 46.30 && t < 47.30 ? sm(t, 46.30, 47.30) : 1);
+    const xLeo = (t < 24.05 || (t >= 46.30 && t < 47.30)) ? lerp(-0.85, -0.34, walkIn) : -0.34;
     PL.grupo.position.set(xLeo, 0, 0.22);
     PT.grupo.visible = false;
     PB.grupo.visible = true; PB.grupo.position.set(0.36, 0, 0.20);
@@ -539,24 +601,24 @@ function renderBase(t) {
     cam.fov = 42;
     cam.position.set(0.0, 0.96, 3.45);
     cam.lookAt(0.0, 0.88, 0.20);
-  } else if (t < 40.4 || (t >= 46.2 && t < 51.6)) {
+  } else if (t < 46.30 || (t >= 53.60 && t < 57.30)) {
     // B5-B7 e B9: Cozinha (x = +6.0)
-    const xCoz = t < 22.85 ? lerp(4.78, 5.38, sm(t, 21.8, 22.85)) : (t < 27.6 ? 5.38 : 5.66);
+    const xCoz = t < 34.70 ? lerp(4.78, 5.38, sm(t, 33.70, 34.70)) : (t < 37.80 ? 5.38 : 5.66);
     PL.grupo.position.set(xCoz, 0, 0.22);
-    PT.grupo.visible = t >= 27.6;
+    PT.grupo.visible = t >= 37.80;
     PT.grupo.position.set(6.36, 0, 0.20);
     PB.grupo.visible = false;
-    aguaPia.visible = t >= 22.3 && t < 27.4;
+    aguaPia.visible = t >= 34.10 && t < 37.65;
     cam.fov = 42;
-    cam.position.set(t < 27.6 ? 5.65 : 6.02, 0.96, t < 27.6 ? 3.10 : 3.40);
-    cam.lookAt(t < 27.6 ? 5.45 : 6.02, 0.88, 0.20);
+    cam.position.set(t < 37.80 ? 5.65 : 6.02, 0.96, t < 37.80 ? 3.10 : 3.40);
+    cam.lookAt(t < 37.80 ? 5.45 : 6.02, 0.88, 0.20);
   } else {
     // B10: Close frontal na câmera (padaria)
     PL.grupo.position.set(-6.0, 0, 0.30);
     PT.grupo.visible = false;
     PB.grupo.visible = false;
     aguaPia.visible = false;
-    const u = (t - 51.6) / 6.7;
+    const u = (t - 57.30) / 6.70;
     cam.fov = 38;
     cam.position.set(-6.0, 0.95, 2.35 - u * 0.12);
     cam.lookAt(-6.0, 0.86, 0.25);
@@ -566,7 +628,7 @@ function renderBase(t) {
   // Partículas e luz volumétrica
   const pa = partG.attributes.position;
   for (let i = 0; i < NP; i++) {
-    const cx = t < 10.2 || t >= 51.6 ? -6.0 : (t < 21.8 || (t >= 40.4 && t < 46.2) ? 0.0 : 6.0);
+    const cx = (t >= 14.20 && t < 22.90) || t >= 57.30 ? -6.0 : ((t < 8.85 || (t >= 22.90 && t < 33.70) || (t >= 46.30 && t < 53.60)) ? 0.0 : 6.0);
     pa.setXYZ(i, cx + (s01(i, 1) - 0.5) * 4.2, 0.2 + ((s01(i, 2) * 2.4 + t * 0.06) % 2.4), -0.4 + s01(i, 3) * 1.4);
   }
   pa.needsUpdate = true;
@@ -618,8 +680,9 @@ window.__efeitos = true;
 
 // ===== EFFEKSEER NATIVO =====
 const efk = await ligaEffekseer(window.__cena);
-efk.toca('brilho_magico', { pos: [-0.35, 1.15, 0.28], ini: 44.15, escala: 0.18, dur: 1.5 });
-efk.toca('brilho_magico', { pos: [ 6.02, 1.15, 0.28], ini: 49.90, escala: 0.18, dur: 1.5 });
+efk.toca('brilho_magico', { pos: [ 5.38, 1.10, 0.28], ini: 12.50, escala: 0.16, dur: 1.3 });
+efk.toca('brilho_magico', { pos: [-0.35, 1.15, 0.28], ini: 50.00, escala: 0.18, dur: 1.5 });
+efk.toca('brilho_magico', { pos: [ 6.02, 1.15, 0.28], ini: 56.90, escala: 0.18, dur: 1.5 });
 
 // Motion blur 12 sub-quadros (?render=1)
 window.__mbSub = 0;

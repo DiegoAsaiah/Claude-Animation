@@ -91,18 +91,18 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
       <polygon points="128,84 135,104 156,104 139,116 146,136 128,124 110,136 117,116 100,104 121,104" fill="#ffd166" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
     `;
   }
-  const torsoMesh = svgMesh('Malha_Tronco', torsoSvg, 0.34, 0.36, 0.5, 0.06, 256, 256, 0.006);
+  const torsoMesh = svgMesh('Malha_Tronco', torsoSvg, 0.34, 0.36, 0.5, 0.06, 256, 256, 0.008);
   tronco.add(torsoMesh);
 
-  // Quadril / Bermuda / Calça (colado direto na base da camisa)
-  const quadril = grp('Quadril', 0, 0.02, 0.002);
+  // Quadril / Bermuda / Calça (separação Z firme de 6 mm para zero Z-fighting/flicker na cintura)
+  const quadril = grp('Quadril', 0, 0.02, 0.006);
   tronco.add(quadril);
   if (estilo === 'leo') {
     const bermSvg = `<rect x="44" y="88" width="168" height="92" rx="22" fill="${calca}" stroke="${INK}" stroke-width="11"/>`;
-    quadril.add(svgMesh('Malha_Quadril', bermSvg, 0.34, 0.19, 0.5, 0.65, 256, 256, 0.005));
+    quadril.add(svgMesh('Malha_Quadril', bermSvg, 0.34, 0.19, 0.5, 0.65, 256, 256, 0.009));
   } else {
     const cintSvg = `<rect x="48" y="96" width="160" height="76" rx="18" fill="${calca}" stroke="${INK}" stroke-width="11"/>`;
-    quadril.add(svgMesh('Malha_Quadril', cintSvg, 0.32, 0.16, 0.5, 0.65, 256, 256, 0.004));
+    quadril.add(svgMesh('Malha_Quadril', cintSvg, 0.32, 0.16, 0.5, 0.65, 256, 256, 0.009));
   }
 
   // Pernas curtas, firmes e próximas (zero espaço vazio entre shorts -> perna -> sapato)
@@ -142,22 +142,22 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   const pernaE = fazPerna('esquerdo');
   const pernaD = fazPerna('direito');
 
-  // Braços colados nos ombros com emenda lisa (zero linha preta cortando cotovelo/punho, mão em luvinha fofa!)
+  // Braços bem ancorados dentro do ombro (sx = ±0.104) para nunca desgrudar ao girar!
   function fazBraco(lado) {
     const esq = lado === 'esquerdo';
     const ladoF = esq ? 'esquerda' : 'direita';
-    const sx = esq ? 0.132 : -0.132;
-    const ombro = grp(`Ombro ${lado}`, sx, 0.29, 0.009);
+    const sx = esq ? 0.104 : -0.104;
+    const ombro = grp(`Ombro ${lado}`, sx, 0.295, 0.012);
     const braco = grp(`Braço ${lado}`, 0, 0, 0);
 
-    // Manga + parte superior do braço (ponta inferior aberta/arredondada sem risco duro)
+    // Manga + parte superior do braço (pivY = 0.86 gira centrado na bola do ombro)
     const brSvg = `
       <path d="M84 44 L172 44 L170 246 L86 246 Z" fill="${pele}"/>
       <line x1="84" y1="120" x2="86" y2="246" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
       <line x1="172" y1="120" x2="170" y2="246" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>
-      <path d="M72 46 Q72 10 128 10 Q184 10 184 46 L186 138 Q128 148 70 138 Z" fill="${blusa}" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/>
+      <path d="M72 46 Q72 8 128 8 Q184 8 184 46 L186 138 Q128 148 70 138 Z" fill="${blusa}" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/>
     `;
-    braco.add(svgMesh(`Malha_Braco_${lado}`, brSvg, 0.145, 0.195, 0.5, 0.84, 256, 256, 0));
+    braco.add(svgMesh(`Malha_Braco_${lado}`, brSvg, 0.145, 0.195, 0.5, 0.86, 256, 256, 0));
 
     const cotovelo = grp(`Cotovelo ${lado}`, 0, -0.145, 0.001);
     const ant = grp(`Antebraço ${lado}`, 0, 0, 0);

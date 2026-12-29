@@ -355,6 +355,48 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   costasCab.visible = false;
   cabeca.add(costasCab);
 
+  // Modo PERFIL LATERAL (andando/correndo estilo @Aprendendocomvitinho!)
+  let perfilExtra = '';
+  if (estilo === 'tito') {
+    perfilExtra = `
+      <path d="M58 110 Q72 22 162 20 Q238 22 252 104 Z" fill="#8f2d3c" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+      <path d="M168 96 Q256 84 304 106 Q268 120 168 112 Z" fill="#5e1b26" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>
+    `;
+  } else if (estilo === 'dudu') {
+    perfilExtra = `<path d="M54 120 Q68 30 164 28 Q242 32 250 112 Q188 86 124 104 Z" fill="${cabelo}" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>`;
+  } else if (estilo === 'pai') {
+    perfilExtra = `
+      <path d="M56 120 Q70 34 162 32 Q240 36 248 112 Q186 88 120 106 Z" fill="${cabelo}" stroke="${INK}" stroke-width="10"/>
+      <path d="M214 190 Q254 176 266 202 Q238 214 212 204 Z" fill="${cabelo}" stroke="${INK}" stroke-width="9"/>
+    `;
+  } else if (estilo === 'valdo') {
+    perfilExtra = `
+      <rect x="88" y="10" width="144" height="72" rx="14" fill="#3a2342" stroke="${INK}" stroke-width="10"/>
+      <rect x="88" y="56" width="144" height="22" fill="#f4b942" stroke="${INK}" stroke-width="7"/>
+      <path d="M52 86 Q160 68 272 86 Q270 100 160 92 Q50 100 52 86 Z" fill="#3a2342" stroke="${INK}" stroke-width="9"/>
+    `;
+  }
+  const perfilSvg = `
+    <ellipse cx="152" cy="164" rx="100" ry="94" fill="${pele}" stroke="${INK}" stroke-width="10"/>
+    <!-- Nariz de perfil apontando pra direita -->
+    <path d="M244 150 Q274 164 244 180" fill="${pele}" stroke="${INK}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Olho lateral expressivo -->
+    <ellipse cx="206" cy="148" rx="26" ry="32" fill="#ffffff" stroke="${INK}" stroke-width="9"/>
+    <ellipse cx="216" cy="148" rx="14" ry="18" fill="${corOlho}"/>
+    <circle cx="219" cy="148" r="8" fill="#1a120e"/>
+    <circle cx="222" cy="138" r="6" fill="#ffffff"/>
+    <!-- Sobrancelha -->
+    <path d="M180 112 Q208 98 234 114" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>
+    <!-- Sorriso/boca lateral -->
+    <path d="M204 206 Q230 218 244 202" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
+    <!-- Orelha -->
+    <circle cx="102" cy="172" r="14" fill="${peleSombra}" stroke="${INK}" stroke-width="8"/>
+    ${perfilExtra}
+  `;
+  const perfilCab = svgMesh('Cabeca_Perfil', perfilSvg, 0.56, 0.49, 0.5, 0.14, 320, 280, 0.046, false);
+  perfilCab.visible = false;
+  cabeca.add(perfilCab);
+
   function anima(t) {
     const p = fnPose ? fnPose(t) : {};
     const step = p.walk || 0;
@@ -366,39 +408,42 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
 
     // Squash & stretch elástico estilo cutout 2D HQ
     const pop = p.pop || 0;
-    const fx = p.flipX ? -1 : 1;
+    const fx = (p.flipX || p.sideView === 'left') ? -1 : 1;
     corpo.scale.set(fx * (1 + pop * 0.08), 1 - pop * 0.06, 1);
 
-    pernaE.coxa.rotation.z = Math.sin(step) * walkAmp * 0.35 + (p.legL || 0);
-    pernaE.canela.rotation.z = -Math.max(0, Math.sin(step + 0.6)) * walkAmp * 0.35;
-    pernaD.coxa.rotation.z = -Math.sin(step) * walkAmp * 0.35 + (p.legR || 0);
-    pernaD.canela.rotation.z = -Math.max(0, -Math.sin(step + 0.6)) * walkAmp * 0.35;
+    pernaE.coxa.rotation.z = Math.sin(step) * walkAmp * 0.38 + (p.legL || 0);
+    pernaE.canela.rotation.z = -Math.max(0, Math.sin(step + 0.6)) * walkAmp * 0.38;
+    pernaD.coxa.rotation.z = -Math.sin(step) * walkAmp * 0.38 + (p.legR || 0);
+    pernaD.canela.rotation.z = -Math.max(0, -Math.sin(step + 0.6)) * walkAmp * 0.38;
 
     const ar = p.armR || [-0.10, 0.08, 0];
     const al = p.armL || [0.10, -0.08, 0];
-    bracoD.braco.rotation.z = ar[0] - Math.sin(step) * walkAmp * 0.3;
+    bracoD.braco.rotation.z = ar[0] - Math.sin(step) * walkAmp * 0.35;
     bracoD.ant.rotation.z = ar[1];
     bracoD.mao.rotation.z = ar[2];
-    bracoE.braco.rotation.z = al[0] + Math.sin(step) * walkAmp * 0.3;
+    bracoE.braco.rotation.z = al[0] + Math.sin(step) * walkAmp * 0.35;
     bracoE.ant.rotation.z = al[1];
     bracoE.mao.rotation.z = al[2];
     if (apitoMao) apitoMao.visible = !!p.whistle;
 
     cabeca.rotation.z = p.headRot || 0;
     const costas = !!p.backView;
+    const perfil = !!p.sideView && !costas;
+    const frente = !costas && !perfil;
     costasCab.visible = costas;
+    perfilCab.visible = perfil;
 
     const pisca = (t % 3.7) > 3.56;
     const fechado = p.eyeClosed || pisca;
-    olhoD.olho.visible = !costas && !fechado;
-    olhoD.palp.visible = !costas && fechado;
-    olhoE.olho.visible = !costas && !fechado;
-    olhoE.palp.visible = !costas && fechado;
-    olhoD.sobr.visible = !costas;
-    olhoE.sobr.visible = !costas;
-    nariz.visible = !costas;
-    boca.visible = !costas;
-    if (bigode) bigode.visible = !costas;
+    olhoD.olho.visible = frente && !fechado;
+    olhoD.palp.visible = frente && fechado;
+    olhoE.olho.visible = frente && !fechado;
+    olhoE.palp.visible = frente && fechado;
+    olhoD.sobr.visible = frente;
+    olhoE.sobr.visible = frente;
+    nariz.visible = frente;
+    boca.visible = frente;
+    if (bigode) bigode.visible = frente;
 
     // Pupilas encolhem para pontinho minúsculo em choque/medo (assinatura @Aprendendocomvitinho!)
     const pScale = p.pupilShock ? 0.38 : 1.0;

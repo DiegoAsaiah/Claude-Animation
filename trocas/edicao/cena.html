@@ -105,6 +105,38 @@
     box-shadow: 0 1.0vw 0 #231610;
     text-shadow: 0 0.45vw 0 #231610, -0.3vw -0.3vw 0 #231610, 0.3vw -0.3vw 0 #231610, -0.3vw 0.3vw 0 #231610, 0.3vw 0.3vw 0 #231610;
   }
+  #fx-speed {
+    z-index: 7;
+    background: repeating-conic-gradient(from 0deg at 50% 48%, rgba(255,255,255,0.28) 0deg 3deg, transparent 3deg 15deg);
+    -webkit-mask-image: radial-gradient(circle at 50% 48%, transparent 0%, transparent 28%, black 66%);
+    mask-image: radial-gradient(circle at 50% 48%, transparent 0%, transparent 28%, black 66%);
+  }
+  #fx-wave {
+    position: fixed;
+    left: 50%; top: 48%;
+    width: 24vw; height: 24vw;
+    border-radius: 50%;
+    border: 2.2vw solid #ffd166;
+    box-shadow: 0 0 28px #ff9f1c, inset 0 0 20px #fff3c4;
+    transform: translate(-50%, -50%) scale(0.2);
+    pointer-events: none;
+    z-index: 8;
+    opacity: 0;
+  }
+  .cbub {
+    position: fixed;
+    z-index: 10;
+    pointer-events: none;
+    display: none;
+    font-size: 4.2vw;
+    font-weight: 900;
+    color: #231610;
+    background: #fffdf5;
+    border: 0.55vw solid #231610;
+    border-radius: 3vw;
+    padding: 0.5vw 2.0vw;
+    box-shadow: 0 0.6vw 0 #231610;
+  }
 </style>
 <script type="importmap">{"imports":{"three":"./base/node_modules/three/build/three.module.js","three/addons/":"./base/node_modules/three/examples/jsm/"}}</script>
 </head>
@@ -112,15 +144,19 @@
 <div id="fx-sepia" class="fx-ov"></div>
 <div id="fx-desat" class="fx-ov"></div>
 <div id="fx-mask" class="fx-ov"></div>
+<div id="fx-speed" class="fx-ov"></div>
+<div id="fx-wave"></div>
 <div id="fx-whip" class="fx-ov"></div>
 <div id="fx-flash" class="fx-ov"></div>
 <div id="fx-hq"></div>
+<div id="cb1" class="cbub" style="left:16%;top:34%">HAHAHA!</div>
+<div id="cb2" class="cbub" style="right:14%;top:31%">👏 😂</div>
 <div id="tit"><span class="t1">NESSA CIDADE,</span><span class="t2">TODA TROCA MUDA VOCÊ!</span></div>
 <div id="leg"></div>
 
 <script type="module">
 import * as THREE from 'three';
-import { criaPersonagem2D } from './personagem-2d.js?v=202612291600';
+import { criaPersonagem2D } from './personagem-2d.js?v=202612291625';
 import { ligaEfeitos } from './efeitos.js';
 import { ligaEffekseer } from './efeitos-effekseer.js';
 
@@ -238,28 +274,51 @@ texPiso.wrapS = texPiso.wrapT = THREE.RepeatWrapping; texPiso.repeat.set(24, 6);
 const chaoMat = new THREE.MeshStandardMaterial({ map: texPiso, roughness: 0.78, envMapIntensity: 0.25 });
 if (on('normal')) { chaoMat.normalMap = pisoN; chaoMat.normalScale.set(0.35, 0.35); }
 if (on('aspereza')) chaoMat.roughnessMap = pisoR;
-const chao = new THREE.Mesh(new THREE.PlaneGeometry(48, 14), chaoMat);
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(64, 14), chaoMat);
 chao.name = 'chao';
 chao.rotation.x = -Math.PI / 2;
 chao.receiveShadow = true;
 cena.add(chao);
 
-// ===== CENÁRIO 1: ENTRADA DA CIDADE DAS TROCAS (x = -12) =====
+// ===== CENÁRIO 1: ENTRADA RICA DA CIDADE DAS TROCAS (x = -12) =====
 const cidade = new THREE.Group(); cidade.name = 'cidade';
 cidade.position.set(0.03, -0.03, 0);
 const cidSvg = `
-  <rect x="0" y="0" width="1024" height="720" fill="#bce0f5"/>
-  <circle cx="820" cy="110" r="56" fill="#fff2a6" stroke="#f4b942" stroke-width="8"/>
-  <ellipse cx="220" cy="120" rx="88" ry="34" fill="#ffffff" opacity="0.9"/>
-  <ellipse cx="600" cy="95" rx="74" ry="28" fill="#ffffff" opacity="0.88"/>
-  <!-- Casinhas coloridas ao fundo -->
-  <rect x="60" y="340" width="210" height="380" fill="#f7d7b5" stroke="${INK}" stroke-width="10"/>
-  <polygon points="40,340 165,240 290,340" fill="#d96459" stroke="${INK}" stroke-width="10"/>
-  <rect x="125" y="420" width="80" height="80" fill="#9cd0f0" stroke="${INK}" stroke-width="8"/>
-  <rect x="740" y="320" width="220" height="400" fill="#d4ecc9" stroke="${INK}" stroke-width="10"/>
-  <polygon points="720,320 850,220 980,320" fill="#4f8fc0" stroke="${INK}" stroke-width="10"/>
-  <rect x="805" y="400" width="90" height="90" fill="#fff3c4" stroke="${INK}" stroke-width="8"/>
-  <!-- Placa grande legível: CIDADE DAS TROCAS (abaixo do título #tit e acima do Tito) -->
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#87cefa"/><stop offset="100%" stop-color="#dff3ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="720" fill="url(#sky1)"/>
+  <circle cx="840" cy="108" r="54" fill="#fff2a6" stroke="#f4b942" stroke-width="8"/>
+  <!-- Nuvens fofas -->
+  <g fill="#ffffff" opacity="0.94">
+    <ellipse cx="190" cy="118" rx="74" ry="28"/><ellipse cx="236" cy="106" rx="52" ry="24"/><ellipse cx="145" cy="122" rx="44" ry="20"/>
+    <ellipse cx="600" cy="94" rx="68" ry="24"/><ellipse cx="645" cy="86" rx="44" ry="20"/>
+  </g>
+  <!-- Colinas suaves ao fundo -->
+  <path d="M0 540 Q240 420 520 510 T1024 480 L1024 720 L0 720 Z" fill="#8fd19e" stroke="${INK}" stroke-width="8"/>
+  <!-- Casinha esquerda com toldo e jardineira -->
+  <rect x="52" y="325" width="224" height="395" fill="#f7d7b5" stroke="${INK}" stroke-width="10"/>
+  <polygon points="32,325 164,218 296,325" fill="#d96459" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+  <rect x="108" y="395" width="104" height="86" rx="8" fill="#9cd0f0" stroke="${INK}" stroke-width="8"/>
+  <line x1="160" y1="395" x2="160" y2="481" stroke="${INK}" stroke-width="6"/>
+  <rect x="98" y="476" width="124" height="24" rx="6" fill="#8b5a2b" stroke="${INK}" stroke-width="7"/>
+  <circle cx="122" cy="472" r="12" fill="#e86a76"/><circle cx="160" cy="468" r="12" fill="#ffd166"/><circle cx="198" cy="472" r="12" fill="#e86a76"/>
+  <rect x="122" y="560" width="84" height="160" rx="10" fill="#8b5a2b" stroke="${INK}" stroke-width="8"/>
+  <circle cx="188" cy="642" r="7" fill="#ffd166"/>
+  <!-- Casinha direita (Livraria / Padaria) -->
+  <rect x="742" y="310" width="230" height="410" fill="#d4ecc9" stroke="${INK}" stroke-width="10"/>
+  <polygon points="722,310 857,204 992,310" fill="#4f8fc0" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>
+  <rect x="795" y="388" width="120" height="88" rx="8" fill="#fff3c4" stroke="${INK}" stroke-width="8"/>
+  <line x1="855" y1="388" x2="855" y2="476" stroke="${INK}" stroke-width="6"/>
+  <path d="M742 520 L972 520 L962 560 L752 560 Z" fill="#e15f41" stroke="${INK}" stroke-width="8"/>
+  <!-- Árvores frondosas -->
+  <rect x="304" y="540" width="26" height="180" fill="#8b5a2b" stroke="${INK}" stroke-width="7"/>
+  <circle cx="317" cy="510" r="56" fill="#4caf50" stroke="${INK}" stroke-width="8"/>
+  <rect x="692" y="540" width="26" height="180" fill="#8b5a2b" stroke="${INK}" stroke-width="7"/>
+  <circle cx="705" cy="510" r="56" fill="#4caf50" stroke="${INK}" stroke-width="8"/>
+  <!-- Placa grande legível: CIDADE DAS TROCAS -->
   <rect x="498" y="485" width="28" height="235" fill="#8b5a2b" stroke="${INK}" stroke-width="9"/>
   <rect x="330" y="365" width="364" height="132" rx="20" fill="#f6e3b4" stroke="${INK}" stroke-width="12"/>
   <text x="512" y="418" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="36" fill="${INK}">CIDADE DAS</text>
@@ -270,53 +329,172 @@ cidCard.position.set(-12.0, 1.85, -0.80);
 cidade.add(cidCard);
 cena.add(cidade);
 
-// ===== CENÁRIO 2: OFICINA DO PAI (x = -4) =====
+// ===== CENÁRIO 2: OFICINA DO PAI RICA (x = -4) =====
 const oficina = new THREE.Group(); oficina.name = 'oficina';
 const ofiSvg = `
-  <rect x="0" y="0" width="1024" height="720" fill="#e9dec9"/>
+  <rect x="0" y="0" width="1024" height="720" fill="#ebd9be"/>
+  <!-- Tábuas sutis da parede -->
+  <line x1="0" y1="120" x2="1024" y2="120" stroke="#d8c3a3" stroke-width="4"/>
+  <line x1="0" y1="240" x2="1024" y2="240" stroke="#d8c3a3" stroke-width="4"/>
+  <line x1="0" y1="360" x2="1024" y2="360" stroke="#d8c3a3" stroke-width="4"/>
   <rect x="0" y="470" width="1024" height="250" fill="#c7b293" stroke="${INK}" stroke-width="8"/>
-  <!-- Quadro de ferramentas na parede -->
-  <rect x="140" y="120" width="380" height="230" rx="14" fill="#a87544" stroke="${INK}" stroke-width="11"/>
-  <rect x="180" y="160" width="26" height="120" rx="6" fill="#777e8a" stroke="${INK}" stroke-width="7"/>
-  <rect x="160" y="146" width="66" height="34" rx="8" fill="#4f5663" stroke="${INK}" stroke-width="7"/>
-  <circle cx="310" cy="210" r="40" fill="none" stroke="#ffd166" stroke-width="14"/>
-  <line x1="400" y1="160" x2="460" y2="300" stroke="#d9534f" stroke-width="16" stroke-linecap="round"/>
-  <!-- Janela quente -->
-  <rect x="640" y="120" width="240" height="220" rx="12" fill="#cde8f8" stroke="#6c4527" stroke-width="12"/>
-  <line x1="760" y1="120" x2="760" y2="340" stroke="#6c4527" stroke-width="10"/>
-  <line x1="640" y1="230" x2="880" y2="230" stroke="#6c4527" stroke-width="10"/>
+  <!-- Painel de ferramentas + relógios antigos -->
+  <rect x="108" y="108" width="412" height="248" rx="16" fill="#a87544" stroke="${INK}" stroke-width="11"/>
+  <rect x="150" y="156" width="26" height="128" rx="6" fill="#777e8a" stroke="${INK}" stroke-width="7"/>
+  <rect x="130" y="142" width="66" height="34" rx="8" fill="#4f5663" stroke="${INK}" stroke-width="7"/>
+  <circle cx="290" cy="216" r="46" fill="#fffdf5" stroke="#f4b942" stroke-width="12"/>
+  <line x1="290" y1="216" x2="290" y2="184" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+  <line x1="290" y1="216" x2="314" y2="216" stroke="#d93829" stroke-width="7" stroke-linecap="round"/>
+  <line x1="394" y1="154" x2="458" y2="306" stroke="#d9534f" stroke-width="18" stroke-linecap="round"/>
+  <rect x="380" y="144" width="38" height="24" rx="6" fill="#cfd8dc" stroke="${INK}" stroke-width="6"/>
+  <!-- Prateleira com potes e luminária -->
+  <rect x="572" y="376" width="340" height="24" rx="6" fill="#8b5a2b" stroke="${INK}" stroke-width="8"/>
+  <rect x="606" y="318" width="44" height="58" rx="10" fill="#81d4fa" stroke="${INK}" stroke-width="7"/>
+  <rect x="668" y="328" width="44" height="48" rx="10" fill="#ffd166" stroke="${INK}" stroke-width="7"/>
+  <rect x="730" y="312" width="48" height="64" rx="10" fill="#a5d6a7" stroke="${INK}" stroke-width="7"/>
+  <!-- Janela quente mostrando o céu -->
+  <rect x="620" y="96" width="276" height="210" rx="14" fill="#cde8f8" stroke="#6c4527" stroke-width="12"/>
+  <circle cx="835" cy="144" r="24" fill="#fff2a6"/>
+  <path d="M620 264 Q750 220 896 264 L896 306 L620 306 Z" fill="#8fd19e"/>
+  <line x1="758" y1="96" x2="758" y2="306" stroke="#6c4527" stroke-width="10"/>
+  <line x1="620" y1="201" x2="896" y2="201" stroke="#6c4527" stroke-width="10"/>
   <!-- Bancada -->
-  <rect x="80" y="450" width="864" height="54" rx="10" fill="#8f5b30" stroke="${INK}" stroke-width="10"/>
+  <rect x="60" y="450" width="904" height="54" rx="10" fill="#8f5b30" stroke="${INK}" stroke-width="10"/>
 `;
 const ofiCard = svgCard('fundo_oficina', ofiSvg, 5.2, 3.7, 1024, 720, false);
 ofiCard.position.set(-4.0, 1.85, -0.80);
 oficina.add(ofiCard);
 cena.add(oficina);
 
-// ===== CENÁRIO 3: FEIRA DA PRAÇA + TORRE DO SINO (x = +4) =====
+// ===== CENÁRIO 3: CALÇADA / PARQUE DO DUDU (x = -20) =====
+const calcada = new THREE.Group(); calcada.name = 'calcada';
+const calSvg = `
+  <rect x="0" y="0" width="1024" height="720" fill="#b8e2f8"/>
+  <ellipse cx="260" cy="110" rx="76" ry="26" fill="#ffffff" opacity="0.92"/>
+  <ellipse cx="760" cy="130" rx="68" ry="24" fill="#ffffff" opacity="0.90"/>
+  <!-- Pipa colorida no céu -->
+  <polygon points="730,170 764,132 798,170 764,218" fill="#e86a76" stroke="${INK}" stroke-width="7"/>
+  <path d="M764 218 Q748 268 776 312" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="10,8"/>
+  <!-- Muro de tijolinhos aconchegante -->
+  <rect x="0" y="430" width="1024" height="290" fill="#e6b08a" stroke="${INK}" stroke-width="10"/>
+  <rect x="0" y="410" width="1024" height="30" fill="#c98b54" stroke="${INK}" stroke-width="9"/>
+  <!-- Árvore grande à esquerda -->
+  <rect x="118" y="340" width="46" height="380" fill="#7a4c28" stroke="${INK}" stroke-width="9"/>
+  <circle cx="140" cy="280" r="110" fill="#52b788" stroke="${INK}" stroke-width="10"/>
+  <circle cx="220" cy="316" r="76" fill="#40916c" stroke="${INK}" stroke-width="9"/>
+  <!-- Banco de praça -->
+  <rect x="570" y="520" width="320" height="34" rx="8" fill="#9c6644" stroke="${INK}" stroke-width="8"/>
+  <rect x="570" y="566" width="320" height="32" rx="8" fill="#b07d62" stroke="${INK}" stroke-width="8"/>
+  <rect x="604" y="598" width="22" height="100" fill="#495057" stroke="${INK}" stroke-width="7"/>
+  <rect x="836" y="598" width="22" height="100" fill="#495057" stroke="${INK}" stroke-width="7"/>
+`;
+const calCard = svgCard('fundo_calcada', calSvg, 5.2, 3.7, 1024, 720, false);
+calCard.position.set(-20.0, 1.85, -0.80);
+calcada.add(calCard);
+cena.add(calcada);
+
+// ===== CENÁRIO 4: FEIRA DA PRAÇA RICA + TORRE + BANDEIRINHAS + MULTIDÃO (x = +4) =====
 const praca = new THREE.Group(); praca.name = 'praca';
 const praSvg = `
-  <rect x="0" y="0" width="1024" height="720" fill="#c7e3f5"/>
+  <defs>
+    <linearGradient id="skyP" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9ad0f5"/><stop offset="100%" stop-color="#e3f4ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="720" fill="url(#skyP)"/>
+  <ellipse cx="180" cy="110" rx="70" ry="24" fill="#ffffff" opacity="0.88"/>
+  <ellipse cx="830" cy="100" rx="74" ry="26" fill="#ffffff" opacity="0.88"/>
   <!-- Torre do sino ao fundo -->
-  <rect x="420" y="80" width="184" height="640" fill="#e6d3b3" stroke="${INK}" stroke-width="11"/>
-  <polygon points="400,80 512,10 624,80" fill="#a84438" stroke="${INK}" stroke-width="11"/>
-  <circle cx="512" cy="180" r="56" fill="#fffdf5" stroke="${INK}" stroke-width="10"/>
-  <line x1="512" y1="180" x2="512" y2="142" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
-  <line x1="512" y1="180" x2="544" y2="180" stroke="#d93829" stroke-width="8" stroke-linecap="round"/>
-  <!-- Barracas da feira -->
-  <rect x="40" y="340" width="320" height="380" fill="#f2e4cc" stroke="${INK}" stroke-width="10"/>
-  <rect x="30" y="300" width="340" height="72" fill="#d94e4e" stroke="${INK}" stroke-width="10"/>
-  <rect x="115" y="300" width="85" height="72" fill="#fffdf7" stroke="${INK}" stroke-width="8"/>
-  <rect x="285" y="300" width="85" height="72" fill="#fffdf7" stroke="${INK}" stroke-width="8"/>
-  <rect x="664" y="340" width="320" height="380" fill="#e4eed6" stroke="${INK}" stroke-width="10"/>
-  <rect x="654" y="300" width="340" height="72" fill="#2e86ab" stroke="${INK}" stroke-width="10"/>
-  <rect x="739" y="300" width="85" height="72" fill="#fffdf7" stroke="${INK}" stroke-width="8"/>
-  <rect x="909" y="300" width="85" height="72" fill="#fffdf7" stroke="${INK}" stroke-width="8"/>
+  <rect x="420" y="76" width="184" height="644" fill="#e6d3b3" stroke="${INK}" stroke-width="11"/>
+  <polygon points="396,76 512,8 628,76" fill="#a84438" stroke="${INK}" stroke-width="11" stroke-linejoin="round"/>
+  <circle cx="512" cy="176" r="56" fill="#fffdf5" stroke="${INK}" stroke-width="10"/>
+  <line x1="512" y1="176" x2="512" y2="138" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
+  <line x1="512" y1="176" x2="544" y2="176" stroke="#d93829" stroke-width="8" stroke-linecap="round"/>
+  <!-- Sino dourado no arco da torre -->
+  <path d="M466 340 L466 286 Q512 246 558 286 L558 340 Z" fill="#5e4934" stroke="${INK}" stroke-width="8"/>
+  <path d="M490 326 Q494 282 512 276 Q530 282 534 326 Z" fill="#f4b942" stroke="${INK}" stroke-width="6"/>
+  <!-- Bandeirinhas de festa na feira -->
+  <path d="M20 230 Q220 286 420 218" fill="none" stroke="${INK}" stroke-width="6"/>
+  <polygon points="100,248 122,286 144,252" fill="#e63946" stroke="${INK}" stroke-width="5"/>
+  <polygon points="210,258 232,298 254,258" fill="#ffd166" stroke="${INK}" stroke-width="5"/>
+  <polygon points="320,242 342,282 364,236" fill="#2a9d8f" stroke="${INK}" stroke-width="5"/>
+  <path d="M604 218 Q804 286 1004 230" fill="none" stroke="${INK}" stroke-width="6"/>
+  <polygon points="660,236 682,282 704,242" fill="#f4a261" stroke="${INK}" stroke-width="5"/>
+  <polygon points="770,258 792,298 814,258" fill="#457b9d" stroke="${INK}" stroke-width="5"/>
+  <polygon points="880,252 902,286 924,248" fill="#e63946" stroke="${INK}" stroke-width="5"/>
+  <!-- Barracas listradas da feira -->
+  <rect x="34" y="348" width="326" height="372" fill="#f2e4cc" stroke="${INK}" stroke-width="10"/>
+  <rect x="24" y="304" width="346" height="72" fill="#d94e4e" stroke="${INK}" stroke-width="10"/>
+  <rect x="110" y="304" width="86" height="72" fill="#fffdf7" stroke="${INK}" stroke-width="8"/>
+  <rect x="282" y="304" width="88" height="72" fill="#fffdf7" stroke="${INK}" stroke-width="8"/>
+  <rect x="664" y="348" width="326" height="372" fill="#e4eed6" stroke="${INK}" stroke-width="10"/>
+  <rect x="654" y="304" width="346" height="72" fill="#2e86ab" stroke="${INK}" stroke-width="10"/>
+  <rect x="740" y="304" width="86" height="72" fill="#fffdf7" stroke="${INK}" stroke-width="8"/>
+  <rect x="912" y="304" width="88" height="72" fill="#fffdf7" stroke="${INK}" stroke-width="8"/>
+  <!-- Caixas de frutas nas barracas -->
+  <circle cx="105" cy="540" r="24" fill="#e63946" stroke="${INK}" stroke-width="6"/>
+  <circle cx="152" cy="540" r="24" fill="#f4a261" stroke="${INK}" stroke-width="6"/>
+  <circle cx="200" cy="540" r="24" fill="#ffd166" stroke="${INK}" stroke-width="6"/>
+  <rect x="760" y="514" width="120" height="54" rx="10" fill="#8b5a2b" stroke="${INK}" stroke-width="7"/>
 `;
 const praCard = svgCard('fundo_praca', praSvg, 5.2, 3.7, 1024, 720, false);
 praCard.position.set(4.0, 1.85, -0.80);
 praca.add(praCard);
+
+// Multidão animada ao fundo da Praça (comemora e ri junto no clímax!)
+const multidaoSvg = `
+  <g stroke="${INK}" stroke-width="9" stroke-linejoin="round">
+    <!-- Morador 1 -->
+    <rect x="64" y="138" width="66" height="106" rx="20" fill="#e76f51"/>
+    <circle cx="97" cy="96" r="40" fill="#e0a980"/>
+    <path d="M58 84 Q97 46 136 84 Z" fill="#3a2518"/>
+    <circle cx="84" cy="96" r="5" fill="${INK}"/><circle cx="110" cy="96" r="5" fill="${INK}"/>
+    <path d="M84 110 Q97 124 110 110" fill="none" stroke-width="6"/>
+    <!-- Morador 2 -->
+    <rect x="196" y="132" width="66" height="112" rx="20" fill="#2a9d8f"/>
+    <circle cx="229" cy="90" r="40" fill="#c8865c"/>
+    <path d="M190 78 Q229 40 268 78 Z" fill="#1e1510"/>
+    <circle cx="216" cy="90" r="5" fill="${INK}"/><circle cx="242" cy="90" r="5" fill="${INK}"/>
+    <path d="M216 104 Q229 118 242 104" fill="none" stroke-width="6"/>
+    <!-- Morador 3 -->
+    <rect x="330" y="140" width="64" height="104" rx="20" fill="#457b9d"/>
+    <circle cx="362" cy="98" r="38" fill="#f0c4a0"/>
+    <path d="M324 86 Q362 48 400 86 Z" fill="#7c4a2d"/>
+    <circle cx="350" cy="98" r="5" fill="${INK}"/><circle cx="374" cy="98" r="5" fill="${INK}"/>
+    <path d="M350 112 Q362 126 374 112" fill="none" stroke-width="6"/>
+    <!-- Morador 4 -->
+    <rect x="462" y="134" width="66" height="110" rx="20" fill="#f4a261"/>
+    <circle cx="495" cy="92" r="40" fill="#d9a47c"/>
+    <path d="M456 80 Q495 42 534 80 Z" fill="#231610"/>
+    <circle cx="482" cy="92" r="5" fill="${INK}"/><circle cx="508" cy="92" r="5" fill="${INK}"/>
+    <path d="M482 106 Q495 120 508 106" fill="none" stroke-width="6"/>
+  </g>
+`;
+const multidaoPraca = svgCard('multidao_praca', multidaoSvg, 2.35, 1.05, 600, 260, true);
+multidaoPraca.position.set(3.85, 0.56, -0.35);
+multidaoPraca.userData.semColisao = true;
+praca.add(multidaoPraca);
 cena.add(praca);
+
+// ===== CENÁRIO 5: TORRE DO SINO AO PÔR DO SOL DOURADO (x = +12) =====
+const torreSino = new THREE.Group(); torreSino.name = 'torre_sino';
+const torSvg = `
+  <defs>
+    <linearGradient id="sunSet" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f28444"/><stop offset="55%" stop-color="#f7b267"/><stop offset="100%" stop-color="#ffe599"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="720" fill="url(#sunSet)"/>
+  <circle cx="512" cy="480" r="185" fill="#fff3b0" opacity="0.72"/>
+  <path d="M0 540 L180 460 L340 540 L680 540 L840 450 L1024 540 L1024 720 L0 720 Z" fill="#5e3a2c" stroke="${INK}" stroke-width="8"/>
+  <rect x="330" y="120" width="364" height="600" fill="#c99c6b" stroke="${INK}" stroke-width="12"/>
+  <polygon points="300,120 512,18 724,120" fill="#8f2d3c" stroke="${INK}" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M402 480 L402 260 Q512 170 622 260 L622 480 Z" fill="#3a231c" stroke="${INK}" stroke-width="12"/>
+`;
+const torCard = svgCard('fundo_torre_sino', torSvg, 5.2, 3.7, 1024, 720, false);
+torCard.position.set(12.0, 1.85, -0.80);
+torreSino.add(torCard);
+cena.add(torreSino);
 
 // ===== 4 INSERTS LEGÍVEIS (padrão @Aprendendocomvitinho!) =====
 const inserts = new THREE.Group(); inserts.name = 'inserts';
@@ -616,9 +794,12 @@ function poseTito(t) {
   let headRot = hF, lookX = 0, browUp = 0, browTilt = 0, mouthCurve = 0.25;
   let sweat = false, mouthShock = false, mouthGrimace = false, mouthAngry = false, pupilShock = false, backView = false, pop = 0;
 
-  // Over-the-shoulder (costas) olhando pro Pai na oficina e pro Valdo na feira!
-  if ((t >= 15.6 && t < 17.0) || (t >= 37.0 && t < 38.4) || (t >= 56.2 && t < 57.3)) {
+  // Over-the-shoulder (costas) olhando pro Pai e pro pulso do Valdo; PERFIL LATERAL caminhando!
+  let sideView = false;
+  if ((t >= 15.6 && t < 17.0) || (t >= 56.2 && t < 57.3)) {
     backView = true;
+  } else if ((t >= 37.0 && t < 38.2) || (t >= 71.1 && t < 72.1)) {
+    sideView = 'right';
   }
 
   if (t < 15.6) {
@@ -666,7 +847,7 @@ function poseTito(t) {
     mouthCurve = 0.78;
     if (t >= 90.6 && t < 91.0) pop = Math.sin((t - 90.6) / 0.4 * Math.PI) * 1.1;
   }
-  return { walk: t * 5.2, walkAmp, armR, armL, headRot, lookX, browUp, browTilt, mouthOpen: m, mouthCurve, sweat, mouthShock, mouthGrimace, mouthAngry, pupilShock, backView, pop };
+  return { walk: t * 5.2, walkAmp, armR, armL, headRot, lookX, browUp, browTilt, mouthOpen: m, mouthCurve, sweat, mouthShock, mouthGrimace, mouthAngry, pupilShock, backView, sideView, pop };
 }
 
 function poseDudu(t) {
@@ -742,6 +923,10 @@ const elMask  = document.getElementById('fx-mask');
 const elWhip  = document.getElementById('fx-whip');
 const elFlash = document.getElementById('fx-flash');
 const elHQ    = document.getElementById('fx-hq');
+const elSpeed = document.getElementById('fx-speed');
+const elWave  = document.getElementById('fx-wave');
+const elCb1   = document.getElementById('cb1');
+const elCb2   = document.getElementById('cb2');
 
 const WHIPS = [
   3.1, 5.4, 8.6, 11.4, 15.6, 20.0, 24.4, 27.1, 31.0, 34.4,
@@ -777,7 +962,30 @@ function atualizaFxCinema(t) {
   const msk = (t >= 57.3 && t < 61.2) ? 1 : 0;
   elMask.style.opacity = msk;
 
-  // 4) Whip-pan motion blur nas transições rápidas (±0.10 s)
+  // 4) Linhas radiais de velocidade HQ (choque 44s, estalo 64.2s, apito 72.4s)
+  const spd = (t >= 44.0 && t < 45.6) || (t >= 64.2 && t < 66.2) || (t >= 72.4 && t < 74.6);
+  elSpeed.style.opacity = spd ? 0.85 : 0;
+  if (spd) elSpeed.style.transform = `rotate(${(t * 28) % 360}deg)`;
+
+  // 5) Onda dourada expandindo no toque do sino do pôr do sol (88.35..90.8)
+  if (t >= 88.35 && t < 90.8) {
+    const u = (t - 88.35) / 2.45;
+    elWave.style.opacity = (1 - u) * 0.92;
+    elWave.style.transform = `translate(-50%, -50%) scale(${(0.25 + u * 5.8).toFixed(3)})`;
+  } else {
+    elWave.style.opacity = 0;
+  }
+
+  // 6) Balões da multidão rindo no final (97.2..100.3)
+  const rindo = t >= 97.2 && t < 100.3;
+  elCb1.style.display = rindo ? 'block' : 'none';
+  elCb2.style.display = rindo && t >= 97.8 ? 'block' : 'none';
+  if (rindo) {
+    elCb1.style.transform = `translateY(${Math.sin(t * 10) * 6}px) rotate(-4deg)`;
+    elCb2.style.transform = `translateY(${Math.cos(t * 10) * 6}px) rotate(4deg)`;
+  }
+
+  // 7) Whip-pan motion blur nas transições rápidas (±0.10 s)
   let wOp = 0;
   for (const wt of WHIPS) {
     const d = Math.abs(t - wt);
@@ -932,20 +1140,20 @@ function renderBase(t) {
     PPai.grupo.visible = true; PPai.grupo.position.set(-3.62, 0, 0.20);
     setCam((t - 24.6) / 2.5, -4.34, -4.36, 0.86, 0.84, 2.22, 1.88, -4.36, -4.36, 0.78, 0.78, 0.24, 36);
   } else if (t < 30.2) {
-    // T13: Plano médio Tito + Dudu (pan esquerda -> direita)
-    PTito.grupo.position.set(-12.34, 0, 0.24);
-    PDudu.grupo.visible = true; PDudu.grupo.position.set(-11.66, 0, 0.22);
-    setCam((t - 27.1) / 3.1, -12.18, -11.82, 0.90, 0.90, 3.20, 2.95, -12.12, -11.88, 0.80, 0.80, 0.22, 40);
+    // T13: Calçada/Parque do Dudu (x = -20 — cenário ilustrado próprio com árvore, banco e pipa!)
+    PTito.grupo.position.set(-20.34, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(-19.66, 0, 0.22);
+    setCam((t - 27.1) / 3.1, -20.18, -19.82, 0.90, 0.90, 3.20, 2.95, -20.12, -19.88, 0.80, 0.80, 0.22, 40);
   } else if (t < 32.6) {
     // T14: PUNCH-IN Close no Dudu soluçando ("HIC!")
-    PTito.grupo.position.set(-12.34, 0, 0.24);
-    PDudu.grupo.visible = true; PDudu.grupo.position.set(-11.66, 0, 0.22);
-    setCam((t - 30.2) / 2.4, -11.66, -11.66, 0.84, 0.82, 2.15, 1.86, -11.66, -11.66, 0.76, 0.76, 0.22, 35);
+    PTito.grupo.position.set(-20.34, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(-19.66, 0, 0.22);
+    setCam((t - 30.2) / 2.4, -19.66, -19.66, 0.84, 0.82, 2.15, 1.86, -19.66, -19.66, 0.76, 0.76, 0.22, 35);
   } else if (t < 34.4) {
-    // T15: Plano médio Tito + Dudu (zoom-out antes do whip-pan pra Feira)
-    PTito.grupo.position.set(-12.34, 0, 0.24);
-    PDudu.grupo.visible = true; PDudu.grupo.position.set(-11.66, 0, 0.22);
-    setCam((t - 32.6) / 1.8, -12.0, -12.0, 0.88, 0.96, 2.95, 3.40, -12.0, -12.0, 0.80, 0.86, 0.22, 42);
+    // T15: Plano médio Tito + Dudu no parque (zoom-out antes do whip-pan pra Feira)
+    PTito.grupo.position.set(-20.34, 0, 0.24);
+    PDudu.grupo.visible = true; PDudu.grupo.position.set(-19.66, 0, 0.22);
+    setCam((t - 32.6) / 1.8, -20.0, -20.0, 0.88, 0.96, 2.95, 3.40, -20.0, -20.0, 0.80, 0.86, 0.22, 42);
   } else if (t < 37.0) {
     // T16: CENA REAL da Feira da Praça (plano aberto panorâmico — SEM cartão!)
     PTito.grupo.position.set(3.22, 0, 0.24);
@@ -1074,13 +1282,13 @@ function renderBase(t) {
     relPonteiro.rotation.z = -0.5 - Math.max(0, t - 85.6) * 5.8;
     setCam((t - 83.9) / 4.3, 3.95, 3.95, 1.08, 1.08, 3.45, 2.98, 3.95, 3.95, 1.08, 1.08, 1.20, 38, t >= 85.5 ? 0.016 : 0.006);
   } else if (t < 91.2) {
-    // T37: 88.2s..91.2s — "...e o sino da praça bateu o pôr do sol!" ("🔔 BLÉÉM!")
+    // T37: 88.2s..91.2s — TORRE DO SINO AO PÔR DO SOL DOURADO (x = +12) ("🔔 BLÉÉM!")
     PTito.grupo.visible = false;
-    cardSino.visible = true; cardSino.position.set(3.95, 1.10, 1.20);
+    cardSino.visible = true; cardSino.position.set(12.0, 1.18, 1.15);
     cardSino.rotation.z = Math.sin(t * 15) * 0.18;
-    setCam((t - 88.2) / 3.0, 3.95, 3.95, 1.10, 1.10, 3.55, 3.15, 3.95, 3.95, 1.10, 1.10, 1.20, 40, t < 89.4 ? 0.016 : 0.004);
+    setCam((t - 88.2) / 3.0, 12.0, 12.0, 1.18, 1.16, 3.55, 3.12, 12.0, 12.0, 1.18, 1.16, 1.15, 40, t < 89.4 ? 0.016 : 0.004);
   } else if (t < 94.8) {
-    // T38: 91.2s..94.8s — "Uma luz dourada varreu a praça inteira!" (Tito e Dudu comemorando, Valdo FURIOSO!)
+    // T38: 91.2s..94.8s — "Uma luz dourada varreu a praça inteira!" (Tito e Dudu comemorando, multidão pulando, Valdo FURIOSO!)
     PTito.grupo.position.set(3.65, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(3.16, 0, 0.22);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
@@ -1092,7 +1300,7 @@ function renderBase(t) {
     PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
     setCam((t - 94.8) / 2.8, 4.36, 4.36, 1.12, 1.08, 2.38, 1.94, 4.36, 4.36, 1.04, 1.02, 0.20, 35, t > 96.2 ? 0.012 : 0);
   } else if (t < 100.3) {
-    // T40: 97.6s..100.3s — "...o soluço que o Dudu tinha passado pra ele!" (Tito, Dudu e Valdo enquadrados limpos!)
+    // T40: 97.6s..100.3s — "...o soluço que o Dudu tinha passado pra ele!" (Tito, Dudu, Valdo + multidão rindo!)
     PTito.grupo.position.set(3.65, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(3.16, 0, 0.22);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
@@ -1108,9 +1316,16 @@ function renderBase(t) {
   }
   cam.updateProjectionMatrix();
 
+  // Animação da multidão da praça (pula comemorando/rindo após o sino!)
+  multidaoPraca.visible = t >= 71.1 && t < 100.3;
+  if (multidaoPraca.visible) {
+    const pula = t >= 91.2 ? Math.abs(Math.sin(t * 7.8)) * 0.065 : Math.sin(t * 2.4) * 0.012;
+    multidaoPraca.position.y = 0.56 + pula;
+  }
+
   const pa = partG.attributes.position;
   for (let i = 0; i < NP; i++) {
-    const cx = (t < 15.6 || (t >= 27.1 && t < 34.4) || t >= 100.3) ? -12.0 : (t < 27.1 ? -4.0 : 4.0);
+    const cx = (t < 15.6 || t >= 100.3) ? -12.0 : (t < 27.1 ? -4.0 : (t < 34.4 ? -20.0 : (t >= 88.2 && t < 91.2 ? 12.0 : 4.0)));
     pa.setXYZ(i, cx + (s01(i, 1) - 0.5) * 4.4, 0.2 + ((s01(i, 2) * 2.4 + t * 0.06) % 2.4), -0.4 + s01(i, 3) * 1.4);
   }
   pa.needsUpdate = true;
@@ -1137,7 +1352,7 @@ window.__cena = {
   personagens: { tito: PTito, dudu: PDudu, pai: PPai, valdo: PVald },
   cortes: CORTES, soCortes: true,
   agua: [tampoRefl], chao: [chao], foco: PTito.grupo,
-  ignorar: [feixes, part, tampoRefl, chao, cidade, oficina, praca, inserts],
+  ignorar: [feixes, part, tampoRefl, chao, cidade, oficina, calcada, praca, torreSino, inserts],
   contatos: [],
 };
 
@@ -1165,7 +1380,8 @@ window.__efeitos = true;
 // ===== EFFEKSEER NATIVO =====
 const efk = await ligaEffekseer(window.__cena);
 efk.toca('brilho_magico', { pos: [3.62, 0.92, 0.45], ini: 44.0, escala: 0.22, dur: 1.2 });
-efk.toca('brilho_magico', { pos: [3.95, 1.15, 0.45], ini: 88.4, escala: 0.28, dur: 2.0 });
+efk.toca('brilho_magico', { pos: [12.0, 1.18, 0.55], ini: 88.4, escala: 0.30, dur: 2.0 });
+efk.toca('brilho_magico', { pos: [3.85, 1.05, 0.45], ini: 91.2, escala: 0.26, dur: 1.8 });
 
 // Motion blur 12 sub-quadros (?render=1)
 window.__mbSub = 0;

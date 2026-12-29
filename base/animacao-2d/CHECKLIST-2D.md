@@ -18,3 +18,7 @@ Antes de enviar qualquer animação 2D para o Estúdio de Edição, comparar **p
 | 12 | **Legendas limpas** | Centro-inferior (~80%), bold arredondada branca com contorno preto, 2–3 palavras por bloco, destaque palavra ativa em `#FFD60A` (sem caixa amarela) |
 | 13 | **Clima de cor por ato** | Paleta acompanha emoção: claro/vibrante → frio/tempestade/sépia → dourado/quente + isolamento de cor nos momentos-chave |
 | 14 | **Qualidade técnica** | `checa-colisao` = 0, `checa-velocidade` = 0, `teste-estudio` = 16/16 `TUDO OK`, sem `receiveShadow` flicando em 2D, `mix.mp3` completo |
+| 15 | **Perfil lateral de corpo inteiro** | Em `sideView`, cabeça + cabelo na nuca + tronco + quadril + braços (frente/trás) + pernas + tênis viram juntos e `cabecaFrente` oculta |
+| 16 | **Figurantes no padrão completo** | Multidão/moradores de fundo com olhos brancos + íris + sobrancelhas + nariz + roupas/braços/tênis (zero cápsulas simplistas) apoiados no chão |
+| 17 | **Sincronia real de boca e props** | Boca só abre em quem fala no áudio real (`voz.mp3`); todo prop citado (apito, patinete, relógio) aparece visível na sílaba exata |
+| 18 | **Cache-busting & prova visual** | `?v=` atualizado em `index.html` (`iframe` + `audio`) e `cena.html` (`personagem-2d.js`), selo `(vNN)`, build `gh-pages` `built` e quadros conferidos |

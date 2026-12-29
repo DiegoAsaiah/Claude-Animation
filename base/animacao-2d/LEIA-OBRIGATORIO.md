@@ -112,3 +112,45 @@ Para atingir 100% de compatibilidade técnica no nosso estúdio/renderizador 2D:
 4. **Sincronia medida no áudio REAL:** NUNCA chutar tempos de `FALAS`, flashes de luz, contagens regressivas, apitos, sinos ou soluços. Sempre ouvir/medir o áudio real (`voz.mp3`) segundo a segundo para cravar cada evento visual na sílaba exata.
 5. **Continuidade de props citados:** Se a fala diz *"levantou o apito"* ou *"estendi o patinete"*, o prop TEM que estar visivelmente na mão/cena naquele exato segundo, no tamanho e gesto certos.
 6. **Coerência emocional do rosto:** Personagem furioso, frustrado ou em choque **NUNCA** pode ficar com a boca de sorriso padrão — usar expressão de raiva/careta (`mouthAngry` / `mouthGrimace`) e sobrancelhas inclinadas.
+7. **Perfil lateral = CORPO INTEIRO + cabelo na nuca:** Quando um personagem entra em perfil lateral (`sideView`), **NUNCA** girar só a cabeça deixando o corpo de frente. Obrigatório: ocultar `cabecaFrente` (e óculos frontais), trocar tronco (`troncoPerfil`), quadril (`quadrilPerfil`) e tênis (`pePerfil`) para perfil, alinhar braços (um na frente e outro atrás do tronco) e pernas no eixo lateral, e desenhar cabelo cobrindo a nuca sob o boné/chapéu com orelha sutil em arco sobre a linha do cabelo.
+8. **Figurantes/multidão no MESMO padrão 2D dos protagonistas:** **PROIBIDO** desenhar figurantes simplistas (cápsulas, olhos de pontinho preto, sem braços/pernas). Todo morador de fundo deve ter olhos brancos + íris colorida + brilho, sobrancelhas, nariz curvo fino, cabelos/roupas variadas, braços/mãos, pernas e tênis apoiados na linha do chão (modelo pronto `fazMoradorSvg` em `shorts/trocas/cena.html`).
+9. **Boca só mexe em quem está falando:** Durante flashbacks ou diálogos com outro personagem (ex.: Pai falando, antagonista falando), a boca do protagonista DEVE permanecer fechada enquanto apenas a boca do falante real abre.
+
+---
+
+## 8. Arquivos Prontos Reutilizáveis & Fluxo Técnico (Zero Retrabalho em Novos Chats)
+
+Todo novo chat sobre animação 2D **NÃO precisa recriar motor, estudo ou exportador do zero**. Usar diretamente os arquivos desta pasta e de `base/estudio-edicao/`:
+
+- **`base/animacao-2d/ESTUDO-FRAME-A-FRAME-VITINHO.md`**: Estudo forense completo frame a frame com áudio dos 4 Shorts de referência (`@Aprendendocomvitinho`), ritmo real 1x, linguagem de câmera, efeitos HQ e arquitetura dos 6 atos.
+- **`base/animacao-2d/personagem-2d-padrao.js`**: Motor 2D pronto e validado (`v15`) com 3 ângulos completos (`frente`, `costas`, `perfil` de corpo inteiro + tênis/tronco/quadril/braços/pernas de lado), 6 bocas de quadrinho, `pupilShock`, gota de suor, piscar automático, props na mão e zero *flicker*.
+- **`base/animacao-2d/sintese-mix-2d-modelo.py`**: Modelo pronto de mixagem cinema em Python: EQ de voz de estúdio, trilha dinâmica em 4 climas e banco de SFX Foley (sino multi-harmônico, apito com ar, catraca de relógio, passos em pedra, torcida/aplausos, risadas, soluços, *whoosh*, *pop*, papel), com proteção contra `NaN` (`np.maximum(0.0, ...)` em potências) e medição automática garantindo `Voz RMS ≥ +10 dB` sobre efeitos/trilha.
+- **`base/animacao-2d/referencia_vitinho_grade.png`**: Grade visual de referência do canal.
+- **`shorts/trocas/cena.html`**: Cena 2D de referência completa (`v15`) com 5 cenários ilustrados ricos, `fazMoradorSvg` (multidão 2D completa), speed-lines HQ (`#fx-speed`), onda dourada expansiva (`#fx-wave`), balões flutuantes de reação (`#cb1`/`#cb2`), sépia, isolamento de cor, lupa, *whip-pan* e Effekseer.
+
+### Validação Obrigatória (Comandos Exatos)
+- Sempre sincronizar cópias (`cp shorts/<proj>/cena.html shorts/<proj>/edicao/cena.html` e `personagem-2d.js`) antes de validar ou publicar.
+- Detectores rodam sobre `edicao/cena.html` (onde existe o symlink `./base`) com `fps=4`:
+  ```bash
+  node base/ferramentas/checa-colisao.mjs shorts/<proj>/edicao/cena.html fps=4
+  node base/ferramentas/checa-velocidade.mjs shorts/<proj>/edicao/cena.html fps=4
+  node base/estudio-edicao/teste-estudio.cjs shorts/<proj>/edicao
+  ```
+- **Prova visual obrigatória:** Antes de mandar qualquer revisão ao Asaiah, renderizar folha de contato dos momentos alterados em Playwright (`window.pronto === true`, `window.renderAt(t)`) e inspecionar com os próprios olhos.
+
+### Protocolo Anti-Cache no GitHub Pages (`gh-pages`)
+- **NUNCA** mudar só `?v=` na URL externa: o navegador mantém `iframe#cena`, `audio#voz` e `personagem-2d.js` em cache antigo!
+- Em **toda** revisão:
+  1. Atualizar `?v=YYYYMMDDHHMM` dentro de `edicao/index.html` (`iframe#cena` **e** `audio#voz`) **e** dentro de `cena.html` (`import ... from './personagem-2d.js?v=...'`).
+  2. Incrementar o selo verde **`(vNN)`** no título `<h2>` do `edicao/index.html`.
+  3. Publicar na branch `gh-pages` e aguardar `gh api repos/DiegoAsaiah/Claude-Animation/pages/builds/latest` retornar `built <SHA>` antes de enviar o link.
+
+### Exportação Final (`1080×1920` · `60 fps`) & Publicação
+- **Só exportar com autorização explícita `"pode exportar"` do Asaiah.**
+- Usar o exportador nativo já pronto em `base/estudio-edicao/exportar-navegador.sh` (já inclui WebCodecs H.264 + AAC, som `mix.mp3` embutido, `camada-texto.js` para legendas/selos HQ, visualização ajustada à tela, WakeLock contra inatividade e suporte a `?v=` em imports locais):
+  ```bash
+  bash base/estudio-edicao/exportar-navegador.sh shorts/<proj>/edicao shorts/<proj>/edicao/exportar.html 60
+  ```
+- Publicar `exportar.html` no `gh-pages` para o Asaiah exportar na GPU do PC em ~2–4 minutos (na nuvem sem GPU, SwiftShader leva ~25–30 min em 30 fps / ~50–55 min em 60 fps em 1 passada, ou ~14 h com `?render=1`).
+- **Publicação/Agendamento:** Só com `"pode publicar"` explícito; horário padrão atualizado pelo Asaiah: **12:00 BRT (meio-dia)**.
+

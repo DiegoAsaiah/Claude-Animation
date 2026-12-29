@@ -10,7 +10,6 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 |---|---|
 | `../CLAUDE.md` | Regras que valem por cima de tudo (revisão é do Asaiah, economia de tokens) |
 | `../.claude/skills/regras-asaiah/SKILL.md` | Regras do Asaiah: como falar, o que nunca fazer, publicação, fluxo |
-| `animacao-2d/` (LEIA-OBRIGATORIO.md + CHECKLIST-2D.md) | **Vídeo 2D** (formato do canal de referência): ler a pasta inteira antes de qualquer vídeo 2D. Duração 2:00–2:45; personagens e histórias sempre nossos |
 | `GOSTO-ASAIAH.md` | Gosto e decisões dele; "Ele sempre pega" |
 | `LICOES-ANIMACAO.md` | Erros já cometidos e técnicas; §8 Estúdio ao vivo |
 | `../.claude/skills/animar-cena/SKILL.md` | Como animar (tempos, easing, detectores) |
@@ -27,7 +26,7 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 | `PUBLICACAO.md` | Título, descrição, hashtags e onde/quando programar (Buffer, Taisly, 8h, 1/dia no YouTube) |
 | `../.claude/skills/prever-short/SKILL.md` + `metricas/` | Previsão em faixa de views/engajamento com os números reais do canal (Buffer) e aprendizado 48 h depois |
 | `ANALISE-CANAL.md` | O que funcionou e não funcionou no canal, mercado de animação simples no BR e vídeo ideal (27/12) |
-| `animacao-2d/` | **OBRIGATÓRIO em toda animação 2D:** `LEIA-OBRIGATORIO.md`, `CHECKLIST-2D.md` e `referencia_vitinho_grade.png` — referência 100% criativa, estrutura 6 atos, takes, inserts, câmeras e estilo visual |
+| `animacao-2d/` | **OBRIGATÓRIO em toda animação 2D:** `LEIA-OBRIGATORIO.md`, `ESTUDO-FRAME-A-FRAME-VITINHO.md`, `CHECKLIST-2D.md`, `personagem-2d-padrao.js` (motor 2D multi-ângulo pronto), `sintese-mix-2d-modelo.py` (mix Foley + 4 climas) e `referencia_vitinho_grade.png` — 100% da referência criativa, técnica, design, narrativa e fluxo de exportação |
 | `ferramentas/confere-regras.mjs` | Trava do render final: roda o painel Regras do estúdio sem janela; com ❌ a exportação não começa |
 | `ferramentas/corte-vertical.py` | Cortar vídeo longo deitado em shorts 9:16 sem barra preta (recorte segue o personagem, legenda palavra a palavra, gancho, chamada falada). Exemplo no ramo claude/previsao-shorts: `shorts/telecinese-cortes/cortes.py` |
 | `fontes/` | Notas brutas da pesquisa (só consulta, não precisa ler) |

@@ -30,6 +30,7 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 | `animacao-2d/` | **OBRIGATÓRIO em toda animação 2D:** `LEIA-OBRIGATORIO.md`, `ESTUDO-FRAME-A-FRAME-VITINHO.md`, `CHECKLIST-2D.md`, `personagem-2d-padrao.js`, `cena-2d-referencia.html`, `sintese-mix-2d-modelo.py` e `referencia_vitinho_grade.png` — 100% da referência criativa, técnica, design, narrativa e fluxo de exportação. **Sem limite de tempo** (Asaiah 29/12: o estúdio não bloqueia por duração em vídeo 2D) |
 | `ferramentas/confere-regras.mjs` | Trava do render final: roda o painel Regras do estúdio sem janela; com ❌ a exportação não começa |
 | `ferramentas/corte-vertical.py` | Cortar vídeo longo deitado em shorts 9:16 sem barra preta (recorte segue o personagem, legenda palavra a palavra, gancho, chamada falada). Exemplo no ramo claude/previsao-shorts: `shorts/telecinese-cortes/cortes.py` |
+| `ferramentas/legenda-blocos.py` | Agrupa palavras com tempo em blocos de legenda de até 3 palavras, sem artigo/preposição solta no fim; quebra em pontuação e pausa. `--teste` roda 5 testes. Entrada: `[{palavra,inicio,fim}]` (por exemplo da transcrição por palavra) |
 | `fontes/` | Notas brutas da pesquisa (só consulta, não precisa ler) |
 
 ## Como atualizar

@@ -33,6 +33,9 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 | `ferramentas/legenda-blocos.py` | Agrupa palavras com tempo em blocos de legenda de até 3 palavras, sem artigo/preposição solta no fim; quebra em pontuação e pausa. `--teste` roda 5 testes. Entrada: `[{palavra,inicio,fim}]` (por exemplo da transcrição por palavra) |
 | `ferramentas/palavras-tempo.py` | Áudio da fala -> JSON com tempo de cada palavra (faster-whisper, roda em CPU, sem GPU). `--roteiro texto.txt` troca a grafia ouvida pela do roteiro. Alimenta `legenda-blocos.py`. Testado de ponta a ponta com fala em português; instalação no cabeçalho do arquivo |
 | `ferramentas/decupar.py` | Decupa um `.mp4` de referência: detecta cortes (`ffmpeg`), alinha fala por palavra (`--transcrever`) e gera `cortes.json`, `decupagem.md` (tabela Motion.md) e `grade.png` |
+| `ferramentas/audio-shorts.py` | Corte de silêncio inicial, normalização −14 LUFS em 2 passadas, SFX em código (`boing`, `riser`, `batimento`, `clang`), antecipação 2–3 quadros antes do impacto e ajuste automático de tempo |
+| `ferramentas/captura-paralela.mjs` | Render paralelo em N workers sobre `base/captura.mjs` (aceita `WORKERS=4`, `FINAL=1`) |
+| `animacao-2d/movimento-2d.js` | Easings, springs, `zoomPerceptual`, pausa pós-movimento, `entradaSaida` 3-props, `whipPan` 9 cópias, `impacto` (estrela + tremida + flash) e expressões (`olhoEspiral`, `olhoX`, `sorrisoDeLado`) |
 | `fontes/` | Notas brutas da pesquisa (só consulta, não precisa ler) |
 
 ## Como atualizar

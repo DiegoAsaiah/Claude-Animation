@@ -26,3 +26,4 @@ Antes de enviar qualquer animação 2D para o Estúdio de Edição, comparar **p
 - [ ] **Nenhuma explicação via cartão** — regra e virada mostradas na cena (ação → consequência visível). Nada de split-screen com rostos simplificados nem mapa visto de cima: take real do local/acontecimento.
 - [ ] **Uma voz só (Puck, padrão da conta), com o Tito como protagonista e narrador**; nenhuma outra voz; boca abre só no Tito.
 - [ ] **Explicação = escrita curta sobre o take real** (2–5 palavras, pop HQ, no tempo da ação, fora da zona vermelha, sem cobrir rosto/mão). Nada de quadro parado no lugar do take.
+- [ ] **Título, premissa e gancho não repetem nenhum Short do canal referência** (conferir a lista de títulos antes do roteiro).

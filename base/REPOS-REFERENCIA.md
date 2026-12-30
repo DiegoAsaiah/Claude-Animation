@@ -5,6 +5,8 @@ Tudo aqui é escrita nossa, em resumo. Nada foi copiado. Licenças conferidas.
 
 > Decisão de base: **não migramos o motor**. O nosso renderAt(t) já tem a mesma arquitetura do Remotion e do HyperFrames. Só trazemos técnica e regra.
 
+**Motores do repositório (conferido em 29/12):** o principal é HTML com `window.renderAt(t)` + `window.pronto`, capturado por `base/captura.mjs` (Playwright). Existe também um projeto Remotion 4.0.242 só do episódio "limite" (`animacoes/limite/montagem`). Para todo o resto, as técnicas daqui valem no motor `renderAt(t)`. O `base/RENDER-FINAL.md` já tem desfoque de movimento por 9 amostras (`?mblur`): antes de criar outro, conferir se ele cobre whip-pan.
+
 ## Veredito
 
 | Repositório | Licença | Decisão | Motivo |
@@ -64,6 +66,16 @@ Tudo aqui é escrita nossa, em resumo. Nada foi copiado. Licenças conferidas.
 - A mudança importante do personagem/objeto precisa ficar legível mesmo quando enquadramento, oclusão e câmera mudam.
 - Conferir fases visíveis da ação contra eventos reais de áudio. Quadros e carimbos de tempo não provam sincronia percebida.
 - Se só a cor mudou e nenhuma relação mudou, não chame de animação concluída.
+
+## Itens que o Claude listou e que ainda precisam de código ou conferência
+Vieram dos relatórios de leitura dele. Aqui estão só descritos; ainda **não há implementação** no repositório.
+- **Decupagem de referência:** detector de cortes de um vídeo de referência, grade de quadros com o tempo e a palavra embaixo (parecida com `animacao-2d/referencia_vitinho_grade.png`) e tabela por corte no formato Motion.md.
+- **Transcrição por palavra com WhisperX local**, alimentando a legenda de palavra amarela.
+- **Tabela de easing e springs** (valores prontos por tipo de movimento) para o `animar-cena`.
+- **Motion blur por sub-quadros nos whip-pans:** conferir contra o `?mblur` do `RENDER-FINAL.md`.
+- **Escala perceptual nos zooms:** o zoom parece uniforme se a escala varia em proporção (exponencial), e não linear.
+- **Pausa imóvel depois de movimento rápido:** segurar o quadro uns instantes após um whip-pan ou impacto, para o olho assentar.
+- **SFX 2 a 3 quadros antes do impacto**, não junto.
 
 ## Checklist único para a revisão (usar junto com `CHECKLIST-REVISAO.md`)
 - [ ] A fita (ou objeto simbólico) nasce de quem promete e termina em quem recebe; passa na frente ou atrás de forma consistente entre planos.

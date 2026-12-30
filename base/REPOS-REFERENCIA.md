@@ -67,15 +67,15 @@ Tudo aqui é escrita nossa, em resumo. Nada foi copiado. Licenças conferidas.
 - Conferir fases visíveis da ação contra eventos reais de áudio. Quadros e carimbos de tempo não provam sincronia percebida.
 - Se só a cor mudou e nenhuma relação mudou, não chame de animação concluída.
 
-## Itens que o Claude listou e que ainda precisam de código ou conferência
+## Itens implementados a partir dos repositórios (todos na main)
 Vieram dos relatórios de leitura dele. Aqui estão só descritos; ainda **não há implementação** no repositório.
 - **Decupagem de referência:** **implementado** em `base/ferramentas/decupar.py` (testado em `A.cidade.das.trocas.mp4`: 37 cortes, `decupagem.md` e `grade.png`).
 - **Transcrição por palavra:** **implementado** em `base/ferramentas/palavras-tempo.py` com faster-whisper (CPU), no lugar do WhisperX (que pede PyTorch/GPU). Falta testar com a voz real do canal e com o modelo `small`.
-- **Tabela de easing e springs** (valores prontos por tipo de movimento) para o `animar-cena`.
-- **Motion blur por sub-quadros nos whip-pans:** conferir contra o `?mblur` do `RENDER-FINAL.md`.
-- **Escala perceptual nos zooms:** o zoom parece uniforme se a escala varia em proporção (exponencial), e não linear.
-- **Pausa imóvel depois de movimento rápido:** segurar o quadro uns instantes após um whip-pan ou impacto, para o olho assentar.
-- **SFX 2 a 3 quadros antes do impacto**, não junto.
+- **Tabela de easing e springs:** **implementado** em `base/animacao-2d/movimento-2d.js` (`EASINGS`, `SPRINGS`, `spring()`).
+- **Whip-pan / motion blur 2D:** **implementado** em `base/animacao-2d/movimento-2d.js` (`whipPan` com 9 cópias deslocadas para Canvas 2D; `?mblur` do `RENDER-FINAL.md` cobre câmera 3D).
+- **Escala perceptual nos zooms:** **implementado** em `base/animacao-2d/movimento-2d.js` (`zoomPerceptual`).
+- **Pausa imóvel depois de movimento rápido:** **implementado** em `base/animacao-2d/movimento-2d.js` (`tempoComPausa`).
+- **SFX 2 a 3 quadros antes do impacto + SFX em código + −14 LUFS 2 passadas + corte de silêncio + realinhamento:** **implementado** em `base/ferramentas/audio-shorts.py` (`antecipar_sfx`, `gerar_sfx`, `normalizar_lufs`, `cortar_silencio`, `reajustar_tempos`).
 
 ## Checklist único para a revisão (usar junto com `CHECKLIST-REVISAO.md`)
 - [ ] A fita (ou objeto simbólico) nasce de quem promete e termina em quem recebe; passa na frente ou atrás de forma consistente entre planos.

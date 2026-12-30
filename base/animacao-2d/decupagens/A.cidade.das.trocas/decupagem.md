@@ -1,43 +1,44 @@
-# Decupagem — A.cidade.das.trocas.mp4
+# Decupagem Completa — A.cidade.das.trocas.mp4
 
-Total de cortes: **37** · Duração: **146.52s**
+- **Duração:** 146.52s · **Cortes:** 37 · **Média:** 3.96s/corte
+- **Técnicas-chave:** lupa de gancho, super close em círculo, *color isolation* (P&B vs cor), *whip-pan* com blur, etiqueta gráfica e quebra da 4ª parede com troca de voz (IA → humana).
 
-| Corte | Início | Fim | Duração | Fala no corte |
-|---|---:|---:|---:|---|
-| `c01` | 0.00s | 10.43s | 10.43s | Nesta cidade, você pode trocar pra sempre qualquer coisa que não gostem de você. Fica na praça, a Casa das Trocas. Você escolhe no catálogo, deixa o antigo no balcão e sai novinho. O padeiro trocou a careca, |
-| `c02` | 10.43s | 11.80s | 1.37s | a professora trocou o nariz, |
-| `c03` | 11.80s | 15.47s | 3.67s | meu vizinho trocou as orelhas e nunca mais achou um óculos que parasse no lugar. |
-| `c04` | 15.47s | 17.70s | 2.23s | Eu achava bonito, até começar a acontecer |
-| `c05` | 17.70s | 18.47s | 0.77s | dentro da minha |
-| `c06` | 18.47s | 18.90s | 0.43s | casa. |
-| `c07` | 18.90s | 20.90s | 2.00s | A primeira foi a minha mãe, ela tinha um dente |
-| `c08` | 20.90s | 22.03s | 1.13s | torto bem na frente. |
-| `c09` | 22.03s | 25.87s | 3.83s | Quando ria, tapava a boca com a mão, ela odiava aquele sorriso. Eu amava. |
-| `c10` | 25.87s | 29.57s | 3.70s | Na saída da escola, no meio de um monte de gente, era assim que eu achava ela. |
-| `c11` | 29.57s | 32.00s | 2.43s | Um dia, ela voltou da praça com um sorriso branco. |
-| `c12` | 32.00s | 33.07s | 1.07s | É perfeito! |
-| `c13` | 33.07s | 39.73s | 6.67s | Gostou, filho? Eu disse que sim. Na segunda -feira, saí da escola e parei no portão. Tinha 20 mães ali, todas com o mesmo sorriso, |
-| `c14` | 39.73s | 41.10s | 1.37s | o número 4 do catálogo. |
-| `c15` | 41.10s | 42.60s | 1.50s | E pela primeira vez na vida, |
-| `c16` | 42.60s | 44.07s | 1.47s | eu não achei a minha mãe. |
-| `c17` | 44.07s | 45.20s | 1.13s | Depois foi a minha avó. |
-| `c18` | 45.20s | 47.87s | 2.67s | O cabelo dela era preto, comprido, cheio de nó. |
-| `c19` | 47.87s | 50.87s | 3.00s | Toda noite, na varanda, eu penteava enquanto ela contava uma história. |
-| `c20` | 50.87s | 56.87s | 6.00s | Ela trocou por um cabelo louro de comercial, que nunca embarassa. Ficou linda e a gente nunca mais sentou na varanda. Aí |
-| `c21` | 56.87s | 65.80s | 8.93s | foi o meu pai. Os olhos dele eram azuis, iguais aos meus. A vida inteira eu ouvi. Esse menino tem os olhos do pai. Ele trocou por olhos castanhos. No jantar, ele me olhou |
-| `c22` | 65.80s | 67.03s | 1.23s | e eu não reconheci ninguém. |
-| `c23` | 67.03s | 69.40s | 2.37s | E nunca mais me disseram que eu parecia com ele. |
-| `c24` | 69.40s | 70.77s | 1.37s | Saí correndo pra praça. |
-| `c25` | 70.77s | 72.57s | 1.80s | Entrei na casa das trocas, gritando que queria |
-| `c26` | 72.57s | 74.97s | 2.40s | tudo de volta. O homem do balcão abriu uma porta. |
-| `c27` | 74.97s | 76.90s | 1.93s | Lá dentro, prateleiras até o teto. |
-| `c28` | 76.90s | 80.77s | 3.87s | Sorrisos, narizes, olhos, tudo guardado em potes. Com etiqueta. |
-| `c29` | 80.77s | 91.90s | 11.13s | Todo mundo acha que é pra sempre, ele disse. Só é pra sempre, porque ninguém volta pra buscar. E só quem deixou pode pedir de volta. Depois, abriu uma gaveta pequena, tirou um pote e colocou na minha frente. Na etiqueta estava escrito, |
-| `c30` | 91.90s | 92.70s | 0.80s | porque tem |
-| `c31` | 92.70s | 100.10s | 7.40s | uma coisa que eu nunca te contei. Eu também troquei. Olhando pra mim, você não vê nada de diferente. O que eu troquei não dá pra ver, dá pra ouvir. |
-| `c32` | 100.10s | 102.73s | 2.63s | Essa voz que você está ouvindo desde o começo não é |
-| `c33` | 102.73s | 120.07s | 17.33s | minha. Eu troquei a minha voz. Oi, essa é a minha voz. A de verdade, não é só o vitinho. Sou eu. Por trás de cada história desse canal tem uma pessoa. E a voz que você sempre ouviu aqui, é de inteligência artificial. Eu usei essa voz porque, por muito tempo, tive vergonha da minha. Na história, o vitinho abriu o pote. |
-| `c34` | 120.07s | 129.50s | 9.43s | Voltou pra casa e contou pra família do que sentia falta. Na segunda -feira, no portão da escola, tinha 19 mães com o mesmo sorriso. E uma rindo, tatuando a boca com a mão. Ele achou ela na hora. |
-| `c35` | 129.50s | 141.30s | 11.80s | O que ela mais odiava nela era o jeito de ele encontrar ela no meio de todo mundo. Talvez aquilo que te dá vergonha seja exatamente o que faz alguém te reconhecer. Aqui fora, não existe casa das trocas. E ainda bem, não tem a vergonha de ser você. |
-| `c36` | 141.30s | 145.33s | 4.03s | Essa é a minha voz. Talvez não seja mais bonita, mas é a minha. E agora, você |
-| `c37` | 145.33s | 146.52s | 1.19s | sabe como me achar. |
+| Corte | Tempo (Dur.) | Plano / Câmera | Ação Visual | Som / Dinâmica | Função Narrativa | Fala no corte |
+|---|---:|---|---|---|---|---|
+| `c01` | 0.00–10.43s (10.43s) | Plano médio + lupa (zoom) | Lupa revela padeiro com ?; catálogo de partes ao fundo | Voz IA + trilha misteriosa; SFX lupa *(méd -14.7 dBFS / pico -1.5)* | Gancho + regra do mundo | Nesta cidade, você pode trocar pra sempre qualquer coisa que não gostem de você. Fica na praça, a Casa das Trocas. Você escolhe no catálogo, deixa o antigo no balcão e sai novinho. O padeiro trocou a careca, |
+| `c02` | 10.43–11.80s (1.37s) | Plano médio (sala de aula) | Professora com nariz comprido dando aula | Ritmo contínuo; SFX pop *(méd -14.7 dBFS / pico -1.9)* | Escalada de exemplos | a professora trocou o nariz, |
+| `c03` | 11.80–15.47s (3.67s) | Plano médio (rua) | Vizinho com orelhas trocadas e óculos caindo | Ritmo contínuo; SFX deslize *(méd -14.4 dBFS / pico -1.6)* | Escalada cômica | meu vizinho trocou as orelhas e nunca mais achou um óculos que parasse no lugar. |
+| `c04` | 15.47–17.70s (2.23s) | Plano aberto (fachada) | Vitinho na frente da CASA DAS TROCAS sorrindo | Trilha leve constante *(méd -18.3 dBFS / pico -3.4)* | Apresenta o local | Eu achava bonito, até começar a acontecer |
+| `c05` | 17.70–18.47s (0.77s) | Plano médio (interior) | Vitinho olhando catálogo sobre a mesa | Pausa curta de transição *(méd -18.7 dBFS / pico -5.7)* | Ponte para casa | dentro da minha |
+| `c06` | 18.47–18.90s (0.43s) | Insert POV top-down | Catálogo aberto com olhos, bocas e narizes | SFX página/pop *(méd -9.3 dBFS / pico -1.8)* | Mostra como funciona | casa. |
+| `c07` | 18.90–20.90s (2.00s) | Plano médio (cozinha) | Vitinho e mãe à mesa com panela vermelha | Trilha suave; entrada de conflito *(méd -15.7 dBFS / pico -2.2)* | Introduz a mãe | A primeira foi a minha mãe, ela tinha um dente |
+| `c08` | 20.90–22.03s (1.13s) | Super close (círculo vermelho) | Destaque no dente torto da mãe sorrindo | SFX destaque/brilho *(méd -16.6 dBFS / pico -3.7)* | Detalhe de identidade | torto bem na frente. |
+| `c09` | 22.03–25.87s (3.83s) | Plano médio (cozinha) | Mãe tapa a boca com a mão ao rir | Tom afetivo na voz *(méd -16.3 dBFS / pico -1.5)* | Vínculo emocional | Quando ria, tapava a boca com a mão, ela odiava aquele sorriso. Eu amava. |
+| `c10` | 25.87–29.57s (3.70s) | Plano aberto (escola) | Vitinho de costas na saída da escola procurando a mãe | Ambiente escolar + narração *(méd -17.3 dBFS / pico -1.9)* | Planta a mecânica do reencontro | Na saída da escola, no meio de um monte de gente, era assim que eu achava ela. |
+| `c11` | 29.57–32.00s (2.43s) | Plano médio (porta) | Mãe volta da praça em silhueta na entrada | Tensão sutil na trilha *(méd -17.2 dBFS / pico -3.1)* | Virada na mãe | Um dia, ela voltou da praça com um sorriso branco. |
+| `c12` | 32.00–33.07s (1.07s) | Close frontal | Sorriso branco perfeito com brilho em estrela | SFX brilho (*bling*) *(méd -19.3 dBFS / pico -4.3)* | Contraste artificial | É perfeito! |
+| `c13` | 33.07–39.73s (6.67s) | Plano aberto (escola) | 20 mães no portão com o mesmo sorriso branco | Trilha cai; tensão *(méd -16.6 dBFS / pico -1.5)* | Consequência visual | Gostou, filho? Eu disse que sim. Na segunda -feira, saí da escola e parei no portão. Tinha 20 mães ali, todas com o mesmo sorriso, |
+| `c14` | 39.73–41.10s (1.37s) | Close gráfico (catálogo) | Selo 'Nº 4' com 4 rostos idênticos | SFX carimbo/pop *(méd -17.7 dBFS / pico -1.5)* | Reforço da perda de identidade | o número 4 do catálogo. |
+| `c15` | 41.10–42.60s (1.50s) | Plano aberto (costas) | Vitinho de costas paralisado diante da fila | Voz mais baixa/séria *(méd -18.7 dBFS / pico -6.5)* | Isolamento | E pela primeira vez na vida, |
+| `c16` | 42.60–44.07s (1.47s) | Plano médio (color isolation) | Multidão em P&B, só Vitinho colorido e assustado | Queda dramática *(méd -22.6 dBFS / pico -8.3)* | Clímax do 1º ato | eu não achei a minha mãe. |
+| `c17` | 44.07–45.20s (1.13s) | Plano médio (sala) | Avó sorrindo na cadeira de balanço | Retoma trilha afetiva *(méd -14.6 dBFS / pico -2.4)* | Introduz a avó | Depois foi a minha avó. |
+| `c18` | 45.20–47.87s (2.67s) | Close (costas) | Cabelo preto comprido da avó cheio de nós | SFX suave *(méd -17.6 dBFS / pico -3.4)* | Detalhe afetivo | O cabelo dela era preto, comprido, cheio de nó. |
+| `c19` | 47.87–50.87s (3.00s) | Plano médio (varanda) | Vitinho penteando a avó ao pôr do sol | Trilha emotiva *(méd -16.4 dBFS / pico -1.5)* | Memória afetiva | Toda noite, na varanda, eu penteava enquanto ela contava uma história. |
+| `c20` | 50.87–56.87s (6.00s) | Close objeto | Cabelo loiro liso 'de comercial' com pente brilhando | SFX brilho artificial *(méd -18.3 dBFS / pico -1.8)* | Segunda perda | Ela trocou por um cabelo louro de comercial, que nunca embarassa. Ficou linda e a gente nunca mais sentou na varanda. Aí |
+| `c21` | 56.87–65.80s (8.93s) | Super close (olhos) | Dois pares de olhos azuis iguais (pai e filho) | Tom íntimo *(méd -15.7 dBFS / pico -1.4)* | Introduz o pai | foi o meu pai. Os olhos dele eram azuis, iguais aos meus. A vida inteira eu ouvi. Esse menino tem os olhos do pai. Ele trocou por olhos castanhos. No jantar, ele me olhou |
+| `c22` | 65.80–67.03s (1.23s) | Close gráfico (catálogo) | Opções de olhos Nº 12, Nº 4, Nº 7 | SFX clique *(méd -18.1 dBFS / pico -5.2)* | Escolha artificial | e eu não reconheci ninguém. |
+| `c23` | 67.03–69.40s (2.37s) | Plano médio (P&B) | Vitinho sentado sozinho em P&B, cabisbaixo | Trilha mínima *(méd -18.0 dBFS / pico -2.7)* | Solidão total | E nunca mais me disseram que eu parecia com ele. |
+| `c24` | 69.40–70.77s (1.37s) | Plano médio (chuva/noite) | Vitinho correndo na chuva rumo à praça | SFX chuva/passos; ritmo sobe *(méd -15.3 dBFS / pico -1.5)* | Decisão de agir | Saí correndo pra praça. |
+| `c25` | 70.77–72.57s (1.80s) | Plano médio (silhueta) | Vitinho entra na Casa das Trocas sob chuva e trovão | SFX porta/trovão *(méd -12.2 dBFS / pico -1.5)* | Entrada no clímax | Entrei na casa das trocas, gritando que queria |
+| `c26` | 72.57–74.97s (2.40s) | Whip-pan horizontal | Arraste rápido pelas prateleiras da loja | SFX whoosh rápido *(méd -14.6 dBFS / pico -1.6)* | Transição energética | tudo de volta. O homem do balcão abriu uma porta. |
+| `c27` | 74.97–76.90s (1.93s) | Plano aberto (interior) | Prateleiras de potes com Vitinho e atendente de costas | Trilha misteriosa *(méd -17.7 dBFS / pico -2.7)* | Revela o depósito | Lá dentro, prateleiras até o teto. |
+| `c28` | 76.90–80.77s (3.87s) | Close com motion blur | Zoom rápido em um pote etiquetado | SFX whoosh/foco *(méd -18.0 dBFS / pico -1.6)* | Busca desesperada | Sorrisos, narizes, olhos, tudo guardado em potes. Com etiqueta. |
+| `c29` | 80.77–91.90s (11.13s) | Plano médio (balcão) | Atendente segura pote com sorriso dentro | Diálogo / explicação *(méd -16.2 dBFS / pico -1.4)* | Regra do 'pra sempre' | Todo mundo acha que é pra sempre, ele disse. Só é pra sempre, porque ninguém volta pra buscar. E só quem deixou pode pedir de volta. Depois, abriu uma gaveta pequena, tirou um pote e colocou na minha frente. Na etiqueta estava escrito, |
+| `c30` | 91.90–92.70s (0.80s) | Close gráfico (etiqueta) | Etiqueta com o nome 'Vitinho' | Pico de atenção *(méd -10.7 dBFS / pico -1.5)* | Gancho da revelação pessoal | porque tem |
+| `c31` | 92.70–100.10s (7.40s) | Plano médio frontal | Vitinho sério olhando direto para a câmera | Silêncio de trilha; tensão *(méd -19.0 dBFS / pico -3.4)* | Preparação da 4ª parede | uma coisa que eu nunca te contei. Eu também troquei. Olhando pra mim, você não vê nada de diferente. O que eu troquei não dá pra ver, dá pra ouvir. |
+| `c32` | 100.10–102.73s (2.63s) | Plano médio (sépia) | Vitinho segurando pote com ondas sonoras da voz | Transição sonora (voz IA -> real) *(méd -18.6 dBFS / pico -2.4)* | Passagem de bastão | Essa voz que você está ouvindo desde o começo não é |
+| `c33` | 102.73–120.07s (17.33s) | Plano médio frontal (Ken Burns) | Vitinho com voz REAL do criador (quebra da 4ª parede) | Voz humana real + trilha emocional *(méd -17.5 dBFS / pico -1.3)* | Grande revelação / clímax | minha. Eu troquei a minha voz. Oi, essa é a minha voz. A de verdade, não é só o vitinho. Sou eu. Por trás de cada história desse canal tem uma pessoa. E a voz que você sempre ouviu aqui, é de inteligência artificial. Eu usei essa voz porque, por muito tempo, tive vergonha da minha. Na história, o vitinho abriu o pote. |
+| `c34` | 120.07–129.50s (9.43s) | Plano aberto (escola) | 19 mães iguais e 1 mãe rindo tapando a boca | Trilha cresce; alívio *(méd -16.3 dBFS / pico -1.4)* | Payoff da mãe | Voltou pra casa e contou pra família do que sentia falta. Na segunda -feira, no portão da escola, tinha 19 mães com o mesmo sorriso. E uma rindo, tatuando a boca com a mão. Ele achou ela na hora. |
+| `c35` | 129.50–141.30s (11.80s) | Plano médio (varanda) | Avó com cabelo preto e Vitinho ao pôr do sol | Trilha emocional cheia *(méd -16.9 dBFS / pico -1.3)* | Payoff da avó + moral | O que ela mais odiava nela era o jeito de ele encontrar ela no meio de todo mundo. Talvez aquilo que te dá vergonha seja exatamente o que faz alguém te reconhecer. Aqui fora, não existe casa das trocas. E ainda bem, não tem a vergonha de ser você. |
+| `c36` | 141.30–145.33s (4.03s) | Plano médio (rua) | Vitinho feliz com pessoas diversas e imperfeitas | Voz real + fechamento caloroso *(méd -15.7 dBFS / pico -1.4)* | Resolução | Essa é a minha voz. Talvez não seja mais bonita, mas é a minha. E agora, você |
+| `c37` | 145.33–146.52s (1.19s) | Plano aberto (color isolation) | Multidão em P&B, Vitinho dourado com raios no centro | Última frase + corte seco *(méd -19.5 dBFS / pico -1.5)* | Encerramento / assinatura | sabe como me achar. |

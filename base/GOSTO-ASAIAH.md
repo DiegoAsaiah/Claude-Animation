@@ -15,6 +15,7 @@ Tempo global = tempo da página revisao/. Inícios: Gancho 0 · P1 12 · P2 52 �
 - Player leve: travar/engasgar na revisão é inaceitável.
 
 ## Ele sempre pega (padrão · exemplo real · correção)
+- Mão gesticulando fora do quadro em close, MESMO em close de rosto · T39 da cena 2D de referência (94,8–97,6 s): mão do Valdo furioso saía na borda no fim do push-in; a revisão tinha marcado como intencional (permitirCorte) por engano · abrir o fim do push-in (z 1,94→2,12) até as duas mãos ficarem dentro; permitirCorte nunca vale para mão que gesticula
 - Personagem com visual diferente da última aparição · Téo de roupa azul-clara e rosto branco na P9 (revisor) · copiar roupa/pele da última cena dele e comparar quadro a quadro; cuidado com luz forte perto do rosto.
 - Lugar que volta sem os objetos-chave · cozinha da P9 sem relógio, cacto e Téo de pé (revisor) · reaproveitar o construtor e o enquadramento da cena original.
 - Personagem novo fora da decisão · menina de cabelo comprido e camiseta branca (P9) · seguir a decisão à letra (franja, presilha grande, azul-clara, mãos visíveis) e um close no rosto no momento-gancho.

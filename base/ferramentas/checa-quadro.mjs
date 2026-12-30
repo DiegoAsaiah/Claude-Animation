@@ -9,6 +9,10 @@
 //   lateral    personagem de corpo inteiro (cabeça e pés no quadro) cortado pela borda esquerda/direita
 //   segura     __cena.segurados: [{ quem, mao:'D'|'E', obj:Object3D | (t)=>Vector3, max:.06 (m), t0, t1 }] — objeto longe da mão
 //              (mão = P.maoPos(lado) do personagem-2d-padrao.js, ou o centro da malha Palma)
+//   permitirCorte  __cena.permitirCorte: [{ quem:'tito'|'*', partes:['cabeca','mao','maoD','maoE','corpo'], t0, t1, motivo:'close corta o topo' }]
+//              corte INTENCIONAL (close, entrada/saída de quadro, over-the-shoulder, figurante): não vira achado de cabeça/mão/lateral
+//              nesse intervalo; 'mao' vale para as duas mãos. Sem motivo = ignorado (vira aviso). Não vale para texto, segura nem tamanho.
+//              A saída lista quantos quadros cada permissão escondeu — permissão que não esconde nada é aviso (sobra).
 // Por corte (__cena.cortes ou window.CORTES, no meio de cada take): o mesmo personagem muda > 4× de tamanho (altura da cabeça) entre takes vizinhos.
 // Determinismo: renderiza 3 t na ordem normal (página já usada) e ao contrário numa página NOVA; compara médias por bloco de 24 px (> 0.75/255 = achado).
 // Saída: tabela tempo · personagem · parte · problema · valor. Código de saída 1 se houver achado.
@@ -51,10 +55,12 @@ const mede = ([t, W, H]) => {
 
 const achados = [], inter = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
 const area = a => (a.x1 - a.x0) * (a.y1 - a.y0), dentro = a => inter(a, { x0: 0, y0: 0, x1: W, y1: H }) / Math.max(1, area(a));
+const perm = await p.evaluate(() => (window.__cena.permitirCorte || []).map(x => ({ ...x }))), usoPerm = perm.map(() => 0);
+const permitido = (t, quem, parte) => { let ok = false; perm.forEach((x, i) => { if (!x.motivo) return; if ((x.quem === '*' || x.quem === quem) && (x.partes || []).some(q => q === parte || (q === 'mao' && /^mao/.test(parte))) && t >= x.t0 - 1e-6 && t <= x.t1 + 1e-6) { ok = true; usoPerm[i]++; } }); return ok; };
 const t0 = Date.now();
 for (let i = Math.round(ini * fps); i <= Math.round(fim * fps); i++) {
   const t = i / fps, r = await p.evaluate(mede, [t, W, H]);
-  const add = (quem, parte, prob, v) => achados.push({ t, quem, parte, prob, v });
+  const add = (quem, parte, prob, v) => { if (quem !== 'texto' && /cortad/.test(prob) && permitido(t, quem, parte)) return; achados.push({ t, quem, parte, prob, v }); };
   for (const x of r.textos) {
     if (x.y0 < 220) add('texto', x.nome + ' "' + x.txt.slice(0, 14) + '"', 'na zona vermelha (topo)', 220 - x.y0);
     if (x.y1 > 1480) add('texto', x.nome + ' "' + x.txt.slice(0, 14) + '"', 'na zona vermelha (base)', x.y1 - 1480);
@@ -100,6 +106,7 @@ if (!o.semDet) {
   det = ` · determinismo: maior diferença ${pior.toFixed(3)}/255`;
   if (pior > .75) achados.push({ t: tp, quem: 'quadro', parte: 'pixels', prob: 'não determinístico (ordem/página nova muda o quadro)', v: pior });
 }
+if (perm.length) { console.log(`  permitirCorte: ${perm.length} permissão(ões)`); perm.forEach((x, i) => console.log(`    ${x.t0}–${x.t1} ${x.quem} [${(x.partes || []).join(',')}] ${x.motivo ? x.motivo : 'SEM MOTIVO — ignorada'} · escondeu ${usoPerm[i]} quadro(s)${!usoPerm[i] && x.motivo && x.t0 >= ini && x.t1 <= fim ? ' (sobra: remover?)' : ''}`)); }
 const g = agrupa(achados, 1 / fps);
 console.log(`  ${g.length} achado(s) em ${((Date.now() - t0) / 1000).toFixed(0)} s${det}`);
 tabela(g, (v, l) => /tamanho|determin/.test(l.prob) ? v.toFixed(2) + (/tamanho/.test(l.prob) ? '×' : '') : /longe/.test(l.prob) ? (v * 100).toFixed(1) + ' cm' : /rosto|cortad/.test(l.prob) ? v.toFixed(0) + '%' : v.toFixed(0) + ' px');

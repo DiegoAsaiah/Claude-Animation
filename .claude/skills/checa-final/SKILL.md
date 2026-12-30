@@ -7,7 +7,7 @@ Responda em PT-BR, curto. Origem: edenfunf/reelmimic e haiderfarooq3/toon-pov (M
 ## Na cena (antes de render)
 1. `node base/ferramentas/checa-colisao.mjs <cena.html> [fps=30]` → 0 achados (contato intencional declarado em `__cena.contatos`).
 2. `node base/ferramentas/checa-velocidade.mjs <cena.html>` → 0 achados.
-3. `node base/ferramentas/checa-quadro.mjs <cena.html> [fps=10]` → legenda/escrita fora da zona vermelha, texto sem cobrir rosto, cabeça/mão/personagem sem corte na borda, objeto segurado na mão, sem pulo de tamanho >4× entre cortes, determinismo 0.
+3. `node base/ferramentas/checa-quadro.mjs <cena.html> [fps=10]` → legenda/escrita fora da zona vermelha, texto sem cobrir rosto, cabeça/mão/personagem sem corte na borda (corte intencional só declarado em `__cena.permitirCorte = [{quem, partes, t0, t1, motivo}]`, um por take, com o motivo de direção), objeto segurado na mão, sem pulo de tamanho >4× entre cortes, determinismo 0.
 - Prova de que o detector enxerga: na cena 2D de referência `q=colisaoTeste=dudu`/`chao` e `q=quadroTeste=texto`/`segura` TÊM que dar achado.
 
 ## No vídeo final (depois do render, antes de entregar)

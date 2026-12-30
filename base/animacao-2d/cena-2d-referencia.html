@@ -42,7 +42,7 @@
   }
   #leg {
     position: fixed;
-    bottom: 22.5%;
+    bottom: 24%; /* base do texto em y≈1459 de 1920: 20 px acima da zona vermelha de baixo (1480) */
     left: 14%;
     right: 14%;
     text-align: center;
@@ -1233,7 +1233,7 @@ function renderBase(t) {
     // T13: Calçada/Parque do Dudu (x = -20 — cenário ilustrado próprio com árvore, banco e pipa!)
     PTito.grupo.position.set(-20.34, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(-19.66, 0, 0.22);
-    setCam((t - 27.1) / 3.1, -20.18, -19.82, 0.90, 0.90, 3.20, 2.95, -20.12, -19.88, 0.80, 0.80, 0.22, 40);
+    setCam((t - 27.1) / 3.1, -20.04, -19.96, 0.90, 0.90, 3.30, 3.10, -20.02, -19.98, 0.80, 0.80, 0.22, 40);
   } else if (t < 32.6) {
     // T14: PUNCH-IN Close no Dudu soluçando ("HIC!")
     PTito.grupo.position.set(-20.34, 0, 0.24);
@@ -1268,7 +1268,7 @@ function renderBase(t) {
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
     cardPatinete.visible = true; cardPatinete.position.set(4.0, 0.60, 0.35); cardPatinete.scale.setScalar(0.56);
-    setCam((t - 41.4) / 2.6, 4.18, 3.88, 1.00, 0.94, 3.05, 2.72, 4.12, 3.92, 0.92, 0.88, 0.22, 38);
+    setCam((t - 41.4) / 2.6, 4.02, 4.02, 1.00, 0.94, 3.65, 3.45, 4.02, 4.02, 0.92, 0.88, 0.22, 38);
   } else if (t < 46.8) {
     // T20: 44.0s — "NA HORA, A LUZ BATEU!" Flash + Shake + Isolamento P&B + Pupilas minúsculas!
     PTito.grupo.position.set(3.62, 0, 0.24);
@@ -1285,7 +1285,7 @@ function renderBase(t) {
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
     cardPatinete.visible = true; cardPatinete.position.set(4.0, 0.62, 0.36); cardPatinete.scale.setScalar(0.56);
-    setCam((t - 48.2) / 2.0, 3.85, 4.10, 0.94, 1.00, 3.15, 2.85, 3.92, 4.12, 0.88, 0.92, 0.22, 40);
+    setCam((t - 48.2) / 2.0, 4.00, 4.00, 0.94, 1.00, 3.45, 3.25, 4.00, 4.00, 0.88, 0.92, 0.22, 40);
   } else if (t < 53.3) {
     // T23: 50.2s — Close no SEU VALDO falando "o sol ainda não se pôs, garoto!" (só o Valdo fala!)
     PTito.grupo.position.set(3.62, 0, 0.24);
@@ -1326,7 +1326,7 @@ function renderBase(t) {
     // T30: Plano médio Tito confiante olhando pro Valdo
     PTito.grupo.position.set(3.62, 0, 0.24);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.38, 0, 0.20);
-    setCam((t - 69.0) / 2.1, 3.85, 4.05, 0.94, 0.96, 3.15, 2.85, 3.92, 4.02, 0.88, 0.88, 0.20, 40);
+    setCam((t - 69.0) / 2.1, 4.00, 4.00, 0.94, 0.96, 3.45, 3.25, 4.00, 4.00, 0.88, 0.88, 0.20, 40);
   } else if (t < 72.3) {
     // T31: "Chamei o Dudu e a turma inteira na praça" — plano aberto!
     const xT = lerp(3.64, 3.78, sm(t, 71.1, 72.1));
@@ -1352,7 +1352,7 @@ function renderBase(t) {
     PDudu.grupo.visible = true; PDudu.grupo.position.set(3.10, 0, 0.22);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.42, 0, 0.20);
     cardPatinete.visible = true; cardPatinete.position.set(4.04, 0.64, 0.44); cardPatinete.scale.setScalar(0.64);
-    setCam((t - 78.0) / 3.2, 3.98, 4.04, 0.94, 0.90, 3.25, 2.82, 3.98, 4.04, 0.84, 0.82, 0.28, 40);
+    setCam((t - 78.0) / 3.2, 4.03, 4.03, 0.94, 0.90, 3.55, 3.35, 4.03, 4.03, 0.84, 0.82, 0.28, 40);
   } else if (t < 83.9) {
     // T35: "Ganancioso, ele bateu a mão na troca!" Close tensão na troca!
     PTito.grupo.position.set(3.64, 0, 0.24);
@@ -1382,7 +1382,7 @@ function renderBase(t) {
     PTito.grupo.position.set(3.65, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(3.16, 0, 0.22);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
-    setCam((t - 91.2) / 3.6, 3.78, 3.78, 0.94, 1.00, 3.25, 4.05, 3.78, 3.78, 0.86, 0.90, 0.20, 44);
+    setCam((t - 91.2) / 3.6, 3.86, 3.86, 0.94, 1.00, 4.05, 4.35, 3.86, 3.86, 0.86, 0.90, 0.20, 44);
   } else if (t < 97.6) {
     // T39: 94.8s..97.6s — "O Seu Valdo tentou fazer um discurso furioso..." -> Close Valdo FURIOSO + HIC!
     PTito.grupo.position.set(3.65, 0, 0.24);
@@ -1394,7 +1394,7 @@ function renderBase(t) {
     PTito.grupo.position.set(3.65, 0, 0.24);
     PDudu.grupo.visible = true; PDudu.grupo.position.set(3.16, 0, 0.22);
     PVald.grupo.visible = true; PVald.grupo.position.set(4.36, 0, 0.20);
-    setCam((t - 97.6) / 2.7, 3.85, 3.68, 0.96, 0.94, 3.85, 3.55, 3.82, 3.68, 0.88, 0.86, 0.22, 42);
+    setCam((t - 97.6) / 2.7, 3.80, 3.80, 0.96, 0.94, 4.50, 4.35, 3.80, 3.80, 0.88, 0.86, 0.22, 42);
   } else if (t < 102.6) {
     // T41: Volta pra entrada da Cidade das Trocas (zoom-out leve)
     PTito.grupo.position.set(-12.0, 0, 0.28);
@@ -1453,6 +1453,19 @@ window.__cena = {
   ignorar: [feixes, part, tampoRefl, chao, cidade, oficina, calcada, praca, torreSino, inserts],
   // T38 (91.2–94.8): Tito e Dudu comemoram de mãos dadas — contato intencional (checa-colisao)
   contatos: [{ t0: 91.2, t1: 94.8, livre: [['tito.antebracoD', 'dudu.antebracoE'], ['tito.antebracoD', 'dudu.maoE']] }],
+  // Cortes de borda INTENCIONAIS (checa-quadro): cada um com o motivo de direção. Corte sem motivo = erro de enquadramento.
+  permitirCorte: [
+    { quem: 'tito', partes: ['cabeca', 'corpo'], t0: 15.6, t1: 17.0, motivo: 'T8 over-the-shoulder: Tito em primeiro plano na borda' },
+    { quem: 'tito', partes: ['cabeca', 'corpo'], t0: 34.4, t1: 38.6, motivo: 'T16 pan revela o Valdo e deixa o Tito; T17 Tito entra caminhando' },
+    { quem: '*', partes: ['cabeca', 'corpo'], t0: 38.6, t1: 41.4, motivo: 'T18 close no patinete: personagens são moldura' },
+    { quem: 'valdo', partes: ['cabeca', 'corpo'], t0: 46.8, t1: 48.2, motivo: 'T21 zoom-out sai do close do Tito: Valdo entra no quadro' },
+    { quem: '*', partes: ['cabeca', 'corpo'], t0: 56.2, t1: 57.3, motivo: 'T25 over-the-shoulder no pulso do Valdo' },
+    { quem: 'tito', partes: ['mao'], t0: 64.2, t1: 66.2, motivo: 'T28 punch-in no rosto: mão baixa sai do close' },
+    { quem: '*', partes: ['cabeca', 'corpo', 'mao'], t0: 71.1, t1: 72.3, motivo: 'T31 pan do Tito para o Dudu: Dudu entra, Valdo sai' },
+    { quem: '*', partes: ['cabeca', 'corpo', 'mao'], t0: 75.5, t1: 78.0, motivo: 'T33 pan do apito do Dudu até o Valdo: um sai, outro entra' },
+    { quem: '*', partes: ['cabeca'], t0: 81.2, t1: 83.9, motivo: 'T35 close de tensão nas mãos da troca' },
+    { quem: 'valdo', partes: ['mao'], t0: 94.8, t1: 97.6, motivo: 'T39 close no rosto furioso: gesto passa da borda' },
+  ],
 };
 
 // ===== 15 EFEITOS GRÁFICOS OBRIGATÓRIOS =====

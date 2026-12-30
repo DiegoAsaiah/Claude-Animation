@@ -69,7 +69,7 @@ Tudo aqui é escrita nossa, em resumo. Nada foi copiado. Licenças conferidas.
 
 ## Itens que o Claude listou e que ainda precisam de código ou conferência
 Vieram dos relatórios de leitura dele. Aqui estão só descritos; ainda **não há implementação** no repositório.
-- **Decupagem de referência:** detector de cortes de um vídeo de referência, grade de quadros com o tempo e a palavra embaixo (parecida com `animacao-2d/referencia_vitinho_grade.png`) e tabela por corte no formato Motion.md.
+- **Decupagem de referência:** **implementado** em `base/ferramentas/decupar.py` (testado em `A.cidade.das.trocas.mp4`: 37 cortes, `decupagem.md` e `grade.png`).
 - **Transcrição por palavra:** **implementado** em `base/ferramentas/palavras-tempo.py` com faster-whisper (CPU), no lugar do WhisperX (que pede PyTorch/GPU). Falta testar com a voz real do canal e com o modelo `small`.
 - **Tabela de easing e springs** (valores prontos por tipo de movimento) para o `animar-cena`.
 - **Motion blur por sub-quadros nos whip-pans:** conferir contra o `?mblur` do `RENDER-FINAL.md`.

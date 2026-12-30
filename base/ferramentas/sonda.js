@@ -249,6 +249,31 @@
       }
       return achados;
     },
+    // caixas na TELA (px de um quadro W×H, padrão 1080×1920) de cada parte visível de cada personagem (usado por checa-quadro.mjs).
+    // 2D: retângulo do desenho de cada malha (as 4 quinas projetadas); 3D/esqueleto: cápsulas (pontas ± raio).
+    // Retorno: [{ nome, partes:{ cabeca:{x0,y0,x1,y1}, maoD, maoE, ... }, corpo:{x0,y0,x1,y1}, prof }] (só quem está visível e na frente da câmera).
+    caixas(opt = {}) {
+      const W = opt.W || 1080, H = opt.H || 1920, c = C.camera; C.cena.updateMatrixWorld(true); c.updateMatrixWorld(true);
+      const px = v => { const q = v.clone().project(c); return q.z > 1 || q.z < -1 ? null : [(q.x + 1) / 2 * W, (1 - q.y) / 2 * H]; };
+      const une = (bx_, x, y) => { if (!bx_) return { x0: x, y0: y, x1: x, y1: y }; bx_.x0 = Math.min(bx_.x0, x); bx_.y0 = Math.min(bx_.y0, y); bx_.x1 = Math.max(bx_.x1, x); bx_.y1 = Math.max(bx_.y1, y); return bx_; };
+      const out = [];
+      for (const p of pers) {
+        if (!visivel(p.g)) continue; p.g.updateMatrixWorld(true);
+        const partes = {}; let corpo = null;
+        const poe = (parte, pts) => { for (const v of pts) { const s = px(v); if (!s) continue; partes[parte] = une(partes[parte], s[0], s[1]); corpo = une(corpo, s[0], s[1]); } };
+        if (p.d2) for (const { m, parte } of p.d2) {
+          if (!visivel(m) || (m.material.opacity !== undefined && m.material.opacity < .25)) continue;
+          const R = retDesenho(m); if (!R) continue;
+          poe(parte, [V(R.x0, R.y0, 0), V(R.x1, R.y0, 0), V(R.x0, R.y1, 0), V(R.x1, R.y1, 0)].map(v => m.localToWorld(v)));
+        } else for (const k of capsulas(p)) {
+          const cam = c.getWorldPosition(V()), up = V(0, 1, 0).applyQuaternion(c.quaternion), rt = V(1, 0, 0).applyQuaternion(c.quaternion);
+          poe(k.parte.replace(/^cabeca.*/, 'cabeca'), [k.a, k.b].flatMap(q => [q.clone().addScaledVector(up, k.r), q.clone().addScaledVector(up, -k.r), q.clone().addScaledVector(rt, k.r), q.clone().addScaledVector(rt, -k.r)]));
+          void cam;
+        }
+        if (corpo) out.push({ nome: p.nome, partes, corpo, prof: p.g.getWorldPosition(V()).distanceTo(c.getWorldPosition(V())) });
+      }
+      return out;
+    },
     estado(t) {
       C.cena.updateMatrixWorld(true); const c = C.camera; c.updateMatrixWorld(true);
       const cam = { p: c.getWorldPosition(V()).toArray(), q: c.getWorldQuaternion(new T.Quaternion()).toArray(), fov: c.fov };

@@ -8,6 +8,11 @@ Saídas geradas na pasta --saida (padrão: decupagem/<nome-do-video>/):
   - cortes.json   : lista de cortes [{id, inicio, fim, duracao, texto, palavras}]
   - decupagem.md  : tabela por corte no formato Motion.md
   - grade.png     : contact sheet com cada corte, tempo e palavras faladas embaixo
+  Por corte também: camera {tipo: avanco|recuo|pan_esq|pan_dir|tilt_cima|tilt_baixo|parada, velocidade,
+  zoom_por_s, pan_px_por_s, metodo: opencv|numpy}, densidade_cenario (fração de bordas acima da legenda,
+  0-65% da altura), brilho (média 0-1), pretos e brancos (fração de pixels <0.06 / >0.94).
+  Movimento de câmera: ideia de edenfunf/reelmimic analyze.py (MIT), reescrita (optical flow OpenCV
+  se instalado, senão correlação de fase + busca de escala em numpy).
 
 Uso:
   python3 base/ferramentas/decupar.py video.mp4
@@ -26,6 +31,15 @@ import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
+
+try:
+    import numpy as np
+except ImportError:  # sem numpy: as métricas novas ficam de fora, o resto funciona
+    np = None
+try:
+    import cv2
+except ImportError:
+    cv2 = None
 
 AQUI = Path(__file__).resolve().parent
 
@@ -170,6 +184,150 @@ def gerar_markdown(video_nome, cortes_info):
     return "\n".join(linhas)
 
 
+# ---------- métricas por plano (câmera, cenário, luz) ----------
+AW, AH = 108, 192  # resolução de análise (9:16)
+LEGENDA_Y = 0.65   # acima disto é cenário; abaixo fica a legenda
+
+
+def _quadros_cinza(video, inicio, fim, n=6):
+    passo = (fim - inicio) / (n + 1)
+    out = []
+    for k in range(1, n + 1):
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{inicio + passo * k:.3f}", "-i", str(video),
+                              "-frames:v", "1", "-vf", f"scale={AW}:{AH},format=gray", "-f", "rawvideo", "-"],
+                             capture_output=True).stdout
+        if len(raw) >= AW * AH:
+            out.append(np.frombuffer(raw[:AW * AH], np.uint8).reshape(AH, AW).astype(np.float32) / 255.0)
+    return out, passo
+
+
+def _desloc_fase(a, b):
+    """Deslocamento (dx, dy) de a para b por correlação de fase."""
+    A, B = np.fft.fft2(a - a.mean()), np.fft.fft2(b - b.mean())
+    r = np.conj(A) * B
+    r /= np.abs(r) + 1e-9
+    c = np.abs(np.fft.ifft2(r))
+    y, x = np.unravel_index(np.argmax(c), c.shape)
+    h, w = a.shape
+    return (x - w if x > w // 2 else x), (y - h if y > h // 2 else y)
+
+
+def _escala_numpy(a, b):
+    """Escala s em que b ~ zoom(a, s): s>1 = avanço."""
+    h, w = a.shape
+    melhor, sm = 1e9, 1.0
+    def zoom(img, z):
+        cw, ch = w / z, h / z
+        x0, y0 = (w - cw) / 2, (h - ch) / 2
+        r = Image.fromarray((img * 255).astype(np.uint8)).resize((w, h), Image.BILINEAR,
+                                                                 box=(x0, y0, x0 + cw, y0 + ch))
+        return np.asarray(r, np.float32) / 255.0
+    m = 8
+    for s in np.linspace(0.90, 1.10, 41):
+        if s >= 1:
+            e = np.abs(zoom(a, s) - b)[m:-m, m:-m].mean()
+        else:
+            e = np.abs(a - zoom(b, 1 / s))[m:-m, m:-m].mean()
+        if e < melhor - 1e-6:
+            melhor, sm = e, s
+    return float(sm), float(melhor)
+
+
+def _mov_par(a, b):
+    if cv2 is not None:
+        fl = cv2.calcOpticalFlowFarneback((a * 255).astype(np.uint8), (b * 255).astype(np.uint8),
+                                          None, 0.5, 3, 15, 3, 5, 1.2, 0)
+        h, w = a.shape
+        ys, xs = np.mgrid[0:h, 0:w]
+        rx, ry = xs - w / 2, ys - h / 2
+        dx, dy = float(np.median(fl[..., 0])), float(np.median(fl[..., 1]))
+        rad = ((fl[..., 0] - dx) * rx + (fl[..., 1] - dy) * ry) / (rx * rx + ry * ry + 1e-6)
+        return dx, dy, 1.0 + float(np.median(rad)), "opencv"
+    s, e_esc = _escala_numpy(a, b)
+    dx, dy = _desloc_fase(a, b)
+    m = 8 + max(abs(dx), abs(dy))
+    e_pan = np.abs(np.roll(a, (dy, dx), axis=(0, 1)) - b)[m:-m, m:-m].mean() if m < min(a.shape) // 3 else 1e9
+    if abs(s - 1) > 0.006 and e_esc < e_pan:
+        return 0.0, 0.0, s, "numpy"
+    return float(dx), float(dy), 1.0, "numpy"
+
+
+def medir_plano(video, inicio, fim):
+    if np is None or fim - inicio < 0.2:
+        return {}
+    Q, passo = _quadros_cinza(video, inicio, fim)
+    if len(Q) < 2:
+        return {}
+    dxs, dys, ss, met = [], [], [], "numpy"
+    for a, b in zip(Q, Q[1:]):
+        dx, dy, s, met = _mov_par(a, b)
+        dxs.append(dx); dys.append(dy); ss.append(s)
+    # px na resolução final de 1080 de largura
+    k = 1080 / AW
+    vx, vy = float(np.median(dxs)) * k / passo, float(np.median(dys)) * k / passo
+    zps = (float(np.median(ss)) - 1) / passo  # variação de escala por segundo
+    pan = (vx * vx + vy * vy) ** 0.5
+    if abs(zps) > 0.02 and abs(zps) * 1080 > pan * 0.5:
+        tipo = "avanco" if zps > 0 else "recuo"
+    elif pan > 15:
+        tipo = ("pan_dir" if vx < 0 else "pan_esq") if abs(vx) >= abs(vy) else ("tilt_baixo" if vy < 0 else "tilt_cima")
+    else:
+        tipo = "parada"
+    vel = "lenta" if max(pan, abs(zps) * 1080) < 120 else ("media" if max(pan, abs(zps) * 1080) < 400 else "rapida")
+    if tipo == "parada":
+        vel = "-"
+    meio = Q[len(Q) // 2]
+    cen = meio[: int(AH * LEGENDA_Y)]
+    gx, gy = np.abs(np.diff(cen, axis=1))[:-1], np.abs(np.diff(cen, axis=0))[:, :-1]
+    dens = float(((gx + gy) > 0.08).mean())
+    todos = np.stack(Q)
+    return {"camera": {"tipo": tipo, "velocidade": vel, "zoom_por_s": round(zps, 4),
+                       "pan_px_por_s": [round(vx, 1), round(vy, 1)], "metodo": met},
+            "densidade_cenario": round(dens, 3), "brilho": round(float(todos.mean()), 3),
+            "pretos": round(float((todos < 0.06).mean()), 3), "brancos": round(float((todos > 0.94).mean()), 3)}
+
+
+def gerar_markdown_planos(info):
+    linhas = ["", "## Câmera, cenário e luz por corte", "",
+              "| Corte | Câmera | Velocidade | Densidade cenário | Brilho | Pretos | Brancos |",
+              "|---|---|---|---:|---:|---:|---:|"]
+    for c in info:
+        if "camera" not in c:
+            continue
+        linhas.append(f"| `{c['id']}` | {c['camera']['tipo']} | {c['camera']['velocidade']} | "
+                      f"{c['densidade_cenario']:.2f} | {c['brilho']:.2f} | {c['pretos']:.2f} | {c['brancos']:.2f} |")
+    return "\n".join(linhas) + "\n" if len(linhas) > 5 else ""
+
+
+def _teste_planos():
+    pasta = Path("/tmp/claude-0/s/726547810303/scratchpad/teste-decupar")
+    pasta.mkdir(parents=True, exist_ok=True)
+    fonte_img = pasta / "fonte.mp4"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i",
+                    "testsrc2=size=1600x2400:rate=30:duration=2", "-pix_fmt", "yuv420p", str(fonte_img)], check=True)
+    casos = {
+        "avanco": "zoompan=z='1+0.004*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=540x960:fps=30",
+        "pan": "crop=900:1600:x='300*t':y=400,scale=540:960",
+        "parada": "crop=900:1600:x=300:y=400,scale=540:960",
+    }
+    res = {}
+    for nome, vf in casos.items():
+        v = pasta / f"{nome}.mp4"
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(fonte_img), "-vf", vf, "-t", "2",
+                        "-pix_fmt", "yuv420p", str(v)], check=True)
+        res[nome] = medir_plano(v, 0.0, 2.0)
+        print(f"  {nome}: {res[nome]['camera']}")
+    assert res["avanco"]["camera"]["tipo"] == "avanco", res["avanco"]
+    assert res["pan"]["camera"]["tipo"] in ("pan_dir", "pan_esq"), res["pan"]
+    assert res["parada"]["camera"]["tipo"] == "parada", res["parada"]
+    preto = pasta / "preto.mp4"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=c=black:size=540x960:rate=30:d=1",
+                    "-pix_fmt", "yuv420p", str(preto)], check=True)
+    m = medir_plano(preto, 0, 1)
+    assert m["pretos"] > 0.95 and m["densidade_cenario"] < 0.01 and m["brilho"] < 0.1
+    assert res["parada"]["densidade_cenario"] > 0.02
+
+
 def _teste():
     cortes = [(0.0, 2.0), (2.0, 5.0)]
     palavras = [
@@ -184,6 +342,8 @@ def _teste():
     assert res[1]["id"] == "c02" and res[1]["texto"] == "vira fita."
     md = gerar_markdown("teste.mp4", res)
     assert "| `c01` | 0.00s | 2.00s | 2.00s | Toda promessa |" in md
+    if np is not None:
+        _teste_planos()
     print("ok: testes de decupar.py passaram")
 
 
@@ -220,7 +380,9 @@ if __name__ == "__main__":
         palavras = transcrever_audio(video, modelo=args.modelo, idioma=args.idioma)
 
     info = associar_palavras(cortes, palavras)
+    for c in info:
+        c.update(medir_plano(video, c["inicio"], c["fim"]))
     (saida / "cortes.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
-    (saida / "decupagem.md").write_text(gerar_markdown(video.name, info), encoding="utf-8")
+    (saida / "decupagem.md").write_text(gerar_markdown(video.name, info) + gerar_markdown_planos(info), encoding="utf-8")
     montar_grade(video, info, saida / "grade.png", colunas=args.colunas)
     print(f"ok: {len(info)} cortes -> {saida}/ (cortes.json, decupagem.md, grade.png)")

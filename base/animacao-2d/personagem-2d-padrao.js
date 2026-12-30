@@ -15,6 +15,26 @@
  *   Todos os campos novos são opcionais e desligados por padrão (poses antigas não mudam).
  *   Prioridade dos olhos: eyeClosed/piscada > eyeX > eyeSpiral > olho normal.
  *   Prioridade da boca: mouthOpen > mouthShock > mouthAngry > mouthGrimace > mouthSmirk > triste > lábios.
+ *
+ * MOVIMENTO (v16, tudo opcional e DESLIGADO por padrão — poses antigas não mudam):
+ *   footPlant (true): pé plantado na caminhada — o pé de apoio fica parado no chão enquanto o corpo passa (IK de 2 ossos
+ *     coxa+canela, sola reta). Use com sideView. O avanço vem de walkDist (metros de MUNDO andados para a frente, a cena
+ *     calcula da própria posição, ex.: Math.abs(x(t) - x0)); sem walkDist, a fase vem de walk e a cena tem que mover o
+ *     boneco a velocidadeCaminhada(rate, escala, stride) m/s (rate = quanto walk cresce por segundo). stride (local, padrão
+ *     .16 × walkAmp até 1) = comprimento de um passo; walkAmp continua ligando/desligando a caminhada.
+ *   moodBlink (t ou [t...]): instantes em que a expressão troca — os olhos fecham 1 quadro antes, no quadro e 1 depois
+ *     (cfg.fps, padrão 30) e escondem o "pulo" da troca. Helper: ...humor(t, [[0, {mouthCurve:.3}], [12.3, {mouthAngry:1}]]).
+ *   headLead (s, ou cfg.headLead): a CABEÇA vira (sideView/flipX/backView) esse tempo ANTES do corpo; ~.12–.2 s = 1 beat.
+ *     A pose é lida de novo em t + headLead, então fnPose tem que ser função pura de t.
+ *   grip ({ D: {obj, grip, ancora, angulo, reto, legivel, para}, E: {...} }): objeto na mão, seguindo o pulso.
+ *     grip 'wrap' (punho fechado por cima: cabo, alça; padrão), 'pinch' (ponta dos dedos, objeto na frente: folha, prato),
+ *     'rest' (apoiado na palma aberta, fica em pé). ancora [x, y] = ponto do OBJETO (coords locais dele) que vai na pegada;
+ *     angulo (rad) gira o objeto em volta da âncora; reto (padrão só em 'rest') mantém o objeto em pé no mundo; legivel
+ *     desfaz o espelho de flipX (texto no objeto). Sem a chave do lado, solta (vai para 'para' mantendo a posição, ou some
+ *     da mão). Mesma coisa por código: P.segura(obj, { mao:'D', grip, ancora }), P.solta('D'), P.maoPos('D') → Vector3 do
+ *     ponto da pegada no mundo (use em __cena.segurados do checa-quadro.mjs).
+ *   Ideias de haiderfarooq3/toon-pov (SKILL.md: Motion, Grips) e edenfunf/reelmimic (paper-cutout/src/cast.js: IK de perna,
+ *   moods() com troca no piscar, walkSpeed), ambos MIT; código reescrito para este motor.
  */
 import * as THREE from 'three';
 
@@ -49,6 +69,17 @@ function svgMesh(name, svgBody, wWorld, hWorld, pivX = 0.5, pivY = 0.5, svgW = 2
   m.castShadow = cast;
   m.receiveShadow = false;
   return m;
+}
+
+// Velocidade (m/s de mundo) que a cena deve mover o boneco com footPlant SEM walkDist, para o pé não deslizar.
+// rate = quanto p.walk cresce por segundo; stride = o mesmo da pose (padrão .16 × walkAmp até 1).
+export function velocidadeCaminhada(rate, escala = 1, stride = 0.16) { return rate * stride / Math.PI * escala; }
+
+// Troca de expressão escondida no piscar: chaves = [[t0, {campos}], [t1, {campos}], ...] (em ordem).
+// Retorna os campos da chave atual + moodBlink com os instantes de troca. Uso: return { ...base, ...humor(t, chaves) }.
+export function humor(t, chaves) {
+  let i = 0; while (i + 1 < chaves.length && t >= chaves[i + 1][0]) i++;
+  return { ...chaves[i][1], moodBlink: chaves.slice(1).map(c => c[0]) };
 }
 
 function grp(name, x = 0, y = 0, z = 0) {
@@ -485,12 +516,21 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   cabeca.add(perfilCab);
 
   function anima(t) {
-    const p = fnPose ? fnPose(t) : {};
-    const step = p.walk || 0;
+    const p = (fnPose ? fnPose(t) : null) || {};
     const walkAmp = p.walkAmp || 0;
+    const planta = !!p.footPlant && walkAmp > 0;
+    const passo = (p.stride ?? 0.16 * Math.min(1, walkAmp)) || 0.16;
+    let step = p.walk || 0;
+    if (planta && p.walkDist != null) step = Math.PI * (p.walkDist / escala) / passo;
     const breathe = Math.sin(t * 2.2) * 0.004;
+    const fps = cfg.fps || 30;
+    const piscaTroca = p.moodBlink != null && [].concat(p.moodBlink).some(tc => Math.abs(Math.round((t - tc) * fps)) <= 1);
+    const lead = p.headLead ?? cfg.headLead ?? 0;
+    const pH = lead && fnPose ? (fnPose(t + lead) || {}) : p;
 
-    tronco.position.y = 0.44 + breathe + Math.abs(Math.sin(step)) * walkAmp * 0.022;
+    tronco.position.y = planta
+      ? 0.44 + breathe - 0.006 + Math.cos(2 * step) * 0.004 * Math.min(1, walkAmp)
+      : 0.44 + breathe + Math.abs(Math.sin(step)) * walkAmp * 0.022;
     tronco.rotation.z = p.lean || 0;
 
     // Squash & stretch elástico estilo cutout 2D HQ
@@ -514,24 +554,29 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     if (apitoMao) apitoMao.visible = !!p.whistle;
 
     cabeca.rotation.z = p.headRot || 0;
-    const costas = !!p.backView;
-    const perfil = !!p.sideView && !costas;
+    // corpo usa a pose de t; a cabeça usa a de t + headLead (igual a p quando headLead = 0)
+    const costasC = !!p.backView;
+    const perfilC = !!p.sideView && !costasC;
+    const costas = !!pH.backView;
+    const perfil = !!pH.sideView && !costas;
     const frente = !costas && !perfil;
+    const fxH = (pH.flipX || pH.sideView === 'left') ? -1 : 1;
+    cabeca.scale.x = fxH * fx;
     cabecaFrente.visible = frente;
     if (oculos) oculos.visible = frente;
     costasCab.visible = costas;
     perfilCab.visible = perfil;
 
     // Corpo inteiro acompanha o ângulo de perfil lateral (tronco, quadril, braços, pernas e tênis!)
-    troncoFrente.visible = !perfil;
-    troncoPerfil.visible = perfil;
-    quadrilFrente.visible = !perfil;
-    quadrilPerfil.visible = perfil;
-    pernaE.peFrente.visible = !perfil;
-    pernaE.pePerfil.visible = perfil;
-    pernaD.peFrente.visible = !perfil;
-    pernaD.pePerfil.visible = perfil;
-    if (perfil) {
+    troncoFrente.visible = !perfilC;
+    troncoPerfil.visible = perfilC;
+    quadrilFrente.visible = !perfilC;
+    quadrilPerfil.visible = perfilC;
+    pernaE.peFrente.visible = !perfilC;
+    pernaE.pePerfil.visible = perfilC;
+    pernaD.peFrente.visible = !perfilC;
+    pernaD.pePerfil.visible = perfilC;
+    if (perfilC) {
       bracoE.ombro.position.set(-0.008, 0.295, 0.036);
       bracoD.ombro.position.set(0.016, 0.295, -0.024);
       pernaE.coxa.position.set(0.010, -0.03, 0.014);
@@ -542,9 +587,12 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
       pernaE.coxa.position.set(0.068, -0.03, -0.018);
       pernaD.coxa.position.set(-0.068, -0.03, -0.012);
     }
+    pernaE.pe.rotation.z = 0;
+    pernaD.pe.rotation.z = 0;
+    if (planta) plantaPes(step, passo, walkAmp, p.lean || 0);
 
     const pisca = (t % 3.7) > 3.56;
-    const fechado = p.eyeClosed || pisca;
+    const fechado = p.eyeClosed || pisca || piscaTroca;
     const xis = !fechado && !!p.eyeX;
     const esp = !fechado && !xis && !!p.eyeSpiral;
     const normal = !fechado && !xis && !esp;
@@ -598,7 +646,68 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     bocaGrimace.visible = grim;
     labios.visible = !open && !sad && !shock && !angry && !grim && !smirk;
     bocaTriste.visible = sad;
+
+    // pegadas pela pose (determinístico: depende só de t)
+    for (const L of ['D', 'E']) {
+      const g = p.grip && p.grip[L], at = pegadas[L];
+      if (g && g.obj && (!at || at.obj !== g.obj || at.grip !== (g.grip || 'wrap'))) segura(g.obj, { ...g, mao: L });
+      else if (!g && at && at.pose) solta(L);
+    }
+    for (const L of ['D', 'E']) { const g = pegadas[L]; if (!g) continue;
+      g.piv.rotation.z = g.angulo; g.piv.scale.x = 1;
+      if (g.reto || g.legivel) {
+        g.br.palma.updateWorldMatrix(true, false); const e = g.br.palma.matrixWorld.elements, sg = Math.sign(e[0] * e[5] - e[1] * e[4]) || 1;
+        if (g.reto) g.piv.rotation.z = (-Math.atan2(-e[4], e[5]) + g.angulo) * sg;
+        if (g.legivel) g.piv.scale.x = sg;
+      }
+    }
   }
 
-  return { grupo: raiz, cabeca, anima, partes: { tronco, quadril, pernaE, pernaD, bracoE, bracoD, olhoD, olhoE, boca } };
+  // ---------- pé plantado (IK de 2 ossos) ----------
+  const L1 = 0.155, L2 = 0.185, ANK_Y = 0.43 - L1 - L2; // tornozelo em repouso (y no Corpo)
+  function plantaPes(step, S, walkAmp, lean) {
+    const h = 0.045 * Math.min(1, walkAmp), cl = Math.cos(-lean), sl = Math.sin(-lean);
+    [[pernaE, 0], [pernaD, 0.5]].forEach(([pn, off]) => {
+      const u = ((step / (2 * Math.PI) + off) % 1 + 1) % 1;
+      let fxr, lift = 0;
+      if (u < 0.5) fxr = S / 2 - 2 * u * S; // apoio: o pé anda para trás na mesma velocidade que o corpo vai para a frente
+      else { const s = (u - 0.5) * 2, e = s * s * (3 - 2 * s); fxr = -S / 2 + S * e; lift = h * Math.sin(Math.PI * s); }
+      // quadril (no Corpo) e alvo do tornozelo, levados ao espaço do Quadril (desfaz a inclinação do tronco)
+      const hx = pn.coxa.position.x, hy = tronco.position.y + quadril.position.y + pn.coxa.position.y;
+      const dx = fxr, dy = ANK_Y + 0.004 + lift - hy;
+      const vx = dx * cl - dy * sl, vy = dx * sl + dy * cl;
+      const D = Math.min(Math.hypot(vx, vy), L1 + L2 - 1e-5), a = Math.atan2(vx, -vy);
+      const b = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + D * D - L2 * L2) / (2 * L1 * D))));
+      const g = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + L2 * L2 - D * D) / (2 * L1 * L2))));
+      pn.coxa.rotation.z = a + b;           // joelho para a frente (+x local = para onde o perfil olha)
+      pn.canela.rotation.z = -(Math.PI - g);
+      pn.pe.rotation.z = -(lean + pn.coxa.rotation.z + pn.canela.rotation.z); // sola reta no chão
+    });
+  }
+
+  // ---------- pegada (objeto na mão) ----------
+  const GRIP = { wrap: [0, -0.04, -0.006], pinch: [0, -0.07, 0.008], rest: [0, -0.012, 0.008] };
+  const pegadas = { D: null, E: null };
+  function segura(obj, o = {}) {
+    const L = o.mao === 'E' ? 'E' : 'D', grip = GRIP[o.grip] ? o.grip : 'wrap', gp = GRIP[grip], br = L === 'D' ? bracoD : bracoE;
+    if (pegadas[L]) solta(L);
+    const piv = grp('Pegada_' + L, gp[0], gp[1], gp[2]);
+    br.palma.add(piv);
+    const a = o.ancora || [0, 0];
+    obj.position.set(-a[0], -a[1], 0); obj.rotation.set(0, 0, 0);
+    piv.add(obj);
+    pegadas[L] = { obj, piv, br, grip, angulo: o.angulo || 0, reto: o.reto ?? grip === 'rest', legivel: !!o.legivel, para: o.para || null, pose: !!o.obj };
+    return obj;
+  }
+  function solta(L = 'D') {
+    const g = pegadas[L]; if (!g) return null;
+    if (g.para) g.para.attach(g.obj); else g.piv.remove(g.obj);
+    g.br.palma.remove(g.piv); pegadas[L] = null; return g.obj;
+  }
+  function maoPos(L = 'D') {
+    const br = L === 'E' ? bracoE : bracoD, g = pegadas[L], gp = GRIP[g ? g.grip : 'wrap'];
+    br.palma.updateWorldMatrix(true, false); return br.palma.localToWorld(new THREE.Vector3(gp[0], gp[1], gp[2]));
+  }
+
+  return { grupo: raiz, cabeca, anima, segura, solta, maoPos, pegadas, partes: { tronco, quadril, pernaE, pernaD, bracoE, bracoD, olhoD, olhoE, boca } };
 }

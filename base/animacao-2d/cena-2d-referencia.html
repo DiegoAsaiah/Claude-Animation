@@ -1432,6 +1432,10 @@ function renderBase(t) {
   const ct = Q.get('colisaoTeste');
   if (ct === 'dudu') { PDudu.grupo.visible = true; PDudu.grupo.position.copy(PTito.grupo.position).x += 0.12; PDudu.anima(t); }
   if (ct === 'chao') PTito.grupo.position.y -= 0.15;
+  // ?quadroTeste=texto|segura — erro PROPOSITAL para provar o checa-quadro (nunca usar em vídeo)
+  const qt = Q.get('quadroTeste');
+  if (qt === 'texto') elLeg.style.bottom = '92%';
+  if (qt === 'segura') window.__cena.segurados = [{ quem: 'tito', mao: 'D', obj: chao, max: 0.06 }];
   window.__edicao?.cam?.(t);
   window.__edicao?.depois?.(t);
   r.render(cena, cam);
@@ -1447,7 +1451,8 @@ window.__cena = {
   cortes: CORTES, soCortes: true,
   agua: [tampoRefl], chao: [chao], foco: PTito.grupo,
   ignorar: [feixes, part, tampoRefl, chao, cidade, oficina, calcada, praca, torreSino, inserts],
-  contatos: [],
+  // T38 (91.2–94.8): Tito e Dudu comemoram de mãos dadas — contato intencional (checa-colisao)
+  contatos: [{ t0: 91.2, t1: 94.8, livre: [['tito.antebracoD', 'dudu.antebracoE'], ['tito.antebracoD', 'dudu.maoE']] }],
 };
 
 // ===== 15 EFEITOS GRÁFICOS OBRIGATÓRIOS =====

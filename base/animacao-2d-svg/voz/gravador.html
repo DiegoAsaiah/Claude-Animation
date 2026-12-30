@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><title>Gravador da minha voz</title>
+<style>body{font:18px/1.5 Segoe UI,sans-serif;background:#16161c;color:#eee;max-width:760px;margin:24px auto;padding:0 16px}
+section{background:#222230;border-radius:12px;padding:16px;margin:14px 0}button{font:600 18px Segoe UI;padding:10px 22px;border:0;border-radius:8px;background:#e8505b;color:#fff;cursor:pointer}
+b{color:#ffd60a}audio{display:block;width:100%;margin-top:10px}p{margin:8px 0}</style>
+<h2>Gravar a minha voz</h2>
+<p>Lugar silencioso, sem música, boca a um palmo do microfone. Fale do seu jeito, como num vídeo. Cada parte tem uns 25 segundos. Errou? É só gravar de novo.</p>
+<div id="l"></div>
+<script>
+const partes=[
+['normal','Normal (narrando)','Na minha cidade tem uma regra que ninguém explica direito. Quando o sino toca, todo mundo para o que está fazendo e olha pro céu. O padeiro larga o pão, a professora fecha o livro, e até o cachorro da esquina fica quieto. Eu achava isso a coisa mais normal do mundo, até o dia em que resolvi não olhar.'],
+['animado','Animado','Cara, você não vai acreditar no que aconteceu hoje! Eu abri a porta e tinha um balão gigante no meio da sala, e ele estava falando! Falando de verdade! Eu corri, chamei todo mundo, a minha mãe veio voando, e quando a gente chegou, olha só, ele tinha virado um bolo de chocolate inteirinho!'],
+['suspense','Suspense (baixo, devagar)','Já passava da meia-noite. A casa estava escura, e eu tinha certeza de que estava sozinho. Foi quando ouvi um barulho na cozinha. Devagar. Muito devagar. Eu fui até lá, segurei a respiração, acendi a luz... e a cadeira da minha avó ainda estava balançando.'],
+['emocao','Emoção (sentido)','Ele nunca disse que sentia falta. Mas todo domingo colocava dois pratos na mesa. Eu demorei muito pra entender, e quando entendi, já era tarde pra pedir desculpa. Então, se tem alguém que você ama, fala hoje. Não espera. Porque às vezes o amanhã não vem.']];
+const l=document.getElementById('l');
+partes.forEach(([id,nome,texto])=>{
+ const s=document.createElement('section');s.innerHTML=`<b>${nome}</b><p>${texto}</p><button>● Gravar</button> <span></span><audio controls hidden></audio>`;l.appendChild(s);
+ const bt=s.querySelector('button'),st=s.querySelector('span'),au=s.querySelector('audio');let rec,timer;
+ bt.onclick=async()=>{
+  if(rec&&rec.state==='recording'){rec.stop();return}
+  let f;try{f=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){st.textContent='Sem microfone: '+e.message;return}
+  const parts=[];rec=new MediaRecorder(f,{audioBitsPerSecond:192000});rec.ondataavailable=e=>parts.push(e.data);
+  let seg=0;timer=setInterval(()=>st.textContent='gravando... '+(++seg)+' s',1000);bt.textContent='■ Parar';
+  rec.onstop=()=>{clearInterval(timer);f.getTracks().forEach(t=>t.stop());const u=URL.createObjectURL(new Blob(parts,{type:rec.mimeType}));au.src=u;au.hidden=false;bt.textContent='● Gravar de novo';
+   const a=document.createElement('a');a.href=u;a.download='minha-voz-'+id+'.webm';a.click();st.textContent='salvo em Downloads';};
+  rec.start();
+ };
+});
+</script>

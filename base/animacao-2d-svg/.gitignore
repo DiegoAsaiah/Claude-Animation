@@ -1,0 +1,8 @@
+# voz e video nunca entram no repositorio publico
+*.wav
+*.mp3
+*.webm
+*.mp4
+quadros/
+node_modules/
+voz/tempos*.json

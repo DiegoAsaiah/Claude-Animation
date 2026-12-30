@@ -2,7 +2,7 @@
 
 > **SKILLS OBRIGATÓRIAS NO 2D (30/12/2026):** roteiro com `.claude/skills/estilo-canal` e `revisao-direcao`; toda cena/render fecha com `.claude/skills/checa-final` (checa-colisao, checa-velocidade, checa-quadro e checa-final.py).
 
-> **🚫 NUNCA REUSAR TÍTULO OU PREMISSA DO CANAL REFERÊNCIA (verificado 30/12/2026):** a nossa cena v15 "A Cidade das Trocas" tem **o mesmo título** do Short do Vitinho "A cidade das trocas 🔃" (`dr2tlUtiPSk`, 6,9M). O enredo é outro (o dele: casa das trocas na praça onde se troca parte do corpo, a família perde o que a tornava reconhecível, virada com a voz real do criador; o nosso: troca objeto↔habilidade, regra do pôr do sol, relógio parado, vilão), mas título e gancho "Nesta cidade, você pode trocar…" são próximos demais. A v15 vale **só como referência técnica**. Antes de todo roteiro novo, conferir a lista de títulos do canal (`yt-dlp --flat-playlist` em `@Aprendendocomvitinho/shorts`) e não repetir título, premissa nem gancho.
+> **REPETIR O CANAL REFERÊNCIA:** Pode repetir título, premissa, nomes e ideia que já deram certo, com o nosso tom e sem copiar texto, arte, áudio ou personagens (regra do dono, 30/12/2026).
 
 > **🎙️ UMA VOZ SÓ + PROTAGONISTA FIXO (decisão do Asaiah, 29/12/2026):** todo vídeo 2D usa **uma única voz**, a voz padrão da conta (Gemini **Puck**, a mesma da Cidade das Trocas, da biblioteca e sem notas de estilo). O protagonista também é fixo, o **Tito**, que narra em 1ª pessoa em todos os vídeos. Falas de outros personagens são **contadas pelo Tito** (discurso indireto ou citação na voz dele: "o Seu Valdo riu: o sol ainda não se pôs, garoto!"), nunca com outra voz. A boca só abre no Tito; os outros reagem com rosto e corpo. Elenco de apoio pode variar por história.
 

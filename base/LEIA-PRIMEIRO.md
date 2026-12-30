@@ -54,3 +54,6 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 - Commit e push depois de cada atualização; conhecimento geral também no `main`.
 
 - **Estúdio de edição pronto:** `base/estudio-edicao/estudio.html` + `USAR-O-ESTUDIO-PRONTO.md`. COPIAR, nunca recriar de memória.
+
+## Animação 2D em SVG (30/12/2026)
+Motor, técnicas e ferramentas do teste aprovado: `base/animacao-2d-svg/LEIA.md`.

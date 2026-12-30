@@ -1,17 +1,17 @@
 ---
 name: estilo-canal
-description: Medir o estilo de um canal de referência (ex.: Vitinho) a partir de 3 vídeos dele e escrever um Short NOSSO nesse estilo, sem copiar título, premissa, personagens nem mundo. Use antes de todo roteiro novo de Short 2D e sempre que o Asaiah pedir "no estilo do canal X".
+description: Medir o estilo de um canal de referência (ex.: Vitinho) a partir de 3 vídeos dele e escrever um Short NOSSO nesse estilo, sem copiar texto, arte, áudio nem personagens. Use antes de todo roteiro novo de Short 2D e sempre que o Asaiah pedir "no estilo do canal X".
 ---
 Responda em PT-BR, curto. Origem das ideias: kelano86/style-short (MIT), reescrito por nós.
 
 ## 1. Duas pilhas (regra central)
 - **Pilha DELES (medida, pode imitar):** ritmo de cortes, forma da história (atos, gancho, virada, final), palavras por minuto, fração do tempo com narração, tempo e agrupamento de legenda, tipos e velocidade de câmera, mix (voz × trilha × SFX, LUFS), acabamento (brilho, densidade de cenário).
-- **Pilha NOSSA (nunca vem dos vídeos deles):** título, premissa, gancho escrito, personagens (Tito fixo narrando em 1ª pessoa), nomes, mundo, cores, música, voz (Puck da biblioteca, sem clonar).
+- **Pilha NOSSA (nunca vem dos vídeos deles):** texto do roteiro, personagens (Tito fixo narrando em 1ª pessoa), nomes, mundo, cores, música, voz (Puck da biblioteca, sem clonar).
 - Escrever `PILES.md` no projeto com as duas listas. Nenhuma rodada pode puxar item da pilha nossa para a deles.
 
 ## 2. Três vídeos, não um
 - O que aparece nos 3 = estilo. O que aparece em 1 só = tema daquele vídeo → NÃO usar.
-- Antes do roteiro: `yt-dlp --flat-playlist @Aprendendocomvitinho/shorts` e conferir que título, premissa e gancho não repetem nenhum (regra do LEIA-OBRIGATORIO 2D).
+- Pode repetir título, premissa, nomes e ideia que já deram certo, com o nosso tom e sem copiar texto, arte, áudio ou personagens (regra do dono, 30/12/2026).
 
 ## 3. Medir (ferramentas nossas)
 - `python3 base/ferramentas/decupar.py video.mp4 --transcrever` nos 3 → cortes, câmera por plano, densidade, brilho, fala por palavra. Já há decupagens em `base/animacao-2d/decupagens/`.

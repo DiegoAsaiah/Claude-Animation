@@ -139,6 +139,7 @@ Todo novo chat sobre animação 2D **NÃO precisa recriar motor, estudo ou expor
 - **`base/animacao-2d/personagem-2d-padrao.js`**: Motor 2D pronto e validado (`v15`) com 3 ângulos completos (`frente`, `costas`, `perfil` de corpo inteiro + tênis/tronco/quadril/braços/pernas de lado), 6 bocas de quadrinho, `pupilShock`, gota de suor, piscar automático, props na mão e zero *flicker*.
 - **`base/animacao-2d/cena-2d-referencia.html`**: Cena 2D de referência completa (`v15`, pronta na `main`) com 5 cenários ilustrados ricos, `fazMoradorSvg` (multidão 2D completa), speed-lines HQ (`#fx-speed`), onda dourada expansiva (`#fx-wave`), balões flutuantes de reação (`#cb1`/`#cb2`), sépia, isolamento de cor, lupa, *whip-pan* e Effekseer.
 - **`base/animacao-2d/sintese-mix-2d-modelo.py`**: Modelo pronto de mixagem cinema em Python: EQ de voz de estúdio, trilha dinâmica em 4 climas e banco de SFX Foley (sino multi-harmônico, apito com ar, catraca de relógio, passos em pedra, torcida/aplausos, risadas, soluços, *whoosh*, *pop*, papel), com proteção contra `NaN` (`np.maximum(0.0, ...)` em potências) e medição automática garantindo `Voz RMS ≥ +10 dB` sobre efeitos/trilha.
+- **`base/animacao-2d/decupagens/`**: Decupagem automática (cortes, tempos, fala alinhada e `grade.png`) dos 3 vídeos de referência do canal (`A.cidade.das.trocas`, `Nesta.cidade.ninguem.mente`, `O.dia.apagado`) gerada com `base/ferramentas/decupar.py`.
 - **`base/animacao-2d/referencia_vitinho_grade.png`**: Grade visual de referência do canal.
 
 ### Validação Obrigatória (Comandos Exatos)

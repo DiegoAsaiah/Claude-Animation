@@ -1,0 +1,3712 @@
+[
+  {
+    "id": "c01",
+    "inicio": 0.0,
+    "fim": 3.8,
+    "duracao": 3.8,
+    "texto": "Nesta cidade, todo aniversário, você pode apagar um dia ruim do último ano.",
+    "palavras": [
+      {
+        "palavra": "Nesta",
+        "inicio": 0.0,
+        "fim": 0.26
+      },
+      {
+        "palavra": "cidade,",
+        "inicio": 0.26,
+        "fim": 0.7
+      },
+      {
+        "palavra": "todo",
+        "inicio": 0.9,
+        "fim": 1.04
+      },
+      {
+        "palavra": "aniversário,",
+        "inicio": 1.04,
+        "fim": 1.66
+      },
+      {
+        "palavra": "você",
+        "inicio": 1.84,
+        "fim": 1.98
+      },
+      {
+        "palavra": "pode",
+        "inicio": 1.98,
+        "fim": 2.16
+      },
+      {
+        "palavra": "apagar",
+        "inicio": 2.16,
+        "fim": 2.42
+      },
+      {
+        "palavra": "um",
+        "inicio": 2.42,
+        "fim": 2.58
+      },
+      {
+        "palavra": "dia",
+        "inicio": 2.58,
+        "fim": 2.7
+      },
+      {
+        "palavra": "ruim",
+        "inicio": 2.7,
+        "fim": 2.98
+      },
+      {
+        "palavra": "do",
+        "inicio": 2.98,
+        "fim": 3.2
+      },
+      {
+        "palavra": "último",
+        "inicio": 3.2,
+        "fim": 3.38
+      },
+      {
+        "palavra": "ano.",
+        "inicio": 3.38,
+        "fim": 3.68
+      }
+    ]
+  },
+  {
+    "id": "c02",
+    "inicio": 3.8,
+    "fim": 5.4,
+    "duracao": 1.6,
+    "texto": "Um dia só, e é pra sempre.",
+    "palavras": [
+      {
+        "palavra": "Um",
+        "inicio": 3.9,
+        "fim": 4.06
+      },
+      {
+        "palavra": "dia",
+        "inicio": 4.06,
+        "fim": 4.2
+      },
+      {
+        "palavra": "só,",
+        "inicio": 4.2,
+        "fim": 4.44
+      },
+      {
+        "palavra": "e",
+        "inicio": 4.72,
+        "fim": 4.76
+      },
+      {
+        "palavra": "é",
+        "inicio": 4.76,
+        "fim": 4.84
+      },
+      {
+        "palavra": "pra",
+        "inicio": 4.84,
+        "fim": 4.94
+      },
+      {
+        "palavra": "sempre.",
+        "inicio": 4.94,
+        "fim": 5.26
+      }
+    ]
+  },
+  {
+    "id": "c03",
+    "inicio": 5.4,
+    "fim": 6.8,
+    "duracao": 1.4,
+    "texto": "Não dá pra desapagar. Você",
+    "palavras": [
+      {
+        "palavra": "Não",
+        "inicio": 5.52,
+        "fim": 5.64
+      },
+      {
+        "palavra": "dá",
+        "inicio": 5.64,
+        "fim": 5.82
+      },
+      {
+        "palavra": "pra",
+        "inicio": 5.82,
+        "fim": 5.92
+      },
+      {
+        "palavra": "desapagar.",
+        "inicio": 5.92,
+        "fim": 6.32
+      },
+      {
+        "palavra": "Você",
+        "inicio": 6.7,
+        "fim": 6.86
+      }
+    ]
+  },
+  {
+    "id": "c04",
+    "inicio": 6.8,
+    "fim": 14.7,
+    "duracao": 7.9,
+    "texto": "escreve a data num papel e queima na vela do bolo. No dia seguinte, a vida continua como se aquele dia nunca tivesse acontecido. E só você lembra de como era antes.",
+    "palavras": [
+      {
+        "palavra": "escreve",
+        "inicio": 6.86,
+        "fim": 7.1
+      },
+      {
+        "palavra": "a",
+        "inicio": 7.1,
+        "fim": 7.24
+      },
+      {
+        "palavra": "data",
+        "inicio": 7.24,
+        "fim": 7.4
+      },
+      {
+        "palavra": "num",
+        "inicio": 7.4,
+        "fim": 7.52
+      },
+      {
+        "palavra": "papel",
+        "inicio": 7.52,
+        "fim": 7.76
+      },
+      {
+        "palavra": "e",
+        "inicio": 7.76,
+        "fim": 8.16
+      },
+      {
+        "palavra": "queima",
+        "inicio": 8.16,
+        "fim": 8.42
+      },
+      {
+        "palavra": "na",
+        "inicio": 8.42,
+        "fim": 8.56
+      },
+      {
+        "palavra": "vela",
+        "inicio": 8.56,
+        "fim": 8.76
+      },
+      {
+        "palavra": "do",
+        "inicio": 8.76,
+        "fim": 8.86
+      },
+      {
+        "palavra": "bolo.",
+        "inicio": 8.86,
+        "fim": 9.14
+      },
+      {
+        "palavra": "No",
+        "inicio": 9.36,
+        "fim": 9.46
+      },
+      {
+        "palavra": "dia",
+        "inicio": 9.46,
+        "fim": 9.6
+      },
+      {
+        "palavra": "seguinte,",
+        "inicio": 9.6,
+        "fim": 9.84
+      },
+      {
+        "palavra": "a",
+        "inicio": 10.18,
+        "fim": 10.26
+      },
+      {
+        "palavra": "vida",
+        "inicio": 10.26,
+        "fim": 10.38
+      },
+      {
+        "palavra": "continua",
+        "inicio": 10.38,
+        "fim": 10.8
+      },
+      {
+        "palavra": "como",
+        "inicio": 10.8,
+        "fim": 11.0
+      },
+      {
+        "palavra": "se",
+        "inicio": 11.0,
+        "fim": 11.1
+      },
+      {
+        "palavra": "aquele",
+        "inicio": 11.1,
+        "fim": 11.28
+      },
+      {
+        "palavra": "dia",
+        "inicio": 11.28,
+        "fim": 11.48
+      },
+      {
+        "palavra": "nunca",
+        "inicio": 11.48,
+        "fim": 11.74
+      },
+      {
+        "palavra": "tivesse",
+        "inicio": 11.74,
+        "fim": 12.0
+      },
+      {
+        "palavra": "acontecido.",
+        "inicio": 12.0,
+        "fim": 12.64
+      },
+      {
+        "palavra": "E",
+        "inicio": 12.82,
+        "fim": 12.9
+      },
+      {
+        "palavra": "só",
+        "inicio": 12.9,
+        "fim": 13.06
+      },
+      {
+        "palavra": "você",
+        "inicio": 13.06,
+        "fim": 13.34
+      },
+      {
+        "palavra": "lembra",
+        "inicio": 13.34,
+        "fim": 13.68
+      },
+      {
+        "palavra": "de",
+        "inicio": 13.68,
+        "fim": 13.78
+      },
+      {
+        "palavra": "como",
+        "inicio": 13.78,
+        "fim": 13.94
+      },
+      {
+        "palavra": "era",
+        "inicio": 13.94,
+        "fim": 14.08
+      },
+      {
+        "palavra": "antes.",
+        "inicio": 14.08,
+        "fim": 14.36
+      }
+    ]
+  },
+  {
+    "id": "c05",
+    "inicio": 14.7,
+    "fim": 18.0,
+    "duracao": 3.3,
+    "texto": "O seu Laura apagou o dia em que reprovou na prova de direção, e reprovou de",
+    "palavras": [
+      {
+        "palavra": "O",
+        "inicio": 14.8,
+        "fim": 14.88
+      },
+      {
+        "palavra": "seu",
+        "inicio": 14.88,
+        "fim": 15.02
+      },
+      {
+        "palavra": "Laura",
+        "inicio": 15.02,
+        "fim": 15.26
+      },
+      {
+        "palavra": "apagou",
+        "inicio": 15.26,
+        "fim": 15.56
+      },
+      {
+        "palavra": "o",
+        "inicio": 15.56,
+        "fim": 15.72
+      },
+      {
+        "palavra": "dia",
+        "inicio": 15.72,
+        "fim": 15.84
+      },
+      {
+        "palavra": "em",
+        "inicio": 15.84,
+        "fim": 15.94
+      },
+      {
+        "palavra": "que",
+        "inicio": 15.94,
+        "fim": 15.96
+      },
+      {
+        "palavra": "reprovou",
+        "inicio": 15.96,
+        "fim": 16.34
+      },
+      {
+        "palavra": "na",
+        "inicio": 16.34,
+        "fim": 16.42
+      },
+      {
+        "palavra": "prova",
+        "inicio": 16.42,
+        "fim": 16.62
+      },
+      {
+        "palavra": "de",
+        "inicio": 16.62,
+        "fim": 16.78
+      },
+      {
+        "palavra": "direção,",
+        "inicio": 16.78,
+        "fim": 17.18
+      },
+      {
+        "palavra": "e",
+        "inicio": 17.38,
+        "fim": 17.5
+      },
+      {
+        "palavra": "reprovou",
+        "inicio": 17.5,
+        "fim": 17.82
+      },
+      {
+        "palavra": "de",
+        "inicio": 17.82,
+        "fim": 17.94
+      }
+    ]
+  },
+  {
+    "id": "c06",
+    "inicio": 18.0,
+    "fim": 18.933,
+    "duracao": 0.933,
+    "texto": "novo depois.",
+    "palavras": [
+      {
+        "palavra": "novo",
+        "inicio": 17.94,
+        "fim": 18.18
+      },
+      {
+        "palavra": "depois.",
+        "inicio": 18.18,
+        "fim": 18.44
+      }
+    ]
+  },
+  {
+    "id": "c07",
+    "inicio": 18.933,
+    "fim": 22.5,
+    "duracao": 3.567,
+    "texto": "Os mais velhos sempre dizem, pensa bem antes. Ninguém explica porquê.",
+    "palavras": [
+      {
+        "palavra": "Os",
+        "inicio": 19.0,
+        "fim": 19.1
+      },
+      {
+        "palavra": "mais",
+        "inicio": 19.1,
+        "fim": 19.26
+      },
+      {
+        "palavra": "velhos",
+        "inicio": 19.26,
+        "fim": 19.46
+      },
+      {
+        "palavra": "sempre",
+        "inicio": 19.46,
+        "fim": 19.66
+      },
+      {
+        "palavra": "dizem,",
+        "inicio": 19.66,
+        "fim": 20.08
+      },
+      {
+        "palavra": "pensa",
+        "inicio": 20.2,
+        "fim": 20.42
+      },
+      {
+        "palavra": "bem",
+        "inicio": 20.42,
+        "fim": 20.66
+      },
+      {
+        "palavra": "antes.",
+        "inicio": 20.66,
+        "fim": 20.98
+      },
+      {
+        "palavra": "Ninguém",
+        "inicio": 21.36,
+        "fim": 21.58
+      },
+      {
+        "palavra": "explica",
+        "inicio": 21.58,
+        "fim": 21.92
+      },
+      {
+        "palavra": "porquê.",
+        "inicio": 21.92,
+        "fim": 22.26
+      }
+    ]
+  },
+  {
+    "id": "c08",
+    "inicio": 22.5,
+    "fim": 29.367,
+    "duracao": 6.867,
+    "texto": "Eu sabia exatamente qual dia ia apagar. Quando eu tinha 11 anos, caí da mangueira do quintal e quebrei a perna. Fiquei dois meses no hospital,",
+    "palavras": [
+      {
+        "palavra": "Eu",
+        "inicio": 22.6,
+        "fim": 22.74
+      },
+      {
+        "palavra": "sabia",
+        "inicio": 22.74,
+        "fim": 22.96
+      },
+      {
+        "palavra": "exatamente",
+        "inicio": 22.96,
+        "fim": 23.46
+      },
+      {
+        "palavra": "qual",
+        "inicio": 23.46,
+        "fim": 23.92
+      },
+      {
+        "palavra": "dia",
+        "inicio": 23.92,
+        "fim": 24.16
+      },
+      {
+        "palavra": "ia",
+        "inicio": 24.16,
+        "fim": 24.3
+      },
+      {
+        "palavra": "apagar.",
+        "inicio": 24.3,
+        "fim": 24.6
+      },
+      {
+        "palavra": "Quando",
+        "inicio": 24.92,
+        "fim": 25.04
+      },
+      {
+        "palavra": "eu",
+        "inicio": 25.04,
+        "fim": 25.16
+      },
+      {
+        "palavra": "tinha",
+        "inicio": 25.16,
+        "fim": 25.26
+      },
+      {
+        "palavra": "11",
+        "inicio": 25.26,
+        "fim": 25.52
+      },
+      {
+        "palavra": "anos,",
+        "inicio": 25.52,
+        "fim": 25.8
+      },
+      {
+        "palavra": "caí",
+        "inicio": 26.0,
+        "fim": 26.16
+      },
+      {
+        "palavra": "da",
+        "inicio": 26.16,
+        "fim": 26.22
+      },
+      {
+        "palavra": "mangueira",
+        "inicio": 26.22,
+        "fim": 26.56
+      },
+      {
+        "palavra": "do",
+        "inicio": 26.56,
+        "fim": 26.64
+      },
+      {
+        "palavra": "quintal",
+        "inicio": 26.64,
+        "fim": 27.0
+      },
+      {
+        "palavra": "e",
+        "inicio": 27.0,
+        "fim": 27.18
+      },
+      {
+        "palavra": "quebrei",
+        "inicio": 27.18,
+        "fim": 27.42
+      },
+      {
+        "palavra": "a",
+        "inicio": 27.42,
+        "fim": 27.44
+      },
+      {
+        "palavra": "perna.",
+        "inicio": 27.44,
+        "fim": 27.8
+      },
+      {
+        "palavra": "Fiquei",
+        "inicio": 27.8,
+        "fim": 28.2
+      },
+      {
+        "palavra": "dois",
+        "inicio": 28.2,
+        "fim": 28.42
+      },
+      {
+        "palavra": "meses",
+        "inicio": 28.42,
+        "fim": 28.72
+      },
+      {
+        "palavra": "no",
+        "inicio": 28.72,
+        "fim": 28.9
+      },
+      {
+        "palavra": "hospital,",
+        "inicio": 28.9,
+        "fim": 29.14
+      }
+    ]
+  },
+  {
+    "id": "c09",
+    "inicio": 29.367,
+    "fim": 30.667,
+    "duracao": 1.3,
+    "texto": "perdi o campeonato da escola.",
+    "palavras": [
+      {
+        "palavra": "perdi",
+        "inicio": 29.42,
+        "fim": 29.68
+      },
+      {
+        "palavra": "o",
+        "inicio": 29.68,
+        "fim": 29.74
+      },
+      {
+        "palavra": "campeonato",
+        "inicio": 29.74,
+        "fim": 30.12
+      },
+      {
+        "palavra": "da",
+        "inicio": 30.12,
+        "fim": 30.26
+      },
+      {
+        "palavra": "escola.",
+        "inicio": 30.26,
+        "fim": 30.54
+      }
+    ]
+  },
+  {
+    "id": "c10",
+    "inicio": 30.667,
+    "fim": 32.467,
+    "duracao": 1.8,
+    "texto": "E desde então, eu manco um pouco.",
+    "palavras": [
+      {
+        "palavra": "E",
+        "inicio": 30.78,
+        "fim": 30.84
+      },
+      {
+        "palavra": "desde",
+        "inicio": 30.84,
+        "fim": 30.96
+      },
+      {
+        "palavra": "então,",
+        "inicio": 30.96,
+        "fim": 31.3
+      },
+      {
+        "palavra": "eu",
+        "inicio": 31.54,
+        "fim": 31.58
+      },
+      {
+        "palavra": "manco",
+        "inicio": 31.58,
+        "fim": 31.88
+      },
+      {
+        "palavra": "um",
+        "inicio": 31.88,
+        "fim": 31.98
+      },
+      {
+        "palavra": "pouco.",
+        "inicio": 31.98,
+        "fim": 32.2
+      }
+    ]
+  },
+  {
+    "id": "c11",
+    "inicio": 32.467,
+    "fim": 33.9,
+    "duracao": 1.433,
+    "texto": "No meu aniversário de 12 anos,",
+    "palavras": [
+      {
+        "palavra": "No",
+        "inicio": 32.56,
+        "fim": 32.68
+      },
+      {
+        "palavra": "meu",
+        "inicio": 32.68,
+        "fim": 32.76
+      },
+      {
+        "palavra": "aniversário",
+        "inicio": 32.76,
+        "fim": 33.18
+      },
+      {
+        "palavra": "de",
+        "inicio": 33.18,
+        "fim": 33.28
+      },
+      {
+        "palavra": "12",
+        "inicio": 33.28,
+        "fim": 33.52
+      },
+      {
+        "palavra": "anos,",
+        "inicio": 33.52,
+        "fim": 33.84
+      }
+    ]
+  },
+  {
+    "id": "c12",
+    "inicio": 33.9,
+    "fim": 35.2,
+    "duracao": 1.3,
+    "texto": "eu escrevi a data no papel e",
+    "palavras": [
+      {
+        "palavra": "eu",
+        "inicio": 34.04,
+        "fim": 34.08
+      },
+      {
+        "palavra": "escrevi",
+        "inicio": 34.08,
+        "fim": 34.38
+      },
+      {
+        "palavra": "a",
+        "inicio": 34.38,
+        "fim": 34.48
+      },
+      {
+        "palavra": "data",
+        "inicio": 34.48,
+        "fim": 34.62
+      },
+      {
+        "palavra": "no",
+        "inicio": 34.62,
+        "fim": 34.76
+      },
+      {
+        "palavra": "papel",
+        "inicio": 34.76,
+        "fim": 35.04
+      },
+      {
+        "palavra": "e",
+        "inicio": 35.04,
+        "fim": 35.34
+      }
+    ]
+  },
+  {
+    "id": "c13",
+    "inicio": 35.2,
+    "fim": 41.4,
+    "duracao": 6.2,
+    "texto": "queimei na vela. Na manhã seguinte, eu levantei da cama e andei até a cozinha, sem mancar. Quando eu voltei pro quarto, as paredes",
+    "palavras": [
+      {
+        "palavra": "queimei",
+        "inicio": 35.34,
+        "fim": 35.6
+      },
+      {
+        "palavra": "na",
+        "inicio": 35.6,
+        "fim": 35.68
+      },
+      {
+        "palavra": "vela.",
+        "inicio": 35.68,
+        "fim": 36.0
+      },
+      {
+        "palavra": "Na",
+        "inicio": 36.32,
+        "fim": 36.44
+      },
+      {
+        "palavra": "manhã",
+        "inicio": 36.44,
+        "fim": 36.6
+      },
+      {
+        "palavra": "seguinte,",
+        "inicio": 36.6,
+        "fim": 36.82
+      },
+      {
+        "palavra": "eu",
+        "inicio": 37.2,
+        "fim": 37.26
+      },
+      {
+        "palavra": "levantei",
+        "inicio": 37.26,
+        "fim": 37.54
+      },
+      {
+        "palavra": "da",
+        "inicio": 37.54,
+        "fim": 37.64
+      },
+      {
+        "palavra": "cama",
+        "inicio": 37.64,
+        "fim": 37.92
+      },
+      {
+        "palavra": "e",
+        "inicio": 37.92,
+        "fim": 38.1
+      },
+      {
+        "palavra": "andei",
+        "inicio": 38.1,
+        "fim": 38.28
+      },
+      {
+        "palavra": "até",
+        "inicio": 38.28,
+        "fim": 38.46
+      },
+      {
+        "palavra": "a",
+        "inicio": 38.46,
+        "fim": 38.54
+      },
+      {
+        "palavra": "cozinha,",
+        "inicio": 38.54,
+        "fim": 38.9
+      },
+      {
+        "palavra": "sem",
+        "inicio": 39.04,
+        "fim": 39.28
+      },
+      {
+        "palavra": "mancar.",
+        "inicio": 39.28,
+        "fim": 39.58
+      },
+      {
+        "palavra": "Quando",
+        "inicio": 39.98,
+        "fim": 40.12
+      },
+      {
+        "palavra": "eu",
+        "inicio": 40.12,
+        "fim": 40.22
+      },
+      {
+        "palavra": "voltei",
+        "inicio": 40.22,
+        "fim": 40.46
+      },
+      {
+        "palavra": "pro",
+        "inicio": 40.46,
+        "fim": 40.5
+      },
+      {
+        "palavra": "quarto,",
+        "inicio": 40.5,
+        "fim": 40.8
+      },
+      {
+        "palavra": "as",
+        "inicio": 41.0,
+        "fim": 41.12
+      },
+      {
+        "palavra": "paredes",
+        "inicio": 41.12,
+        "fim": 41.4
+      }
+    ]
+  },
+  {
+    "id": "c14",
+    "inicio": 41.4,
+    "fim": 45.3,
+    "duracao": 3.9,
+    "texto": "estavam vazias. O meu quarto era cheio de desenhos, agora, nenhum.",
+    "palavras": [
+      {
+        "palavra": "estavam",
+        "inicio": 41.4,
+        "fim": 41.68
+      },
+      {
+        "palavra": "vazias.",
+        "inicio": 41.68,
+        "fim": 42.16
+      },
+      {
+        "palavra": "O",
+        "inicio": 42.5,
+        "fim": 42.58
+      },
+      {
+        "palavra": "meu",
+        "inicio": 42.58,
+        "fim": 42.66
+      },
+      {
+        "palavra": "quarto",
+        "inicio": 42.66,
+        "fim": 42.92
+      },
+      {
+        "palavra": "era",
+        "inicio": 42.92,
+        "fim": 43.06
+      },
+      {
+        "palavra": "cheio",
+        "inicio": 43.06,
+        "fim": 43.4
+      },
+      {
+        "palavra": "de",
+        "inicio": 43.4,
+        "fim": 43.48
+      },
+      {
+        "palavra": "desenhos,",
+        "inicio": 43.48,
+        "fim": 43.96
+      },
+      {
+        "palavra": "agora,",
+        "inicio": 44.12,
+        "fim": 44.46
+      },
+      {
+        "palavra": "nenhum.",
+        "inicio": 44.68,
+        "fim": 44.96
+      }
+    ]
+  },
+  {
+    "id": "c15",
+    "inicio": 45.3,
+    "fim": 48.3,
+    "duracao": 3.0,
+    "texto": "Eu peguei um lápis e tentei desenhar, saiu um rabisco torto.",
+    "palavras": [
+      {
+        "palavra": "Eu",
+        "inicio": 45.32,
+        "fim": 45.44
+      },
+      {
+        "palavra": "peguei",
+        "inicio": 45.44,
+        "fim": 45.64
+      },
+      {
+        "palavra": "um",
+        "inicio": 45.64,
+        "fim": 45.72
+      },
+      {
+        "palavra": "lápis",
+        "inicio": 45.72,
+        "fim": 46.02
+      },
+      {
+        "palavra": "e",
+        "inicio": 46.02,
+        "fim": 46.2
+      },
+      {
+        "palavra": "tentei",
+        "inicio": 46.2,
+        "fim": 46.44
+      },
+      {
+        "palavra": "desenhar,",
+        "inicio": 46.44,
+        "fim": 46.82
+      },
+      {
+        "palavra": "saiu",
+        "inicio": 47.0,
+        "fim": 47.24
+      },
+      {
+        "palavra": "um",
+        "inicio": 47.24,
+        "fim": 47.34
+      },
+      {
+        "palavra": "rabisco",
+        "inicio": 47.34,
+        "fim": 47.6
+      },
+      {
+        "palavra": "torto.",
+        "inicio": 47.6,
+        "fim": 47.98
+      }
+    ]
+  },
+  {
+    "id": "c16",
+    "inicio": 48.3,
+    "fim": 52.4,
+    "duracao": 4.1,
+    "texto": "Eu lembrava de cada desenho que eu já tinha feito, mas a minha mão nunca tinha desenhado nada.",
+    "palavras": [
+      {
+        "palavra": "Eu",
+        "inicio": 48.34,
+        "fim": 48.42
+      },
+      {
+        "palavra": "lembrava",
+        "inicio": 48.42,
+        "fim": 48.74
+      },
+      {
+        "palavra": "de",
+        "inicio": 48.74,
+        "fim": 48.86
+      },
+      {
+        "palavra": "cada",
+        "inicio": 48.86,
+        "fim": 49.1
+      },
+      {
+        "palavra": "desenho",
+        "inicio": 49.1,
+        "fim": 49.5
+      },
+      {
+        "palavra": "que",
+        "inicio": 49.5,
+        "fim": 49.6
+      },
+      {
+        "palavra": "eu",
+        "inicio": 49.6,
+        "fim": 49.64
+      },
+      {
+        "palavra": "já",
+        "inicio": 49.64,
+        "fim": 49.76
+      },
+      {
+        "palavra": "tinha",
+        "inicio": 49.76,
+        "fim": 49.86
+      },
+      {
+        "palavra": "feito,",
+        "inicio": 49.86,
+        "fim": 50.16
+      },
+      {
+        "palavra": "mas",
+        "inicio": 50.34,
+        "fim": 50.48
+      },
+      {
+        "palavra": "a",
+        "inicio": 50.48,
+        "fim": 50.58
+      },
+      {
+        "palavra": "minha",
+        "inicio": 50.58,
+        "fim": 50.68
+      },
+      {
+        "palavra": "mão",
+        "inicio": 50.68,
+        "fim": 50.9
+      },
+      {
+        "palavra": "nunca",
+        "inicio": 50.9,
+        "fim": 51.3
+      },
+      {
+        "palavra": "tinha",
+        "inicio": 51.3,
+        "fim": 51.54
+      },
+      {
+        "palavra": "desenhado",
+        "inicio": 51.54,
+        "fim": 51.92
+      },
+      {
+        "palavra": "nada.",
+        "inicio": 51.92,
+        "fim": 52.18
+      }
+    ]
+  },
+  {
+    "id": "c17",
+    "inicio": 52.4,
+    "fim": 54.567,
+    "duracao": 2.167,
+    "texto": "Eu comecei a desenhar no hospital, de tédio. No",
+    "palavras": [
+      {
+        "palavra": "Eu",
+        "inicio": 52.52,
+        "fim": 52.62
+      },
+      {
+        "palavra": "comecei",
+        "inicio": 52.62,
+        "fim": 52.92
+      },
+      {
+        "palavra": "a",
+        "inicio": 52.92,
+        "fim": 52.96
+      },
+      {
+        "palavra": "desenhar",
+        "inicio": 52.96,
+        "fim": 53.22
+      },
+      {
+        "palavra": "no",
+        "inicio": 53.22,
+        "fim": 53.32
+      },
+      {
+        "palavra": "hospital,",
+        "inicio": 53.32,
+        "fim": 53.62
+      },
+      {
+        "palavra": "de",
+        "inicio": 53.9,
+        "fim": 54.02
+      },
+      {
+        "palavra": "tédio.",
+        "inicio": 54.02,
+        "fim": 54.34
+      },
+      {
+        "palavra": "No",
+        "inicio": 54.34,
+        "fim": 54.78
+      }
+    ]
+  },
+  {
+    "id": "c18",
+    "inicio": 54.567,
+    "fim": 58.633,
+    "duracao": 4.066,
+    "texto": "jantar, eu perguntei pra minha mãe se o Tito podia dormir lá em casa no sábado. Ela me olhou.",
+    "palavras": [
+      {
+        "palavra": "jantar,",
+        "inicio": 54.78,
+        "fim": 55.14
+      },
+      {
+        "palavra": "eu",
+        "inicio": 55.3,
+        "fim": 55.36
+      },
+      {
+        "palavra": "perguntei",
+        "inicio": 55.36,
+        "fim": 55.72
+      },
+      {
+        "palavra": "pra",
+        "inicio": 55.72,
+        "fim": 55.78
+      },
+      {
+        "palavra": "minha",
+        "inicio": 55.78,
+        "fim": 55.92
+      },
+      {
+        "palavra": "mãe",
+        "inicio": 55.92,
+        "fim": 56.08
+      },
+      {
+        "palavra": "se",
+        "inicio": 56.08,
+        "fim": 56.24
+      },
+      {
+        "palavra": "o",
+        "inicio": 56.24,
+        "fim": 56.36
+      },
+      {
+        "palavra": "Tito",
+        "inicio": 56.36,
+        "fim": 56.5
+      },
+      {
+        "palavra": "podia",
+        "inicio": 56.5,
+        "fim": 56.72
+      },
+      {
+        "palavra": "dormir",
+        "inicio": 56.72,
+        "fim": 56.94
+      },
+      {
+        "palavra": "lá",
+        "inicio": 56.94,
+        "fim": 57.12
+      },
+      {
+        "palavra": "em",
+        "inicio": 57.12,
+        "fim": 57.2
+      },
+      {
+        "palavra": "casa",
+        "inicio": 57.2,
+        "fim": 57.38
+      },
+      {
+        "palavra": "no",
+        "inicio": 57.38,
+        "fim": 57.54
+      },
+      {
+        "palavra": "sábado.",
+        "inicio": 57.54,
+        "fim": 57.9
+      },
+      {
+        "palavra": "Ela",
+        "inicio": 58.08,
+        "fim": 58.2
+      },
+      {
+        "palavra": "me",
+        "inicio": 58.2,
+        "fim": 58.32
+      },
+      {
+        "palavra": "olhou.",
+        "inicio": 58.32,
+        "fim": 58.52
+      }
+    ]
+  },
+  {
+    "id": "c19",
+    "inicio": 58.633,
+    "fim": 64.0,
+    "duracao": 5.367,
+    "texto": "Que Tito? Eu larguei o garfo e saí correndo. O Tito mora do outro lado da cidade, estuda em outra escola.",
+    "palavras": [
+      {
+        "palavra": "Que",
+        "inicio": 58.72,
+        "fim": 58.78
+      },
+      {
+        "palavra": "Tito?",
+        "inicio": 58.78,
+        "fim": 59.14
+      },
+      {
+        "palavra": "Eu",
+        "inicio": 59.48,
+        "fim": 59.58
+      },
+      {
+        "palavra": "larguei",
+        "inicio": 59.58,
+        "fim": 59.9
+      },
+      {
+        "palavra": "o",
+        "inicio": 59.9,
+        "fim": 59.92
+      },
+      {
+        "palavra": "garfo",
+        "inicio": 59.92,
+        "fim": 60.24
+      },
+      {
+        "palavra": "e",
+        "inicio": 60.24,
+        "fim": 60.38
+      },
+      {
+        "palavra": "saí",
+        "inicio": 60.38,
+        "fim": 60.58
+      },
+      {
+        "palavra": "correndo.",
+        "inicio": 60.58,
+        "fim": 60.92
+      },
+      {
+        "palavra": "O",
+        "inicio": 61.2,
+        "fim": 61.3
+      },
+      {
+        "palavra": "Tito",
+        "inicio": 61.3,
+        "fim": 61.56
+      },
+      {
+        "palavra": "mora",
+        "inicio": 61.56,
+        "fim": 61.8
+      },
+      {
+        "palavra": "do",
+        "inicio": 61.8,
+        "fim": 61.92
+      },
+      {
+        "palavra": "outro",
+        "inicio": 61.92,
+        "fim": 62.12
+      },
+      {
+        "palavra": "lado",
+        "inicio": 62.12,
+        "fim": 62.32
+      },
+      {
+        "palavra": "da",
+        "inicio": 62.32,
+        "fim": 62.46
+      },
+      {
+        "palavra": "cidade,",
+        "inicio": 62.46,
+        "fim": 62.8
+      },
+      {
+        "palavra": "estuda",
+        "inicio": 63.0,
+        "fim": 63.28
+      },
+      {
+        "palavra": "em",
+        "inicio": 63.28,
+        "fim": 63.38
+      },
+      {
+        "palavra": "outra",
+        "inicio": 63.38,
+        "fim": 63.56
+      },
+      {
+        "palavra": "escola.",
+        "inicio": 63.56,
+        "fim": 63.86
+      }
+    ]
+  },
+  {
+    "id": "c20",
+    "inicio": 64.0,
+    "fim": 65.033,
+    "duracao": 1.033,
+    "texto": "É o rei do gesso,",
+    "palavras": [
+      {
+        "palavra": "É",
+        "inicio": 64.08,
+        "fim": 64.16
+      },
+      {
+        "palavra": "o",
+        "inicio": 64.16,
+        "fim": 64.26
+      },
+      {
+        "palavra": "rei",
+        "inicio": 64.26,
+        "fim": 64.5
+      },
+      {
+        "palavra": "do",
+        "inicio": 64.5,
+        "fim": 64.56
+      },
+      {
+        "palavra": "gesso,",
+        "inicio": 64.56,
+        "fim": 64.9
+      }
+    ]
+  },
+  {
+    "id": "c21",
+    "inicio": 65.033,
+    "fim": 66.067,
+    "duracao": 1.034,
+    "texto": "já quebrou o braço, o",
+    "palavras": [
+      {
+        "palavra": "já",
+        "inicio": 65.02,
+        "fim": 65.18
+      },
+      {
+        "palavra": "quebrou",
+        "inicio": 65.18,
+        "fim": 65.42
+      },
+      {
+        "palavra": "o",
+        "inicio": 65.42,
+        "fim": 65.52
+      },
+      {
+        "palavra": "braço,",
+        "inicio": 65.52,
+        "fim": 65.86
+      },
+      {
+        "palavra": "o",
+        "inicio": 66.04,
+        "fim": 66.04
+      }
+    ]
+  },
+  {
+    "id": "c22",
+    "inicio": 66.067,
+    "fim": 66.8,
+    "duracao": 0.733,
+    "texto": "dedo, o nariz",
+    "palavras": [
+      {
+        "palavra": "dedo,",
+        "inicio": 66.04,
+        "fim": 66.4
+      },
+      {
+        "palavra": "o",
+        "inicio": 66.52,
+        "fim": 66.54
+      },
+      {
+        "palavra": "nariz",
+        "inicio": 66.54,
+        "fim": 66.94
+      }
+    ]
+  },
+  {
+    "id": "c23",
+    "inicio": 66.8,
+    "fim": 68.1,
+    "duracao": 1.3,
+    "texto": "e a janela da vizinha.",
+    "palavras": [
+      {
+        "palavra": "e",
+        "inicio": 66.94,
+        "fim": 67.1
+      },
+      {
+        "palavra": "a",
+        "inicio": 67.1,
+        "fim": 67.16
+      },
+      {
+        "palavra": "janela",
+        "inicio": 67.16,
+        "fim": 67.46
+      },
+      {
+        "palavra": "da",
+        "inicio": 67.46,
+        "fim": 67.56
+      },
+      {
+        "palavra": "vizinha.",
+        "inicio": 67.56,
+        "fim": 67.92
+      }
+    ]
+  },
+  {
+    "id": "c24",
+    "inicio": 68.1,
+    "fim": 72.067,
+    "duracao": 3.967,
+    "texto": "Eu bati na porta, ele abriu, e olhou pra mim como se nunca tivesse me visto na vida,",
+    "palavras": [
+      {
+        "palavra": "Eu",
+        "inicio": 68.24,
+        "fim": 68.32
+      },
+      {
+        "palavra": "bati",
+        "inicio": 68.32,
+        "fim": 68.5
+      },
+      {
+        "palavra": "na",
+        "inicio": 68.5,
+        "fim": 68.62
+      },
+      {
+        "palavra": "porta,",
+        "inicio": 68.62,
+        "fim": 68.86
+      },
+      {
+        "palavra": "ele",
+        "inicio": 69.12,
+        "fim": 69.26
+      },
+      {
+        "palavra": "abriu,",
+        "inicio": 69.26,
+        "fim": 69.56
+      },
+      {
+        "palavra": "e",
+        "inicio": 69.68,
+        "fim": 69.7
+      },
+      {
+        "palavra": "olhou",
+        "inicio": 69.7,
+        "fim": 69.84
+      },
+      {
+        "palavra": "pra",
+        "inicio": 69.84,
+        "fim": 69.98
+      },
+      {
+        "palavra": "mim",
+        "inicio": 69.98,
+        "fim": 70.12
+      },
+      {
+        "palavra": "como",
+        "inicio": 70.12,
+        "fim": 70.3
+      },
+      {
+        "palavra": "se",
+        "inicio": 70.3,
+        "fim": 70.46
+      },
+      {
+        "palavra": "nunca",
+        "inicio": 70.46,
+        "fim": 70.7
+      },
+      {
+        "palavra": "tivesse",
+        "inicio": 70.7,
+        "fim": 71.04
+      },
+      {
+        "palavra": "me",
+        "inicio": 71.04,
+        "fim": 71.24
+      },
+      {
+        "palavra": "visto",
+        "inicio": 71.24,
+        "fim": 71.44
+      },
+      {
+        "palavra": "na",
+        "inicio": 71.44,
+        "fim": 71.6
+      },
+      {
+        "palavra": "vida,",
+        "inicio": 71.6,
+        "fim": 71.84
+      }
+    ]
+  },
+  {
+    "id": "c25",
+    "inicio": 72.067,
+    "fim": 73.3,
+    "duracao": 1.233,
+    "texto": "porque nunca tinha.",
+    "palavras": [
+      {
+        "palavra": "porque",
+        "inicio": 72.12,
+        "fim": 72.32
+      },
+      {
+        "palavra": "nunca",
+        "inicio": 72.32,
+        "fim": 72.54
+      },
+      {
+        "palavra": "tinha.",
+        "inicio": 72.54,
+        "fim": 72.84
+      }
+    ]
+  },
+  {
+    "id": "c26",
+    "inicio": 73.3,
+    "fim": 82.067,
+    "duracao": 8.767,
+    "texto": "No dia em que eu quebrei a perna, o Tito estava na cama do lado, no hospital, de braço quebrado. Foi lá que a gente se conheceu. Uma semana dividindo o quarto, a televisão e a gelatina. Depois, ele",
+    "palavras": [
+      {
+        "palavra": "No",
+        "inicio": 73.36,
+        "fim": 73.54
+      },
+      {
+        "palavra": "dia",
+        "inicio": 73.54,
+        "fim": 73.66
+      },
+      {
+        "palavra": "em",
+        "inicio": 73.66,
+        "fim": 73.76
+      },
+      {
+        "palavra": "que",
+        "inicio": 73.76,
+        "fim": 73.8
+      },
+      {
+        "palavra": "eu",
+        "inicio": 73.8,
+        "fim": 73.84
+      },
+      {
+        "palavra": "quebrei",
+        "inicio": 73.84,
+        "fim": 74.12
+      },
+      {
+        "palavra": "a",
+        "inicio": 74.12,
+        "fim": 74.16
+      },
+      {
+        "palavra": "perna,",
+        "inicio": 74.16,
+        "fim": 74.46
+      },
+      {
+        "palavra": "o",
+        "inicio": 74.64,
+        "fim": 74.7
+      },
+      {
+        "palavra": "Tito",
+        "inicio": 74.7,
+        "fim": 74.86
+      },
+      {
+        "palavra": "estava",
+        "inicio": 74.86,
+        "fim": 75.06
+      },
+      {
+        "palavra": "na",
+        "inicio": 75.06,
+        "fim": 75.2
+      },
+      {
+        "palavra": "cama",
+        "inicio": 75.2,
+        "fim": 75.36
+      },
+      {
+        "palavra": "do",
+        "inicio": 75.36,
+        "fim": 75.48
+      },
+      {
+        "palavra": "lado,",
+        "inicio": 75.48,
+        "fim": 75.74
+      },
+      {
+        "palavra": "no",
+        "inicio": 75.9,
+        "fim": 75.98
+      },
+      {
+        "palavra": "hospital,",
+        "inicio": 75.98,
+        "fim": 76.32
+      },
+      {
+        "palavra": "de",
+        "inicio": 76.52,
+        "fim": 76.6
+      },
+      {
+        "palavra": "braço",
+        "inicio": 76.6,
+        "fim": 76.82
+      },
+      {
+        "palavra": "quebrado.",
+        "inicio": 76.82,
+        "fim": 77.2
+      },
+      {
+        "palavra": "Foi",
+        "inicio": 77.36,
+        "fim": 77.5
+      },
+      {
+        "palavra": "lá",
+        "inicio": 77.5,
+        "fim": 77.64
+      },
+      {
+        "palavra": "que",
+        "inicio": 77.64,
+        "fim": 77.74
+      },
+      {
+        "palavra": "a",
+        "inicio": 77.74,
+        "fim": 77.78
+      },
+      {
+        "palavra": "gente",
+        "inicio": 77.78,
+        "fim": 77.9
+      },
+      {
+        "palavra": "se",
+        "inicio": 77.9,
+        "fim": 78.04
+      },
+      {
+        "palavra": "conheceu.",
+        "inicio": 78.04,
+        "fim": 78.38
+      },
+      {
+        "palavra": "Uma",
+        "inicio": 78.62,
+        "fim": 78.76
+      },
+      {
+        "palavra": "semana",
+        "inicio": 78.76,
+        "fim": 79.0
+      },
+      {
+        "palavra": "dividindo",
+        "inicio": 79.0,
+        "fim": 79.4
+      },
+      {
+        "palavra": "o",
+        "inicio": 79.4,
+        "fim": 79.54
+      },
+      {
+        "palavra": "quarto,",
+        "inicio": 79.54,
+        "fim": 79.8
+      },
+      {
+        "palavra": "a",
+        "inicio": 80.0,
+        "fim": 80.04
+      },
+      {
+        "palavra": "televisão",
+        "inicio": 80.04,
+        "fim": 80.52
+      },
+      {
+        "palavra": "e",
+        "inicio": 80.52,
+        "fim": 80.7
+      },
+      {
+        "palavra": "a",
+        "inicio": 80.7,
+        "fim": 80.78
+      },
+      {
+        "palavra": "gelatina.",
+        "inicio": 80.78,
+        "fim": 81.22
+      },
+      {
+        "palavra": "Depois,",
+        "inicio": 81.4,
+        "fim": 81.72
+      },
+      {
+        "palavra": "ele",
+        "inicio": 81.98,
+        "fim": 82.08
+      }
+    ]
+  },
+  {
+    "id": "c27",
+    "inicio": 82.067,
+    "fim": 82.7,
+    "duracao": 0.633,
+    "texto": "vinha me visitar",
+    "palavras": [
+      {
+        "palavra": "vinha",
+        "inicio": 82.08,
+        "fim": 82.26
+      },
+      {
+        "palavra": "me",
+        "inicio": 82.26,
+        "fim": 82.36
+      },
+      {
+        "palavra": "visitar",
+        "inicio": 82.36,
+        "fim": 82.72
+      }
+    ]
+  },
+  {
+    "id": "c28",
+    "inicio": 82.7,
+    "fim": 86.0,
+    "duracao": 3.3,
+    "texto": "todo dia. Eu tinha apagado o dia em que ganhei o meu melhor amigo.",
+    "palavras": [
+      {
+        "palavra": "todo",
+        "inicio": 82.72,
+        "fim": 82.98
+      },
+      {
+        "palavra": "dia.",
+        "inicio": 82.98,
+        "fim": 83.28
+      },
+      {
+        "palavra": "Eu",
+        "inicio": 83.28,
+        "fim": 83.76
+      },
+      {
+        "palavra": "tinha",
+        "inicio": 83.76,
+        "fim": 83.9
+      },
+      {
+        "palavra": "apagado",
+        "inicio": 83.9,
+        "fim": 84.28
+      },
+      {
+        "palavra": "o",
+        "inicio": 84.28,
+        "fim": 84.42
+      },
+      {
+        "palavra": "dia",
+        "inicio": 84.42,
+        "fim": 84.54
+      },
+      {
+        "palavra": "em",
+        "inicio": 84.54,
+        "fim": 84.64
+      },
+      {
+        "palavra": "que",
+        "inicio": 84.64,
+        "fim": 84.68
+      },
+      {
+        "palavra": "ganhei",
+        "inicio": 84.68,
+        "fim": 84.94
+      },
+      {
+        "palavra": "o",
+        "inicio": 84.94,
+        "fim": 85.06
+      },
+      {
+        "palavra": "meu",
+        "inicio": 85.06,
+        "fim": 85.1
+      },
+      {
+        "palavra": "melhor",
+        "inicio": 85.1,
+        "fim": 85.38
+      },
+      {
+        "palavra": "amigo.",
+        "inicio": 85.38,
+        "fim": 85.62
+      }
+    ]
+  },
+  {
+    "id": "c29",
+    "inicio": 86.0,
+    "fim": 88.9,
+    "duracao": 2.9,
+    "texto": "Foi aí que eu entendi por que os mais velhos dizem pra pensar bem.",
+    "palavras": [
+      {
+        "palavra": "Foi",
+        "inicio": 86.06,
+        "fim": 86.26
+      },
+      {
+        "palavra": "aí",
+        "inicio": 86.26,
+        "fim": 86.46
+      },
+      {
+        "palavra": "que",
+        "inicio": 86.46,
+        "fim": 86.58
+      },
+      {
+        "palavra": "eu",
+        "inicio": 86.58,
+        "fim": 86.62
+      },
+      {
+        "palavra": "entendi",
+        "inicio": 86.62,
+        "fim": 86.92
+      },
+      {
+        "palavra": "por",
+        "inicio": 86.92,
+        "fim": 87.14
+      },
+      {
+        "palavra": "que",
+        "inicio": 87.14,
+        "fim": 87.24
+      },
+      {
+        "palavra": "os",
+        "inicio": 87.24,
+        "fim": 87.34
+      },
+      {
+        "palavra": "mais",
+        "inicio": 87.34,
+        "fim": 87.46
+      },
+      {
+        "palavra": "velhos",
+        "inicio": 87.46,
+        "fim": 87.74
+      },
+      {
+        "palavra": "dizem",
+        "inicio": 87.74,
+        "fim": 88.08
+      },
+      {
+        "palavra": "pra",
+        "inicio": 88.08,
+        "fim": 88.18
+      },
+      {
+        "palavra": "pensar",
+        "inicio": 88.18,
+        "fim": 88.46
+      },
+      {
+        "palavra": "bem.",
+        "inicio": 88.46,
+        "fim": 88.72
+      }
+    ]
+  },
+  {
+    "id": "c30",
+    "inicio": 88.9,
+    "fim": 96.533,
+    "duracao": 7.633,
+    "texto": "Eu contei tudo pro Tito, ele sabe da regra, todo mundo aqui sabe. Mesmo assim, ficou desconfiado. Então você era amigo de um Tito que eu não sou, e fechou a porta.",
+    "palavras": [
+      {
+        "palavra": "Eu",
+        "inicio": 89.04,
+        "fim": 89.14
+      },
+      {
+        "palavra": "contei",
+        "inicio": 89.14,
+        "fim": 89.36
+      },
+      {
+        "palavra": "tudo",
+        "inicio": 89.36,
+        "fim": 89.56
+      },
+      {
+        "palavra": "pro",
+        "inicio": 89.56,
+        "fim": 89.74
+      },
+      {
+        "palavra": "Tito,",
+        "inicio": 89.74,
+        "fim": 90.04
+      },
+      {
+        "palavra": "ele",
+        "inicio": 90.22,
+        "fim": 90.34
+      },
+      {
+        "palavra": "sabe",
+        "inicio": 90.34,
+        "fim": 90.54
+      },
+      {
+        "palavra": "da",
+        "inicio": 90.54,
+        "fim": 90.68
+      },
+      {
+        "palavra": "regra,",
+        "inicio": 90.68,
+        "fim": 90.96
+      },
+      {
+        "palavra": "todo",
+        "inicio": 91.06,
+        "fim": 91.2
+      },
+      {
+        "palavra": "mundo",
+        "inicio": 91.2,
+        "fim": 91.42
+      },
+      {
+        "palavra": "aqui",
+        "inicio": 91.42,
+        "fim": 91.58
+      },
+      {
+        "palavra": "sabe.",
+        "inicio": 91.58,
+        "fim": 91.9
+      },
+      {
+        "palavra": "Mesmo",
+        "inicio": 92.12,
+        "fim": 92.34
+      },
+      {
+        "palavra": "assim,",
+        "inicio": 92.34,
+        "fim": 92.58
+      },
+      {
+        "palavra": "ficou",
+        "inicio": 92.74,
+        "fim": 92.9
+      },
+      {
+        "palavra": "desconfiado.",
+        "inicio": 92.9,
+        "fim": 93.48
+      },
+      {
+        "palavra": "Então",
+        "inicio": 93.66,
+        "fim": 93.84
+      },
+      {
+        "palavra": "você",
+        "inicio": 93.84,
+        "fim": 94.06
+      },
+      {
+        "palavra": "era",
+        "inicio": 94.06,
+        "fim": 94.2
+      },
+      {
+        "palavra": "amigo",
+        "inicio": 94.2,
+        "fim": 94.4
+      },
+      {
+        "palavra": "de",
+        "inicio": 94.4,
+        "fim": 94.56
+      },
+      {
+        "palavra": "um",
+        "inicio": 94.56,
+        "fim": 94.64
+      },
+      {
+        "palavra": "Tito",
+        "inicio": 94.64,
+        "fim": 94.94
+      },
+      {
+        "palavra": "que",
+        "inicio": 94.94,
+        "fim": 95.06
+      },
+      {
+        "palavra": "eu",
+        "inicio": 95.06,
+        "fim": 95.14
+      },
+      {
+        "palavra": "não",
+        "inicio": 95.14,
+        "fim": 95.24
+      },
+      {
+        "palavra": "sou,",
+        "inicio": 95.24,
+        "fim": 95.48
+      },
+      {
+        "palavra": "e",
+        "inicio": 95.68,
+        "fim": 95.78
+      },
+      {
+        "palavra": "fechou",
+        "inicio": 95.78,
+        "fim": 96.0
+      },
+      {
+        "palavra": "a",
+        "inicio": 96.0,
+        "fim": 96.1
+      },
+      {
+        "palavra": "porta.",
+        "inicio": 96.1,
+        "fim": 96.3
+      }
+    ]
+  },
+  {
+    "id": "c31",
+    "inicio": 96.533,
+    "fim": 99.7,
+    "duracao": 3.167,
+    "texto": "Todo sábado, eu ia ver o Tito jogar bola no campinho do bairro dele.",
+    "palavras": [
+      {
+        "palavra": "Todo",
+        "inicio": 96.78,
+        "fim": 96.92
+      },
+      {
+        "palavra": "sábado,",
+        "inicio": 96.92,
+        "fim": 97.4
+      },
+      {
+        "palavra": "eu",
+        "inicio": 97.5,
+        "fim": 97.6
+      },
+      {
+        "palavra": "ia",
+        "inicio": 97.6,
+        "fim": 97.68
+      },
+      {
+        "palavra": "ver",
+        "inicio": 97.68,
+        "fim": 97.82
+      },
+      {
+        "palavra": "o",
+        "inicio": 97.82,
+        "fim": 97.92
+      },
+      {
+        "palavra": "Tito",
+        "inicio": 97.92,
+        "fim": 98.1
+      },
+      {
+        "palavra": "jogar",
+        "inicio": 98.1,
+        "fim": 98.28
+      },
+      {
+        "palavra": "bola",
+        "inicio": 98.28,
+        "fim": 98.58
+      },
+      {
+        "palavra": "no",
+        "inicio": 98.58,
+        "fim": 98.72
+      },
+      {
+        "palavra": "campinho",
+        "inicio": 98.72,
+        "fim": 99.04
+      },
+      {
+        "palavra": "do",
+        "inicio": 99.04,
+        "fim": 99.14
+      },
+      {
+        "palavra": "bairro",
+        "inicio": 99.14,
+        "fim": 99.38
+      },
+      {
+        "palavra": "dele.",
+        "inicio": 99.38,
+        "fim": 99.62
+      }
+    ]
+  },
+  {
+    "id": "c32",
+    "inicio": 99.7,
+    "fim": 101.2,
+    "duracao": 1.5,
+    "texto": "Ficava do lado de fora da cerca,",
+    "palavras": [
+      {
+        "palavra": "Ficava",
+        "inicio": 99.76,
+        "fim": 99.98
+      },
+      {
+        "palavra": "do",
+        "inicio": 99.98,
+        "fim": 100.12
+      },
+      {
+        "palavra": "lado",
+        "inicio": 100.12,
+        "fim": 100.28
+      },
+      {
+        "palavra": "de",
+        "inicio": 100.28,
+        "fim": 100.4
+      },
+      {
+        "palavra": "fora",
+        "inicio": 100.4,
+        "fim": 100.6
+      },
+      {
+        "palavra": "da",
+        "inicio": 100.6,
+        "fim": 100.74
+      },
+      {
+        "palavra": "cerca,",
+        "inicio": 100.74,
+        "fim": 101.02
+      }
+    ]
+  },
+  {
+    "id": "c33",
+    "inicio": 101.2,
+    "fim": 102.467,
+    "duracao": 1.267,
+    "texto": "ele fingia que não me via.",
+    "palavras": [
+      {
+        "palavra": "ele",
+        "inicio": 101.3,
+        "fim": 101.38
+      },
+      {
+        "palavra": "fingia",
+        "inicio": 101.38,
+        "fim": 101.72
+      },
+      {
+        "palavra": "que",
+        "inicio": 101.72,
+        "fim": 101.82
+      },
+      {
+        "palavra": "não",
+        "inicio": 101.82,
+        "fim": 101.9
+      },
+      {
+        "palavra": "me",
+        "inicio": 101.9,
+        "fim": 102.02
+      },
+      {
+        "palavra": "via.",
+        "inicio": 102.02,
+        "fim": 102.22
+      }
+    ]
+  },
+  {
+    "id": "c34",
+    "inicio": 102.467,
+    "fim": 105.233,
+    "duracao": 2.766,
+    "texto": "Um mês depois, numa dividida, o Tito caiu em cima do",
+    "palavras": [
+      {
+        "palavra": "Um",
+        "inicio": 102.54,
+        "fim": 102.7
+      },
+      {
+        "palavra": "mês",
+        "inicio": 102.7,
+        "fim": 102.84
+      },
+      {
+        "palavra": "depois,",
+        "inicio": 102.84,
+        "fim": 103.12
+      },
+      {
+        "palavra": "numa",
+        "inicio": 103.38,
+        "fim": 103.48
+      },
+      {
+        "palavra": "dividida,",
+        "inicio": 103.48,
+        "fim": 104.0
+      },
+      {
+        "palavra": "o",
+        "inicio": 104.22,
+        "fim": 104.28
+      },
+      {
+        "palavra": "Tito",
+        "inicio": 104.28,
+        "fim": 104.46
+      },
+      {
+        "palavra": "caiu",
+        "inicio": 104.46,
+        "fim": 104.72
+      },
+      {
+        "palavra": "em",
+        "inicio": 104.72,
+        "fim": 104.82
+      },
+      {
+        "palavra": "cima",
+        "inicio": 104.82,
+        "fim": 105.0
+      },
+      {
+        "palavra": "do",
+        "inicio": 105.0,
+        "fim": 105.12
+      }
+    ]
+  },
+  {
+    "id": "c35",
+    "inicio": 105.233,
+    "fim": 106.8,
+    "duracao": 1.567,
+    "texto": "braço. Eu ouvi o barulho de longe,",
+    "palavras": [
+      {
+        "palavra": "braço.",
+        "inicio": 105.12,
+        "fim": 105.48
+      },
+      {
+        "palavra": "Eu",
+        "inicio": 105.66,
+        "fim": 105.74
+      },
+      {
+        "palavra": "ouvi",
+        "inicio": 105.74,
+        "fim": 105.96
+      },
+      {
+        "palavra": "o",
+        "inicio": 105.96,
+        "fim": 106.02
+      },
+      {
+        "palavra": "barulho",
+        "inicio": 106.02,
+        "fim": 106.26
+      },
+      {
+        "palavra": "de",
+        "inicio": 106.26,
+        "fim": 106.36
+      },
+      {
+        "palavra": "longe,",
+        "inicio": 106.36,
+        "fim": 106.6
+      }
+    ]
+  },
+  {
+    "id": "c36",
+    "inicio": 106.8,
+    "fim": 109.467,
+    "duracao": 2.667,
+    "texto": "pulei a cerca e corri até ele. A mãe dele, que estava",
+    "palavras": [
+      {
+        "palavra": "pulei",
+        "inicio": 106.82,
+        "fim": 107.08
+      },
+      {
+        "palavra": "a",
+        "inicio": 107.08,
+        "fim": 107.14
+      },
+      {
+        "palavra": "cerca",
+        "inicio": 107.14,
+        "fim": 107.44
+      },
+      {
+        "palavra": "e",
+        "inicio": 107.44,
+        "fim": 107.64
+      },
+      {
+        "palavra": "corri",
+        "inicio": 107.64,
+        "fim": 107.84
+      },
+      {
+        "palavra": "até",
+        "inicio": 107.84,
+        "fim": 108.04
+      },
+      {
+        "palavra": "ele.",
+        "inicio": 108.04,
+        "fim": 108.3
+      },
+      {
+        "palavra": "A",
+        "inicio": 108.54,
+        "fim": 108.66
+      },
+      {
+        "palavra": "mãe",
+        "inicio": 108.66,
+        "fim": 108.8
+      },
+      {
+        "palavra": "dele,",
+        "inicio": 108.8,
+        "fim": 109.0
+      },
+      {
+        "palavra": "que",
+        "inicio": 109.12,
+        "fim": 109.16
+      },
+      {
+        "palavra": "estava",
+        "inicio": 109.16,
+        "fim": 109.36
+      }
+    ]
+  },
+  {
+    "id": "c37",
+    "inicio": 109.467,
+    "fim": 112.5,
+    "duracao": 3.033,
+    "texto": "assistindo, deixou eu ir junto pro hospital. Achou que eu era amigo dele.",
+    "palavras": [
+      {
+        "palavra": "assistindo,",
+        "inicio": 109.36,
+        "fim": 109.82
+      },
+      {
+        "palavra": "deixou",
+        "inicio": 109.96,
+        "fim": 110.24
+      },
+      {
+        "palavra": "eu",
+        "inicio": 110.24,
+        "fim": 110.34
+      },
+      {
+        "palavra": "ir",
+        "inicio": 110.34,
+        "fim": 110.46
+      },
+      {
+        "palavra": "junto",
+        "inicio": 110.46,
+        "fim": 110.66
+      },
+      {
+        "palavra": "pro",
+        "inicio": 110.66,
+        "fim": 110.82
+      },
+      {
+        "palavra": "hospital.",
+        "inicio": 110.82,
+        "fim": 111.12
+      },
+      {
+        "palavra": "Achou",
+        "inicio": 111.38,
+        "fim": 111.62
+      },
+      {
+        "palavra": "que",
+        "inicio": 111.62,
+        "fim": 111.72
+      },
+      {
+        "palavra": "eu",
+        "inicio": 111.72,
+        "fim": 111.8
+      },
+      {
+        "palavra": "era",
+        "inicio": 111.8,
+        "fim": 111.88
+      },
+      {
+        "palavra": "amigo",
+        "inicio": 111.88,
+        "fim": 112.12
+      },
+      {
+        "palavra": "dele.",
+        "inicio": 112.12,
+        "fim": 112.36
+      }
+    ]
+  },
+  {
+    "id": "c38",
+    "inicio": 112.5,
+    "fim": 113.967,
+    "duracao": 1.467,
+    "texto": "Eu era, ele só não sabia.",
+    "palavras": [
+      {
+        "palavra": "Eu",
+        "inicio": 112.36,
+        "fim": 112.68
+      },
+      {
+        "palavra": "era,",
+        "inicio": 112.68,
+        "fim": 112.86
+      },
+      {
+        "palavra": "ele",
+        "inicio": 113.08,
+        "fim": 113.2
+      },
+      {
+        "palavra": "só",
+        "inicio": 113.2,
+        "fim": 113.32
+      },
+      {
+        "palavra": "não",
+        "inicio": 113.32,
+        "fim": 113.42
+      },
+      {
+        "palavra": "sabia.",
+        "inicio": 113.42,
+        "fim": 113.7
+      }
+    ]
+  },
+  {
+    "id": "c39",
+    "inicio": 113.967,
+    "fim": 122.033,
+    "duracao": 8.066,
+    "texto": "Eu passei a tarde inteira sentado do lado da cama do Tito. Ele com o braço ingessado, sem poder fazer nada. Eu peguei um papel da enfermeira e tentei desenhar pra ele.",
+    "palavras": [
+      {
+        "palavra": "Eu",
+        "inicio": 114.12,
+        "fim": 114.24
+      },
+      {
+        "palavra": "passei",
+        "inicio": 114.24,
+        "fim": 114.52
+      },
+      {
+        "palavra": "a",
+        "inicio": 114.52,
+        "fim": 114.56
+      },
+      {
+        "palavra": "tarde",
+        "inicio": 114.56,
+        "fim": 114.74
+      },
+      {
+        "palavra": "inteira",
+        "inicio": 114.74,
+        "fim": 115.16
+      },
+      {
+        "palavra": "sentado",
+        "inicio": 115.16,
+        "fim": 115.54
+      },
+      {
+        "palavra": "do",
+        "inicio": 115.54,
+        "fim": 115.7
+      },
+      {
+        "palavra": "lado",
+        "inicio": 115.7,
+        "fim": 115.9
+      },
+      {
+        "palavra": "da",
+        "inicio": 115.9,
+        "fim": 116.06
+      },
+      {
+        "palavra": "cama",
+        "inicio": 116.06,
+        "fim": 116.26
+      },
+      {
+        "palavra": "do",
+        "inicio": 116.26,
+        "fim": 116.4
+      },
+      {
+        "palavra": "Tito.",
+        "inicio": 116.4,
+        "fim": 116.66
+      },
+      {
+        "palavra": "Ele",
+        "inicio": 116.82,
+        "fim": 117.04
+      },
+      {
+        "palavra": "com",
+        "inicio": 117.04,
+        "fim": 117.2
+      },
+      {
+        "palavra": "o",
+        "inicio": 117.2,
+        "fim": 117.28
+      },
+      {
+        "palavra": "braço",
+        "inicio": 117.28,
+        "fim": 117.5
+      },
+      {
+        "palavra": "ingessado,",
+        "inicio": 117.5,
+        "fim": 118.1
+      },
+      {
+        "palavra": "sem",
+        "inicio": 118.3,
+        "fim": 118.46
+      },
+      {
+        "palavra": "poder",
+        "inicio": 118.46,
+        "fim": 118.62
+      },
+      {
+        "palavra": "fazer",
+        "inicio": 118.62,
+        "fim": 118.86
+      },
+      {
+        "palavra": "nada.",
+        "inicio": 118.86,
+        "fim": 119.18
+      },
+      {
+        "palavra": "Eu",
+        "inicio": 119.54,
+        "fim": 119.66
+      },
+      {
+        "palavra": "peguei",
+        "inicio": 119.66,
+        "fim": 119.86
+      },
+      {
+        "palavra": "um",
+        "inicio": 119.86,
+        "fim": 119.92
+      },
+      {
+        "palavra": "papel",
+        "inicio": 119.92,
+        "fim": 120.06
+      },
+      {
+        "palavra": "da",
+        "inicio": 120.06,
+        "fim": 120.24
+      },
+      {
+        "palavra": "enfermeira",
+        "inicio": 120.24,
+        "fim": 120.76
+      },
+      {
+        "palavra": "e",
+        "inicio": 120.76,
+        "fim": 120.92
+      },
+      {
+        "palavra": "tentei",
+        "inicio": 120.92,
+        "fim": 121.16
+      },
+      {
+        "palavra": "desenhar",
+        "inicio": 121.16,
+        "fim": 121.54
+      },
+      {
+        "palavra": "pra",
+        "inicio": 121.54,
+        "fim": 121.7
+      },
+      {
+        "palavra": "ele.",
+        "inicio": 121.7,
+        "fim": 121.96
+      }
+    ]
+  },
+  {
+    "id": "c40",
+    "inicio": 122.033,
+    "fim": 124.1,
+    "duracao": 2.067,
+    "texto": "Saiu um cachorro que parecia uma batata.",
+    "palavras": [
+      {
+        "palavra": "Saiu",
+        "inicio": 122.1,
+        "fim": 122.34
+      },
+      {
+        "palavra": "um",
+        "inicio": 122.34,
+        "fim": 122.44
+      },
+      {
+        "palavra": "cachorro",
+        "inicio": 122.44,
+        "fim": 122.84
+      },
+      {
+        "palavra": "que",
+        "inicio": 122.84,
+        "fim": 123.0
+      },
+      {
+        "palavra": "parecia",
+        "inicio": 123.0,
+        "fim": 123.28
+      },
+      {
+        "palavra": "uma",
+        "inicio": 123.28,
+        "fim": 123.42
+      },
+      {
+        "palavra": "batata.",
+        "inicio": 123.42,
+        "fim": 123.84
+      }
+    ]
+  },
+  {
+    "id": "c41",
+    "inicio": 124.1,
+    "fim": 125.833,
+    "duracao": 1.733,
+    "texto": "O Tito olhou o desenho e riu.",
+    "palavras": [
+      {
+        "palavra": "O",
+        "inicio": 124.18,
+        "fim": 124.28
+      },
+      {
+        "palavra": "Tito",
+        "inicio": 124.28,
+        "fim": 124.5
+      },
+      {
+        "palavra": "olhou",
+        "inicio": 124.5,
+        "fim": 124.7
+      },
+      {
+        "palavra": "o",
+        "inicio": 124.7,
+        "fim": 124.78
+      },
+      {
+        "palavra": "desenho",
+        "inicio": 124.78,
+        "fim": 125.24
+      },
+      {
+        "palavra": "e",
+        "inicio": 125.24,
+        "fim": 125.46
+      },
+      {
+        "palavra": "riu.",
+        "inicio": 125.46,
+        "fim": 125.64
+      }
+    ]
+  },
+  {
+    "id": "c42",
+    "inicio": 125.833,
+    "fim": 126.5,
+    "duracao": 0.667,
+    "texto": "Eu fiz outro,",
+    "palavras": [
+      {
+        "palavra": "Eu",
+        "inicio": 125.9,
+        "fim": 126.02
+      },
+      {
+        "palavra": "fiz",
+        "inicio": 126.02,
+        "fim": 126.16
+      },
+      {
+        "palavra": "outro,",
+        "inicio": 126.16,
+        "fim": 126.4
+      }
+    ]
+  },
+  {
+    "id": "c43",
+    "inicio": 126.5,
+    "fim": 127.333,
+    "duracao": 0.833,
+    "texto": "pior ainda,",
+    "palavras": [
+      {
+        "palavra": "pior",
+        "inicio": 126.56,
+        "fim": 126.82
+      },
+      {
+        "palavra": "ainda,",
+        "inicio": 126.82,
+        "fim": 127.12
+      }
+    ]
+  },
+  {
+    "id": "c44",
+    "inicio": 127.333,
+    "fim": 133.9,
+    "duracao": 6.567,
+    "texto": "ele riu mais. A gente passou a tarde inteira rindo de desenho ruim. Naquele dia horrível, num quarto de hospital, a gente virou amigo de novo.",
+    "palavras": [
+      {
+        "palavra": "ele",
+        "inicio": 127.44,
+        "fim": 127.54
+      },
+      {
+        "palavra": "riu",
+        "inicio": 127.54,
+        "fim": 127.7
+      },
+      {
+        "palavra": "mais.",
+        "inicio": 127.7,
+        "fim": 127.98
+      },
+      {
+        "palavra": "A",
+        "inicio": 128.38,
+        "fim": 128.46
+      },
+      {
+        "palavra": "gente",
+        "inicio": 128.46,
+        "fim": 128.56
+      },
+      {
+        "palavra": "passou",
+        "inicio": 128.56,
+        "fim": 128.78
+      },
+      {
+        "palavra": "a",
+        "inicio": 128.78,
+        "fim": 128.96
+      },
+      {
+        "palavra": "tarde",
+        "inicio": 128.96,
+        "fim": 129.18
+      },
+      {
+        "palavra": "inteira",
+        "inicio": 129.18,
+        "fim": 129.58
+      },
+      {
+        "palavra": "rindo",
+        "inicio": 129.58,
+        "fim": 129.8
+      },
+      {
+        "palavra": "de",
+        "inicio": 129.8,
+        "fim": 129.94
+      },
+      {
+        "palavra": "desenho",
+        "inicio": 129.94,
+        "fim": 130.26
+      },
+      {
+        "palavra": "ruim.",
+        "inicio": 130.26,
+        "fim": 130.48
+      },
+      {
+        "palavra": "Naquele",
+        "inicio": 130.68,
+        "fim": 130.9
+      },
+      {
+        "palavra": "dia",
+        "inicio": 130.9,
+        "fim": 131.06
+      },
+      {
+        "palavra": "horrível,",
+        "inicio": 131.06,
+        "fim": 131.48
+      },
+      {
+        "palavra": "num",
+        "inicio": 131.68,
+        "fim": 131.76
+      },
+      {
+        "palavra": "quarto",
+        "inicio": 131.76,
+        "fim": 131.98
+      },
+      {
+        "palavra": "de",
+        "inicio": 131.98,
+        "fim": 132.12
+      },
+      {
+        "palavra": "hospital,",
+        "inicio": 132.12,
+        "fim": 132.46
+      },
+      {
+        "palavra": "a",
+        "inicio": 132.74,
+        "fim": 132.74
+      },
+      {
+        "palavra": "gente",
+        "inicio": 132.74,
+        "fim": 132.86
+      },
+      {
+        "palavra": "virou",
+        "inicio": 132.86,
+        "fim": 133.08
+      },
+      {
+        "palavra": "amigo",
+        "inicio": 133.08,
+        "fim": 133.36
+      },
+      {
+        "palavra": "de",
+        "inicio": 133.36,
+        "fim": 133.48
+      },
+      {
+        "palavra": "novo.",
+        "inicio": 133.48,
+        "fim": 133.68
+      }
+    ]
+  },
+  {
+    "id": "c45",
+    "inicio": 133.9,
+    "fim": 138.167,
+    "duracao": 4.267,
+    "texto": "Nos meses seguintes, as paredes do meu quarto foram enchendo outra vez, de desenho ruim.",
+    "palavras": [
+      {
+        "palavra": "Nos",
+        "inicio": 134.04,
+        "fim": 134.18
+      },
+      {
+        "palavra": "meses",
+        "inicio": 134.18,
+        "fim": 134.36
+      },
+      {
+        "palavra": "seguintes,",
+        "inicio": 134.36,
+        "fim": 134.98
+      },
+      {
+        "palavra": "as",
+        "inicio": 135.12,
+        "fim": 135.18
+      },
+      {
+        "palavra": "paredes",
+        "inicio": 135.18,
+        "fim": 135.5
+      },
+      {
+        "palavra": "do",
+        "inicio": 135.5,
+        "fim": 135.6
+      },
+      {
+        "palavra": "meu",
+        "inicio": 135.6,
+        "fim": 135.68
+      },
+      {
+        "palavra": "quarto",
+        "inicio": 135.68,
+        "fim": 135.98
+      },
+      {
+        "palavra": "foram",
+        "inicio": 135.98,
+        "fim": 136.2
+      },
+      {
+        "palavra": "enchendo",
+        "inicio": 136.2,
+        "fim": 136.52
+      },
+      {
+        "palavra": "outra",
+        "inicio": 136.52,
+        "fim": 136.68
+      },
+      {
+        "palavra": "vez,",
+        "inicio": 136.68,
+        "fim": 137.02
+      },
+      {
+        "palavra": "de",
+        "inicio": 137.2,
+        "fim": 137.3
+      },
+      {
+        "palavra": "desenho",
+        "inicio": 137.3,
+        "fim": 137.68
+      },
+      {
+        "palavra": "ruim.",
+        "inicio": 137.68,
+        "fim": 137.9
+      }
+    ]
+  },
+  {
+    "id": "c46",
+    "inicio": 138.167,
+    "fim": 145.2,
+    "duracao": 7.033,
+    "texto": "Seis meses depois, foi o aniversário do Tito. Todo mundo na festa queria saber qual dia ele ia apagar. A mãe dele apostava no dia do braço quebrado.",
+    "palavras": [
+      {
+        "palavra": "Seis",
+        "inicio": 138.22,
+        "fim": 138.56
+      },
+      {
+        "palavra": "meses",
+        "inicio": 138.56,
+        "fim": 138.76
+      },
+      {
+        "palavra": "depois,",
+        "inicio": 138.76,
+        "fim": 139.1
+      },
+      {
+        "palavra": "foi",
+        "inicio": 139.36,
+        "fim": 139.54
+      },
+      {
+        "palavra": "o",
+        "inicio": 139.54,
+        "fim": 139.64
+      },
+      {
+        "palavra": "aniversário",
+        "inicio": 139.64,
+        "fim": 140.06
+      },
+      {
+        "palavra": "do",
+        "inicio": 140.06,
+        "fim": 140.18
+      },
+      {
+        "palavra": "Tito.",
+        "inicio": 140.18,
+        "fim": 140.44
+      },
+      {
+        "palavra": "Todo",
+        "inicio": 140.44,
+        "fim": 140.78
+      },
+      {
+        "palavra": "mundo",
+        "inicio": 140.78,
+        "fim": 141.02
+      },
+      {
+        "palavra": "na",
+        "inicio": 141.02,
+        "fim": 141.16
+      },
+      {
+        "palavra": "festa",
+        "inicio": 141.16,
+        "fim": 141.5
+      },
+      {
+        "palavra": "queria",
+        "inicio": 141.5,
+        "fim": 141.7
+      },
+      {
+        "palavra": "saber",
+        "inicio": 141.7,
+        "fim": 141.92
+      },
+      {
+        "palavra": "qual",
+        "inicio": 141.92,
+        "fim": 142.16
+      },
+      {
+        "palavra": "dia",
+        "inicio": 142.16,
+        "fim": 142.48
+      },
+      {
+        "palavra": "ele",
+        "inicio": 142.48,
+        "fim": 142.64
+      },
+      {
+        "palavra": "ia",
+        "inicio": 142.64,
+        "fim": 142.74
+      },
+      {
+        "palavra": "apagar.",
+        "inicio": 142.74,
+        "fim": 143.08
+      },
+      {
+        "palavra": "A",
+        "inicio": 143.28,
+        "fim": 143.32
+      },
+      {
+        "palavra": "mãe",
+        "inicio": 143.32,
+        "fim": 143.46
+      },
+      {
+        "palavra": "dele",
+        "inicio": 143.46,
+        "fim": 143.64
+      },
+      {
+        "palavra": "apostava",
+        "inicio": 143.64,
+        "fim": 144.1
+      },
+      {
+        "palavra": "no",
+        "inicio": 144.1,
+        "fim": 144.2
+      },
+      {
+        "palavra": "dia",
+        "inicio": 144.2,
+        "fim": 144.36
+      },
+      {
+        "palavra": "do",
+        "inicio": 144.36,
+        "fim": 144.44
+      },
+      {
+        "palavra": "braço",
+        "inicio": 144.44,
+        "fim": 144.7
+      },
+      {
+        "palavra": "quebrado.",
+        "inicio": 144.7,
+        "fim": 145.08
+      }
+    ]
+  },
+  {
+    "id": "c47",
+    "inicio": 145.2,
+    "fim": 146.2,
+    "duracao": 1.0,
+    "texto": "Era a última chance.",
+    "palavras": [
+      {
+        "palavra": "Era",
+        "inicio": 145.2,
+        "fim": 145.34
+      },
+      {
+        "palavra": "a",
+        "inicio": 145.34,
+        "fim": 145.42
+      },
+      {
+        "palavra": "última",
+        "inicio": 145.42,
+        "fim": 145.6
+      },
+      {
+        "palavra": "chance.",
+        "inicio": 145.6,
+        "fim": 145.98
+      }
+    ]
+  },
+  {
+    "id": "c48",
+    "inicio": 146.2,
+    "fim": 148.967,
+    "duracao": 2.767,
+    "texto": "No aniversário seguinte, aquele dia já ia ter mais de um ano.",
+    "palavras": [
+      {
+        "palavra": "No",
+        "inicio": 146.26,
+        "fim": 146.32
+      },
+      {
+        "palavra": "aniversário",
+        "inicio": 146.32,
+        "fim": 146.72
+      },
+      {
+        "palavra": "seguinte,",
+        "inicio": 146.72,
+        "fim": 146.94
+      },
+      {
+        "palavra": "aquele",
+        "inicio": 147.34,
+        "fim": 147.48
+      },
+      {
+        "palavra": "dia",
+        "inicio": 147.48,
+        "fim": 147.76
+      },
+      {
+        "palavra": "já",
+        "inicio": 147.76,
+        "fim": 147.9
+      },
+      {
+        "palavra": "ia",
+        "inicio": 147.9,
+        "fim": 148.0
+      },
+      {
+        "palavra": "ter",
+        "inicio": 148.0,
+        "fim": 148.14
+      },
+      {
+        "palavra": "mais",
+        "inicio": 148.14,
+        "fim": 148.42
+      },
+      {
+        "palavra": "de",
+        "inicio": 148.42,
+        "fim": 148.54
+      },
+      {
+        "palavra": "um",
+        "inicio": 148.54,
+        "fim": 148.62
+      },
+      {
+        "palavra": "ano.",
+        "inicio": 148.62,
+        "fim": 148.8
+      }
+    ]
+  },
+  {
+    "id": "c49",
+    "inicio": 148.967,
+    "fim": 150.667,
+    "duracao": 1.7,
+    "texto": "O Tito pegou o papel e a caneta.",
+    "palavras": [
+      {
+        "palavra": "O",
+        "inicio": 149.1,
+        "fim": 149.2
+      },
+      {
+        "palavra": "Tito",
+        "inicio": 149.2,
+        "fim": 149.38
+      },
+      {
+        "palavra": "pegou",
+        "inicio": 149.38,
+        "fim": 149.66
+      },
+      {
+        "palavra": "o",
+        "inicio": 149.66,
+        "fim": 149.7
+      },
+      {
+        "palavra": "papel",
+        "inicio": 149.7,
+        "fim": 149.88
+      },
+      {
+        "palavra": "e",
+        "inicio": 149.88,
+        "fim": 150.08
+      },
+      {
+        "palavra": "a",
+        "inicio": 150.08,
+        "fim": 150.12
+      },
+      {
+        "palavra": "caneta.",
+        "inicio": 150.12,
+        "fim": 150.48
+      }
+    ]
+  },
+  {
+    "id": "c50",
+    "inicio": 150.667,
+    "fim": 151.733,
+    "duracao": 1.066,
+    "texto": "Ficou olhando um tempo.",
+    "palavras": [
+      {
+        "palavra": "Ficou",
+        "inicio": 150.74,
+        "fim": 150.92
+      },
+      {
+        "palavra": "olhando",
+        "inicio": 150.92,
+        "fim": 151.16
+      },
+      {
+        "palavra": "um",
+        "inicio": 151.16,
+        "fim": 151.3
+      },
+      {
+        "palavra": "tempo.",
+        "inicio": 151.3,
+        "fim": 151.48
+      }
+    ]
+  },
+  {
+    "id": "c51",
+    "inicio": 151.733,
+    "fim": 152.6,
+    "duracao": 0.867,
+    "texto": "Depois olhou pra mim.",
+    "palavras": [
+      {
+        "palavra": "Depois",
+        "inicio": 151.78,
+        "fim": 152.0
+      },
+      {
+        "palavra": "olhou",
+        "inicio": 152.0,
+        "fim": 152.28
+      },
+      {
+        "palavra": "pra",
+        "inicio": 152.28,
+        "fim": 152.38
+      },
+      {
+        "palavra": "mim.",
+        "inicio": 152.38,
+        "fim": 152.54
+      }
+    ]
+  },
+  {
+    "id": "c52",
+    "inicio": 152.6,
+    "fim": 154.833,
+    "duracao": 2.233,
+    "texto": "Nenhum. O pior dia desse ano",
+    "palavras": [
+      {
+        "palavra": "Nenhum.",
+        "inicio": 153.12,
+        "fim": 153.44
+      },
+      {
+        "palavra": "O",
+        "inicio": 153.8,
+        "fim": 153.88
+      },
+      {
+        "palavra": "pior",
+        "inicio": 153.88,
+        "fim": 154.1
+      },
+      {
+        "palavra": "dia",
+        "inicio": 154.1,
+        "fim": 154.34
+      },
+      {
+        "palavra": "desse",
+        "inicio": 154.34,
+        "fim": 154.58
+      },
+      {
+        "palavra": "ano",
+        "inicio": 154.58,
+        "fim": 154.84
+      }
+    ]
+  },
+  {
+    "id": "c53",
+    "inicio": 154.833,
+    "fim": 156.3,
+    "duracao": 1.467,
+    "texto": "foi o dia em que você virou meu melhor",
+    "palavras": [
+      {
+        "palavra": "foi",
+        "inicio": 154.84,
+        "fim": 155.06
+      },
+      {
+        "palavra": "o",
+        "inicio": 155.06,
+        "fim": 155.14
+      },
+      {
+        "palavra": "dia",
+        "inicio": 155.14,
+        "fim": 155.32
+      },
+      {
+        "palavra": "em",
+        "inicio": 155.32,
+        "fim": 155.38
+      },
+      {
+        "palavra": "que",
+        "inicio": 155.38,
+        "fim": 155.44
+      },
+      {
+        "palavra": "você",
+        "inicio": 155.44,
+        "fim": 155.66
+      },
+      {
+        "palavra": "virou",
+        "inicio": 155.66,
+        "fim": 155.92
+      },
+      {
+        "palavra": "meu",
+        "inicio": 155.92,
+        "fim": 156.02
+      },
+      {
+        "palavra": "melhor",
+        "inicio": 156.02,
+        "fim": 156.24
+      }
+    ]
+  },
+  {
+    "id": "c54",
+    "inicio": 156.3,
+    "fim": 156.9,
+    "duracao": 0.6,
+    "texto": "amigo.",
+    "palavras": [
+      {
+        "palavra": "amigo.",
+        "inicio": 156.24,
+        "fim": 156.54
+      }
+    ]
+  },
+  {
+    "id": "c55",
+    "inicio": 156.9,
+    "fim": 159.15,
+    "duracao": 2.25,
+    "texto": "E sofrou a vela, sem queimar papel nenhum.",
+    "palavras": [
+      {
+        "palavra": "E",
+        "inicio": 156.9,
+        "fim": 157.02
+      },
+      {
+        "palavra": "sofrou",
+        "inicio": 157.02,
+        "fim": 157.24
+      },
+      {
+        "palavra": "a",
+        "inicio": 157.24,
+        "fim": 157.36
+      },
+      {
+        "palavra": "vela,",
+        "inicio": 157.36,
+        "fim": 157.68
+      },
+      {
+        "palavra": "sem",
+        "inicio": 157.8,
+        "fim": 157.92
+      },
+      {
+        "palavra": "queimar",
+        "inicio": 157.92,
+        "fim": 158.2
+      },
+      {
+        "palavra": "papel",
+        "inicio": 158.2,
+        "fim": 158.52
+      },
+      {
+        "palavra": "nenhum.",
+        "inicio": 158.52,
+        "fim": 158.76
+      }
+    ]
+  }
+]

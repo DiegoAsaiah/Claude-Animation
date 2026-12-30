@@ -1,51 +1,52 @@
-# Decupagem — Nesta.cidade.ninguem.mente.mp4
+# Decupagem Completa — Nesta.cidade.ninguem.mente.mp4
 
-Total de cortes: **45** · Duração: **174.68s**
+- **Duração:** 174.68s · **Cortes:** 45 · **Média:** 3.88s/corte
+- **Técnicas-chave:** zíper na boca no quadro 0, mosaico 3x2 de reações, máscara dupla de binóculo, placa contador de dias, flashback sépia explicativo e silêncio antes da confissão.
 
-| Corte | Início | Fim | Duração | Fala no corte |
-|---|---:|---:|---:|---|
-| `c01` | 0.00s | 0.60s | 0.60s | Nesta cidade, |
-| `c02` | 0.60s | 3.80s | 3.20s | a gente não consegue mentir. Quando alguém tenta, a boca |
-| `c03` | 3.80s | 11.70s | 7.90s | trava. Aqui, esconde esconde dura dois segundos. Cadê você? Atrás da cortina. Eu, por exemplo, sou o melhor goleiro da escola, da minha rua. |
-| `c04` | 11.70s | 15.90s | 4.20s | E festa surpresa aqui dura até alguém perguntar. Vocês estão escondendo alguma coisa? |
-| `c05` | 15.90s | 18.37s | 2.47s | A minha avó ia fazer 80 anos no domingo. E |
-| `c06` | 18.37s | 22.00s | 3.63s | todo ano ela dizia a mesma coisa. Eu só queria ganhar uma surpresa, |
-| `c07` | 22.00s | 23.40s | 1.40s | uma vez na vida. |
-| `c08` | 23.40s | 31.57s | 8.17s | Os únicos que conseguem mentir aqui são o Téu e o pai dele, que vieram de fora. Por isso, quase ninguém confia neles. Nem compra pão na padaria deles ali na praça. |
-| `c09` | 31.57s | 35.00s | 3.43s | Na sexta de manhã, a minha avó descobriu que o caderno de receitas dela tinha |
-| `c10` | 35.00s | 35.60s | 0.60s | sumido. |
-| `c11` | 35.60s | 38.37s | 2.77s | O caderno do bolo de chocolate mais famoso da cidade. |
-| `c12` | 38.37s | 39.63s | 1.27s | Ninguém viu quem pegou. |
-| `c13` | 39.63s | 42.27s | 2.63s | A cidade era o primeiro crime em 100 anos. |
-| `c14` | 42.27s | 47.93s | 5.67s | O prefeito fez uma fila na praça. Eu fiquei do lado dele, segurando a lista de suspeitos. Eu era o neto da vítima. |
-| `c15` | 47.93s | 49.27s | 1.33s | Um por um ele perguntou. |
-| `c16` | 49.27s | 51.17s | 1.90s | Você pegou o caderno? A professora. |
-| `c17` | 51.17s | 51.80s | 0.63s | Não. |
-| `c18` | 51.80s | 52.97s | 1.17s | O meu pai. Não. |
-| `c19` | 52.97s | 54.70s | 1.73s | Ninguém da fila travou a boca. |
-| `c20` | 54.70s | 56.40s | 1.70s | Aí, todo mundo olhou pro Téu. |
-| `c21` | 56.40s | 59.13s | 2.73s | Não fui eu, ele disse. Quase ninguém acreditou. |
-| `c22` | 59.13s | 63.13s | 4.00s | O prefeito decidiu. A família do Téu ia ser expulsa. Naquele mesmo dia. |
-| `c23` | 63.13s | 72.90s | 9.77s | Eu levantei a mão. Prefeito, me dá até domingo. Às 5 da tarde, aqui na praça, eu mostro quem pegou. Ele aceitou. E a minha avó me abraçou. Esse é o meu detetive. No sábado, alguém viu o |
-| `c24` | 72.90s | 76.10s | 3.20s | pai do Téu comprando 10 quilos de farinha e 3 dúzias de ovos. |
-| `c25` | 76.10s | 80.97s | 4.87s | Perguntaram pra quê. Ele disse. Pra nada. Ninguém acreditou. Todo mundo teve certeza. |
-| `c26` | 80.97s | 82.70s | 1.73s | Ele estava tramando alguma coisa. |
-| `c27` | 82.70s | 93.20s | 10.50s | Eu passei o sábado inteiro ocupado com o caderno. Fui na casa do Téu duas vezes. De noite, a minha avó bateu na porta do meu quarto. Vítinho, você sabe onde está o meu caderno? Eu engolissei. Sei, vó, |
-| `c28` | 93.20s | 93.80s | 0.60s | onde? |
-| `c29` | 93.80s | 96.00s | 2.20s | Domingo, às 5, a senhora vai ver. |
-| `c30` | 96.00s | 97.70s | 1.70s | Ela sorriu e fechou a porta. |
-| `c31` | 97.70s | 99.33s | 1.63s | Naquela noite, eu não dormi. |
-| `c32` | 99.33s | 107.47s | 8.13s | Domingo, 5 da tarde, a cidade inteira na praça. O Téu e o pai dele na frente, com as malas. A minha avó na primeira fila. O prefeito olhou pra mim. |
-| `c33` | 107.47s | 110.77s | 3.30s | E então, detetive, descobriu quem pegou? Eu não consigo mentir. |
-| `c34` | 110.77s | 111.83s | 1.07s | Descobri. Quem foi? |
-| `c35` | 111.83s | 115.87s | 4.03s | A praça ficou em silêncio. Eu olhei pra minha avó e falei. Fui eu. |
-| `c36` | 115.87s | 125.27s | 9.40s | A minha avó regalou os olhos. O prefeito ficou vermelho. Antes que alguém falasse, eu disse. Vó, olha pra trás. O Téu abriu as portas da padaria. Lá dentro, tinha balões, |
-| `c37` | 125.27s | 126.10s | 0.83s | uma mesa enorme |
-| `c38` | 126.10s | 128.60s | 2.50s | e o maior bolo de chocolate que a cidade já viu. |
-| `c39` | 128.60s | 130.30s | 1.70s | Feito com a receita do caderno. |
-| `c40` | 130.30s | 134.93s | 4.63s | Surpresa! A minha avó ficou de boca aberta. O prefeito também. |
-| `c41` | 134.93s | 136.90s | 1.97s | Eu peguei o caderno na quinta noite. |
-| `c42` | 136.90s | 154.50s | 17.60s | Pra fazer o bolo, eu precisava da receita. Mas, pra fazer uma surpresa aqui, eu precisava de mais duas coisas. Primeiro, que a minha avó passasse o fim de semana inteiro fazendo a pergunta errada. Quem pegou o meu caderno? Em vez de... O que vocês estão escondendo de mim? Segundo, alguém que soubesse mentir. Na cidade inteira, só tinha dois. |
-| `c43` | 154.50s | 156.00s | 1.50s | E um deles era padeiro. |
-| `c44` | 156.00s | 160.53s | 4.53s | O Téu topou ser o suspeito. E, quando ele disse, não fui eu, era verdade. |
-| `c45` | 160.53s | 174.68s | 14.15s | A minha avó chorou, abraçada em mim. 80 anos esperando. O prefeito pediu desculpas pro Téu. E na segunda, a padaria estava lotada. Ah, e eu também moro nessa cidade. Eu não menti pra vocês nenhuma vez. Eu só nunca disse que não tinha sido eu. |
+| Corte | Tempo (Dur.) | Plano / Câmera | Ação Visual | Som / Dinâmica | Função Narrativa | Fala no corte |
+|---|---:|---|---|---|---|---|
+| `c01` | 0.00–0.60s (0.60s) | Close frontal (olho no olho) | Protagonista com zíper na boca | SFX zíper/trava + início seco *(méd -18.3 dBFS / pico -2.0)* | Gancho visual imediato | Nesta cidade, |
+| `c02` | 0.60–3.80s (3.20s) | Plano médio (dupla) | Menino trava a boca ao tentar mentir perto da colega | Trilha leve curiosa *(méd -18.1 dBFS / pico -2.0)* | Regra do mundo | a gente não consegue mentir. Quando alguém tenta, a boca |
+| `c03` | 3.80–11.70s (7.90s) | Plano médio (quarto/relógio) | Relógio marcando 2s; menina na cortina | SFX tique-taque *(méd -17.8 dBFS / pico -2.0)* | Exemplo cômico 1 | trava. Aqui, esconde esconde dura dois segundos. Cadê você? Atrás da cortina. Eu, por exemplo, sou o melhor goleiro da escola, da minha rua. |
+| `c04` | 11.70–15.90s (4.20s) | Plano aberto (festa escura) | Balão e convidados escondidos na sala escura | Tom suspensivo *(méd -18.3 dBFS / pico -2.4)* | Exemplo cômico 2 | E festa surpresa aqui dura até alguém perguntar. Vocês estão escondendo alguma coisa? |
+| `c05` | 15.90–18.37s (2.47s) | Plano médio (cozinha) | Avó de óculos perto do calendário (80 anos) | Trilha afetiva *(méd -18.1 dBFS / pico -2.0)* | Introduz a avó e a meta | A minha avó ia fazer 80 anos no domingo. E |
+| `c06` | 18.37–22.00s (3.63s) | Plano médio (cozinha) | Avó suspira desejando uma festa surpresa | Tom emocional leve *(méd -19.3 dBFS / pico -3.7)* | Motivação do protagonista | todo ano ela dizia a mesma coisa. Eu só queria ganhar uma surpresa, |
+| `c07` | 22.00–23.40s (1.40s) | Close frontal | Avó sorrindo esperançosa | Suavização de trilha *(méd -24.0 dBFS / pico -8.8)* | Reforço emocional | uma vez na vida. |
+| `c08` | 23.40–31.57s (8.17s) | Plano médio (fachada PADARIA) | Téu e o pai padeiro abraçados na frente da padaria | Trilha neutra/tensa *(méd -18.1 dBFS / pico -1.9)* | Introduz os suspeitos/forasteiros | Os únicos que conseguem mentir aqui são o Téu e o pai dele, que vieram de fora. Por isso, quase ninguém confia neles. Nem compra pão na padaria deles ali na praça. |
+| `c09` | 31.57–35.00s (3.43s) | Plano médio (cozinha) | Avó preocupada na cozinha pela manhã | Tensão começa *(méd -18.6 dBFS / pico -2.1)* | Incidente incitante | Na sexta de manhã, a minha avó descobriu que o caderno de receitas dela tinha |
+| `c10` | 35.00–35.60s (0.60s) | Close (cozinha vazia) | Bancada sem o caderno de receitas | SFX corte seco/suspense *(méd -20.3 dBFS / pico -9.6)* | Revelação da falta | sumido. |
+| `c11` | 35.60–38.37s (2.77s) | Insert gráfico (fundo estrelado) | Caderno de bolo de chocolate brilhando | SFX brilho mágico *(méd -18.3 dBFS / pico -2.0)* | Objeto de desejo | O caderno do bolo de chocolate mais famoso da cidade. |
+| `c12` | 38.37–39.63s (1.27s) | Plano médio (cozinha) | Gato deitado perto da estante; silêncio | Trilha investigativa *(méd -20.7 dBFS / pico -4.6)* | Mistério | Ninguém viu quem pegou. |
+| `c13` | 39.63–42.27s (2.63s) | Plano aberto (placa da cidade) | Placa 'DIAS SEM CRIME: 36524' na estrada | SFX impacto/contador *(méd -19.0 dBFS / pico -2.1)* | Escala do acontecimento | A cidade era o primeiro crime em 100 anos. |
+| `c14` | 42.27–47.93s (5.67s) | Plano aberto (praça) | Prefeito com faixa, protagonista e moradores em fila | Trilha investigativa rítmica *(méd -18.6 dBFS / pico -2.0)* | Início da investigação | O prefeito fez uma fila na praça. Eu fiquei do lado dele, segurando a lista de suspeitos. Eu era o neto da vítima. |
+| `c15` | 47.93–49.27s (1.33s) | Plano médio (lupa/praça) | Prefeito interrogando a fila com lupa | SFX lupa/passos *(méd -17.5 dBFS / pico -2.7)* | Ritmo de interrogatório | Um por um ele perguntou. |
+| `c16` | 49.27–51.17s (1.90s) | Plano médio (praça) | Professora interrogada sob a lupa | Corte rápido *(méd -17.7 dBFS / pico -2.0)* | Interrogatório 1 | Você pegou o caderno? A professora. |
+| `c17` | 51.17–51.80s (0.63s) | Close frontal | Professora responde 'Não.' firme | Corte seco *(méd -20.5 dBFS / pico -2.1)* | Negativa 1 | Não. |
+| `c18` | 51.80–52.97s (1.17s) | Close frontal | Morador de camisa xadrez responde 'O meu pai.' | Corte seco *(méd -18.8 dBFS / pico -2.0)* | Negativa 2 | O meu pai. Não. |
+| `c19` | 52.97–54.70s (1.73s) | Mosaico / grade 3x2 | 6 moradores em quadrinhos respondendo juntos | SFX pop rápido em sequência *(méd -18.4 dBFS / pico -2.6)* | Aceleração de ritmo | Ninguém da fila travou a boca. |
+| `c20` | 54.70–56.40s (1.70s) | Plano médio (praça) | Todos se viram olhando na mesma direção | Tensão sobe *(méd -18.0 dBFS / pico -3.0)* | Virada de suspeita | Aí, todo mundo olhou pro Téu. |
+| `c21` | 56.40–59.13s (2.73s) | Plano médio (dupla) | Téu e pai padeiro defendendo-se na praça | Tom tenso *(méd -19.3 dBFS / pico -2.0)* | Acusação injusta | Não fui eu, ele disse. Quase ninguém acreditou. |
+| `c22` | 59.13–63.13s (4.00s) | Plano médio (coreto/praça) | Prefeito aponta em discurso duro | Trilha dramática *(méd -18.2 dBFS / pico -2.0)* | Decisão de expulsão | O prefeito decidiu. A família do Téu ia ser expulsa. Naquele mesmo dia. |
+| `c23` | 63.13–72.90s (9.77s) | Plano médio (torre do relógio) | Protagonista diante do relógio marcando o prazo | SFX sino/relógio *(méd -18.6 dBFS / pico -2.0)* | Deadline / urgência | Eu levantei a mão. Prefeito, me dá até domingo. Às 5 da tarde, aqui na praça, eu mostro quem pegou. Ele aceitou. E a minha avó me abraçou. Esse é o meu detetive. No sábado, alguém viu o |
+| `c24` | 72.90–76.10s (3.20s) | Máscara dupla (binóculo) | Visão por binóculo do pai de Téu na loja | SFX clique/espionagem *(méd -18.2 dBFS / pico -2.1)* | Descoberta de pista | pai do Téu comprando 10 quilos de farinha e 3 dúzias de ovos. |
+| `c25` | 76.10–80.97s (4.87s) | Plano médio (praça) | Vizinhos fofocando chocados | Murmúrio/tensão *(méd -20.1 dBFS / pico -2.1)* | Reação da cidade | Perguntaram pra quê. Ele disse. Pra nada. Ninguém acreditou. Todo mundo teve certeza. |
+| `c26` | 80.97–82.70s (1.73s) | Plano médio + balão de pensamento | Multidão imagina o pai do Téu como cientista maluco | SFX bolha/comic *(méd -21.0 dBFS / pico -3.5)* | Exagero da fofoca | Ele estava tramando alguma coisa. |
+| `c27` | 82.70–93.20s (10.50s) | Plano médio (costas/escada) | Protagonista subindo até a porta do Téu (x2) | Passos + batida na porta *(méd -19.2 dBFS / pico -1.9)* | Encontro secreto | Eu passei o sábado inteiro ocupado com o caderno. Fui na casa do Téu duas vezes. De noite, a minha avó bateu na porta do meu quarto. Vítinho, você sabe onde está o meu caderno? Eu engolissei. Sei, vó, |
+| `c28` | 93.20–93.80s (0.60s) | Plano médio (porta à noite) | Avó/moradora abre a porta com lampião | Trilha misteriosa *(méd -21.9 dBFS / pico -6.1)* | Convite secreto | onde? |
+| `c29` | 93.80–96.00s (2.20s) | Plano médio (cama/noite) | Protagonista acordado planejando às 5h | Trilha suave noturna *(méd -20.6 dBFS / pico -2.4)* | Preparação do plano | Domingo, às 5, a senhora vai ver. |
+| `c30` | 96.00–97.70s (1.70s) | Split / sobreposição noturna | Dupla combinando o plano antes de fechar a porta | Sussurro/trilha *(méd -21.2 dBFS / pico -4.4)* | Aliança fechada | Ela sorriu e fechou a porta. |
+| `c31` | 97.70–99.33s (1.63s) | Plano médio (quarto escuro) | Protagonista acordado na cama pensando | Tensão calma *(méd -21.1 dBFS / pico -3.0)* | Espera do clímax | Naquela noite, eu não dormi. |
+| `c32` | 99.33–107.47s (8.13s) | Plano aberto (praça lotada) | Cidade inteira reunida na praça domingo às 5h | Trilha épica sobe *(méd -18.7 dBFS / pico -2.0)* | Clímax na praça | Domingo, 5 da tarde, a cidade inteira na praça. O Téu e o pai dele na frente, com as malas. A minha avó na primeira fila. O prefeito olhou pra mim. |
+| `c33` | 107.47–110.77s (3.30s) | Plano médio (megafone) | Prefeito com megafone cobrando o protagonista | SFX megafone *(méd -19.0 dBFS / pico -2.1)* | Pressão máxima | E então, detetive, descobriu quem pegou? Eu não consigo mentir. |
+| `c34` | 110.77–111.83s (1.07s) | Plano médio (dupla) | Protagonista sorrindo confiante ao lado do prefeito | Pausa antes da revelação *(méd -19.0 dBFS / pico -2.1)* | Preparação da virada | Descobri. Quem foi? |
+| `c35` | 111.83–115.87s (4.03s) | Plano aberto (praça em silêncio) | Multidão em silêncio absoluto aguardando | Queda de trilha (silêncio) *(méd -20.1 dBFS / pico -2.0)* | Suspense máximo | A praça ficou em silêncio. Eu olhei pra minha avó e falei. Fui eu. |
+| `c36` | 115.87–125.27s (9.40s) | Plano aberto (praça/reação) | Prefeito vermelho, avó arregala os olhos | SFX impacto de revelação *(méd -18.4 dBFS / pico -2.0)* | Primeira confissão | A minha avó regalou os olhos. O prefeito ficou vermelho. Antes que alguém falasse, eu disse. Vó, olha pra trás. O Téu abriu as portas da padaria. Lá dentro, tinha balões, |
+| `c37` | 125.27–126.10s (0.83s) | Plano aberto (padaria/salão) | Salão vazio se preparando com balões no teto | Trilha emocional começa *(méd -17.6 dBFS / pico -2.1)* | Revelação visual do plano | uma mesa enorme |
+| `c38` | 126.10–128.60s (2.50s) | Plano médio (padaria) | Pai do Téu diante de bolo gigante de chocolate | SFX brilho *(méd -17.8 dBFS / pico -2.5)* | Mostra o bolo pronto | e o maior bolo de chocolate que a cidade já viu. |
+| `c39` | 128.60–130.30s (1.70s) | Close no bolo | Camadas do bolo gigante feito com a receita | Trilha cresce *(méd -19.6 dBFS / pico -2.0)* | Prova de inocência | Feito com a receita do caderno. |
+| `c40` | 130.30–134.93s (4.63s) | Close frontal | Avó de boca aberta emocionada com lágrimas | Emoção no pico *(méd -18.4 dBFS / pico -2.1)* | Reação da avó | Surpresa! A minha avó ficou de boca aberta. O prefeito também. |
+| `c41` | 134.93–136.90s (1.97s) | Flashback sépia | Protagonista pegando o caderno na quinta à noite | Efeito de memória *(méd -18.2 dBFS / pico -2.0)* | Explica como aconteceu | Eu peguei o caderno na quinta noite. |
+| `c42` | 136.90–154.50s (17.60s) | Insert gráfico (lâmpada/ideia) | Explicação das duas regras para enganar sem mentir | Ritmo explicativo rápido *(méd -18.7 dBFS / pico -1.9)* | Desmonta o truque | Pra fazer o bolo, eu precisava da receita. Mas, pra fazer uma surpresa aqui, eu precisava de mais duas coisas. Primeiro, que a minha avó passasse o fim de semana inteiro fazendo a pergunta errada. Quem pegou o meu caderno? Em vez de... O que vocês estão escondendo de mim? Segundo, alguém que soubesse mentir. Na cidade inteira, só tinha dois. |
+| `c43` | 154.50–156.00s (1.50s) | Máscara dupla (binóculo) | Pai do Téu sorrindo na padaria com farinha | SFX destaque *(méd -18.9 dBFS / pico -2.2)* | Peça-chave do plano | E um deles era padeiro. |
+| `c44` | 156.00–160.53s (4.53s) | Plano médio (sépia) | Téu e pai aceitando o plano de ser suspeito | Tom caloroso *(méd -18.5 dBFS / pico -2.1)* | Generosidade do Téu | O Téu topou ser o suspeito. E, quando ele disse, não fui eu, era verdade. |
+| `c45` | 160.53–174.68s (14.15s) | Plano médio (fachada PADARIA) | Prefeito pede desculpas e avó abraça o neto; fila na padaria | Trilha cheia + fechamento esperto *(méd -19.4 dBFS / pico -2.0)* | Payoff duplo + punchline final | A minha avó chorou, abraçada em mim. 80 anos esperando. O prefeito pediu desculpas pro Téu. E na segunda, a padaria estava lotada. Ah, e eu também moro nessa cidade. Eu não menti pra vocês nenhuma vez. Eu só nunca disse que não tinha sido eu. |

@@ -15,7 +15,12 @@ Uso:
   python3 base/ferramentas/legenda-blocos.py palavras.json > blocos.json
 
 Se já existe o roteiro exato, passe --roteiro roteiro.txt: o texto do roteiro substitui o que o
-modelo ouviu (os tempos continuam os do áudio). Assim a legenda sai com a grafia certa.
+modelo ouviu (os tempos continuam os do áudio, alinhados palavra a palavra). Assim a legenda sai
+com a grafia certa (nomes como "Téo", "senão", "alto-falante").
+
+Testado em 30/12/2026 com voz Puck real (shorts/veridiana/voz/narracao_72s.mp3, 72 s, CPU):
+modelo small levou ~26 s, erro ~7% das palavras contra o roteiro (só "Téo"->"Thel", junções
+"senão"/"alto-falante"/"meia-verdade" e "das"->"da"); com --roteiro a grafia fica 100% certa.
 
 Saída: [{"palavra": "...", "inicio": 0.0, "fim": 0.4}, ...]  (segundos)
 """
@@ -45,27 +50,53 @@ def transcrever(audio, modelo="small", idioma="pt"):
     return out
 
 
-def aplicar_roteiro(ouvidas, texto):
-    """Troca a grafia ouvida pela do roteiro, mantendo os tempos.
+def _chave(p):
+    return re.sub(r"[^\w]", "", p.lower())
 
-    Alinha por sequência: se a contagem de palavras bate, é troca direta. Se não bate,
-    distribui as palavras do roteiro pelo intervalo de tempo total, proporcional ao
-    tamanho de cada palavra (aproximação, avisa no stderr).
-    """
-    alvo = texto.split()
-    if not ouvidas or not alvo:
-        return ouvidas
-    if len(alvo) == len(ouvidas):
-        return [{"palavra": a, "inicio": o["inicio"], "fim": o["fim"]} for a, o in zip(alvo, ouvidas)]
-    print(f"aviso: roteiro tem {len(alvo)} palavras, áudio tem {len(ouvidas)}; "
-          "tempos distribuídos por proporção. Confira.", file=sys.stderr)
-    t0, t1 = ouvidas[0]["inicio"], ouvidas[-1]["fim"]
-    pesos = [max(1, len(re.sub(r"\W", "", a))) for a in alvo]
+
+def _espalhar(palavras, t0, t1):
+    """Distribui palavras no intervalo [t0, t1] proporcional ao tamanho de cada uma."""
+    pesos = [max(1, len(_chave(a))) for a in palavras]
     total, t, out = sum(pesos), t0, []
-    for a, p in zip(alvo, pesos):
+    for a, p in zip(palavras, pesos):
         d = (t1 - t0) * p / total
         out.append({"palavra": a, "inicio": round(t, 3), "fim": round(t + d, 3)})
         t += d
+    return out
+
+
+def aplicar_roteiro(ouvidas, texto):
+    """Troca a grafia ouvida pela do roteiro, mantendo os tempos do áudio.
+
+    Alinha palavra a palavra (difflib, sem acento de pontuação/maiúscula). Trecho igual ou de
+    mesmo tamanho: troca direta. Trecho diferente (ex.: roteiro "senão", modelo "se não"):
+    as palavras do roteiro dividem só o tempo daquele trecho. Pontuação solta (" , ") gruda na
+    palavra anterior.
+    """
+    import difflib
+    alvo = []
+    for a in texto.split():
+        if not _chave(a) and alvo:
+            alvo[-1] += a
+        elif _chave(a):
+            alvo.append(a)
+    if not ouvidas or not alvo:
+        return ouvidas
+    sm = difflib.SequenceMatcher(None, [_chave(a) for a in alvo],
+                                 [_chave(o["palavra"]) for o in ouvidas], autojunk=False)
+    out = []
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        a, o = alvo[i1:i2], ouvidas[j1:j2]
+        if not a:
+            continue  # palavra ouvida que não está no roteiro: descarta
+        if len(a) == len(o):
+            out += [{"palavra": x, "inicio": y["inicio"], "fim": y["fim"]} for x, y in zip(a, o)]
+        elif o:
+            out += _espalhar(a, o[0]["inicio"], o[-1]["fim"])
+        else:  # roteiro tem palavra que o modelo não ouviu: entre a anterior e a próxima
+            t0 = out[-1]["fim"] if out else ouvidas[0]["inicio"]
+            t1 = ouvidas[j1]["inicio"] if j1 < len(ouvidas) else t0
+            out += _espalhar(a, t0, max(t0, t1))
     return out
 
 
@@ -76,10 +107,19 @@ def _teste():
     r = aplicar_roteiro(o, "Toda promessa vira")
     assert [x["palavra"] for x in r] == ["Toda", "promessa", "vira"]
     assert [x["inicio"] for x in r] == [0.0, 0.3, 0.8]          # tempos preservados
-    r = aplicar_roteiro(o, "Toda promessa vira fita")            # contagem diferente
-    assert len(r) == 4 and r[0]["inicio"] == 0.0 and abs(r[-1]["fim"] - 1.0) < 1e-6
+    r = aplicar_roteiro(o, "Toda promessa vira fita")            # roteiro com palavra a mais
+    assert len(r) == 4 and r[0]["inicio"] == 0.0 and r[2]["inicio"] == 0.8
     assert all(a["fim"] <= b["inicio"] + 1e-9 for a, b in zip(r, r[1:]))  # sem sobreposição
-    print("ok: 2 testes passaram")
+    # 3) Modelo separa palavra ("se não" x "senão"): só aquele trecho é redistribuído.
+    o2 = [{"palavra": "se", "inicio": 0.0, "fim": 0.2}, {"palavra": "não", "inicio": 0.2, "fim": 0.5},
+          {"palavra": "vira", "inicio": 0.6, "fim": 0.9}, {"palavra": "estátua", "inicio": 1.0, "fim": 1.5}]
+    r = aplicar_roteiro(o2, "senão vira estátua")
+    assert [x["palavra"] for x in r] == ["senão", "vira", "estátua"], r
+    assert r[0]["inicio"] == 0.0 and r[0]["fim"] == 0.5 and r[2]["inicio"] == 1.0, r
+    # 4) Pontuação solta gruda na palavra anterior.
+    r = aplicar_roteiro(o2[2:], "vira estátua ,")
+    assert [x["palavra"] for x in r] == ["vira", "estátua,"], r
+    print("ok: 4 testes passaram")
 
 
 if __name__ == "__main__":

@@ -6,15 +6,23 @@ Código escrito do zero para o repositório (usa stdlib + ffmpeg/ffprobe).
 
 Recursos:
   1. cortar-silencio : remove silêncio do início (para o gancho cair no quadro 0) e do fim.
-  2. normalizar      : normaliza em -14 LUFS (TP=-1.5, LRA=11) em DUAS passadas (loudnorm linear=true).
+  2. normalizar      : normaliza em -14 LUFS (true peak -1.0 dBTP, LRA=11) em DUAS passadas
+                       (loudnorm linear=true). Valores do haidrrrry design-rules.md.
   3. sfx             : gera SFX em código (boing, riser, batimento, clang) em WAV 48 kHz.
-  4. antecipar       : calcula o instante exato do SFX (2 a 3 quadros antes do impacto).
+  4. antecipar       : calcula o instante exato do SFX (2 a 3 quadros antes do impacto, 60 fps).
+  6. posicionar-sfx  : SFX amarrado à PALAVRA ou ao EVENTO visível (hypit sound-mix.md), nunca tempo
+                       fixo; já sai antecipado 2 quadros.
+  7. ducking         : volume da trilha por trecho: -12 dB sob a voz (voz 10-15 dB acima da trilha)
+                       e -18 dB nas palavras-chave; gera filtro 'volume' do ffmpeg.
   5. realinhar       : ajusta tempos de cortes e SFX quando a narração muda (a partir de falas antigas vs novas).
 
 Uso:
   python3 base/ferramentas/audio-shorts.py cortar-silencio voz.wav voz_limpa.wav
   python3 base/ferramentas/audio-shorts.py normalizar mix.wav mix_14lufs.mp3
   python3 base/ferramentas/audio-shorts.py sfx boing boing.wav [--dur 0.45]
+  python3 base/ferramentas/audio-shorts.py posicionar-sfx palavras.json marcas.json > sfx.json
+    (marcas.json: [{"palavra":"bateu","sfx":"clang"}, {"t":2.4,"sfx":"boing","evento":"queda"}])
+  python3 base/ferramentas/audio-shorts.py ducking palavras.json --chave dinheiro,nunca
   python3 base/ferramentas/audio-shorts.py realinhar antigo.json novo.json --cortes cortes.json > cortes_novos.json
   python3 base/ferramentas/audio-shorts.py --teste
 """
@@ -101,7 +109,10 @@ def gerar_sfx(tipo, destino, duracao=None):
     return destino
 
 
-def antecipar_sfx(t_impacto, quadros=2, fps=30):
+FPS = 60  # padrão do canal
+
+
+def antecipar_sfx(t_impacto, quadros=2, fps=FPS):
     """Regra: SFX entra 2 a 3 quadros ANTES do impacto visual."""
     return round(max(0.0, t_impacto - (quadros / float(fps))), 4)
 
@@ -120,7 +131,17 @@ def cortar_silencio(entrada, saida, limiar_db=-38, min_ms=60):
     return saida
 
 
-def normalizar_lufs(entrada, saida, target_i=-14.0, target_tp=-1.5, target_lra=11.0):
+def medir_lufs(entrada):
+    """Mede loudness integrado e true peak (1 passada do loudnorm, sem gravar)."""
+    p = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-i", str(entrada), "-af", "loudnorm=print_format=json", "-f", "null", "-"],
+        capture_output=True, text=True, check=True,
+    )
+    m = re.search(r"\{\s*\"input_i\".*?\}", p.stderr, re.S)
+    return json.loads(m.group(0))
+
+
+def normalizar_lufs(entrada, saida, target_i=-14.0, target_tp=-1.0, target_lra=11.0):
     """Normaliza em -14 LUFS em DUAS passadas (loudnorm linear=true)."""
     af1 = f"loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json"
     p1 = subprocess.run(
@@ -147,6 +168,59 @@ def normalizar_lufs(entrada, saida, target_i=-14.0, target_tp=-1.5, target_lra=1
     cmd.append(str(saida))
     subprocess.run(cmd, check=True)
     return st
+
+
+def _norm(p):
+    return p.lower().strip(".,;:!?…\"'()-—")
+
+
+def posicionar_sfx(palavras, marcas, quadros=2, fps=FPS):
+    """SFX amarrado à palavra ou ao evento visível, já antecipado.
+
+    palavras: [{"palavra","inicio","fim"}] (de palavras-tempo.py).
+    marcas: lista de {"palavra": "bateu", "sfx": "clang", "ocorrencia": 1, "ponto": "inicio"|"fim"}
+            ou {"t": 2.4, "sfx": "boing", "evento": "queda"} (evento visível, em segundos).
+    Retorna [{"sfx", "t", "impacto", "origem"}] ordenado por t. Palavra não achada gera ValueError
+    (melhor falhar do que tocar SFX fora do lugar).
+    """
+    saida = []
+    for m in marcas:
+        if "t" in m:
+            impacto, origem = float(m["t"]), "evento:" + str(m.get("evento", ""))
+        else:
+            alvo, n = _norm(m["palavra"]), int(m.get("ocorrencia", 1))
+            achadas = [w for w in palavras if _norm(w["palavra"]) == alvo]
+            if len(achadas) < n:
+                raise ValueError(f"palavra '{m['palavra']}' (ocorrência {n}) não está na fala")
+            impacto = float(achadas[n - 1][m.get("ponto", "inicio")])
+            origem = "palavra:" + m["palavra"]
+        saida.append({"sfx": m["sfx"], "t": antecipar_sfx(impacto, m.get("quadros", quadros), fps),
+                      "impacto": round(impacto, 4), "origem": origem})
+    return sorted(saida, key=lambda x: x["t"])
+
+
+def trechos_ducking(palavras, chaves=(), base_db=0.0, voz_db=-12.0, chave_db=-18.0, folga=0.08):
+    """Volume da trilha por trecho: abaixa sob a voz e abaixa mais em palavra-chave.
+
+    Retorna (trechos, filtro_ffmpeg). trechos = [{"inicio","fim","db"}]; nas pausas a trilha volta
+    a base_db (a música ocupa o espaço que a fala deixa).
+    """
+    chaves = {_norm(c) for c in chaves}
+    trechos = []
+    for w in palavras:
+        db = chave_db if _norm(w["palavra"]) in chaves else voz_db
+        ini, fim = max(0.0, w["inicio"] - folga), w["fim"] + folga
+        if trechos and ini <= trechos[-1]["fim"] and trechos[-1]["db"] == db:
+            trechos[-1]["fim"] = round(fim, 3)
+        else:
+            if trechos and ini < trechos[-1]["fim"]:
+                ini = trechos[-1]["fim"]
+            trechos.append({"inicio": round(ini, 3), "fim": round(fim, 3), "db": db})
+    partes = [f"volume=enable='between(t,{x['inicio']},{x['fim']})':volume={x['db'] - base_db}dB"
+              for x in trechos]
+    if base_db:
+        partes.insert(0, f"volume={base_db}dB")
+    return trechos, ",".join(partes) or "anull"
 
 
 def reajustar_tempos(falas_antigas, falas_novas, cortes):
@@ -197,9 +271,31 @@ def reajustar_tempos(falas_antigas, falas_novas, cortes):
 def _teste():
     import tempfile
 
-    # 1) Antecipação de SFX (2 quadros antes a 30 fps)
+    # 1) Antecipação de SFX (2 quadros antes; padrão 60 fps)
     assert abs(antecipar_sfx(1.0, quadros=2, fps=30) - 0.9333) < 1e-3
+    assert abs(antecipar_sfx(1.0) - 0.9667) < 1e-3  # 60 fps
+    assert abs(antecipar_sfx(1.0, quadros=3) - 0.95) < 1e-3
     assert antecipar_sfx(0.02, quadros=3, fps=30) == 0.0
+
+    # 1b) SFX posicionado por palavra e por evento
+    pal = [{"palavra": "a", "inicio": 0.0, "fim": 0.1}, {"palavra": "porta", "inicio": 0.1, "fim": 0.5},
+           {"palavra": "bateu!", "inicio": 0.6, "fim": 1.0}, {"palavra": "bateu", "inicio": 2.0, "fim": 2.3}]
+    sx = posicionar_sfx(pal, [{"palavra": "bateu", "sfx": "clang", "ocorrencia": 2},
+                              {"t": 1.5, "sfx": "boing", "evento": "queda"},
+                              {"palavra": "Bateu", "sfx": "clang"}])
+    assert [x["sfx"] for x in sx] == ["clang", "boing", "clang"], sx
+    assert abs(sx[0]["t"] - (0.6 - 2 / 60)) < 1e-3 and abs(sx[2]["t"] - (2.0 - 2 / 60)) < 1e-3
+    try:
+        posicionar_sfx(pal, [{"palavra": "janela", "sfx": "boing"}])
+        raise AssertionError("palavra ausente deveria falhar")
+    except ValueError:
+        pass
+
+    # 1c) Ducking: palavra-chave abaixa mais; pausa devolve a trilha
+    tr, filtro = trechos_ducking(pal, chaves=["porta"])
+    assert [x["db"] for x in tr] == [-12.0, -18.0, -12.0, -12.0], tr
+    assert all(a["fim"] <= b["inicio"] for a, b in zip(tr, tr[1:])), tr
+    assert "volume=-18.0dB" in filtro
 
     # 2) Geração dos 4 SFX em WAV válido
     with tempfile.TemporaryDirectory() as td:
@@ -224,6 +320,10 @@ def _teste():
         assert limpo.stat().st_size < bruto.stat().st_size
         st = normalizar_lufs(limpo, norm)
         assert st["input_i"] not in ("-inf", "inf") and norm.exists() and norm.stat().st_size > 1000
+        # Confere o resultado medindo de novo: -14 ± 1 LUFS e true peak <= -1 dBTP (+0.2 de tolerância).
+        med = medir_lufs(norm)
+        assert abs(float(med["input_i"]) + 14) <= 1.0, med
+        assert float(med["input_tp"]) <= -0.8, med
 
     # 4) Ajuste automático de tempo
     old_f = [{"inicio": 0.2, "fim": 1.2}, {"inicio": 1.5, "fim": 3.0}]
@@ -255,6 +355,15 @@ if __name__ == "__main__":
     p_sx.add_argument("saida")
     p_sx.add_argument("--dur", type=float, default=None)
 
+    p_ps = sub.add_parser("posicionar-sfx")
+    p_ps.add_argument("palavras")
+    p_ps.add_argument("marcas")
+    p_ps.add_argument("--fps", type=float, default=FPS)
+
+    p_dk = sub.add_parser("ducking")
+    p_dk.add_argument("palavras")
+    p_dk.add_argument("--chave", default="", help="palavras-chave separadas por vírgula")
+
     p_re = sub.add_parser("realinhar")
     p_re.add_argument("falas_antigas")
     p_re.add_argument("falas_novas")
@@ -273,6 +382,14 @@ if __name__ == "__main__":
     elif args.cmd == "sfx":
         gerar_sfx(args.tipo, args.saida, duracao=args.dur)
         print(f"ok: {args.saida}")
+    elif args.cmd == "posicionar-sfx":
+        pw = json.loads(Path(args.palavras).read_text(encoding="utf-8"))
+        mk = json.loads(Path(args.marcas).read_text(encoding="utf-8"))
+        print(json.dumps(posicionar_sfx(pw, mk, fps=args.fps), ensure_ascii=False, indent=2))
+    elif args.cmd == "ducking":
+        pw = json.loads(Path(args.palavras).read_text(encoding="utf-8"))
+        tr, filtro = trechos_ducking(pw, [c for c in args.chave.split(",") if c])
+        print(json.dumps({"trechos": tr, "filtro_trilha": filtro}, ensure_ascii=False, indent=2))
     elif args.cmd == "realinhar":
         fa = json.loads(Path(args.falas_antigas).read_text(encoding="utf-8"))
         fn = json.loads(Path(args.falas_novas).read_text(encoding="utf-8"))

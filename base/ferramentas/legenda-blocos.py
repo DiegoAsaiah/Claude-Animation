@@ -6,6 +6,11 @@ Regras (base/animacao-2d/CHECKLIST-2D.md, item 12 + ideia de quebra do artemnovi
   - nunca terminar um bloco em artigo/preposição/conjunção ("a", "de", "o", "que"...):
     essa palavra vai para o começo do bloco seguinte;
   - quebra depois de pontuação final (. ! ? , ; :) e em pausas longas da fala;
+  - nunca separar (hypit captions.md): negação + palavra seguinte ("não vai", "nunca mais"),
+    número/numeral por extenso + unidade ("3 reais", "dois anos") e nome próprio composto
+    (maiúsculas seguidas: "João Pedro");
+  - cada bloco fica na tela até o próximo se o intervalo for < 0,5 s (artemnovitckii main.js),
+    para a legenda não piscar.
   - a palavra ativa de cada instante é a que recebe o destaque amarelo (#FFD60A) no render.
 
 Entrada (JSON): lista de {"palavra": "...", "inicio": 0.0, "fim": 0.4}  (segundos)
@@ -32,6 +37,17 @@ SOLTAS = {
 }
 
 
+NEGACOES = {"não", "nem", "nunca", "jamais", "nenhum", "nenhuma", "ninguém", "nada", "tampouco"}
+NUMERAIS = {
+    "um", "uma", "dois", "duas", "três", "quatro", "cinco", "seis", "sete", "oito", "nove", "dez",
+    "onze", "doze", "treze", "quatorze", "catorze", "quinze", "dezesseis", "dezessete", "dezoito",
+    "dezenove", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta",
+    "noventa", "cem", "cento", "duzentos", "trezentos", "quinhentos", "mil", "milhão", "milhões",
+    "meio", "meia",
+}
+SEGURA_ATE = 0.5  # se o próximo bloco começa em menos que isso, o atual fica até ele
+
+
 def _limpa(p):
     return p.lower().strip(".,;:!?…\"'()-—")
 
@@ -40,11 +56,30 @@ def _termina_frase(p):
     return p.rstrip().endswith(FIM_DE_FRASE)
 
 
+def _numero(p):
+    q = _limpa(p)
+    return q in NUMERAIS or any(c.isdigit() for c in q)
+
+
+def _preso(a, b):
+    """True se a palavra a não pode ser separada da palavra b (vem logo depois)."""
+    if _termina_frase(a):
+        return False
+    la, lb = _limpa(a), _limpa(b)
+    if la in NEGACOES:
+        return True
+    if _numero(a) and lb not in SOLTAS:  # "3 reais" sim; "sete da" não (unidade é substantivo)
+        return True
+    ca, cb = a.strip("\"'(—-"), b.strip("\"'(—-")
+    gritado = len(ca) > 1 and ca.isupper()  # "EU SOU UM ELEFANTE" é grito, não nome
+    return bool(ca[:1].isupper() and cb[:1].isupper() and la not in SOLTAS and not gritado)
+
+
 def _chars(grupo):
     return len(" ".join(w["palavra"] for w in grupo))
 
 
-def agrupar(palavras, max_palavras=MAX_PALAVRAS, max_chars=MAX_CHARS, pausa=PAUSA_LONGA):
+def agrupar(palavras, max_palavras=MAX_PALAVRAS, max_chars=MAX_CHARS, pausa=PAUSA_LONGA, segura=SEGURA_ATE):
     blocos, atual = [], []
 
     def fechar(grupo):
@@ -59,16 +94,27 @@ def agrupar(palavras, max_palavras=MAX_PALAVRAS, max_chars=MAX_CHARS, pausa=PAUS
         if atual:
             cabe = len(atual) < max_palavras and _chars(atual + [w]) <= max_chars
             pausou = w["inicio"] - atual[-1]["fim"] >= pausa
-            if not cabe or pausou or _termina_frase(atual[-1]["palavra"]):
+            abre_fala = w["palavra"][:1] in "\"'“‘—"  # citação começa bloco novo
+            if not cabe or pausou or abre_fala or _termina_frase(atual[-1]["palavra"]):
                 # Não deixar palavra solta no fim: ela passa para o bloco seguinte.
+                # Idem para negação, número+unidade e nome composto.
                 carga = []
-                while len(atual) > 1 and _limpa(atual[-1]["palavra"]) in SOLTAS \
-                        and not _termina_frase(atual[-1]["palavra"]) and not pausou:
-                    carga.insert(0, atual.pop())
+                # Limite: o que passa adiante + a palavra nova cabem num bloco (evita efeito dominó).
+                while len(atual) > 1 and not pausou and not _termina_frase(atual[-1]["palavra"]) \
+                        and len(carga) + 2 <= max_palavras:
+                    seguinte = (carga[0] if carga else w)["palavra"]
+                    ultima = atual[-1]["palavra"]
+                    if _limpa(ultima) in SOLTAS or _preso(ultima, seguinte):
+                        carga.insert(0, atual.pop())
+                    else:
+                        break
                 fechar(atual)
                 atual = carga
         atual.append(w)
     fechar(atual)
+    for b, prox in zip(blocos, blocos[1:]):
+        if 0 <= prox["inicio"] - b["fim"] < segura:
+            b["fim"] = prox["inicio"]
     return blocos
 
 
@@ -99,7 +145,40 @@ def _teste():
     frase = "levei o regador e a vermelha continuou na praça"
     b = agrupar(mk(frase))
     assert " ".join(w["palavra"] for x in b for w in x["palavras"]) == frase
-    print("ok: 5 testes passaram")
+    def junto(blocos, a, b):
+        for x in blocos:
+            ps = [w["palavra"] for w in x["palavras"]]
+            if a in ps:
+                i = ps.index(a)
+                return i + 1 < len(ps) and ps[i + 1] == b
+        return False
+
+    # 6) Negação fica com a palavra seguinte.
+    b = agrupar(mk("ele disse que nunca mais volta"))
+    assert junto(b, "nunca", "mais"), b
+    b = agrupar(mk("ela olhou e não respondeu nada"))
+    assert junto(b, "não", "respondeu"), b
+    # 7) Número (dígito ou por extenso) fica com a unidade.
+    b = agrupar(mk("paguei caro por 3 reais"))
+    assert junto(b, "3", "reais"), b
+    b = agrupar(mk("ficou esperando lá dois anos"))
+    assert junto(b, "dois", "anos"), b
+    # 8) Nome próprio composto não se separa.
+    b = agrupar(mk("quem ganhou foi João Pedro"))
+    assert junto(b, "João", "Pedro"), b
+    # 9) Bloco fica na tela até o próximo se o intervalo for < 0,5 s; senão mantém o fim.
+    p = mk("tive pressa.") + [{"palavra": "demais", "inicio": 0.94, "fim": 1.2},
+                             {"palavra": "agora", "inicio": 3.0, "fim": 3.3}]
+    b = agrupar(p)
+    assert b[0]["fim"] == b[1]["inicio"] == 0.94, b
+    assert b[1]["fim"] == 1.2, b
+    # 10) Grito em maiúsculas não vira "nome composto" nem gera bloco de 1 palavra em série.
+    b = agrupar(mk("e gritou EU SOU UM ELEFANTE ROSA E A REPRESA VAI"))
+    assert sum(len(x["palavras"]) == 1 for x in b) <= 1, b
+    # 11) Citação começa bloco novo.
+    b = agrupar(mk("mentisse dizendo 'Está tudo ótimo!'"))
+    assert b[1]["palavras"][0]["palavra"] == "'Está", b
+    print("ok: 11 testes passaram")
 
 
 if __name__ == "__main__":

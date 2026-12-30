@@ -5,8 +5,10 @@ Como reutilizar em um novo vídeo 2D:
   2. Ajustar `DUR`, os WAVs de narração em `VOZ_DIR` e os tempos de trilha/SFX
   3. Rodar `python3 shorts/<proj>/som/fonte/sintese_mix.py` -> gera `voz/voz.mp3`, `voz/efeitos.mp3` e `voz/mix.mp3`
      e valida automaticamente `Voz RMS >= +10 dB` acima dos efeitos/trilha.
+  O mix final sai em -14 LUFS, true peak -1.0 dBTP, em 2 passadas (loudnorm linear), igual a
+  `base/ferramentas/audio-shorts.py normalizar` (valores do haidrrrry design-rules.md).
 """
-import os, subprocess, wave
+import os, subprocess, wave, re as _re, json
 import numpy as np
 
 SR = 48000
@@ -16,6 +18,22 @@ VOZ_DIR = os.path.join(BASE, 'voz')
 EFX_DIR = os.path.join(BASE, 'som', 'efeitos')
 SOM_DIR = os.path.join(BASE, 'som')
 os.makedirs(EFX_DIR, exist_ok=True)
+
+def loudnorm_2_passadas(entrada, saida, i=-14.0, tp=-1.0, lra=11.0):
+    """-14 LUFS / TP -1 dBTP em 2 passadas. Autocontido (o modelo é copiado para outras pastas)."""
+    base = f'loudnorm=I={i}:TP={tp}:LRA={lra}'
+    p1 = subprocess.run(['ffmpeg', '-hide_banner', '-i', entrada, '-af', base + ':print_format=json',
+                         '-f', 'null', '-'], capture_output=True, text=True, check=True)
+    m = _re.search(r'\{\s*"input_i".*?\}', p1.stderr, _re.S)
+    st = json.loads(m.group(0)) if m else {}
+    if st and st['input_i'] not in ('-inf', 'inf', 'nan'):
+        af = (f"{base}:measured_I={st['input_i']}:measured_TP={st['input_tp']}:measured_LRA={st['input_lra']}:"
+              f"measured_thresh={st['input_thresh']}:offset={st['target_offset']}:linear=true")
+    else:
+        af = base
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', entrada, '-af', af,
+                    '-c:a', 'libmp3lame', '-b:a', '192k', saida], check=True)
+
 
 def load_wav(path):
     with wave.open(path, 'rb') as w:
@@ -308,11 +326,11 @@ save_wav('/tmp/trocas_efx.wav', efx)
 mix = np.clip(voz + efx, -0.92, 0.92)
 save_wav('/tmp/trocas_mix.wav', mix)
 
-subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', '/tmp/trocas_mix.wav', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-c:a', 'libmp3lame', '-b:a', '192k', os.path.join(VOZ_DIR, 'mix.mp3')], check=True)
+loudnorm_2_passadas('/tmp/trocas_mix.wav', os.path.join(VOZ_DIR, 'mix.mp3'))
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', '/tmp/trocas_voz.wav', '-c:a', 'libmp3lame', '-b:a', '192k', os.path.join(VOZ_DIR, 'voz.mp3')], check=True)
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', '/tmp/trocas_efx.wav', '-c:a', 'libmp3lame', '-b:a', '192k', os.path.join(VOZ_DIR, 'efeitos.mp3')], check=True)
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', '/tmp/trocas_efx.wav', '-c:a', 'libmp3lame', '-b:a', '192k', os.path.join(SOM_DIR, 'efeitos.mp3')], check=True)
-subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', '/tmp/trocas_mix.wav', '-af', 'loudnorm=I=-16:TP=-1.5:LRA=11', '-c:a', 'libmp3lame', '-b:a', '192k', os.path.join(SOM_DIR, 'mix.mp3')], check=True)
+loudnorm_2_passadas('/tmp/trocas_mix.wav', os.path.join(SOM_DIR, 'mix.mp3'))
 
 rv = 20 * np.log10(np.sqrt(np.mean(voz**2)) + 1e-9)
 re = 20 * np.log10(np.sqrt(np.mean(efx**2)) + 1e-9)

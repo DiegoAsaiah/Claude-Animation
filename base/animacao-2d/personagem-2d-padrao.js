@@ -10,6 +10,11 @@
  *   headRot, lookX, lookY, browUp, browTilt, eyeClosed, sweat, pop, flipX, whistle,
  *   mouthOpen (0..1), mouthCurve (< -0.15 triste), mouthShock, mouthGrimace, mouthAngry,
  *   pupilShock (pupila minúscula de susto), backView (costas), sideView ('right'|'left' — gira CORPO INTEIRO!)
+ *   eyeSpiral (olhos em espiral girando: tontura/confusão), eyeX (olhos em X: nocaute/derrota),
+ *   mouthSmirk (sorriso de lado: 1 = canto direito sobe, -1 = canto esquerdo; 0/omitido = desligado)
+ *   Todos os campos novos são opcionais e desligados por padrão (poses antigas não mudam).
+ *   Prioridade dos olhos: eyeClosed/piscada > eyeX > eyeSpiral > olho normal.
+ *   Prioridade da boca: mouthOpen > mouthShock > mouthAngry > mouthGrimace > mouthSmirk > triste > lábios.
  */
 import * as THREE from 'three';
 
@@ -321,8 +326,24 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     const sobr = svgMesh(`Sobrancelha ${lado}`, `<path d="M36 156 Q128 96 220 156" fill="none" stroke="${INK}" stroke-width="30" stroke-linecap="round"/>`, 0.105, 0.052, 0.5, 0.5, 256, 256, 0.036, false);
     sobr.position.set(ox, 0.210, 0.036);
 
-    cabeca.add(olho, palp, sobr);
-    return { olho, branco, pupila, palp, sobr };
+    // Olho em espiral (tontura) — girado por t em anima(); olho em X (nocaute)
+    const espiral = grp(`Olho espiral ${lado}`, ox, 0.146, 0.012);
+    const espBranco = svgMesh(`Branco espiral ${lado}`, `<ellipse cx="128" cy="128" rx="92" ry="102" fill="#ffffff" stroke="${INK}" stroke-width="14"/>`, 0.112, 0.122, 0.5, 0.5, 256, 256, 0, false);
+    let dEsp = 'M128 128';
+    for (let i = 1; i <= 40; i++) {
+      const a = (i / 40) * 2.4 * Math.PI * 2;
+      const r = (i / 40) * 70;
+      dEsp += ` L${(128 + Math.cos(a) * r).toFixed(1)} ${(128 + Math.sin(a) * r).toFixed(1)}`;
+    }
+    const espLinha = svgMesh(`Espiral ${lado}`, `<path d="${dEsp}" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`, 0.100, 0.100, 0.5, 0.5, 256, 256, 0.004, false);
+    espiral.add(espBranco, espLinha);
+    espiral.visible = false;
+    const olhoXm = svgMesh(`Olho X ${lado}`, `<path d="M58 58 L198 198 M198 58 L58 198" fill="none" stroke="${INK}" stroke-width="26" stroke-linecap="round"/>`, 0.100, 0.100, 0.5, 0.5, 256, 256, 0.018, false);
+    olhoXm.position.set(ox, 0.146, 0.018);
+    olhoXm.visible = false;
+
+    cabeca.add(olho, palp, sobr, espiral, olhoXm);
+    return { olho, branco, pupila, palp, sobr, espiral, espLinha, olhoX: olhoXm };
   }
   const olhoD = fazOlho('direito', -0.066);
   const olhoE = fazOlho('esquerdo', 0.066);
@@ -372,8 +393,11 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
   bocaGrimace.visible = false;
   const bocaRaiva = svgMesh('Boca raiva', `<path d="M46 102 Q128 32 210 102" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/>`, 0.096, 0.048, 0.5, 0.5, 256, 128, 0.004, false);
   bocaRaiva.visible = false;
+  // Sorriso de lado (smirk): canto direito sobe; espelhado por scale.x para o outro lado
+  const bocaSmirk = svgMesh('Boca sorriso de lado', `<path d="M50 70 Q130 104 196 52 Q206 44 214 36" fill="none" stroke="${INK}" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>`, 0.090, 0.044, 0.5, 0.5, 256, 128, 0.004, false);
+  bocaSmirk.visible = false;
 
-  boca.add(bocaAb, labios, bocaTriste, bocaChoque, bocaGrimace, bocaRaiva);
+  boca.add(bocaAb, labios, bocaTriste, bocaChoque, bocaGrimace, bocaRaiva, bocaSmirk);
   cabeca.add(boca);
 
   // Bigode do Pai em camada própria na frente e acima da boca (nunca fica atrás da boca!)
@@ -521,10 +545,18 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
 
     const pisca = (t % 3.7) > 3.56;
     const fechado = p.eyeClosed || pisca;
-    olhoD.olho.visible = frente && !fechado;
-    olhoD.palp.visible = frente && fechado;
-    olhoE.olho.visible = frente && !fechado;
-    olhoE.palp.visible = frente && fechado;
+    const xis = !fechado && !!p.eyeX;
+    const esp = !fechado && !xis && !!p.eyeSpiral;
+    const normal = !fechado && !xis && !esp;
+    for (const o of [olhoD, olhoE]) {
+      o.olho.visible = frente && normal;
+      o.palp.visible = frente && fechado;
+      o.olhoX.visible = frente && xis;
+      o.espiral.visible = frente && esp;
+    }
+    // Espiral gira com t (determinístico); olhos giram em sentidos opostos
+    olhoD.espLinha.rotation.z = t * 6;
+    olhoE.espLinha.rotation.z = -t * 6;
     olhoD.sobr.visible = frente;
     olhoE.sobr.visible = frente;
     nariz.visible = frente;
@@ -555,13 +587,16 @@ export function criaPersonagem2D(fnPose, cfg = {}) {
     const shock = !!p.mouthShock && !open;
     const angry = !!p.mouthAngry && !open && !shock;
     const grim = !!p.mouthGrimace && !open && !shock && !angry;
-    const sad = (p.mouthCurve || 0) < -0.15 && !open && !shock && !angry && !grim;
+    const smirk = !!p.mouthSmirk && !open && !shock && !angry && !grim;
+    const sad = (p.mouthCurve || 0) < -0.15 && !open && !shock && !angry && !grim && !smirk;
+    bocaSmirk.visible = smirk;
+    bocaSmirk.scale.x = (p.mouthSmirk || 0) < 0 ? -1 : 1;
     bocaAb.visible = open;
     bocaAb.scale.set(1, open ? (0.65 + (p.mouthOpen || 0) * 0.55) : 1, 1);
     bocaChoque.visible = shock;
     bocaRaiva.visible = angry;
     bocaGrimace.visible = grim;
-    labios.visible = !open && !sad && !shock && !angry && !grim;
+    labios.visible = !open && !sad && !shock && !angry && !grim && !smirk;
     bocaTriste.visible = sad;
   }
 

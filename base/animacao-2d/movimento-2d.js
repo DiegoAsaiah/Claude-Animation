@@ -4,6 +4,12 @@
  * Ideias consolidadas de haidrrrry/claude-remotion-skill (MIT) e artemnovitckii/claude-animation-skills (MIT).
  * Código escrito do zero. Funciona tanto em <script> no navegador quanto em Node (CommonJS / --teste).
  *
+ * Unidades: TODO tempo em SEGUNDOS. Nosso padrão é 60 fps (FPS_PADRAO); quando algo depende de
+ * quadros, o fps é parâmetro (opts.fps) com default 60 — nada aqui assume 30 fps.
+ * Valores de referência (repos): whip-pan ~1500px em ~0,2s com blur ~8px (haidrrrry, 6 quadros@30),
+ * 9 cópias com alpha 1/(k+1) (artemnovitckii); entrada escala 0.94→1, saída ~metade da entrada;
+ * respiração escala 1±0.015 e ±3px depois de ~2s parado.
+ *
  * Uso no HTML da cena:
  *   <script src="../../base/animacao-2d/movimento-2d.js"></script>
  *   // Disponível em window.Mov2D
@@ -12,6 +18,9 @@
   "use strict";
 
   const clamp01 = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t);
+  const FPS_PADRAO = 60;
+  // Converte quadros -> segundos (fps default 60). Útil para traduzir valores "em quadros" de referências.
+  const quadros = (n, fps = FPS_PADRAO) => n / fps;
 
   // 1) Tabela pronta de easings (nunca usar movimento linear para entradas/câmera)
   const EASINGS = {
@@ -67,20 +76,21 @@
   }
 
   // 4) Pausa imóvel após movimento rápido (segura o quadro para o olho assentar)
-  // Retorna progresso 0..1 do movimento; durante a pausa retorna exatamente 1.
-  function tempoComPausa(t, durMov, durPausa) {
+  // t, durMov e durPausa em segundos. Retorna progresso 0..1; durante a pausa retorna exatamente 1.
+  function tempoComPausa(t, durMov, durPausa) { // eslint-disable-line no-unused-vars
     if (t <= 0) return 0;
     if (t >= durMov) return 1;
     return clamp01(t / durMov);
   }
 
   // 5) Entrada com 3 propriedades (opacidade + dy + escala) e saída mais rápida que a entrada
-  // Padrão: entrada ~20 quadros (0.67s @30fps), saída ~10 quadros (0.33s @30fps).
+  // Tudo em segundos: entrada 0,65s (~39 quadros @60), saída = metade da entrada (máx. 0,33s).
+  // escalaIni default 0.94 (motion-patterns do haidrrrry: 0.94→1).
   function entradaSaida(t, durTotal, opts = {}) {
     const durIn = opts.durEntrada ?? 0.65;
     const durOut = opts.durSaida ?? Math.min(durIn * 0.5, 0.33);
     const dyPx = opts.dy ?? 28;
-    const escalaIni = opts.escalaIni ?? 0.9;
+    const escalaIni = opts.escalaIni ?? 0.94;
 
     if (t <= 0 || t >= durTotal) {
       return { opacidade: 0, dy: dyPx, escala: escalaIni };
@@ -105,31 +115,80 @@
     return { opacidade: 1, dy: 0, escala: 1 };
   }
 
-  // 6) Whip-pan 2D com 9 cópias deslocadas (motion blur barato no Canvas 2D)
+  // 6) Whip-pan
+  // Curva do whip: meia-duração de ida com easeIn (acelera) e volta/assentamento com easeOut.
+  // progresso 0..1 -> {u: posição 0..1 da troca, forca: 0..1 (pico no meio)}.
+  function curvaWhip(progresso) {
+    const p = clamp01(progresso);
+    const u = p < 0.5 ? 0.5 * EASINGS.saidaRapida(p * 2) : 0.5 + 0.5 * EASINGS.entrada((p - 0.5) * 2);
+    return { u, forca: Math.sin(Math.PI * p) };
+  }
+
+  // 6a) Canvas 2D: 9 cópias deslocadas, alpha 1/(k+1) (motion blur barato).
   // desenharFn(ctx) desenha a cena no instante atual.
   function whipPan(ctx, desenharFn, progresso, opts = {}) {
     const copias = opts.copias ?? 9;
     const maxDx = opts.dx ?? 180;
     const maxDy = opts.dy ?? 0;
-    const u = clamp01(progresso);
-    // Intensidade máxima no meio do whip-pan (sin(pi * u))
-    const forca = Math.sin(Math.PI * u);
+    const { forca } = curvaWhip(progresso);
     const passoDx = (maxDx * forca) / copias;
     const passoDy = (maxDy * forca) / copias;
 
     ctx.save();
-    for (let i = 0; i < copias; i++) {
-      const peso = 1 - i / copias;
+    for (let k = 0; k < copias; k++) {
       ctx.save();
-      ctx.globalAlpha = peso / (copias * 0.52);
-      ctx.translate(-passoDx * i, -passoDy * i);
+      ctx.globalAlpha = 1 / (k + 1); // cópia 0 nítida, rastro decai 1/2, 1/3...
+      ctx.translate(-passoDx * k, -passoDy * k);
       desenharFn(ctx);
       ctx.restore();
     }
     ctx.restore();
   }
 
-  // 7) Fórmula de impacto: impacto = estrela + tremida + flash
+  // 6b) Whip-pan para cena DOM/Three: dá deslocamento + blur CSS em função do tempo (segundos).
+  // tLocal = tempo desde o início do whip; dur default 0,4s (meia-duração 0,2s).
+  // Retorna {ativo, progresso, u, dx, dy, blurPx, filtro, transform}; a cena aplica no elemento.
+  // Defaults: 1500px de percurso total e blur máx. 8px (referência: ~6 quadros@30 = 0,2s por metade).
+  function whipPanCSS(tLocal, opts = {}) {
+    const dur = opts.dur ?? 0.4;
+    const dist = opts.dist ?? 1500;
+    const blurMax = opts.blur ?? 8;
+    const ang = opts.angulo ?? 0; // 0 = para a esquerda (cena sai pela esquerda)
+    if (tLocal <= 0 || tLocal >= dur) {
+      return { ativo: false, progresso: tLocal <= 0 ? 0 : 1, u: tLocal <= 0 ? 0 : 1, dx: 0, dy: 0, blurPx: 0, filtro: "none", transform: "none" };
+    }
+    const { u, forca } = curvaWhip(tLocal / dur);
+    // Primeira metade: cena antiga sai (0 -> -dist/2); segunda: nova entra (+dist/2 -> 0).
+    const desl = u < 0.5 ? -dist * u : dist * (1 - u);
+    const dx = desl * Math.cos(ang);
+    const dy = desl * Math.sin(ang);
+    const blurPx = blurMax * forca;
+    return {
+      ativo: true,
+      progresso: tLocal / dur,
+      u,
+      dx,
+      dy,
+      blurPx,
+      filtro: `blur(${blurPx.toFixed(2)}px)`,
+      transform: `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`,
+    };
+  }
+
+  // 6c) Respiração de personagem/objeto parado: escala 1±0.015 e ±3px, entrando suave
+  // depois de `apos` segundos parado (default 2s). tParado = segundos desde que parou.
+  function respiracao(tParado, opts = {}) {
+    const apos = opts.apos ?? 2;
+    const periodo = opts.periodo ?? 3.2;
+    const ampEsc = opts.escala ?? 0.015;
+    const ampPx = opts.px ?? 3;
+    if (tParado <= apos) return { escala: 1, dy: 0 };
+    const fade = EASINGS.suave((tParado - apos) / 0.6);
+    const s = Math.sin(((tParado - apos) / periodo) * Math.PI * 2);
+    return { escala: 1 + ampEsc * s * fade, dy: -ampPx * s * fade };
+  }
+
+  // 7) Fórmula de impacto: impacto = estrela + tremida + flash (tDesdeImpacto e dur em segundos)
   // Retorna {tremidaX, tremidaY, flashAlpha} e desenha a estrela de impacto no ctx se fornecido.
   function impacto(tDesdeImpacto, ctx, x, y, opts = {}) {
     const dur = opts.dur ?? 0.35;
@@ -215,6 +274,11 @@
   }
 
   const api = {
+    FPS_PADRAO,
+    quadros,
+    curvaWhip,
+    whipPanCSS,
+    respiracao,
     EASINGS,
     SPRINGS,
     spring,
@@ -257,6 +321,15 @@
     const imp = impacto(0.05, null);
     assert(imp.flashAlpha > 0 && (imp.tremidaX !== 0 || imp.tremidaY !== 0));
     assert.deepStrictEqual(impacto(1.0, null), { tremidaX: 0, tremidaY: 0, flashAlpha: 0 });
+    // Whip-pan CSS: parado fora da janela, blur no meio, volta a 0 no fim
+    assert.strictEqual(whipPanCSS(0).ativo, false);
+    const wm = whipPanCSS(0.2);
+    assert(wm.ativo && Math.abs(wm.blurPx - 8) < 1e-9);
+    assert.strictEqual(whipPanCSS(0.4).dx, 0);
+    // Respiração: nada antes de 2s, ±1.5% depois
+    assert.deepStrictEqual(respiracao(1.0), { escala: 1, dy: 0 });
+    for (let t = 2; t < 10; t += 0.05) assert(Math.abs(respiracao(t).escala - 1) <= 0.015 + 1e-12);
+    assert.strictEqual(quadros(60), 1);
     console.log("ok: todos os testes de movimento-2d.js passaram");
   }
 })(typeof window !== "undefined" ? window : globalThis);

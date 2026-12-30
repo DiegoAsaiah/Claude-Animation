@@ -161,6 +161,8 @@
 <div id="tit"><span class="t1">NESSA CIDADE,</span><span class="t2">TODA TROCA MUDA VOCÊ!</span></div>
 <div id="leg"></div>
 
+<!-- Movimento 2D padrão (easings, whip-pan CSS, respiração). Caminho via symlink base/ do projeto. -->
+<script src="./base/animacao-2d/movimento-2d.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { criaPersonagem2D } from './personagem-2d.js';
@@ -1026,13 +1028,28 @@ function atualizaFxCinema(t) {
     elCb2.style.transform = `translateY(${Math.cos(t * 10) * 6}px) rotate(4deg)`;
   }
 
-  // 7) Whip-pan motion blur nas transições rápidas (±0.10 s)
-  let wOp = 0;
+  // 7) Whip-pan motion blur nas transições rápidas (±0.10 s, centrado no corte)
+  //    Intensidade/blur vêm de Mov2D.whipPanCSS (curva easeIn/easeOut, pico no corte); sem
+  //    deslocar a cena aqui (o corte de câmera já faz a troca). Fallback triangular se Mov2D faltar.
+  let wOp = 0, wBlur = 0;
   for (const wt of WHIPS) {
-    const d = Math.abs(t - wt);
-    if (d < 0.10) { wOp = Math.max(wOp, (1 - d / 0.10) * 0.78); }
+    const d = t - wt;
+    if (Math.abs(d) >= 0.10) continue;
+    if (window.Mov2D) {
+      const w = window.Mov2D.whipPanCSS(d + 0.10, { dur: 0.20, blur: 10 });
+      wOp = Math.max(wOp, (w.blurPx / 10) * 0.78);
+      wBlur = Math.max(wBlur, w.blurPx);
+    } else {
+      const k = 1 - Math.abs(d) / 0.10;
+      wOp = Math.max(wOp, k * 0.78);
+      wBlur = 10;
+    }
   }
+  if (wOp < 1e-3) wOp = 0;
   elWhip.style.opacity = wOp;
+  const wbf = wOp > 0 ? `blur(${wBlur.toFixed(2)}px)` : 'blur(10px)';
+  elWhip.style.backdropFilter = wbf;
+  elWhip.style.webkitBackdropFilter = wbf;
 
   // 5) Flash de impacto 100% sincronizado ao áudio REAL!
   //    43.95s = "Na hora, a luz bateu!" · 64.25s = Estalo mental · 88.35s = Sino bateu o pôr do sol!
@@ -1061,9 +1078,41 @@ function atualizaFxCinema(t) {
   }
 }
 
+// Legenda por blocos com tempo por palavra (saída de base/ferramentas/legenda-blocos.py):
+//   [{inicio, fim, palavras:[{palavra, inicio, fim}]}]
+// Fonte: window.__legendaBlocos (injetado antes) ou ?legenda=arquivo.json. Sem isso, usa FALAS.
+let LEG_BLOCOS = Array.isArray(window.__legendaBlocos) ? window.__legendaBlocos : null;
+if (!LEG_BLOCOS && Q.get('legenda')) {
+  try {
+    const resp = await fetch(Q.get('legenda'));
+    if (resp.ok) LEG_BLOCOS = await resp.json();
+  } catch (e) { console.warn('legenda JSON não carregou, usando FALAS:', e.message); }
+}
+if (LEG_BLOCOS && !(Array.isArray(LEG_BLOCOS) && LEG_BLOCOS.every(b => Array.isArray(b.palavras)))) {
+  console.warn('legenda JSON em formato inesperado, usando FALAS');
+  LEG_BLOCOS = null;
+}
+const escHtml = (w) => String(w).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function legendaBlocosHtml(t) {
+  for (const b of LEG_BLOCOS) {
+    if (t < b.inicio || t > b.fim) continue;
+    // Palavra ativa = a última que já começou (fica acesa até a próxima começar).
+    let ativa = 0;
+    b.palavras.forEach((w, k) => { if (t >= w.inicio) ativa = k; });
+    return b.palavras.map((w, k) => (k === ativa ? `<span class="ativo">${escHtml(w.palavra)}</span>` : escHtml(w.palavra))).join(' ');
+  }
+  return '';
+}
+
 function atualizaLegenda(t) {
   elTit.style.display = t < 2.2 ? 'block' : 'none';
   let html = '';
+  if (LEG_BLOCOS) {
+    html = legendaBlocosHtml(t);
+    if (elLeg.innerHTML !== html) elLeg.innerHTML = html;
+    return;
+  }
   for (const f of FALAS) {
     if (t >= f.ini && t <= f.fim) {
       const palavras = f.txt.split(/\s+/);

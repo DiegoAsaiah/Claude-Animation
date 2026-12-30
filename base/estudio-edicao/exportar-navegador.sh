@@ -2,9 +2,9 @@
 # Exportar pelo NAVEGADOR (placa de vídeo do PC do Asaiah, 27/12/2026): junta a cena num HTML só, com ?render=1 (desfoque completo),
 # e um botão "Exportar" que desenha quadro a quadro (renderAt), codifica H.264 + AAC com WebCodecs e baixa <nome>.mp4 JÁ COM SOM
 # (voz/mix.mp3 + som/efeitos.mp3 da pasta, somados e limitados a 0,89). Se o navegador não codificar AAC, baixa <nome>-sem-som.mp4.
-# Uso: base/estudio-edicao/exportar-navegador.sh <pasta edicao (com cena.html e base/ como o html-unico)> <saida.html> [fps=60 (regra do Asaiah)] [extra da URL, ex.: &mbn=12]
+# Uso: base/estudio-edicao/exportar-navegador.sh <pasta edicao (com cena.html e base/ como o html-unico)> <saida.html> [fps=30 (regra do Asaiah, 30/12/2026)] [extra da URL, ex.: &mbn=12]
 # Só vale com "pode exportar" do Asaiah e o painel Regras sem ❌ (rodar base/ferramentas/confere-regras.mjs antes).
-set -e; E=$(realpath "$1"); O=$(realpath -m "$2"); FPS=${3:-60}; X=${4:-}; B=$(mktemp -d); D=$(dirname "$(realpath "$0")")
+set -e; E=$(realpath "$1"); O=$(realpath -m "$2"); FPS=${3:-30}; X=${4:-}; B=$(mktemp -d); D=$(dirname "$(realpath "$0")")
 (cd $B && npm i -s esbuild@0.24 mp4-muxer@5 >/dev/null 2>&1); cp -r "$E" $B/src
 # Effekseer (fogo/raio/brilho): cena que importa efeitos-effekseer.js recebe o módulo + effekseer/ (pacote.js embutido pelo esbuild)
 D0=$(dirname "$(realpath "$0")"); if grep -q "efeitos-effekseer.js" $B/src/cena.html; then cp "$D0/efeitos-effekseer.js" $B/src/; mkdir -p $B/src/effekseer; cp "$D0/effekseer/pacote.js" $B/src/effekseer/; fi

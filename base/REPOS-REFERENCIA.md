@@ -95,7 +95,7 @@ Vieram dos relatórios de leitura dos repositórios; cada linha diz onde está o
 - **Whip-pan / motion blur 2D:** **implementado** em `base/animacao-2d/movimento-2d.js` (`whipPan` com 9 cópias deslocadas para Canvas 2D; `?mblur` do `RENDER-FINAL.md` cobre câmera 3D).
 - **Escala perceptual nos zooms:** **implementado** em `base/animacao-2d/movimento-2d.js` (`zoomPerceptual`).
 - **Pausa imóvel depois de movimento rápido:** **implementado** em `base/animacao-2d/movimento-2d.js` (`tempoComPausa`).
-- **SFX 2 a 3 quadros antes do impacto (60 fps) + SFX em código + −14 LUFS / true peak −1 dBTP em 2 passadas + corte de silêncio + realinhamento + SFX por palavra/evento + ducking em palavra-chave:** **implementado** em `base/ferramentas/audio-shorts.py` (`antecipar_sfx`, `gerar_sfx`, `normalizar_lufs`, `medir_lufs`, `cortar_silencio`, `reajustar_tempos`, `posicionar_sfx`, `trechos_ducking`). O modelo `animacao-2d/sintese-mix-2d-modelo.py` também saiu de −16 para −14 LUFS / TP −1 em 2 passadas.
+- **SFX 2 a 3 quadros antes do impacto (30 fps) + SFX em código + −14 LUFS / true peak −1 dBTP em 2 passadas + corte de silêncio + realinhamento + SFX por palavra/evento + ducking em palavra-chave:** **implementado** em `base/ferramentas/audio-shorts.py` (`antecipar_sfx`, `gerar_sfx`, `normalizar_lufs`, `medir_lufs`, `cortar_silencio`, `reajustar_tempos`, `posicionar_sfx`, `trechos_ducking`). O modelo `animacao-2d/sintese-mix-2d-modelo.py` também saiu de −16 para −14 LUFS / TP −1 em 2 passadas.
 
 ## Checklist único para a revisão (usar junto com `CHECKLIST-REVISAO.md`)
 - [ ] A fita (ou objeto simbólico) nasce de quem promete e termina em quem recebe; passa na frente ou atrás de forma consistente entre planos.

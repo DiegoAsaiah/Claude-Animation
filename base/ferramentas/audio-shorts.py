@@ -9,7 +9,7 @@ Recursos:
   2. normalizar      : normaliza em -14 LUFS (true peak -1.0 dBTP, LRA=11) em DUAS passadas
                        (loudnorm linear=true). Valores do haidrrrry design-rules.md.
   3. sfx             : gera SFX em código (boing, riser, batimento, clang) em WAV 48 kHz.
-  4. antecipar       : calcula o instante exato do SFX (2 a 3 quadros antes do impacto, 60 fps).
+  4. antecipar       : calcula o instante exato do SFX (2 a 3 quadros antes do impacto, 30 fps).
   6. posicionar-sfx  : SFX amarrado à PALAVRA ou ao EVENTO visível (hypit sound-mix.md), nunca tempo
                        fixo; já sai antecipado 2 quadros.
   7. ducking         : volume da trilha por trecho: -12 dB sob a voz (voz 10-15 dB acima da trilha)
@@ -109,7 +109,7 @@ def gerar_sfx(tipo, destino, duracao=None):
     return destino
 
 
-FPS = 60  # padrão do canal
+FPS = 30  # padrão do canal (30 fps desde 30/12/2026)
 
 
 def antecipar_sfx(t_impacto, quadros=2, fps=FPS):
@@ -271,10 +271,10 @@ def reajustar_tempos(falas_antigas, falas_novas, cortes):
 def _teste():
     import tempfile
 
-    # 1) Antecipação de SFX (2 quadros antes; padrão 60 fps)
+    # 1) Antecipação de SFX (2 quadros antes; padrão 30 fps)
     assert abs(antecipar_sfx(1.0, quadros=2, fps=30) - 0.9333) < 1e-3
-    assert abs(antecipar_sfx(1.0) - 0.9667) < 1e-3  # 60 fps
-    assert abs(antecipar_sfx(1.0, quadros=3) - 0.95) < 1e-3
+    assert abs(antecipar_sfx(1.0) - 0.9333) < 1e-3  # 30 fps
+    assert abs(antecipar_sfx(1.0, quadros=3) - 0.9) < 1e-3
     assert antecipar_sfx(0.02, quadros=3, fps=30) == 0.0
 
     # 1b) SFX posicionado por palavra e por evento
@@ -284,7 +284,7 @@ def _teste():
                               {"t": 1.5, "sfx": "boing", "evento": "queda"},
                               {"palavra": "Bateu", "sfx": "clang"}])
     assert [x["sfx"] for x in sx] == ["clang", "boing", "clang"], sx
-    assert abs(sx[0]["t"] - (0.6 - 2 / 60)) < 1e-3 and abs(sx[2]["t"] - (2.0 - 2 / 60)) < 1e-3
+    assert abs(sx[0]["t"] - (0.6 - 2 / 30)) < 1e-3 and abs(sx[2]["t"] - (2.0 - 2 / 30)) < 1e-3
     try:
         posicionar_sfx(pal, [{"palavra": "janela", "sfx": "boing"}])
         raise AssertionError("palavra ausente deveria falhar")

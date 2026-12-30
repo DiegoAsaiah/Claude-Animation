@@ -159,7 +159,7 @@ Todo novo chat sobre animação 2D **NÃO precisa recriar motor, estudo ou expor
   2. Incrementar o selo verde **`(vNN)`** no título `<h2>` do `edicao/index.html`.
   3. Publicar na branch `gh-pages` e aguardar `gh api repos/DiegoAsaiah/Claude-Animation/pages/builds/latest` retornar `built <SHA>` antes de enviar o link.
 
-### Exportação Final (`1080×1920` · `60 fps`) & Publicação
+### Exportação Final (`1080×1920` · `30 fps`, regra de 30/12/2026) & Publicação
 - **Só exportar com autorização explícita `"pode exportar"` do Asaiah.**
 - Usar o exportador nativo já pronto em `base/estudio-edicao/exportar-navegador.sh` (já inclui WebCodecs H.264 + AAC, som `mix.mp3` embutido, `camada-texto.js` para legendas/selos HQ, visualização ajustada à tela, WakeLock contra inatividade e suporte a `?v=` em imports locais):
   ```bash

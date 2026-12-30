@@ -4,7 +4,7 @@
  * Ideias consolidadas de haidrrrry/claude-remotion-skill (MIT) e artemnovitckii/claude-animation-skills (MIT).
  * Código escrito do zero. Funciona tanto em <script> no navegador quanto em Node (CommonJS / --teste).
  *
- * Unidades: TODO tempo em SEGUNDOS. Nosso padrão é 60 fps (FPS_PADRAO); quando algo depende de
+ * Unidades: TODO tempo em SEGUNDOS. Nosso padrão é 30 fps (FPS_PADRAO); quando algo depende de
  * quadros, o fps é parâmetro (opts.fps) com default 60 — nada aqui assume 30 fps.
  * Valores de referência (repos): whip-pan ~1500px em ~0,2s com blur ~8px (haidrrrry, 6 quadros@30),
  * 9 cópias com alpha 1/(k+1) (artemnovitckii); entrada escala 0.94→1, saída ~metade da entrada;
@@ -18,7 +18,7 @@
   "use strict";
 
   const clamp01 = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t);
-  const FPS_PADRAO = 60;
+  const FPS_PADRAO = 30;
   // Converte quadros -> segundos (fps default 60). Útil para traduzir valores "em quadros" de referências.
   const quadros = (n, fps = FPS_PADRAO) => n / fps;
 
@@ -84,7 +84,7 @@
   }
 
   // 5) Entrada com 3 propriedades (opacidade + dy + escala) e saída mais rápida que a entrada
-  // Tudo em segundos: entrada 0,65s (~39 quadros @60), saída = metade da entrada (máx. 0,33s).
+  // Tudo em segundos: entrada 0,65s (~20 quadros @30), saída = metade da entrada (máx. 0,33s).
   // escalaIni default 0.94 (motion-patterns do haidrrrry: 0.94→1).
   function entradaSaida(t, durTotal, opts = {}) {
     const durIn = opts.durEntrada ?? 0.65;
@@ -329,7 +329,7 @@
     // Respiração: nada antes de 2s, ±1.5% depois
     assert.deepStrictEqual(respiracao(1.0), { escala: 1, dy: 0 });
     for (let t = 2; t < 10; t += 0.05) assert(Math.abs(respiracao(t).escala - 1) <= 0.015 + 1e-12);
-    assert.strictEqual(quadros(60), 1);
+    assert.strictEqual(quadros(30), 1);
     console.log("ok: todos os testes de movimento-2d.js passaram");
   }
 })(typeof window !== "undefined" ? window : globalThis);

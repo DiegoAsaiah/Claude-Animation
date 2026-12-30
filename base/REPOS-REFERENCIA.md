@@ -24,7 +24,7 @@ Tudo aqui é escrita nossa, em resumo. Nada foi copiado. Licenças conferidas.
 ### Do artemnovitckii (MIT)
 - Ajuste automático de tempo: ao trocar a gravação da fala, cortes e SFX se realinham sozinhos.
 - Alinhar o roteiro com a transcrição (palavra por palavra) para a legenda de palavra amarela.
-- Quebra de legenda: nunca deixar "a", "de", "o" soltos no fim de um bloco.
+- Quebra de legenda: nunca deixar "a", "de", "o" soltos no fim de um bloco. **Implementado:** `base/ferramentas/legenda-blocos.py` (feito do zero, com testes).
 - Whip-pan com cópias deslocadas, grão e vinheta: barato e serve no nosso compositor.
 - SFX gerados em código: boing, riser, batimento, clang.
 - Cortar o silêncio do começo da voz para o gancho cair no primeiro quadro; loudness −14 LUFS em duas passadas.

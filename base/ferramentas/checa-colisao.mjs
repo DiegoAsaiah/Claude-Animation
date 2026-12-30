@@ -2,14 +2,18 @@
 // Uso (na raiz do repo): node base/ferramentas/checa-colisao.mjs <pagina.html> [fps=15] [ini=0] [fim=DUR] [tol=0.02] [todos]
 //   tol   = quanto pode entrar (m) antes de virar achado (padrão 2 cm; o próprio corpo usa 5×tol (mão x tronco 2×tol), porque braço apoiado na perna encosta de verdade)
 //   todos = checa também o que está fora do quadro (padrão: só o que a câmera vê)
+//   q=a=1&b=2 = parâmetros extras na URL da cena (ex.: q=colisaoTeste=dudu na cena 2D de referência força um achado)
+// Cena 2D (personagem-2d-padrao.js, cutout SVG): a sonda acha as partes pelo nome das malhas e checa no plano da tela
+//   personagem x personagem (ignora se |Δz| >= __cena.zSep, padrão 0.3 m), corpo x chão (__cena.chaoY ou topo de __cena.chao[0])
+//   e corpo x __cena.solidos2D; o próprio corpo 2D não é checado. Detalhes no cabeçalho de sonda.js.
 // Saída: tabela tempo · personagem · parte · problema · valor (cm). Código de saída 1 se houver achado.
 import { abreCena, args, agrupa, tabela } from './comum.mjs';
 const o = args(); if (!o.pagina) { console.log('uso: node base/ferramentas/checa-colisao.mjs <pagina> [fps=15] [ini=] [fim=] [tol=0.02] [todos]'); process.exit(2); }
 const fps = o.fps || 15, tol = o.tol ?? .02;
-const { b, p, auto, dur, pers } = await abreCena(o.pagina);
+const { b, p, auto, dur, pers } = await abreCena(o.pagina, o.q || '');
 const ini = o.ini || 0, fim = o.fim ?? dur;
 console.log(`checa-colisao · ${o.pagina} · ${ini}–${fim.toFixed(2)} s a ${fps} fps · tol ${tol * 100} cm${auto ? ' · GANCHO AUTOMÁTICO (sem contatos declarados)' : ''}`);
-console.log('  personagens:', pers.map(x => `${x.nome}(${x.partes} partes)`).join(' '));
+console.log('  personagens:', pers.map(x => `${x.nome}(${x.partes} partes${x.formato === '2d' ? ' 2D' : ''})`).join(' '));
 const t0 = Date.now(), todos = [];
 for (let i = Math.round(ini * fps); i <= Math.round(fim * fps); i++) {
   const t = i / fps;

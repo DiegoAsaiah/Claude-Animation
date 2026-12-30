@@ -2,14 +2,47 @@
 //   { THREE, cena, camera, renderer?, personagens:{nome: P|grupo}, contatos?:[...], ignorar?:[Object3D], cortes?:[t], soCortes?:bool, fps? }
 // Partes do boneco de base/personagem-3d.js achadas pela geometria (sem mexer na base):
 //   cilindros abertos de altura 1: coxa .062/.066 · canela .054/.06 · braço .05/.055 · antebraço .042/.05 (1º achado = lado E, 2º = lado D).
+// Personagem 2D (cutout SVG de base/animacao-2d/personagem-2d-padrao.js): partes achadas pelo nome das malhas
+//   (Malha_Cabeca/Cabeca_Perfil/Cabeca_Costas, Malha_Tronco*, Malha_Quadril*, Malha_Braco/Antebraco/Palma/Coxa/Canela/Pe*).
+//   Cada malha vira uma cápsula no retângulo do DESENHO (bbox do alfa >= .12 da textura SVG, não do plano inteiro), por t, em metros de mundo.
+//   Checagens 2D (no plano XY da tela, z ignorado): personagem x personagem (só se |Δz| < C.zSep, padrão .3 m — mais que isso é
+//   profundidade intencional), corpo x chão (C.chaoY ou topo de C.chao[0]; padrão 0) e corpo x C.solidos2D:[Object3D] (caixa achatada).
+//   O próprio corpo 2D NÃO é checado (braço na frente do tronco é desenho normal). Contatos declarados de mão medem achatado em 2D.
 (() => {
   const C = window.__cena; if (!C || !C.THREE) throw new Error('window.__cena sem THREE');
   const T = C.THREE, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
   const RAIOS = { '0.066/0.062': 'coxa', '0.06/0.054': 'canela', '0.055/0.05': 'braco', '0.05/0.042': 'antebraco' };
 
   // ---------- partes de cada personagem ----------
+  const RX2D = /^(Malha_(Cabeca|Tronco|Tronco_Perfil|Quadril|Quadril_Perfil|Braco|Antebraco|Palma|Coxa|Canela|Pe|Pe_Perfil)(_|$)|Cabeca_(Perfil|Costas)$)/;
+  const NOME2D = { Cabeca: 'cabeca', Tronco: 'tronco', Tronco_Perfil: 'tronco', Quadril: 'quadril', Quadril_Perfil: 'quadril', Braco: 'braco', Antebraco: 'antebraco', Palma: 'mao', Coxa: 'coxa', Canela: 'canela', Pe: 'pe', Pe_Perfil: 'pe' };
+  const LADO2D = l => /^(esq|E$)/i.test(l) ? 'E' : /^(dir|D$)/i.test(l) ? 'D' : '';
+  // retângulo do desenho (alfa) da textura, em coordenadas locais da malha (cache por textura)
+  const ALFA = new Map();
+  function retDesenho(m) {
+    const geo = m.geometry; if (!geo.boundingBox) geo.computeBoundingBox(); const bb = geo.boundingBox, img = m.material.map && m.material.map.image;
+    let u0 = 0, u1 = 1, v0 = 0, v1 = 1;
+    if (img && img.complete && img.naturalWidth) {
+      let r = ALFA.get(img); if (!r) {
+        const w = img.naturalWidth, h = img.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d'); cx.drawImage(img, 0, 0); const d = cx.getImageData(0, 0, w, h).data;
+        let x0 = w, x1 = -1, y0 = h, y1 = -1;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] >= 31) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        r = x1 < 0 ? null : { u0: x0 / w, u1: (x1 + 1) / w, v0: 1 - (y1 + 1) / h, v1: 1 - y0 / h }; ALFA.set(img, r);
+      }
+      if (!r) return null; ({ u0, u1, v0, v1 } = r);
+    }
+    const X = u => bb.min.x + u * (bb.max.x - bb.min.x), Y = v => bb.min.y + v * (bb.max.y - bb.min.y);
+    return { x0: X(u0), x1: X(u1), y0: Y(v0), y1: Y(v1) };
+  }
   const pers = Object.entries(C.personagens || {}).map(([nome, P]) => {
     const g = P.grupo || P, maos = P.maos || null, seg = {}, cont = {};
+    const m2d = []; g.traverse(o => { if (o.isMesh && RX2D.test(o.name)) m2d.push(o); });
+    if (m2d.length) return { nome, g, maos: null, seg: {}, cabeca: null, tronco: null, d2: m2d.map(m => {
+      const mm = m.name.match(/^(?:Malha_)?(Cabeca|Tronco_Perfil|Tronco|Quadril_Perfil|Quadril|Antebraco|Braco|Palma|Coxa|Canela|Pe_Perfil|Pe)(?:_(\w+))?$/) || [];
+      const base = mm[1] === 'Cabeca' || /^Cabeca_/.test(m.name) ? 'cabeca' : NOME2D[mm[1]] || m.name;
+      return { m, parte: base + (/^Cabeca_/.test(m.name) ? '' : LADO2D(mm[2] || '')) };
+    }) };
     g.traverse(o => {
       if (!o.isMesh || (o.parent && o.parent.isMesh)) return; // pula contornos (filhos de malha)
       const gp = o.geometry && o.geometry.parameters;
@@ -34,6 +67,17 @@
 
   // cápsulas (segmento a–b + raio) em coordenadas do mundo
   function capsulas(p) {
+    if (p.d2) {
+      p.g.updateMatrixWorld(true); const out = [];
+      for (const { m, parte } of p.d2) {
+        if (!visivel(m) || (m.material.opacity !== undefined && m.material.opacity < .25)) continue;
+        const R = retDesenho(m); if (!R) continue;
+        const w = R.x1 - R.x0, h = R.y1 - R.y0, cx = (R.x0 + R.x1) / 2, cy = (R.y0 + R.y1) / 2, rl = Math.min(w, h) / 2 * .9;
+        const a = w > h ? V(R.x0 + rl, cy, 0) : V(cx, R.y0 + rl, 0), b = w > h ? V(R.x1 - rl, cy, 0) : V(cx, R.y1 - rl, 0);
+        const s = m.getWorldScale(V()); out.push({ parte, a: m.localToWorld(a), b: m.localToWorld(b), r: rl * Math.min(Math.abs(s.x), Math.abs(s.y)), d2: true });
+      }
+      return out;
+    }
     if (p.osso) { p.g.updateMatrixWorld(true); return p.osso.caps.filter(([, a]) => visivel(a)).map(([parte, a, b, r]) => ({ parte, a: a.getWorldPosition(V()), b: (b || a).getWorldPosition(V()), r })); }
     const s = escala(p.g), out = [];
     p.g.updateMatrixWorld(true);
@@ -45,6 +89,7 @@
   }
   // articulações para a sonda de velocidade (em unidades do boneco: dividir por escala)
   function juntas(p) {
+    if (p.d2) { const j = {}; for (const c of capsulas(p)) { j[c.parte + 'A'] = c.a; j[c.parte + 'B'] = c.b; } j.raiz = p.g.getWorldPosition(V()); return { j, s: escala(p.g), vis: visivel(p.g) }; }
     if (p.osso) { p.g.updateMatrixWorld(true); const j = {}; for (const [n, o] of Object.entries(p.osso.j)) j[n] = o.getWorldPosition(V()); j.raiz = p.g.getWorldPosition(V()); return { j, s: p.osso.esc, vis: visivel(p.g) }; }
     p.g.updateMatrixWorld(true); const j = {}, sg = p.seg;
     const add = (n, v) => { j[n] = v; };
@@ -137,10 +182,13 @@
   }
   // pares do próprio corpo que não podem se cruzar (mão na perna, antebraço no tronco/perna)
   const PROPRIO = [[/^mao/, /^(coxa|canela|tronco)/], [/^antebraco/, /^(coxa|canela)/], [/^mao/, /^cabeca$/]];
+  const chata = v => V(v.x, v.y, 0);
+  // contato declarado que libera parte 2D de chão/sólido: { quem, partes:/re/, com:'chao'|Object3D, t0, t1 }
+  const liberado = (t, quem, parte, com) => (C.contatos || []).some(k => t >= k.t0 && t <= k.t1 && k.com === com && (!k.quem || k.quem === quem) && (!k.partes || k.partes.test(parte)));
   const contatoAtivo = (t, a, b) => (C.contatos || []).some(k => t >= k.t0 && t <= k.t1 && k.livre && k.livre.some(([x, y]) => (x === a && y === b) || (x === b && y === a)));
 
   window.__sonda = {
-    personagens: pers.map(p => ({ nome: p.nome, partes: p.osso ? p.osso.caps.length : Object.keys(p.seg).length + (p.maos ? 2 : 0) + (p.cabeca ? 2 : 0) })),
+    personagens: pers.map(p => ({ nome: p.nome, formato: p.d2 ? '2d' : '3d', partes: p.d2 ? p.d2.length : p.osso ? p.osso.caps.length : Object.keys(p.seg).length + (p.maos ? 2 : 0) + (p.cabeca ? 2 : 0) })),
     colisoes(t, opt) {
       C.cena.updateMatrixWorld(true); const tol = opt.tol, todos = opt.todos, achados = [];
       const lista = malhasCenario(); const caps = {};
@@ -158,15 +206,29 @@
         if (pior && !(C.contatos || []).some(k => t >= k.t0 && t <= k.t1 && liberaCenario(k, p.nome, c.parte, pior.o) && pior.v <= tol + (k.maxEntra ?? .03)))
           achados.push({ quem: p.nome, parte: c.parte, prob: 'atravessa ' + nomeObj(pior.o) + (oculto(pior.q, c.r, lista, pior.o) ? ' (oculto)' : ''), v: pior.v });
       }
+      // 1b) 2D: corpo x chão e corpo x sólidos 2D declarados (achatado no plano da tela)
+      const chaoY = C.chaoY ?? (C.chao && C.chao[0] ? (bx.setFromObject(C.chao[0]), bx.max.y) : 0);
+      const sol = (C.solidos2D || []).filter(o => o && visivel(o)).map(o => ({ o, b: new T.Box3().setFromObject(o) }));
+      for (const p of pers) if (p.d2) for (const c of caps[p.nome]) {
+        if (!todos && !noQuadro(c.a.clone().lerp(c.b, .5), c.r)) continue;
+        const pen = chaoY - (Math.min(c.a.y, c.b.y) - c.r);
+        if (pen > tol && !liberado(t, p.nome, c.parte, 'chao')) achados.push({ quem: p.nome, parte: c.parte, prob: 'afunda no chão', v: pen });
+        for (const { o, b } of sol) {
+          let dm = Infinity; for (let k = 0; k <= 4; k++) { const q = c.a.clone().lerp(c.b, k / 4); const dx = Math.max(b.min.x - q.x, 0, q.x - b.max.x), dy = Math.max(b.min.y - q.y, 0, q.y - b.max.y); let d = Math.hypot(dx, dy); if (!dx && !dy) d = -Math.min(q.x - b.min.x, b.max.x - q.x, q.y - b.min.y, b.max.y - q.y); dm = Math.min(dm, d); }
+          const pn = c.r - dm; if (pn > tol && !liberado(t, p.nome, c.parte, o)) achados.push({ quem: p.nome, parte: c.parte, prob: 'atravessa ' + nomeObj(o) + ' (2D)', v: pn });
+        }
+      }
       // 2) personagem x personagem e 3) próprio corpo
       for (let i = 0; i < pers.length; i++) for (let j = i; j < pers.length; j++) {
-        const A = caps[pers[i].nome], B = caps[pers[j].nome], mesmo = i === j;
+        const A = caps[pers[i].nome], B = caps[pers[j].nome], mesmo = i === j, d2 = !!(pers[i].d2 || pers[j].d2);
+        if (d2 && mesmo) continue; // 2D: o próprio corpo se sobrepõe por desenho
+        if (d2 && Math.abs(pers[i].g.getWorldPosition(V()).z - pers[j].g.getWorldPosition(V()).z) >= (C.zSep ?? .3)) continue; // profundidade intencional
         for (const a of A) for (const b of B) {
           if (mesmo && !PROPRIO.some(([x, y]) => (x.test(a.parte) && y.test(b.parte)))) continue;
           if (mesmo && a.parte.slice(-1) === b.parte.slice(-1) && /^antebraco/.test(a.parte) && /^mao/.test(b.parte)) continue;
           const qa = pers[i].nome + '.' + a.parte, qb = pers[j].nome + '.' + b.parte;
           if (contatoAtivo(t, qa, qb)) continue;
-          const pen = a.r + b.r - distSeg(a.a, a.b, b.a, b.b);
+          const pen = a.r + b.r - (d2 ? distSeg(chata(a.a), chata(a.b), chata(b.a), chata(b.b)) : distSeg(a.a, a.b, b.a, b.b));
           if (pen > tol * (mesmo ? (/^mao/.test(a.parte) && /^tronco/.test(b.parte) ? 2 : 5) : 1)) {
             if (!todos && !noQuadro(a.a.clone().lerp(a.b, .5), a.r)) continue;
             achados.push({ quem: pers[i].nome, parte: a.parte, prob: (mesmo ? 'atravessa o próprio ' : 'atravessa ' + pers[j].nome + '.') + b.parte, v: pen });
@@ -176,10 +238,11 @@
       // 4) medidor de contato declarado (mão que tem que encostar)
       for (const k of (C.contatos || [])) {
         if (t < k.t0 || t > k.t1 || !k.mao) continue;
-        const pm_ = k.mao.localToWorld(V(0, -.045, 0)); let d;
-        if (k.alvo && k.alvo.isObject3D && k.alvoMao) d = k.mao.getWorldPosition(V()).distanceTo(k.alvo.getWorldPosition(V())); // mão com mão: origem dos grupos (como window.__mao)
-        else if (k.alvo && k.alvo.isObject3D) { bx.setFromObject(k.alvo); d = bx.distanceToPoint(pm_); }
-        else if (typeof k.alvo === 'function') d = pm_.distanceTo(k.alvo(t));
+        const f2 = window.__formato === '2d' || k.plano2D ? chata : (v => v);
+        const pm_ = f2(k.mao.localToWorld(V(0, -.045, 0))); let d;
+        if (k.alvo && k.alvo.isObject3D && k.alvoMao) d = f2(k.mao.getWorldPosition(V())).distanceTo(f2(k.alvo.getWorldPosition(V()))); // mão com mão: origem dos grupos (como window.__mao)
+        else if (k.alvo && k.alvo.isObject3D) { bx.setFromObject(k.alvo); if (f2 === chata) { bx.min.z = -1e9; bx.max.z = 1e9; } d = bx.distanceToPoint(pm_); }
+        else if (typeof k.alvo === 'function') d = pm_.distanceTo(f2(k.alvo(t)));
         if (d === undefined) continue;
         if (d > k.max) achados.push({ quem: k.nome || 'contato', parte: 'mao', prob: 'mão não encosta (folga)', v: d - k.max });
         if (k.min !== undefined && d < k.min) achados.push({ quem: k.nome || 'contato', parte: 'mao', prob: 'mão entra demais', v: k.min - d });

@@ -5,7 +5,7 @@ import { createRequire } from 'module'; import fs from 'fs'; import path from 'p
 const { chromium } = createRequire(import.meta.url)('playwright');
 export const raiz = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 
-export async function abreCena(pagina) {
+export async function abreCena(pagina, query = '') {
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await b.newPage({ viewport: { width: 320, height: 180 } });
   p.on('pageerror', e => console.log('ERRO na página:', e.message));
@@ -24,7 +24,7 @@ export async function abreCena(pagina) {
     if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
     r.fulfill({ path: f, contentType: ({ js: 'text/javascript', mjs: 'text/javascript', woff2: 'font/woff2', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml', css: 'text/css', json: 'application/json', gltf: 'model/gltf+json', glb: 'model/gltf-binary' })[ext] || 'text/html' });
   });
-  await p.goto(`http://local/${pagina}?w=320&h=180`);
+  await p.goto(`http://local/${pagina}?w=320&h=180${query ? '&' + query : ''}`);
   await p.waitForFunction('window.pronto', null, { timeout: 180000 });
   const tem = await p.evaluate(() => !!window.__cena);
   if (!tem) { await b.close(); throw new Error('A página não expõe window.__cena (veja base/ferramentas/LEIA-ME no SKILL animar-cena).'); }
@@ -36,7 +36,7 @@ export async function abreCena(pagina) {
 }
 export function args() {
   const [, , pagina, ...resto] = process.argv; const o = { pagina };
-  for (const a of resto) { const [k, v] = a.split('='); o[k] = v === undefined ? true : (isNaN(+v) ? v : +v); }
+  for (const a of resto) { const i = a.indexOf('='), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? undefined : a.slice(i + 1); o[k] = v === undefined ? true : (isNaN(+v) ? v : +v); }
   return o;
 }
 // junta quadros seguidos do mesmo problema em intervalos

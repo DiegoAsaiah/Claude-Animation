@@ -52,3 +52,6 @@ Visto em quadros (1 por segundo e trechos a 10 por segundo): câmera com aproxim
 
 ## Motor SVG (30/12/2026)
 Ver `base/animacao-2d-svg/LEIA.md`: motor novo em SVG puro, aprovado em teste; preferir ele para Shorts neste estilo.
+
+## Vídeo aprovado de referência: `animacoes/balao-mentira/` (30/12/2026)
+Ler o `LEIA.md` e o `CONTRATO.md` de lá antes de produzir um novo: processo, 5 subagentes, voz Puck, revisão, miniatura e publicação. Copiar o motor de lá.

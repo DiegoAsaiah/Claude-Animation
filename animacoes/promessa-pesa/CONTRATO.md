@@ -1,0 +1,23 @@
+# "Nesta cidade, promessa esquecida pesa" (~50 s) - divisao do trabalho
+
+1080x1920, 30 fps, SVG puro, window.renderAt(t). Cada quadro e funcao pura de t (sem Math.random/Date/animacao CSS). Scripts classicos, abrem por file://.
+Mesmo estilo do video do balao (este projeto e copia dele): chapado, contorno #231610 (6-9 px), cabeca grande, olhos grandes. Muito movimento, nada parado.
+Narracao pronta: voz/voz.wav (48.8 s). Tempos: voz/tempos.json {dur:49.81, palavras:[{p,ini,fim}]} (103 palavras, indice 0..102).
+Legenda fica em y~1520 (nao mexer): nada importante atras dela. Nao apague o que ja existe nas APIs; so acrescente.
+
+## Planos (indice da 1a palavra) - o integrador (agente principal) escreve js/cena.js
+0 Tito puxado pro chao pela pedra no bolso, chao rachando (Tito assustado) | 11 prefeito arrasta mala cheia de pedras | 17 padeiro, piso quebrando | 30 ponte com placa, parque do outro lado, Tito com pedra-melancia no colo | 48 margem do rio, joga a pedra (respingo) | 51 ela volta | 52 esconde no canto do quintal; volta | 54 da pro cachorro; cachorro devolve | 60 janela da Dona Neide (ela dentro, duas xicaras no parapeito) | 68 close das xicaras, uma esfriando | 70 lembranca sepia: Tito acena pra Neide e promete | 81 cozinha: Tito entra e senta | 87 ela esquenta o cafe; a pedra vira torrao de acucar | 91 close Neide pergunta | 96 Tito olha o bolso | 100 os dois sorriem, "Quinta, as quatro".
+
+## Donos (cada um SO edita o seu)
+### ANIMACAO - js/personagens.js
+Acrescentar quem:'neide' (Dona Neide: idosa, coque grisalho, laco vermelho no coque, oculos redondos, roupao/vestido lilas com florzinhas claras). Acrescentar o.bolsoPesado (0..1) se ajudar NAO e obrigatorio. Garantir que 'tito', 'padeiro', 'prefeito' seguem iguais e que o.pernas='sentado' fica bom para tito e neide atras de uma mesa (tampo em y=1380). Novo olhos:'fechado','alegre','susto' ja existem.
+### OBJETOS - js/cenarios.js (window.Cen)
+Fundos novos via Cen.fundo(nome,t), 1080x1920 com folga 200 px: 'rua_pedra' (rua da cidade, chao para pes em y=1600), 'ponte' (rio, ponte de madeira em perspectiva frontal com tabuado onde os pes ficam em y=1560, parque com roda-gigante girando ao fundo, placa "SO PASSA QUEM ESTA LEVE" com acentos), 'rio' (margem; chao y=1600 a esquerda ate x=560; agua a direita com superficie y=1450), 'quintal' (canto com moita e barril, chao y=1600), 'janela_neide' (parede lilas, janela aberta com interior quente; vao x 220..860, y 520..1300; duas xicaras NAO incluidas), 'cozinha' (cozinha quente da Neide, chao y=1750). Manter 'padaria' e 'praca' como estao.
+Funcoes: Cen.pedra(x,y,r,giro) pedra cinza com textura (x,y = centro); Cen.rachadura(x,y,w,p 0..1) rachaduras no chao crescendo; Cen.mala(x,y,s,t) mala aberta cheia de pedras arrastada (x,y = base, largura ~320*s); Cen.parapeito() peitoril da janela_neide desenhado POR CIMA da Neide (topo y=1300, x 190..890); Cen.xicaras(x,y,s,t,fria) duas xicaras com a base na linha y, centradas em x, distancia ~200*s; a esquerda com vapor, a direita sem (fria=true tira o vapor das duas); Cen.mesa() tampo de mesa da cozinha desenhado POR CIMA dos personagens (topo y=1380, x 80..1000, com pes ate 1750); Cen.cachorro(x,y,s,t) cachorro sentado de lado olhando para a esquerda, rabo abanando (x,y=chao; boca em torno de x-90*s, y-190*s); Cen.torrao(x,y,s) torrao de acucar brilhando; Cen.moita(x,y,s,t) moita desenhada por cima para esconder a pedra; Cen.placa nao precisa ser separada.
+### EFEITOS - js/efeitos.js (window.Fx)
+Acrescentar: Fx.respingo(x,y,p) agua espirrando; Fx.poeira(x,y,p) nuvem de impacto no chao; Fx.sepia(conteudo) devolve o conteudo com filtro sepia de lembranca + bordas claras; Fx.brilho(x,y,p) estrelinhas de transformacao. p 0..1, vazio fora de 0<p<1. ids com prefixo "fx". Nao mudar assinaturas existentes (camera, whip, legenda, circulo, impacto, texto, vinheta, tom, coracao, velocidade, contador).
+### SOM - pasta som/
+Refazer eventos.py (tempos pelos indices de palavra) e adaptar mix.py para 49.81 s: ler voz/voz.wav; SFX sintetizados a cada 1-2 s amarrados as acoes dos planos acima (pedra caindo pesada, crack, mala arrastando, piso quebrando, respingo, whoosh da volta, latido, sino, xicara, plim da transformacao...). Climas: curiosa 0-19s, comica 19-26s, quase silencio e emocional 26-36s, suave/fecho alegre 36-fim. Voz >=10 dB acima, -14 LUFS, pico -1 dBTP. Pode remover passos.py se nao usar. Gerar som/mix.wav e medir. Python: o venv do Qwen-TTS (pasta Ferramentas).
+### REVISAO (entra no final) - nao edita, so relata.
+## Teste
+Edge: C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe, playwright-core ja instalado. Cada um testa em sua subpasta _teste_<area>/ e olha as imagens. Nao publicar nada, nao enviar mensagens.

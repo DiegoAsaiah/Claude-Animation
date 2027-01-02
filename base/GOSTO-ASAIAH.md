@@ -15,6 +15,7 @@ Tempo global = tempo da página revisao/. Inícios: Gancho 0 · P1 12 · P2 52 �
 - Player leve: travar/engasgar na revisão é inaceitável.
 
 ## Ele sempre pega (padrão · exemplo real · correção)
+- Short com fala acelerada e história enxuta · 3 Shorts do Tito de 38–42 s com voz a 1,15–1,17x (02/01/2027): "muito enxutos, curtos e acelerados" · menos aceleração, pausas para a fala respirar e história mais longa.
 - Mão gesticulando fora do quadro em close, MESMO em close de rosto · T39 da cena 2D de referência (94,8–97,6 s): mão do Valdo furioso saía na borda no fim do push-in; a revisão tinha marcado como intencional (permitirCorte) por engano · abrir o fim do push-in (z 1,94→2,12) até as duas mãos ficarem dentro; permitirCorte nunca vale para mão que gesticula
 - Personagem com visual diferente da última aparição · Téo de roupa azul-clara e rosto branco na P9 (revisor) · copiar roupa/pele da última cena dele e comparar quadro a quadro; cuidado com luz forte perto do rosto.
 - Lugar que volta sem os objetos-chave · cozinha da P9 sem relógio, cacto e Téo de pé (revisor) · reaproveitar o construtor e o enquadramento da cena original.

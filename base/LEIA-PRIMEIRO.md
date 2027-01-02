@@ -46,6 +46,7 @@ Se dois arquivos discordarem, vale o `CLAUDE.md` (raiz) e depois o mais recente.
 | `ferramentas/fechar-pausas.py` | Encurta pausas longas da voz com `atempo` (máx. 1,15×), guarda `voz_orig`/`palavras_orig` e reajusta o JSON de palavras. Sem `--aplicar` só mostra o plano |
 | `ferramentas/roteiro-falas.py` | Roteiro por falas com id: `text` (legenda, com dígitos), `say` (forma falada, sem dígitos, vai ao TTS), `after` (pausa), `split`. Gera `tts.txt` e `mapa.json` |
 | `fontes/` | Notas brutas da pesquisa (só consulta, não precisa ler) |
+| `../.claude/skills/espectadores-simulados/` | Público simulado (20 personas ou 100) e ficha de 10 pontos para achar ponto fraco antes de renderizar ou postar; não prevê views |
 
 ## Como atualizar
 - Assunto que já tem arquivo → atualize esse arquivo (sem apagar o que ainda vale).

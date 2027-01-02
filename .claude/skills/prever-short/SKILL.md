@@ -33,13 +33,14 @@ Cada item vale 1 ponto (base/ESTRATEGIA-SHORTS.md e GOSTO-ASAIAH):
    `Instagram: 900–1.600 views · 40–90 curtidas · 0–3 comentários · engaj. 5–8% (confiança baixa, parecido com: Dona Neide, Varinha)`
 5. Anotar a previsão em `base/metricas/previsoes.md` (data, short, faixa por rede, nota).
 
-## 4. Base atual (01/01/2027, 60 posts no Buffer, 18/12–01/01; tabela só com posts de 48 h+)
+## 4. Base atual (02/01/2027, 61 posts no Buffer, 18/12–01/01; tabela só com posts de 48 h+)
 | Rede | Posts | Views mediana | Faixa típica (p25–p75) | Máx | Engaj. mediano |
 |---|---|---|---|---|---|
-| Instagram | 17 | 454 | 140–1.441 | 1.701 (Dona Neide, 26/12) | 6,7% |
-| YouTube | 19 | 1.109 | 697–1.256 | 2.924 (Bateria das pessoas) | 2,3% |
-| TikTok | 15 | 56 | 0–63 | 496 (Não olha pra trás) | 3,0% |
-- Instagram é bimodal: ou ~1.100–1.700 (alcance ~1.100) ou ~130–450. Os altos: varinha, carregador, Dona Neide, regra, Tito invisível, placa NÃO APERTE. Os baixos recentes: caçador de tesouros (391), mão cibernética (452), Rei Arthur (138), "Você apertaria o botão?" (648 em ~49 h, engaj. 3,2%: não subiu para o grupo alto). Em 30/12 os dois da Cidade das Trocas/promessa voltaram ao grupo alto em menos de 24 h: "Prometi ouvir a música" 1.801 (13,4%, 62 s vistos, 151 curtidas) e "Cidade das Trocas" 1.665 (10,0%, 56 s); ainda com menos de 48 h, fora da tabela. "Reflexo atrasado" (31/12) fez 1.389 em ~25 h, mas com 2,5% de engaj. e 21 s vistos: alcance alto não garante retenção.
+| Instagram | 20 | 964 | 155–1.489 | 1.801 (Prometi ouvir a música, 30/12) | 6,9% |
+| YouTube | 20 | 1.114 | 857–1.251 | 2.924 (Bateria das pessoas) | 2,3% |
+| TikTok | 18 | 56 | 0–62 | 496 (Não olha pra trás) | 4,4% |
+- Instagram é bimodal: ou ~1.100–1.700 (alcance ~1.100) ou ~130–450. Os altos: varinha, carregador, Dona Neide, regra, Tito invisível, placa NÃO APERTE. Os baixos recentes: caçador de tesouros (391), mão cibernética (452), Rei Arthur (138), "Você apertaria o botão?" (648 em ~49 h, engaj. 3,2%: não subiu para o grupo alto). Em 30/12 os dois da Cidade das Trocas/promessa voltaram ao grupo alto em menos de 24 h: "Prometi ouvir a música" 1.801 (13,4%, 62 s vistos, 151 curtidas) e "Cidade das Trocas" 1.665 (10,0%, 56 s); já na tabela (48 h+). "Reflexo atrasado" (31/12) fez 1.389 em ~25 h, mas com 2,5% de engaj. e 21 s vistos: alcance alto não garante retenção.
+- "24 horas sem dormir" no IG (01/01) fez 1.257 em menos de 24 h (4,0% de engaj., 23 s vistos, 2 comentários): curiosidade também entra no grupo alto, mas retém menos que história.
 - Instagram pode crescer depois de 48 h: "Mão cibernética" foi de 260 para 449 em 1 dia. Conferir de novo antes de dar a previsão como errada.
 - Mais engajamento/retenção no IG: varinha (9,7%, 66 s vistos), carregador (8,4%, 65 s), Dona Neide (8,6%) = histórias de afeto/escolha.
 - YouTube: a maioria fica em ~1.000–1.400 e costuma chegar lá só no 2º dia (penhasco/caçador: 56 → 985; reflexo no espelho: 820 → 1.052). Os fracos (72–376) foram dias com 2–3 vídeos parecidos (22/12) e "Coisas se mexendo" (143). "24 horas sem dormir" (curiosidade com o Tito) chegou a 1.030 em 46 h, 3,4% de engaj. e 2 comentários: confirma a faixa normal no 2º dia. Rei Arthur (narrativa em 1ª pessoa, sem Tito) ficou em 154 no YT.
